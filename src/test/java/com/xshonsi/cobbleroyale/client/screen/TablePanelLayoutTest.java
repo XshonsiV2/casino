@@ -28,11 +28,12 @@ final class TablePanelLayoutTest {
                         || content.play().bottom() <= content.info().y()),
                 () -> assertTrue(layout.left() >= 0 && layout.left() + layout.width() <= width),
                 () -> assertTrue(layout.top() >= 0 && layout.top() + layout.height() <= height),
-                () -> assertTrue(layout.footerTop() + layout.buttonHeight() <= layout.top() + layout.height()),
+                () -> assertTrue(layout.footerTop() + layout.footerHeight() <= layout.top() + layout.height()),
                 () -> assertTrue(actionsBottom <= layout.footerTop()),
-                () -> assertTrue(!hasInput || layout.inputTop() + 12 + layout.inputFieldHeight() <= layout.actionsTop()),
+                () -> assertTrue(!hasInput || layout.headerBottom() + (layout.inlineInput() ? 0 : 13)
+                        + layout.inputFieldHeight() <= layout.statusTop()),
                 () -> assertTrue(layout.statusTop() + 20 <= layout.statusBottom()),
-                () -> assertTrue(layout.statusBottom() < layout.inputTop())
+                () -> assertTrue(layout.statusBottom() < layout.actionsTop())
         );
     }
 

@@ -37,27 +37,25 @@ final class TableStage {
     private static final Component YOUR_CARDS = Component.translatable("screen.cobbleroyale.your_cards");
 
     enum Theme {
-        SLOTS(GameKind.SLOTS, 2, 0xff382131, 0xffa86551, 0xff7f344e, 0xffe76c58),
-        BLACKJACK(GameKind.BLACKJACK, 0, 0xff17362f, 0xff528776, 0xff276650, 0xff75c59a),
-        EUROPEAN(GameKind.EUROPEAN_ROULETTE, 0, 0xff1a3537, 0xff5d9387, 0xff317162, 0xff81c4a1),
-        AMERICAN(GameKind.AMERICAN_ROULETTE, 2, 0xff36243d, 0xff996d8e, 0xff834056, 0xffe9818f),
-        POKER(GameKind.POKER, 1, 0xff222b45, 0xff667aa5, 0xff3e527f, 0xff9ab4e7);
+        SLOTS(GameKind.SLOTS, 2, 0xff35234e, 0xff9569cf, 0xff6746b6),
+        BLACKJACK(GameKind.BLACKJACK, 0, 0xff16443a, 0xffba8e54, 0xff287553),
+        EUROPEAN(GameKind.EUROPEAN_ROULETTE, 0, 0xff19484d, 0xff69ac9e, 0xff317b64),
+        AMERICAN(GameKind.AMERICAN_ROULETTE, 2, 0xff442741, 0xffb478a1, 0xffab466c),
+        POKER(GameKind.POKER, 1, 0xff243456, 0xff7d9cd8, 0xff4469a5);
 
         final GameKind game;
         final int emblem;
         final int caseColor;
         final int rim;
         final int button;
-        final int accent;
         final ResourceLocation felt;
 
-        Theme(GameKind game, int emblem, int caseColor, int rim, int button, int accent) {
+        Theme(GameKind game, int emblem, int caseColor, int rim, int button) {
             this.game = game;
             this.emblem = emblem;
             this.caseColor = caseColor;
             this.rim = rim;
             this.button = button;
-            this.accent = accent;
             felt = gui("felt_" + game.id());
         }
 
@@ -95,7 +93,7 @@ final class TableStage {
                     panel.statusBottom() - panel.statusTop());
             int gap = panel.gap();
             if (inner.width() >= 370 && inner.height() >= 55) {
-                int playWidth = inner.width() * 5 / 8;
+                int playWidth = inner.width() - Math.max(110, inner.width() / 4) - gap;
                 return new Layout(new Area(inner.x(), inner.y(), playWidth, inner.height()),
                         new Area(inner.x() + playWidth + gap, inner.y(), inner.width() - playWidth - gap, inner.height()));
             }
@@ -134,12 +132,12 @@ final class TableStage {
 
     record Cabinet(int center, int marqueeWidth, int marqueeTop, int reelTop, int reelHeight, int cell) {
         static Cabinet fit(Area area) {
-            int marqueeLimit = Math.min(area.height() > 85 ? 144 : 104, Math.max(64, (area.height() - 30) * 4));
+            int marqueeLimit = Math.min(area.height() > 85 ? 156 : 104, Math.max(64, (area.height() - 30) * 4));
             int marqueeWidth = Math.max(0, Math.min(area.width() - 40, marqueeLimit));
             int marqueeHeight = marqueeWidth / 4;
-            int reelHeight = Math.min(106, area.height() - marqueeHeight - 17);
+            int reelHeight = Math.min(146, area.height() - marqueeHeight - 17);
             int top = area.y() + (area.height() - reelHeight - marqueeHeight - 3) / 2;
-            int cell = Math.min(65, (area.width() - 62) / ReelAnimation.REELS);
+            int cell = Math.min(76, (area.width() - 62) / ReelAnimation.REELS);
             return new Cabinet(area.x() + area.width() / 2 - 8, marqueeWidth, top,
                     top + marqueeHeight + 3, reelHeight, cell);
         }
@@ -178,7 +176,8 @@ final class TableStage {
         if (area.height() == 0) {
             return;
         }
-        graphics.blit(theme.felt, area.x(), area.y(), area.width(), area.height(), 0, 0, 64, 64, 64, 64);
+        TableChrome.panel(graphics, area, theme.caseColor, theme.rim);
+        graphics.blit(theme.felt, area.x() + 3, area.y() + 3, area.width() - 6, area.height() - 6, 0, 0, 64, 64, 64, 64);
         switch (theme.game) {
             case SLOTS -> slots(graphics, cabinet, motion, canSpin && cabinet.lever().contains(mouseX, mouseY));
             case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> roulette(graphics, font, area, board, motion, selected, mouseX, mouseY);
@@ -207,25 +206,27 @@ final class TableStage {
         int left = cabinet.left();
         int right = cabinet.right();
         int centerY = (reelTop + reelBottom) / 2;
-        int trim = jackpot ? 0xffffedb0 : 0xffca935a;
-        graphics.fill(left - 13, reelTop, right + 13, reelBottom + 5, 0xff21192a);
-        graphics.fill(left - 12, reelTop - 1, right + 12, reelBottom + 3, 0xff89564e);
+        int trim = jackpot ? 0xffffedb0 : 0xfff2b350;
+        TableChrome.panel(graphics, new Area(left - 12, reelTop - 2, right - left + 24, reelHeight + 5),
+                0xff573070, 0xffa46ac4);
         graphics.fill(left - 3, reelTop - 2, right + 3, reelBottom + 2, trim);
 
         for (int reel = 0; reel < ReelAnimation.REELS; reel++) {
             int x = left + reel * cell;
-            int size = Math.min(cell - 7, Math.min(54, reelHeight - 4));
+            int size = Math.min(cell - 10, Math.min(47, reelHeight - 4));
             ReelAnimation.Frame frame = ReelAnimation.frame(reel, motion.phase(), motion.result(), motion.progress());
             graphics.fill(x, reelTop, x + cell, reelBottom, INK);
-            graphics.fill(x + 1, reelTop + 1, x + cell - 1, reelBottom - 1, 0xffd3a782);
-            graphics.fill(x + 2, reelTop + 4, x + cell - 2, reelBottom - 4, 0xfff8dfb2);
-            graphics.fill(x + 2, centerY - 1, x + cell - 2, centerY + 1, 0xffffefd0);
+            graphics.fill(x + 1, reelTop, x + cell - 1, reelBottom, trim);
+            graphics.fill(x + 3, reelTop + 2, x + cell - 3, reelBottom - 2, 0xffded8e9);
+            int stripe = Math.max(3, size / 2);
+            graphics.fill(x + 3, centerY - stripe, x + cell - 3, centerY + stripe, 0xfffff0ce);
+            graphics.fill(x + 3, centerY - stripe, x + cell - 3, centerY - stripe + 1, 0xfffffae3);
             graphics.enableScissor(x + 2, reelTop + 2, x + cell - 2, reelBottom - 2);
             try {
                 int y = centerY - size / 2;
                 int iconX = x + (cell - size) / 2;
                 if (frame.rolling() || reelHeight >= 65) {
-                    int stride = size + 3;
+                    int stride = size + 2;
                     int shift = Math.round(frame.offset() * stride);
                     for (int row = -1; row <= 1; row++) {
                         symbol(graphics, frame.symbol(row), iconX, y + row * stride - shift, size);
@@ -234,14 +235,17 @@ final class TableStage {
                     symbol(graphics, frame.symbol(0), iconX, y, size);
                 }
                 int shadow = Math.min(12, (reelHeight - 4) / 5);
-                graphics.fill(x + 2, reelTop + 2, x + cell - 2, reelTop + shadow + 2, 0x705c3441);
-                graphics.fill(x + 2, reelBottom - shadow - 2, x + cell - 2, reelBottom - 2, 0x705c3441);
+                graphics.fill(x + 3, reelTop + 2, x + cell - 3, reelTop + shadow + 2, 0x70443862);
+                graphics.fill(x + 3, reelBottom - shadow - 2, x + cell - 3, reelBottom - 2, 0x70443862);
             } finally {
                 graphics.disableScissor();
             }
         }
-        graphics.fill(left - 10, centerY - 2, left - 4, centerY + 3, trim);
-        graphics.fill(right + 4, centerY - 2, right + 10, centerY + 3, trim);
+        int payline = jackpot ? trim : 0xff83f3e9;
+        graphics.fill(left - 10, centerY - 3, left - 5, centerY + 4, payline);
+        graphics.fill(left - 5, centerY - 1, left - 3, centerY + 2, payline);
+        graphics.fill(right + 5, centerY - 3, right + 10, centerY + 4, payline);
+        graphics.fill(right + 3, centerY - 1, right + 5, centerY + 2, payline);
         int leverX = cabinet.lever().x() + 12;
         int knob = reelTop + 1 + (motion.phase() == 1 ? Math.min(12, reelHeight / 4) : 0);
         int base = reelBottom - 5;
@@ -319,24 +323,39 @@ final class TableStage {
 
     private static void cards(GuiGraphics graphics, Font font, boolean poker, Area area, Cards cards) {
         boolean stacked = area.height() >= 82 || area.width() < 144;
-        int gap = 4;
+        int gap = 7;
         int rowHeight = stacked ? (area.height() - 2 * gap) / 2 : area.height() - 2 * gap;
         int rowWidth = stacked ? area.width() - 2 * gap : (area.width() - 3 * gap) / 2;
         int x = area.x() + gap;
         int y = area.y() + gap;
-        cardRow(graphics, font, poker ? COMMUNITY : DEALER, new Area(x, y, rowWidth, rowHeight),
-                cards.shared(), poker ? 5 : 2, cards.hiddenDealerCard());
+        boolean rack = stacked && rowWidth >= 224 && rowHeight >= 46;
+        int inset = rack ? 30 : 0;
+        int trim = poker ? 0xff719acf : 0xffd4a057;
+        int handPlaces = !poker && rack ? 3 : 2;
+        cardRow(graphics, font, poker ? COMMUNITY : DEALER, new Area(x + inset, y, rowWidth - 2 * inset, rowHeight),
+                cards.shared(), poker ? 5 : handPlaces, cards.hiddenDealerCard(), trim);
         int nextX = stacked ? x : x + rowWidth + gap;
         int nextY = stacked ? y + rowHeight + gap : y;
-        cardRow(graphics, font, YOUR_CARDS, new Area(nextX, nextY, rowWidth, rowHeight), cards.own(), 2, false);
+        cardRow(graphics, font, YOUR_CARDS, new Area(nextX + inset, nextY, rowWidth - 2 * inset, rowHeight),
+                cards.own(), handPlaces, false, trim);
+        if (rack) {
+            graphics.blit(CARD_ART, x + rowWidth - 23, y + 8, 20, 28, CARD_W, 0, CARD_W, CARD_H, 64, 48);
+            graphics.blit(CARD_ART, x + rowWidth - 26, y + 5, 20, 28, CARD_W, 0, CARD_W, CARD_H, 64, 48);
+            graphics.blit(CARD_ART, x + 3, y + 10, 24, 32, 32, 32, 12, 16, 64, 48);
+        }
     }
 
     private static void cardRow(GuiGraphics graphics, Font font, Component caption, Area row, List<Card> faces,
-                                int places, boolean hidden) {
+                                int places, boolean hidden, int trim) {
         int count = Math.max(places, faces.size() + (hidden ? 1 : 0));
         int h = Math.min(row.height() - 12, 52);
         String label = font.substrByWidth(caption, row.width() - 4).getString();
-        graphics.drawCenteredString(font, label, row.x() + row.width() / 2, row.y(), TEXT);
+        int middle = row.x() + row.width() / 2;
+        int halfLabel = Math.min(row.width() / 2, (font.width(label) + 18) / 2);
+        if (halfLabel > 6) {
+            TableChrome.panel(graphics, new Area(middle - halfLabel, row.y() - 2, 2 * halfLabel, 13), 0xff233b40, trim);
+        }
+        graphics.drawCenteredString(font, label, middle, row.y(), TEXT);
         if (h < 10) {
             return;
         }
@@ -348,6 +367,10 @@ final class TableStage {
             Card card = index < faces.size() ? faces.get(index) : null;
             int tile = card != null ? 0 : (hidden && index == faces.size() ? 1 : 2);
             int x = left + index * stride;
+            if (tile == 2) {
+                TableChrome.panel(graphics, new Area(x, y, w, h), 0xff193b39, trim);
+                continue;
+            }
             graphics.blit(CARD_ART, x, y, w, h, tile * CARD_W, 0, CARD_W, CARD_H, 64, 48);
             if (card != null) {
                 face(graphics, font, card, x, y, w, h);

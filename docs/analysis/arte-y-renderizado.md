@@ -15,6 +15,12 @@ Las 12 texturas de bloque ocupan 26.624 bytes si se decodifican como RGBA8. El a
 
 ## Interfaces
 
+Cada pantalla tiene una barra de apuesta superior, botones biselados y
+marcadores de saldo y último pago en el pie. El saldo se toma de la vista
+del servidor. El marcador de último pago recoge el retorno que el servidor
+comunicó al jugador durante la vista de mesa. En la tragamonedas, el botón
+**Girar** queda entre los dos marcadores cuando se puede apostar.
+
 Los tres carretes del gabinete y de la pantalla comparten un atlas de 24 × 24 px por símbolo. Brote, Gota y Brasa son criaturas originales dibujadas píxel a píxel. Una baya y el nueve dorado completan los símbolos. La marquesina, los marcos color latón y la palanca reproducen la disposición de una tragamonedas clásica con el `999` como premio principal. Con una apuesta introducida, la palanca y el botón **Girar** envían la misma acción.
 
 Cada juego tiene su propio tapete. Blackjack y póker usan cartas ilustradas con reversos de Poké Ball. La vista de blackjack cubre la segunda carta del crupier hasta que se revela. En póker se ilustran las cartas comunitarias y las de quien tiene abierta la mesa. Las ruletas usan la misma rueda en el mundo y en la pantalla. Durante la fase de apuestas se puede pulsar un número del tablero o escribirlo en el campo de apuesta directa.

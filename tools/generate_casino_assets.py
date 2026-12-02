@@ -200,14 +200,20 @@ def casino_gui():
                   (22, 36), (20, 39), (17, 36)], fill=red)
     draw.polygon([(27, 32), (31, 36), (30, 38), (28, 37),
                   (28, 39), (26, 39), (26, 37), (25, 38), (24, 36)], fill=ink)
+    for y, shell, shine in ((42, '#624889', '#cb9af3'), (38, '#286b62', '#84ebbe'), (34, '#a74f52', '#ffc078')):
+        draw.polygon([(34, y), (41, y), (43, y + 2), (43, y + 4),
+                      (41, y + 5), (34, y + 5), (32, y + 4), (32, y + 2)], fill=shell, outline=ink)
+        draw.line((35, y + 1, 40, y + 1), fill=shine)
+        draw.point((34, y + 3), fill=shine)
+        draw.point((41, y + 3), fill=shine)
     save_texture(cards, 'gui/cards')
 
     for name, base, fleck, trim in (
-        ('slots', '#462639', '#4c2d3e', '#9b604d'),
-        ('blackjack', '#184639', '#205743', '#3f8571'),
-        ('poker', '#222d49', '#2d3b59', '#576897'),
-        ('european_roulette', '#17433c', '#1d5047', '#458777'),
-        ('american_roulette', '#492c46', '#523751', '#926987'),
+        ('slots', '#48265b', '#58316c', '#af77d3'),
+        ('blackjack', '#28664a', '#327854', '#c79c5f'),
+        ('poker', '#29496e', '#34567a', '#779dc4'),
+        ('european_roulette', '#255356', '#32666a', '#68a89a'),
+        ('american_roulette', '#5b3053', '#6a3b61', '#bd7a9e'),
     ):
         surface = Image.new('RGB', (64, 64), base)
         draw = ImageDraw.Draw(surface)
@@ -217,6 +223,15 @@ def casino_gui():
                     draw.point((x, y), fill=fleck)
         draw.rectangle((1, 1, 62, 62), outline=trim)
         draw.rectangle((3, 3, 60, 60), outline=fleck)
+        if name == 'slots':
+            for x in (5, 51):
+                draw.line((x, 16, x + 7, 8), fill=trim)
+                draw.line((x, 56, x + 7, 48), fill=trim)
+                draw.line((x + 2, 22, x + 5, 19), fill='#f5aa66')
+                draw.line((x + 2, 45, x + 5, 42), fill='#70d6cb')
+        else:
+            draw.line([(5, 17), (5, 12), (12, 5), (18, 5)], fill=trim)
+            draw.line([(46, 58), (51, 58), (58, 51), (58, 46)], fill=trim)
         save_texture(surface, f'gui/felt_{name}')
 
 

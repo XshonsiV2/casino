@@ -13,6 +13,8 @@
   "screen.cobbleroyale.wager": "Apuesta",
   "screen.cobbleroyale.option": "Casilla",
   "screen.cobbleroyale.currency": "CobbleDollars",
+  "screen.cobbleroyale.balance": "Saldo",
+  "screen.cobbleroyale.last_payout": "Último pago",
   "screen.cobbleroyale.close": "Cerrar",
   "screen.cobbleroyale.waiting": "Esperando al servidor…",
   "screen.cobbleroyale.prev": "Anterior",

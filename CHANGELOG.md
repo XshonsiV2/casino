@@ -4,9 +4,12 @@
 
 ### Interfaces con temática Cobblemon
 
+- Las cinco pantallas usan marcos y botones en relieve. La apuesta se
+  introduce arriba y el pie muestra el saldo y el último pago recibido
+  durante la vista de mesa.
 - La tragamonedas tiene marquesina `999`, tres carretes, palanca y sprites
-  originales de Brote, Gota y Brasa. El gabinete y el menú comparten los
-  símbolos y la animación de los carretes.
+  originales de Brote, Gota y Brasa. El botón **Girar** ocupa el centro
+  del pie de la máquina, entre el saldo y el último pago.
 - Blackjack y póker muestran cartas ilustradas sobre su propio tapete. El
   servidor decide qué caras puede ver cada jugador.
 - Las ruletas muestran su rueda animada y un tablero que permite seleccionar
