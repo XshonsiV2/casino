@@ -1,6 +1,8 @@
 package com.xshonsi.cobbleroyale.game.roulette;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 
 public enum OutsideBet {
     RED,
@@ -20,7 +22,16 @@ public enum OutsideBet {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    boolean matches(Pocket pocket) {
+    public static OutsideBet fromId(String id) {
+        for (OutsideBet bet : values()) {
+            if (bet.id().equals(id)) {
+                return bet;
+            }
+        }
+        throw new IllegalArgumentException("Invalid outside bet: " + id);
+    }
+
+    public boolean matches(Pocket pocket) {
         int number = pocket.number();
         if (pocket.color() == Pocket.Color.GREEN) {
             return false;
@@ -41,10 +52,17 @@ public enum OutsideBet {
         };
     }
 
-    boolean isDozenOrColumn() {
+    public boolean isDozenOrColumn() {
         return switch (this) {
             case FIRST_DOZEN, SECOND_DOZEN, THIRD_DOZEN, FIRST_COLUMN, SECOND_COLUMN, THIRD_COLUMN -> true;
             case RED, BLACK, ODD, EVEN, LOW, HIGH -> false;
         };
+    }
+
+    public List<Pocket> pockets() {
+        return IntStream.rangeClosed(1, 36)
+                .mapToObj(Pocket::new)
+                .filter(this::matches)
+                .toList();
     }
 }

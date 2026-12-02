@@ -19,14 +19,20 @@ public final class RouletteGame {
 
     private final RngService rng;
     private final RouletteRules rules;
+    private final RouletteLayout layout;
 
     public RouletteGame(RngService rng, RouletteRules rules) {
         this.rng = Objects.requireNonNull(rng);
         this.rules = Objects.requireNonNull(rules);
+        this.layout = RouletteLayout.forWheel(rules.doubleZero());
     }
 
     public List<Pocket> wheel() {
         return wheelOrder(rules.doubleZero());
+    }
+
+    public RouletteLayout layout() {
+        return layout;
     }
 
     public static List<Pocket> wheelOrder(boolean doubleZero) {
@@ -39,27 +45,21 @@ public final class RouletteGame {
     }
 
     public void validate(Bet bet) {
-        if (bet.pocket() != null) {
-            validatePocket(bet.pocket());
+        if (!layout.isValid(Objects.requireNonNull(bet, "bet"))) {
+            throw new IllegalArgumentException("Bet " + bet.id() + " is not valid on this roulette wheel");
         }
     }
 
     public BigInteger payout(Bet bet, BigInteger wager, Pocket result) {
         validate(bet);
         validatePocket(result);
-        if (wager.signum() <= 0) {
+        if (wager == null || wager.signum() <= 0) {
             throw new IllegalArgumentException("Wager must be positive");
         }
-        if (bet.pocket() != null) {
-            return bet.pocket().equals(result)
-                    ? wager.multiply(BigInteger.valueOf(rules.straightMultiplier())) : BigInteger.ZERO;
-        }
-        OutsideBet outside = bet.outside();
-        if (!outside.matches(result)) {
+        if (!bet.covers(result)) {
             return BigInteger.ZERO;
         }
-        int multiplier = outside.isDozenOrColumn() ? rules.groupMultiplier() : rules.outsideMultiplier();
-        return wager.multiply(BigInteger.valueOf(multiplier));
+        return wager.multiply(BigInteger.valueOf(bet.totalMultiplier(rules)));
     }
 
     private void validatePocket(Pocket pocket) {

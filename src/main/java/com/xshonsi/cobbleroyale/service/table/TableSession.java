@@ -307,7 +307,7 @@ public final class TableSession {
             }
             target = action.action().equals("bet_exact")
                     ? Bet.straight(Pocket.fromLabel(action.option()))
-                    : Bet.fromId(action.action().substring(4));
+                    : Bet.fromId("outside:" + action.action().substring(4));
             roulette(current).validate(target);
             if (rouletteStakes.stream().filter(stake -> stake.player().equals(id)).count() >= current.rouletteBetsPerPlayer()) {
                 fail(player, "wager.too_many", Integer.toString(current.rouletteBetsPerPlayer()));

@@ -1,8 +1,13 @@
 package com.xshonsi.cobbleroyale.game.roulette;
 
+import java.util.Comparator;
+
 public record Pocket(int number) {
     private static final int DOUBLE_ZERO_NUMBER = 37;
     public static final Pocket DOUBLE_ZERO = new Pocket(DOUBLE_ZERO_NUMBER);
+
+    /** Canonical ordering: 0 < 00 < 1 < 2 < ... < 36. */
+    public static final Comparator<Pocket> CANONICAL_ORDER = Comparator.comparingInt(Pocket::canonicalOrder);
 
     public enum Color {
         RED,
@@ -14,6 +19,16 @@ public record Pocket(int number) {
         if (number < 0 || number > DOUBLE_ZERO_NUMBER) {
             throw new IllegalArgumentException("Pocket must be between 0 and 36 or double zero");
         }
+    }
+
+    public int canonicalOrder() {
+        if (number == 0) {
+            return 0;
+        }
+        if (number == DOUBLE_ZERO_NUMBER) {
+            return 1;
+        }
+        return number + 1;
     }
 
     public String uiLabel() {
