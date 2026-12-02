@@ -1,0 +1,109 @@
+package com.xshonsi.cobbleroyale.service.table;
+
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.config.CasinoConfig;
+import com.xshonsi.cobbleroyale.game.common.RngService;
+import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+
+public final class CasinoServer {
+    private final MinecraftServer server;
+    private final Path configPath;
+    private final boolean economyRequested;
+    private final RngService rng = RngService.secure();
+    private CasinoConfig config;
+    private CasinoEconomy economy;
+    private boolean closing;
+    private boolean reloading;
+
+    public CasinoServer(MinecraftServer server, CasinoConfig config, Path configPath) {
+        this.server = server;
+        this.config = config;
+        this.configPath = configPath;
+        economyRequested = config.economyEnabled();
+        CasinoEconomy.open(server, economyRequested).whenComplete((opened, failure) ->
+                server.execute(() -> {
+                    if (failure != null) {
+                        CobbleRoyale.LOGGER.error("Casino economy failed to start", failure);
+                        return;
+                    }
+                    if (closing) {
+                        opened.close();
+                        return;
+                    }
+                    economy = opened;
+                    for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                        onJoin(player);
+                    }
+                }));
+    }
+
+    public CasinoConfig config() {
+        return config;
+    }
+
+    public RngService rng() {
+        return rng;
+    }
+
+    public CasinoEconomy economy() {
+        return economy;
+    }
+
+    public boolean canWager() {
+        return !closing && config.economyEnabled() && economy != null && economy.isAvailable();
+    }
+
+    public void tick() {
+        if (economy != null && !closing) {
+            economy.tick();
+        }
+    }
+
+    public void onJoin(ServerPlayer player) {
+        if (economy != null && !closing) {
+            economy.onJoin(player);
+        }
+    }
+
+    public void reload(CommandSourceStack source) {
+        if (reloading) {
+            source.sendFailure(CobbleRoyale.message("command.reload_busy"));
+            return;
+        }
+        reloading = true;
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                return CasinoConfig.load(configPath);
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }).whenComplete((loaded, failure) -> server.execute(() -> {
+            reloading = false;
+            if (failure != null) {
+                CobbleRoyale.LOGGER.warn("Casino configuration reload failed", failure);
+                source.sendFailure(CobbleRoyale.message("command.reload_failure"));
+                return;
+            }
+            config = loaded;
+            source.sendSuccess(() -> CobbleRoyale.message("command.reload_success"), false);
+            if (economyRequested != loaded.economyEnabled()) {
+                source.sendSuccess(() -> CobbleRoyale.message("command.reload_restart"), false);
+            }
+        }));
+    }
+
+    public void close() {
+        closing = true;
+        if (economy != null) {
+            economy.close();
+        }
+    }
+}

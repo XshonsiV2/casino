@@ -1,0 +1,143 @@
+package com.xshonsi.cobbleroyale;
+
+import com.mojang.brigadier.Command;
+import com.xshonsi.cobbleroyale.config.CasinoConfig;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
+import com.xshonsi.cobbleroyale.mc.block.CasinoEffects;
+import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
+import com.xshonsi.cobbleroyale.mc.net.TableAction;
+import com.xshonsi.cobbleroyale.service.table.CasinoServer;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.IdentityHashMap;
+import java.util.Map;
+
+public final class CobbleRoyale implements ModInitializer {
+    public static final String ID = "cobbleroyale";
+    public static final Logger LOGGER = LoggerFactory.getLogger(ID);
+    private static final Map<MinecraftServer, CasinoServer> SERVERS = new IdentityHashMap<>();
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ID, path);
+    }
+
+    public static CasinoServer runtime(MinecraftServer server) {
+        return SERVERS.get(server);
+    }
+
+    @Override
+    public void onInitialize() {
+        Path configPath = FabricLoader.getInstance().getConfigDir().resolve(ID + ".json");
+        CasinoBlocks.initialize();
+        CasinoEffects.initialize();
+        CasinoNetworking.registerServer(CobbleRoyale::onAction);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            CasinoConfig config = readConfig(configPath);
+            SERVERS.put(server, new CasinoServer(server, config, configPath));
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            CasinoServer runtime = runtime(server);
+            if (runtime != null) {
+                runtime.close();
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(SERVERS::remove);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            CasinoServer runtime = runtime(server);
+            if (runtime != null) {
+                runtime.tick();
+            }
+        });
+        ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> {
+            CasinoServer runtime = runtime(server);
+            if (runtime != null) {
+                runtime.onJoin(listener.player);
+            }
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
+            dispatcher.register(Commands.literal("casino")
+                    .executes(context -> {
+                        context.getSource().sendSuccess(() -> message("command.help"), false);
+                        return Command.SINGLE_SUCCESS;
+                    })
+                    .then(Commands.literal("balance").executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        CasinoServer runtime = runtime(context.getSource().getServer());
+                        if (runtime == null || !runtime.canWager()) {
+                            context.getSource().sendFailure(message("economy.unavailable"));
+                            return 0;
+                        }
+                        context.getSource().sendSuccess(
+                                () -> message("balance", runtime.economy().balance(player).toString()), false);
+                        return Command.SINGLE_SUCCESS;
+                    }))
+                    .then(Commands.literal("stats").executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        MinecraftServer server = context.getSource().getServer();
+                        CasinoServer runtime = runtime(server);
+                        if (runtime == null || runtime.economy() == null) {
+                            context.getSource().sendFailure(message("economy.unavailable"));
+                            return 0;
+                        }
+                        runtime.economy().statistics(player.getUUID()).whenComplete((stats, failure) ->
+                                server.execute(() -> {
+                                    if (failure != null) {
+                                        context.getSource().sendFailure(message("economy.unavailable"));
+                                    } else {
+                                        context.getSource().sendSuccess(() -> message("stats.summary",
+                                                Long.toString(stats.rounds()), stats.wagered().toString(),
+                                                stats.paid().toString()), false);
+                                    }
+                                }));
+                        return Command.SINGLE_SUCCESS;
+                    }))
+                    .then(Commands.literal("admin").requires(source -> source.hasPermission(2))
+                            .then(Commands.literal("reload").executes(context -> {
+                                CasinoServer runtime = runtime(context.getSource().getServer());
+                                if (runtime == null) {
+                                    return 0;
+                                }
+                                runtime.reload(context.getSource());
+                                return Command.SINGLE_SUCCESS;
+                            }))));
+        });
+    }
+
+    private static void onAction(ServerPlayer player, TableAction action) {
+        var level = player.serverLevel();
+        if (!level.hasChunkAt(action.pos()) || !CasinoBlockEntity.inRange(player, action.pos())) {
+            return;
+        }
+        if (level.getBlockEntity(action.pos()) instanceof CasinoBlockEntity table) {
+            table.onAction(player, action);
+        }
+    }
+
+    private static CasinoConfig readConfig(Path path) {
+        try {
+            return CasinoConfig.load(path);
+        } catch (IOException | RuntimeException e) {
+            LOGGER.error("Cannot load casino configuration at {}. Using defaults with the economy disabled.", path, e);
+            return CasinoConfig.defaults();
+        }
+    }
+
+    public static Component message(String key, Object... args) {
+        return Component.translatable("casino.cobbleroyale." + key, args);
+    }
+}

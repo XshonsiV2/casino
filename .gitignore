@@ -1,2 +1,7 @@
 /reference/
 /libs/
+/.gradle/
+/build/
+/run/
+/out/
+/logs/

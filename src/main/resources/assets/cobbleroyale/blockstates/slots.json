@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobbleroyale:block/slots"
+    },
+    "facing=east": {
+      "model": "cobbleroyale:block/slots",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobbleroyale:block/slots",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobbleroyale:block/slots",
+      "y": 270
+    }
+  }
+}

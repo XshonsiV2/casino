@@ -1,0 +1,119 @@
+package com.xshonsi.cobbleroyale.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
+import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
+import com.xshonsi.cobbleroyale.game.roulette.RouletteRules;
+import com.xshonsi.cobbleroyale.game.slots.SlotRules;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Objects;
+
+public record CasinoConfig(
+        int schemaVersion,
+        boolean economyEnabled,
+        BigInteger minimumWager,
+        BigInteger maximumWager,
+        int reservationTicks,
+        int rouletteSeats,
+        int rouletteBetsPerPlayer,
+        int spectatorLimit,
+        int bettingTicks,
+        int actionTicks,
+        int animationTicks,
+        int resultTicks,
+        SlotRules slots,
+        RouletteRules europeanRoulette,
+        RouletteRules americanRoulette,
+        BlackjackRound.Rules blackjack,
+        HoldemRound.Rules poker
+) {
+    private static final int SCHEMA = 1;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    public CasinoConfig {
+        if (schemaVersion != SCHEMA) {
+            throw new IllegalArgumentException("Unsupported schemaVersion " + schemaVersion);
+        }
+        Objects.requireNonNull(minimumWager, "minimumWager");
+        Objects.requireNonNull(maximumWager, "maximumWager");
+        if (minimumWager.signum() <= 0 || maximumWager.compareTo(minimumWager) < 0
+                || maximumWager.toString().length() > 30) {
+            throw new IllegalArgumentException("Invalid minimumWager or maximumWager");
+        }
+        validateTicks("reservationTicks", reservationTicks);
+        if (rouletteSeats < 2 || rouletteSeats > 9 || rouletteBetsPerPlayer < 1 || rouletteBetsPerPlayer > 32
+                || spectatorLimit < 9 || spectatorLimit > 64) {
+            throw new IllegalArgumentException("Invalid rouletteSeats, rouletteBetsPerPlayer or spectatorLimit");
+        }
+        validateTicks("bettingTicks", bettingTicks);
+        validateTicks("actionTicks", actionTicks);
+        validateTicks("animationTicks", animationTicks);
+        validateTicks("resultTicks", resultTicks);
+        Objects.requireNonNull(slots, "slots");
+        if (Objects.requireNonNull(europeanRoulette, "europeanRoulette").doubleZero()
+                || !Objects.requireNonNull(americanRoulette, "americanRoulette").doubleZero()) {
+            throw new IllegalArgumentException("Roulette wheel rules do not match their table types");
+        }
+        Objects.requireNonNull(blackjack, "blackjack");
+        if (Objects.requireNonNull(poker, "poker").bigBlind().compareTo(maximumWager) > 0) {
+            throw new IllegalArgumentException("poker.bigBlind exceeds maximumWager");
+        }
+    }
+
+    public static CasinoConfig defaults() {
+        return new CasinoConfig(SCHEMA, false, BigInteger.ONE, BigInteger.valueOf(100_000),
+                6_800, 6, 32, 32, 400, 600, 80, 140, SlotRules.defaults(), RouletteRules.european(),
+                RouletteRules.american(), BlackjackRound.Rules.defaults(), HoldemRound.Rules.defaults());
+    }
+
+    public static CasinoConfig load(Path path) throws IOException {
+        if (!Files.exists(path)) {
+            CasinoConfig initial = defaults();
+            write(path, initial);
+            return initial;
+        }
+
+        JsonObject object;
+        try (Reader reader = Files.newBufferedReader(path)) {
+            object = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        JsonElement schema = object.get("schemaVersion");
+        int version = schema == null ? 0 : schema.getAsInt();
+        if (version == 0) {
+            JsonObject migrated = GSON.toJsonTree(defaults()).getAsJsonObject();
+            object.entrySet().forEach(entry -> migrated.add(entry.getKey(), entry.getValue()));
+            migrated.addProperty("schemaVersion", SCHEMA);
+            CasinoConfig config = GSON.fromJson(migrated, CasinoConfig.class);
+            write(path, config);
+            return config;
+        }
+        return GSON.fromJson(object, CasinoConfig.class);
+    }
+
+    private static void write(Path path, CasinoConfig config) throws IOException {
+        Files.createDirectories(path.getParent());
+        Path temp = Files.createTempFile(path.getParent(), "cobbleroyale-", ".json");
+        try {
+            Files.writeString(temp, GSON.toJson(config) + "\n");
+            Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
+    private static void validateTicks(String field, int ticks) {
+        if (ticks < 20 || ticks > 12_000) {
+            throw new IllegalArgumentException(field + " must be between 20 and 12000");
+        }
+    }
+}

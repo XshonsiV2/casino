@@ -1,0 +1,117 @@
+package com.xshonsi.cobbleroyale.gametest;
+
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlock;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
+import com.xshonsi.cobbleroyale.service.economy.CobbleDollarsAdapter;
+import com.xshonsi.cobbleroyale.service.economy.PlayerWitness;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.LevelResource;
+
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.file.Path;
+import java.util.UUID;
+
+public final class CasinoWorldTest {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void placesAndRegistersAllGames(GameTestHelper test) {
+        int x = 1;
+        for (GameKind kind : GameKind.values()) {
+            BlockPos pos = new BlockPos(x++, 1, 1);
+            CasinoBlock block = CasinoBlocks.block(kind);
+            ResourceLocation id = CobbleRoyale.id(kind.id());
+            test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(block), id, "Block registry ID");
+            Item item = BuiltInRegistries.ITEM.get(id);
+            test.assertTrue(item instanceof BlockItem blockItem && blockItem.getBlock() == block,
+                    "Expected placeable item for " + id);
+
+            test.setBlock(pos, block.defaultBlockState().setValue(CasinoBlock.FACING, Direction.SOUTH));
+            test.assertBlockPresent(block, pos);
+            test.assertBlockProperty(pos, CasinoBlock.FACING, Direction.SOUTH);
+            CasinoBlockEntity table = requireTable(test, pos);
+            test.assertValueEqual(table.getType(), CasinoBlocks.TABLE_ENTITY, "Block entity type");
+            test.assertValueEqual(table.kind(), kind, "Table game");
+            test.assertValueEqual(table.visualPhase(), 0, "Initial phase");
+            test.assertValueEqual(table.visualResult(), -1, "Initial result");
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void serializesTableVisualStateForClients(GameTestHelper test) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        test.setBlock(pos, CasinoBlocks.block(GameKind.EUROPEAN_ROULETTE));
+        CasinoBlockEntity table = requireTable(test, pos);
+        table.visual(2, 17);
+        ClientboundBlockEntityDataPacket packet = table.getUpdatePacket();
+
+        test.assertValueEqual(packet.getPos(), test.absolutePos(pos), "Packet position");
+        test.assertValueEqual(packet.getType(), CasinoBlocks.TABLE_ENTITY, "Packet block entity type");
+
+        CasinoBlockEntity clientCopy = new CasinoBlockEntity(packet.getPos(), table.getBlockState());
+        clientCopy.loadWithComponents(packet.getTag(), test.getLevel().registryAccess());
+        test.assertValueEqual(clientCopy.visualPhase(), 2, "Synchronized phase");
+        test.assertValueEqual(clientCopy.visualTicks(), 0, "Synchronized animation clock");
+        test.assertValueEqual(clientCopy.visualResult(), 17, "Synchronized result");
+        test.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void savesNativeBalanceAndWitnessTogether(GameTestHelper test) throws ReflectiveOperationException, IOException {
+        MinecraftServer server = test.getLevel().getServer();
+        CobbleDollarsAdapter adapter = CobbleDollarsAdapter.link(server);
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        CompoundTag original = player.saveWithoutId(new CompoundTag());
+        try {
+            BigInteger startingBalance = new BigInteger("21474836490");
+            CompoundTag fixture = original.copy();
+            fixture.putString("CobbleDollars", startingBalance.toString());
+            player.load(fixture);
+            test.assertValueEqual(adapter.balance(player), startingBalance, "Fixture native balance");
+
+            PlayerWitness playerWitness = PlayerWitness.class.cast(player);
+            test.assertValueEqual(playerWitness.cobbleroyale$getWitness(), PlayerWitness.Witness.NONE, "New player witness");
+            PlayerWitness.Witness expectedWitness = new PlayerWitness.Witness(UUID.randomUUID(), 1, false);
+            playerWitness.cobbleroyale$setWitness(expectedWitness);
+            server.getPlayerList().saveAll();
+
+            Path checkpoint = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.getUUID() + ".dat");
+            CompoundTag persisted = NbtIo.readCompressed(checkpoint, NbtAccounter.unlimitedHeap());
+            test.assertValueEqual(persisted.getString("CobbleDollars"), startingBalance.toString(), "Saved native balance");
+            test.assertValueEqual(PlayerWitness.Witness.read(persisted), expectedWitness, "Saved witness in the same player file");
+
+            ServerPlayer reloaded = new ServerPlayer(server, test.getLevel(), player.getGameProfile(), player.clientInformation());
+            test.assertTrue(server.getPlayerList().load(reloaded).isPresent(), "Vanilla reloaded the saved player file");
+            test.assertValueEqual(adapter.balance(reloaded), startingBalance, "Reloaded native balance");
+            test.assertValueEqual(PlayerWitness.class.cast(reloaded).cobbleroyale$getWitness(), expectedWitness, "Reloaded witness");
+        } finally {
+            player.load(original);
+            server.getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    private static CasinoBlockEntity requireTable(GameTestHelper test, BlockPos pos) {
+        BlockEntity blockEntity = test.getBlockEntity(pos);
+        test.assertTrue(blockEntity instanceof CasinoBlockEntity, "Expected casino block entity at " + pos);
+        return (CasinoBlockEntity) blockEntity;
+    }
+}

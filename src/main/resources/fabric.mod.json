@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cobbleroyale",
+  "version": "${version}",
+  "name": "Cobble Royale Casino",
+  "description": "Physical casino tables and machines for Cobblemon servers using virtual CobbleDollars.",
+  "authors": ["Xshonsi"],
+  "contact": {
+    "sources": "https://github.com/XshonsiV2/casino",
+    "issues": "https://github.com/XshonsiV2/casino/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.xshonsi.cobbleroyale.CobbleRoyale"],
+    "client": ["com.xshonsi.cobbleroyale.client.CobbleRoyaleClient"]
+  },
+  "mixins": ["cobbleroyale.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader_min_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.8.0",
+    "cobbledollars": "*"
+  }
+}

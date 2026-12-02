@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobbleroyale:block/european_roulette"
+    },
+    "facing=east": {
+      "model": "cobbleroyale:block/european_roulette",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobbleroyale:block/european_roulette",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobbleroyale:block/european_roulette",
+      "y": 270
+    }
+  }
+}

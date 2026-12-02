@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobbleroyale:block/poker"
+    },
+    "facing=east": {
+      "model": "cobbleroyale:block/poker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobbleroyale:block/poker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobbleroyale:block/poker",
+      "y": 270
+    }
+  }
+}

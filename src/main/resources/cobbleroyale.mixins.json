@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.xshonsi.cobbleroyale.mc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ServerPlayerWitnessMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

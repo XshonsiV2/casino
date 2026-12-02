@@ -1,0 +1,116 @@
+plugins {
+    id 'fabric-loom' version '1.13.6'
+    // This enables Loom's Kotlin metadata remapper for Cobblemon. Mod sources use Java.
+    id 'org.jetbrains.kotlin.jvm' version '2.2.20'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "maven.modrinth:MdwFAVRL:${project.cobblemon_release}"
+    modImplementation "maven.modrinth:s7N7AsqL:${project.cobbledollars_release}"
+
+    // Loom strips nested JARs from remapped mods in development. Modrinth's POM omits them.
+    modLocalRuntime 'net.fabricmc:fabric-language-kotlin:1.13.6+kotlin.2.2.20'
+    runtimeOnly 'org.graalvm.js:js:22.3.0'
+    // Loom filters vanilla client-only libraries from server runs. Cobblemon Showdown needs ICU there too.
+    minecraftServerRuntimeLibraries 'com.ibm.icu:icu4j:73.2'
+    runtimeOnly 'org.mongodb:mongodb-driver-sync:4.10.2'
+
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        cobbleroyale {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+
+    runs {
+        client {
+            runDir 'run/client'
+        }
+        server {
+            programArg '--nogui'
+            runDir 'run/server'
+        }
+    }
+}
+
+fabricApi {
+    configureDataGeneration()
+    configureTests {
+        createSourceSet = true
+        modId = 'cobbleroyale-gametest'
+        enableClientGameTests = false
+    }
+}
+
+loom.runs.named('gameTest') {
+    runDir "build/run/gameTest/${project.cobblemon_release}-${project.cobbledollars_release}"
+    property 'fabric-api.gametest.report-file', 'reports/results.xml'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('processResources') {
+    def metadata = [
+        version: project.version,
+        minecraft_version: project.minecraft_version,
+        loader_min_version: project.loader_min_version
+    ]
+    inputs.properties(metadata)
+    filesMatching('fabric.mod.json') {
+        expand(metadata)
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    from('LICENSE') {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}

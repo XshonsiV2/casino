@@ -1,0 +1,26 @@
+{
+  "slots_turn": {
+    "subtitle": "subtitles.cobbleroyale.slots_turn",
+    "sounds": [
+      "cobbleroyale:slots_turn"
+    ]
+  },
+  "wheel_turn": {
+    "subtitle": "subtitles.cobbleroyale.wheel_turn",
+    "sounds": [
+      "cobbleroyale:wheel_turn"
+    ]
+  },
+  "cards_deal": {
+    "subtitle": "subtitles.cobbleroyale.cards_deal",
+    "sounds": [
+      "cobbleroyale:cards_deal"
+    ]
+  },
+  "round_end": {
+    "subtitle": "subtitles.cobbleroyale.round_end",
+    "sounds": [
+      "cobbleroyale:round_end"
+    ]
+  }
+}

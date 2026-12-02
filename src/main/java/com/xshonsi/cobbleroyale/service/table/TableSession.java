@@ -1,0 +1,740 @@
+package com.xshonsi.cobbleroyale.service.table;
+
+import com.google.gson.Gson;
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.config.CasinoConfig;
+import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
+import com.xshonsi.cobbleroyale.game.cards.Card;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
+import com.xshonsi.cobbleroyale.game.roulette.Bet;
+import com.xshonsi.cobbleroyale.game.roulette.OutsideBet;
+import com.xshonsi.cobbleroyale.game.roulette.Pocket;
+import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
+import com.xshonsi.cobbleroyale.game.slots.SlotGame;
+import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
+import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
+import com.xshonsi.cobbleroyale.mc.net.ControlInput;
+import com.xshonsi.cobbleroyale.mc.net.TableAction;
+import com.xshonsi.cobbleroyale.mc.net.TableControl;
+import com.xshonsi.cobbleroyale.mc.net.TableSnapshot;
+import com.xshonsi.cobbleroyale.mc.net.TableText;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+
+public final class TableSession {
+    private enum Phase { LOBBY, BETTING, FUNDING, PLAYING, SAVING, ANIMATING, SHOWING }
+    private record Stake(UUID player, Bet target, BigInteger amount) {}
+    private record Occupant(int index, CasinoSeat mount) {}
+
+    private static final String TEXT = "casino.cobbleroyale.";
+    private static final Gson GSON = new Gson();
+
+    private final CasinoBlockEntity table;
+    private final ServerLevel level;
+    private final CasinoServer runtime;
+    private final GameKind kind;
+    private final Map<UUID, Occupant> seats = new LinkedHashMap<>();
+    private final Map<UUID, Long> viewers = new LinkedHashMap<>();
+    private final Map<UUID, BigInteger> stakes = new LinkedHashMap<>();
+    private final Map<UUID, Integer> stakedSeats = new LinkedHashMap<>();
+    private final List<Stake> rouletteStakes = new ArrayList<>();
+
+    private long revision = ThreadLocalRandom.current().nextLong(1L << 58);
+    private long deadline;
+    private int dealerIndex;
+    private Phase phase = Phase.LOBBY;
+    private boolean pending;
+    private final Map<UUID, CompletableFuture<Boolean>> fundingRequests = new LinkedHashMap<>();
+    private UUID fundingPlayer;
+    private long fundingStarted;
+    private boolean closed;
+    private UUID roundId;
+    private CasinoConfig rules;
+    private BlackjackRound blackjack;
+    private HoldemRound holdem;
+    private TableText resultLine;
+    private Map<UUID, BigInteger> payouts = Map.of();
+    private int visualResult = -1;
+
+    public TableSession(CasinoBlockEntity table, ServerLevel level, CasinoServer runtime) {
+        this.table = table;
+        this.level = level;
+        this.runtime = runtime;
+        kind = table.kind();
+    }
+
+    public void interact(ServerPlayer player) {
+        if (player.isSpectator() || closed) {
+            return;
+        }
+        UUID id = player.getUUID();
+        if (!viewers.containsKey(id) && viewers.size() >= runtime.config().spectatorLimit()) {
+            fail(player, "table.full");
+            return;
+        }
+        viewers.putIfAbsent(id, Long.MIN_VALUE);
+        snapshot(player, true);
+    }
+
+    public void onAction(ServerPlayer player, TableAction action) {
+        UUID id = player.getUUID();
+        Long last = viewers.get(id);
+        long now = now();
+        if (closed || last == null || player.isSpectator() || (last != Long.MIN_VALUE && now - last < 2)) {
+            return;
+        }
+        viewers.put(id, now);
+        if (revision != action.revision()) {
+            snapshot(player, false);
+            return;
+        }
+        if (action.action().equals("leave")) {
+            if (seated(player)) {
+                unseat(id);
+                changed();
+            }
+            return;
+        }
+        if (action.action().equals("join")) {
+            join(player);
+            return;
+        }
+        if (!seated(player) || pending || ((phase == Phase.BETTING || phase == Phase.PLAYING) && now >= deadline)) {
+            snapshot(player, false);
+            return;
+        }
+        try {
+            if (phase == Phase.LOBBY || phase == Phase.BETTING) {
+                wager(player, action);
+            } else if (phase == Phase.PLAYING) {
+                play(player, action);
+            }
+        } catch (IllegalArgumentException e) {
+            fail(player, "action.invalid");
+            snapshot(player, false);
+        }
+    }
+
+    public void tick() {
+        if (closed) {
+            return;
+        }
+        long now = now();
+        if (Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0) {
+            boolean changedSeats = pruneViewers();
+            if (changedSeats) {
+                revision++;
+            }
+            if (phase != Phase.LOBBY || changedSeats) {
+                publish();
+            }
+        }
+        boolean interruptedBatch = phase == Phase.FUNDING && (now >= deadline
+                || fundingRequests.entrySet().stream().anyMatch(entry -> !entry.getValue().isDone()
+                && level.getServer().getPlayerList().getPlayer(entry.getKey()) == null));
+        if (interruptedBatch || pending && (player(fundingPlayer) == null
+                || now - fundingStarted >= rules.reservationTicks())) {
+            publishNotice("wager.cancelled");
+            refund(roundId);
+            reset();
+            return;
+        }
+        boolean absentTurn = false;
+        if (phase == Phase.PLAYING && !pending) {
+            UUID turn = blackjack != null ? blackjack.currentPlayer() : holdem.currentPlayer();
+            ServerPlayer player = turn == null ? null : player(turn);
+            absentTurn = player == null || !seated(player);
+        }
+        if (pending || now < deadline && !absentTurn) {
+            return;
+        }
+        switch (phase) {
+            case BETTING -> beginFunding();
+            case PLAYING -> {
+                if (blackjack != null) {
+                    blackjack.timeout();
+                } else {
+                    holdem.timeout();
+                }
+                afterCardAction();
+            }
+            case ANIMATING -> {
+                table.visual(2, visualResult);
+                advance(Phase.SHOWING, rules.resultTicks());
+            }
+            case SHOWING -> reset();
+            case LOBBY, FUNDING, SAVING -> { }
+        }
+    }
+
+    public void close() {
+        closed = true;
+        for (UUID id : List.copyOf(seats.keySet())) {
+            unseat(id);
+        }
+        if (roundId != null && phase != Phase.SAVING && phase != Phase.ANIMATING && phase != Phase.SHOWING) {
+            refund(roundId);
+        }
+        viewers.clear();
+    }
+
+    private void join(ServerPlayer player) {
+        if (phase != Phase.LOBBY && phase != Phase.BETTING) {
+            fail(player, "table.join_closed");
+            return;
+        }
+        UUID id = player.getUUID();
+        if (seated(player)) {
+            return;
+        }
+        unseat(id);
+        int capacity = capacity();
+        for (int index = 0; index < capacity; index++) {
+            int candidate = index;
+            int ownSeat = stakedSeats.getOrDefault(id, candidate);
+            if (candidate != ownSeat || seats.values().stream().anyMatch(seat -> seat.index() == candidate)
+                    || stakedSeats.entrySet().stream().anyMatch(stake -> stake.getValue() == candidate
+                    && !stake.getKey().equals(id))) {
+                continue;
+            }
+            CasinoSeat mount = table.mount(player, index, capacity);
+            if (mount != null) {
+                seats.put(id, new Occupant(index, mount));
+                changed();
+                return;
+            }
+        }
+        fail(player, "table.no_chair");
+    }
+
+    private int capacity() {
+        CasinoConfig config = rules == null ? runtime.config() : rules;
+        return switch (kind) {
+            case SLOTS -> 1;
+            case BLACKJACK -> config.blackjack().maxSeats();
+            case POKER -> config.poker().maxSeats();
+            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> config.rouletteSeats();
+        };
+    }
+
+    private boolean seated(ServerPlayer player) {
+        Occupant occupant = seats.get(player.getUUID());
+        return occupant != null && player.getVehicle() == occupant.mount();
+    }
+
+    private void unseat(UUID id) {
+        Occupant occupant = seats.remove(id);
+        if (occupant != null) {
+            ServerPlayer player = player(id);
+            if (player != null && player.getVehicle() == occupant.mount()) {
+                player.stopRiding();
+            }
+            occupant.mount().discard();
+        }
+    }
+
+    private boolean pruneViewers() {
+        boolean changed = false;
+        for (UUID id : List.copyOf(viewers.keySet())) {
+            ServerPlayer player = player(id);
+            if (player == null) {
+                changed |= seats.containsKey(id);
+                unseat(id);
+                viewers.remove(id);
+            } else if (seats.containsKey(id) && !seated(player)) {
+                unseat(id);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private ServerPlayer player(UUID id) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+        return player != null && player.serverLevel() == level && CasinoBlockEntity.inRange(player, table.getBlockPos())
+                ? player : null;
+    }
+
+    private void wager(ServerPlayer player, TableAction action) {
+        UUID id = player.getUUID();
+        BigInteger amount = action.amountValue();
+        CasinoConfig current = rules == null ? runtime.config() : rules;
+        Bet target = null;
+        if (isRoulette()) {
+            if (!action.action().startsWith("bet_")) {
+                throw new IllegalArgumentException("Expected a roulette target");
+            }
+            target = action.action().equals("bet_exact")
+                    ? Bet.straight(Pocket.fromLabel(action.option()))
+                    : Bet.fromId(action.action().substring(4));
+            roulette(current).validate(target);
+            if (rouletteStakes.stream().filter(stake -> stake.player().equals(id)).count() >= current.rouletteBetsPerPlayer()) {
+                fail(player, "wager.too_many", Integer.toString(current.rouletteBetsPerPlayer()));
+                return;
+            }
+        } else if (!action.action().equals("bet") || stakes.containsKey(id)) {
+            throw new IllegalArgumentException("Unexpected repeat wager");
+        }
+        BigInteger minimum = kind == GameKind.POKER
+                ? current.minimumWager().max(current.poker().bigBlind()) : current.minimumWager();
+        if (amount.compareTo(minimum) < 0
+                || amount.add(stakes.getOrDefault(id, BigInteger.ZERO)).compareTo(current.maximumWager()) > 0) {
+            fail(player, "wager.limit", minimum.toString(), current.maximumWager().toString());
+            return;
+        }
+        if (!runtime.canWager()) {
+            fail(player, "economy.unavailable");
+            return;
+        }
+        int seatIndex = seats.get(id).index();
+        if (seatIndex >= capacity()) {
+            unseat(id);
+            fail(player, "table.no_chair");
+            changed();
+            return;
+        }
+        if (roundId == null) {
+            roundId = UUID.randomUUID();
+            rules = current;
+        }
+        stakedSeats.putIfAbsent(id, seatIndex);
+        stakes.merge(id, amount, BigInteger::add);
+        if (target != null) {
+            rouletteStakes.add(new Stake(id, target, amount));
+        }
+        if (kind == GameKind.SLOTS) {
+            beginFunding();
+        } else if (phase == Phase.LOBBY) {
+            advance(Phase.BETTING, rules.bettingTicks());
+        } else {
+            changed();
+        }
+    }
+
+    private void beginFunding() {
+        stakes.keySet().removeIf(id -> {
+            ServerPlayer player = player(id);
+            return player == null || !seated(player);
+        });
+        if (stakes.isEmpty() || !runtime.canWager()) {
+            reset();
+            return;
+        }
+        if (kind == GameKind.POKER && stakes.size() < 2) {
+            publishNotice("poker.more_players");
+            reset();
+            return;
+        }
+        UUID expected = roundId;
+        advance(Phase.FUNDING, rules.reservationTicks());
+        for (var stake : orderedStakes()) {
+            UUID id = stake.getKey();
+            fundingRequests.put(id, runtime.economy().reserve(expected, UUID.randomUUID(), player(id), stake.getValue()));
+        }
+        CompletableFuture.allOf(fundingRequests.values().toArray(CompletableFuture[]::new)).whenComplete((ignored, failure) ->
+                level.getServer().execute(() -> {
+                    if (closed || !expected.equals(roundId)) {
+                        return;
+                    }
+                    if (failure != null) {
+                        CobbleRoyale.LOGGER.error("Wager reservation failed for round {}", expected, failure);
+                        publishNotice("economy.failed");
+                        refund(expected);
+                        reset();
+                        return;
+                    }
+                    for (var request : fundingRequests.entrySet()) {
+                        if (!Boolean.TRUE.equals(request.getValue().getNow(false))) {
+                            UUID id = request.getKey();
+                            stakes.remove(id);
+                            ServerPlayer player = player(id);
+                            if (player != null) {
+                                fail(player, "wager.insufficient");
+                            }
+                        }
+                    }
+                    fundingRequests.clear();
+                    rouletteStakes.removeIf(stake -> !stakes.containsKey(stake.player()));
+                    if (stakes.isEmpty()) {
+                        refund(expected);
+                        reset();
+                    } else {
+                        startRound();
+                    }
+                }));
+    }
+
+    private void fund(ServerPlayer player, BigInteger amount, Runnable onFunded) {
+        UUID expected = roundId;
+        pending = true;
+        fundingPlayer = player.getUUID();
+        fundingStarted = now();
+        changed();
+        runtime.economy().reserve(expected, UUID.randomUUID(), player, amount).whenComplete((funded, failure) ->
+                level.getServer().execute(() -> {
+                    if (closed || !expected.equals(roundId)) {
+                        return;
+                    }
+                    pending = false;
+                    fundingPlayer = null;
+                    deadline += now() - fundingStarted;
+                    if (failure != null) {
+                        CobbleRoyale.LOGGER.error("Wager reservation failed for round {}", expected, failure);
+                        fail(player, "economy.failed");
+                        refund(expected);
+                        reset();
+                    } else if (Boolean.TRUE.equals(funded)) {
+                        onFunded.run();
+                    } else {
+                        fail(player, "wager.insufficient");
+                        changed();
+                    }
+                }));
+    }
+
+    private void startRound() {
+        switch (kind) {
+            case SLOTS -> {
+                var stake = stakes.entrySet().iterator().next();
+                var result = new SlotGame(runtime.rng(), rules.slots()).spin(stake.getValue());
+                List<SlotSymbol> reels = result.reels();
+                int packed = reels.get(0).ordinal() | (reels.get(1).ordinal() << 8) | (reels.get(2).ordinal() << 16);
+                finish(result, Map.of(stake.getKey(), result.payout()), packed,
+                        TableText.withTranslatedArgs(TEXT + "result.slots", TEXT + "symbol." + reels.get(0).id(),
+                                TEXT + "symbol." + reels.get(1).id(), TEXT + "symbol." + reels.get(2).id()));
+            }
+            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> {
+                RouletteGame roulette = roulette(rules);
+                Pocket pocket = roulette.spin();
+                Map<UUID, BigInteger> gross = new LinkedHashMap<>();
+                for (Stake stake : rouletteStakes) {
+                    gross.merge(stake.player(), roulette.payout(stake.target(), stake.amount(), pocket), BigInteger::add);
+                }
+                finish(pocket, gross, pocket.number(), text("result.roulette", pocket.uiLabel()));
+            }
+            case BLACKJACK -> {
+                LinkedHashMap<UUID, BigInteger> ordered = new LinkedHashMap<>();
+                orderedStakes().forEach(stake -> ordered.put(stake.getKey(), stake.getValue()));
+                blackjack = new BlackjackRound(rules.blackjack(), ordered, runtime.rng());
+                startCards();
+            }
+            case POKER -> {
+                if (stakes.size() < 2) {
+                    publishNotice("poker.more_players");
+                    refund(roundId);
+                    reset();
+                    return;
+                }
+                var players = orderedStakes().stream()
+                        .map(stake -> new HoldemRound.Seat(stake.getKey(), stake.getValue())).toList();
+                holdem = new HoldemRound(rules.poker(), players, Math.floorMod(dealerIndex++, players.size()), runtime.rng());
+                startCards();
+            }
+        }
+    }
+
+    private List<Map.Entry<UUID, BigInteger>> orderedStakes() {
+        return stakes.entrySet().stream()
+                .sorted(Comparator.comparingInt(stake -> stakedSeats.get(stake.getKey()))).toList();
+    }
+
+    private void startCards() {
+        if (blackjack != null ? !blackjack.finished() : !holdem.finished()) {
+            table.visual(1, -1);
+        }
+        afterCardAction();
+    }
+
+    private void play(ServerPlayer player, TableAction action) {
+        UUID id = player.getUUID();
+        if (blackjack != null) {
+            BlackjackRound.Action next = BlackjackRound.Action.valueOf(action.action().toUpperCase(Locale.ROOT));
+            if (!blackjack.actions(id).contains(next)) {
+                throw new IllegalArgumentException("Blackjack action is unavailable");
+            }
+            BigInteger extra = blackjack.requiredAdditionalWager(id, next);
+            if (extra.signum() > 0) {
+                BigInteger total = stakes.get(id).add(extra);
+                if (total.compareTo(rules.maximumWager()) > 0 || !runtime.canWager()) {
+                    fail(player, "wager.limit", rules.minimumWager().toString(), rules.maximumWager().toString());
+                    return;
+                }
+                fund(player, extra, () -> {
+                    stakes.put(id, total);
+                    blackjack.act(id, next);
+                    afterCardAction();
+                });
+                return;
+            }
+            blackjack.act(id, next);
+        } else {
+            HoldemRound.Action next = HoldemRound.Action.valueOf(action.action().toUpperCase(Locale.ROOT));
+            holdem.act(id, next, next == HoldemRound.Action.RAISE ? action.amountValue() : null);
+        }
+        afterCardAction();
+    }
+
+    private void afterCardAction() {
+        if (blackjack != null && blackjack.finished()) {
+            finish(blackjack.view(null), blackjack.payouts(), -1, text("result.cards"));
+        } else if (holdem != null && holdem.finished()) {
+            finish(holdem.view(null), holdem.payouts(), -1, text("result.cards"));
+        } else {
+            advance(Phase.PLAYING, rules.actionTicks());
+        }
+    }
+
+    private void finish(Object projection, Map<UUID, BigInteger> gross, int result, TableText summary) {
+        UUID expected = roundId;
+        String outcome = GSON.toJson(new RecordedOutcome(kind.id(), projection));
+        advance(Phase.SAVING, 0);
+        runtime.economy().commitResult(expected, outcome, Map.copyOf(gross)).whenComplete((ignored, failure) ->
+                level.getServer().execute(() -> {
+                    if (failure != null) {
+                        CobbleRoyale.LOGGER.error("Could not commit result for round {}", expected, failure);
+                        refund(expected);
+                    }
+                    if (closed || !expected.equals(roundId)) {
+                        return;
+                    }
+                    if (failure != null) {
+                        publishNotice("economy.failed");
+                        reset();
+                        return;
+                    }
+                    resultLine = summary;
+                    payouts = Map.copyOf(gross);
+                    visualResult = result;
+                    table.visual(1, result);
+                    advance(Phase.ANIMATING, rules.animationTicks());
+                }));
+    }
+
+    private record RecordedOutcome(String game, Object result) {}
+
+    private void refund(UUID round) {
+        runtime.economy().refund(round).exceptionally(failure -> {
+            CobbleRoyale.LOGGER.error("Could not refund round {}", round, failure);
+            return null;
+        });
+    }
+
+    private void reset() {
+        roundId = null;
+        rules = null;
+        pending = false;
+        blackjack = null;
+        holdem = null;
+        resultLine = null;
+        stakes.clear();
+        stakedSeats.clear();
+        fundingPlayer = null;
+        fundingRequests.clear();
+        rouletteStakes.clear();
+        payouts = Map.of();
+        visualResult = -1;
+        table.visual(0, -1);
+        advance(Phase.LOBBY, 0);
+    }
+
+    private RouletteGame roulette(CasinoConfig config) {
+        return new RouletteGame(runtime.rng(),
+                kind == GameKind.AMERICAN_ROULETTE ? config.americanRoulette() : config.europeanRoulette());
+    }
+
+    private boolean isRoulette() {
+        return kind == GameKind.EUROPEAN_ROULETTE || kind == GameKind.AMERICAN_ROULETTE;
+    }
+
+    private void advance(Phase next, int ticks) {
+        if (phase != next) {
+            CobbleRoyale.LOGGER.debug("Casino table {} {}: {} -> {} (round {})",
+                    level.dimension().location(), table.getBlockPos(), phase, next, roundId);
+        }
+        phase = next;
+        deadline = now() + ticks;
+        changed();
+    }
+
+    private long now() {
+        return level.getGameTime();
+    }
+
+    private void changed() {
+        revision++;
+        publish();
+    }
+
+    private void publish() {
+        for (UUID id : viewers.keySet()) {
+            ServerPlayer player = player(id);
+            if (player != null) {
+                snapshot(player, false);
+            }
+        }
+    }
+
+    private void publishNotice(String key) {
+        for (UUID id : viewers.keySet()) {
+            ServerPlayer player = player(id);
+            if (player != null) {
+                fail(player, key);
+            }
+        }
+    }
+
+    private void snapshot(ServerPlayer player, boolean open) {
+        UUID id = player.getUUID();
+        List<TableText> lines = new ArrayList<>();
+        List<TableControl> controls = new ArrayList<>();
+        boolean sitting = seated(player);
+        lines.add(text("table.seats", Integer.toString(seats.size()), Integer.toString(capacity())));
+        lines.add(text(sitting ? "table.seated" : "table.watching"));
+        lines.add(text("phase." + phase.name().toLowerCase(Locale.ROOT)));
+        if (pending || phase == Phase.FUNDING) {
+            lines.add(text("wager.pending"));
+        } else if (phase == Phase.BETTING || phase == Phase.PLAYING) {
+            lines.add(text("round.seconds", Long.toString(Math.max(0, (deadline - now() + 19) / 20))));
+        }
+        if (runtime.canWager()) {
+            String balance = runtime.economy().balance(player).toString();
+            lines.add(text("balance", balance.length() > 30
+                    ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance));
+        } else {
+            lines.add(text("economy.unavailable"));
+        }
+        if (stakes.containsKey(id)) {
+            String key = phase == Phase.BETTING || phase == Phase.FUNDING ? "wager.proposed" : "wager.reserved";
+            lines.add(text(key, stakes.get(id).toString()));
+        }
+        if (sitting) {
+            control(controls, "leave", ControlInput.NONE);
+        } else if (phase == Phase.LOBBY || phase == Phase.BETTING) {
+            control(controls, "join", ControlInput.NONE);
+        }
+
+        if (!pending && sitting && runtime.canWager() && (phase == Phase.LOBBY || phase == Phase.BETTING)) {
+            CasinoConfig limits = rules == null ? runtime.config() : rules;
+            BigInteger minimum = kind == GameKind.POKER
+                    ? limits.poker().bigBlind().max(limits.minimumWager()) : limits.minimumWager();
+            lines.add(text("wager.range", minimum.toString(), limits.maximumWager().toString()));
+            if (isRoulette()) {
+                control(controls, "bet_exact", ControlInput.WAGER_AND_OPTION);
+                for (OutsideBet target : OutsideBet.values()) {
+                    controls.add(new TableControl("bet_" + target.id(), text("bet." + target.id()), ControlInput.WAGER));
+                }
+            } else if (!stakes.containsKey(id)) {
+                control(controls, "bet", ControlInput.WAGER);
+            }
+        }
+
+        if (phase == Phase.PLAYING || phase == Phase.SHOWING) {
+            if (blackjack != null) {
+                blackjackSnapshot(id, lines, controls, sitting && !pending);
+            } else if (holdem != null) {
+                pokerSnapshot(id, lines, controls, sitting && !pending);
+            }
+        }
+        if (phase == Phase.SHOWING && resultLine != null) {
+            lines.add(resultLine);
+            if (payouts.containsKey(id)) {
+                lines.add(text("result.payout", payouts.get(id).toString()));
+            }
+        }
+        CasinoNetworking.send(player, new TableSnapshot(table.getBlockPos(), revision, kind.id(), open, lines, controls));
+    }
+
+    private void blackjackSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {
+        BlackjackRound.View view = blackjack.view(id);
+        lines.add(text("blackjack.dealer", cards(view.dealerCards())));
+        if (view.currentPlayer() != null) {
+            lines.add(text("round.turn", name(view.currentPlayer())));
+        }
+        for (BlackjackRound.PlayerView participant : view.players()) {
+            for (BlackjackRound.HandView hand : participant.hands()) {
+                lines.add(text("blackjack.hand", name(participant.player()), cards(hand.cards()),
+                        Integer.toString(hand.total()), hand.wager().toString()));
+            }
+        }
+        if (canAct) {
+            for (BlackjackRound.Action action : view.actions().stream().sorted().toList()) {
+                control(controls, action.name().toLowerCase(Locale.ROOT), ControlInput.NONE);
+            }
+        }
+    }
+
+    private void pokerSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {
+        HoldemRound.View view = holdem.view(id);
+        lines.add(text("poker.street." + view.street().name().toLowerCase(Locale.ROOT)));
+        lines.add(text("poker.board", cards(view.board())));
+        if (view.currentPlayer() != null) {
+            lines.add(text("round.turn", name(view.currentPlayer())));
+        }
+        for (HoldemRound.SeatView seat : view.seats()) {
+            String status = seat.folded() ? "folded" : seat.allIn() ? "all_in" : "active";
+            lines.add(text("poker.seat." + status, name(seat.player()), seat.stack().toString(),
+                    seat.committed().toString()));
+            if (!seat.cards().isEmpty()) {
+                lines.add(text("poker.cards", name(seat.player()), cards(seat.cards())));
+            }
+        }
+        if (canAct && !view.actions().isEmpty()) {
+            lines.add(text("poker.call", view.amountToCall().toString(), view.minimumRaiseTo().toString()));
+            for (HoldemRound.Action action : view.actions().stream().sorted().toList()) {
+                control(controls, action.name().toLowerCase(Locale.ROOT),
+                        action == HoldemRound.Action.RAISE ? ControlInput.WAGER : ControlInput.NONE);
+            }
+        }
+    }
+
+    private String name(UUID id) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+        return player == null ? id.toString().substring(0, 8) : player.getGameProfile().getName();
+    }
+
+    private static String cards(List<Card> cards) {
+        return cards.stream().map(card -> {
+            String rank = switch (card.rank()) {
+                case ACE -> "A";
+                case KING -> "K";
+                case QUEEN -> "Q";
+                case JACK -> "J";
+                default -> Integer.toString(card.rank().highValue());
+            };
+            String suit = switch (card.suit()) {
+                case CLUBS -> "♣";
+                case DIAMONDS -> "♦";
+                case HEARTS -> "♥";
+                case SPADES -> "♠";
+            };
+            return rank + suit;
+        }).collect(Collectors.joining("  "));
+    }
+
+    private static TableText text(String key, String... args) {
+        return new TableText(TEXT + key, args);
+    }
+
+    private static void control(List<TableControl> controls, String id, ControlInput input) {
+        controls.add(new TableControl(id, text("action." + id), input));
+    }
+
+    private void fail(ServerPlayer player, String key, String... args) {
+        CasinoNetworking.notice(player, table.getBlockPos(), text(key, args));
+    }
+}
