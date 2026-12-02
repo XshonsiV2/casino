@@ -315,7 +315,7 @@ public final class CasinoTableScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xAD070B0B);
         graphics.fill(left - 1, top - 1, left + panelWidth + 1, top + panelHeight + 1, DARK_GOLD);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
@@ -336,7 +336,6 @@ public final class CasinoTableScreen extends Screen {
         if (pageLabelCenter >= 0) {
             graphics.drawCenteredString(font, pageLabel, pageLabelCenter, footerTop + 5, MUTED_TEXT);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void renderHeader(GuiGraphics graphics) {
