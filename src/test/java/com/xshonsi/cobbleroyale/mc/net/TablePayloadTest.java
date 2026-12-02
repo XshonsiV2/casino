@@ -1,5 +1,8 @@
 package com.xshonsi.cobbleroyale.mc.net;
 
+import com.xshonsi.cobbleroyale.game.cards.Card;
+import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot.Cards;
+
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -46,6 +49,39 @@ final class TablePayloadTest {
         } finally {
             buffer.release();
         }
+    }
+
+    @Test
+    void graphicalSnapshotKeepsVisibleCardsAndAHiddenDealerSlot() {
+        Card dealer = new Card(Card.Rank.QUEEN, Card.Suit.SPADES);
+        Card own = new Card(Card.Rank.ACE, Card.Suit.HEARTS);
+        TableSnapshot base = new TableSnapshot(BlockPos.ZERO, 14, "blackjack", true, List.of(), List.of());
+        TableVisualSnapshot snapshot = new TableVisualSnapshot(base, new Cards(List.of(dealer), List.of(own), true));
+
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            TableVisualSnapshot.CODEC.encode(buffer, snapshot);
+            assertEquals(snapshot, TableVisualSnapshot.CODEC.decode(buffer));
+            assertEquals(0, buffer.readableBytes());
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @Test
+    void invalidCardFacesAndUnboundedHandsAreRejected() {
+        TableSnapshot base = new TableSnapshot(BlockPos.ZERO, 1, "poker", true, List.of(), List.of());
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            TableSnapshot.CODEC.encode(buffer, base);
+            buffer.writeVarInt(1);
+            buffer.writeByte(52);
+            assertThrows(IllegalArgumentException.class, () -> TableVisualSnapshot.CODEC.decode(buffer));
+        } finally {
+            buffer.release();
+        }
+        Card card = new Card(Card.Rank.TWO, Card.Suit.CLUBS);
+        assertThrows(IllegalArgumentException.class, () -> new Cards(List.of(), Collections.nCopies(22, card), false));
     }
 
     @Test

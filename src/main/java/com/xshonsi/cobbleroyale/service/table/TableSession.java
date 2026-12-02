@@ -21,6 +21,8 @@ import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableControl;
 import com.xshonsi.cobbleroyale.mc.net.TableSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
+import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
+import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot.Cards;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -43,7 +45,7 @@ public final class TableSession {
 
     private static final class Viewer {
         private long lastAction = Long.MIN_VALUE;
-        private TableSnapshot lastSnapshot;
+        private TableVisualSnapshot lastSnapshot;
     }
 
     private static final String TEXT = "casino.cobbleroyale.";
@@ -627,16 +629,19 @@ public final class TableSession {
         if (viewer == null) {
             return;
         }
-        TableSnapshot current = snapshot(player, open);
-        TableSnapshot previous = viewer.lastSnapshot;
-        if (open || response || previous == null || current.revision() != previous.revision()
-                || !current.lines().equals(previous.lines()) || !current.controls().equals(previous.controls())) {
+        TableVisualSnapshot current = snapshot(player, open);
+        TableVisualSnapshot previous = viewer.lastSnapshot;
+        boolean unchanged = previous != null && current.table().revision() == previous.table().revision()
+                && current.table().lines().equals(previous.table().lines())
+                && current.table().controls().equals(previous.table().controls())
+                && current.cards().equals(previous.cards());
+        if (open || response || !unchanged) {
             viewer.lastSnapshot = current;
             CasinoNetworking.send(player, current);
         }
     }
 
-    TableSnapshot snapshot(ServerPlayer player, boolean open) {
+    TableVisualSnapshot snapshot(ServerPlayer player, boolean open) {
         UUID id = player.getUUID();
         List<TableText> lines = new ArrayList<>();
         List<TableControl> controls = new ArrayList<>();
@@ -685,11 +690,12 @@ public final class TableSession {
             }
         }
 
+        Cards visibleCards = Cards.EMPTY;
         if (phase == Phase.PLAYING || phase == Phase.SHOWING) {
             if (blackjack != null) {
-                blackjackSnapshot(id, lines, controls, sitting && !pending);
+                visibleCards = blackjackSnapshot(id, lines, controls, sitting && !pending);
             } else if (holdem != null) {
-                pokerSnapshot(id, lines, controls, sitting && !pending);
+                visibleCards = pokerSnapshot(id, lines, controls, sitting && !pending);
             }
         }
         if (phase == Phase.SHOWING && resultLine != null) {
@@ -698,16 +704,21 @@ public final class TableSession {
                 lines.add(text("result.payout", payouts.get(id).toString()));
             }
         }
-        return new TableSnapshot(table.getBlockPos(), revision, kind.id(), open, lines, controls);
+        TableSnapshot snapshot = new TableSnapshot(table.getBlockPos(), revision, kind.id(), open, lines, controls);
+        return new TableVisualSnapshot(snapshot, visibleCards);
     }
 
-    private void blackjackSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {
+    private Cards blackjackSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {
         BlackjackRound.View view = blackjack.view(id);
         lines.add(text("blackjack.dealer", cards(view.dealerCards())));
         if (view.currentPlayer() != null) {
             lines.add(text("round.turn", name(view.currentPlayer())));
         }
+        List<Card> own = List.of();
         for (BlackjackRound.PlayerView participant : view.players()) {
+            if (participant.player().equals(id) && !participant.hands().isEmpty()) {
+                own = participant.hands().get(Math.max(0, participant.activeHand())).cards();
+            }
             for (BlackjackRound.HandView hand : participant.hands()) {
                 lines.add(text("blackjack.hand", name(participant.player()), cards(hand.cards()),
                         Integer.toString(hand.total()), hand.wager().toString()));
@@ -718,16 +729,21 @@ public final class TableSession {
                 control(controls, action.name().toLowerCase(Locale.ROOT), ControlInput.NONE);
             }
         }
+        return new Cards(view.dealerCards(), own, view.dealerCards().size() == 1);
     }
 
-    private void pokerSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {
+    private Cards pokerSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {
         HoldemRound.View view = holdem.view(id);
         lines.add(text("poker.street." + view.street().name().toLowerCase(Locale.ROOT)));
         lines.add(text("poker.board", cards(view.board())));
         if (view.currentPlayer() != null) {
             lines.add(text("round.turn", name(view.currentPlayer())));
         }
+        List<Card> own = List.of();
         for (HoldemRound.SeatView seat : view.seats()) {
+            if (seat.player().equals(id)) {
+                own = seat.cards();
+            }
             String status = seat.folded() ? "folded" : seat.allIn() ? "all_in" : "active";
             lines.add(text("poker.seat." + status, name(seat.player()), seat.stack().toString(),
                     seat.committed().toString()));
@@ -742,6 +758,7 @@ public final class TableSession {
                         action == HoldemRound.Action.RAISE ? ControlInput.WAGER : ControlInput.NONE);
             }
         }
+        return new Cards(view.board(), own, false);
     }
 
     private String name(UUID id) {

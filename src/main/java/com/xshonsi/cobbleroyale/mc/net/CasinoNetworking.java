@@ -14,6 +14,7 @@ public final class CasinoNetworking {
     public static void registerServer(BiConsumer<ServerPlayer, TableAction> handler) {
         PayloadTypeRegistry.playC2S().register(TableAction.TYPE, TableAction.CODEC);
         PayloadTypeRegistry.playS2C().register(TableSnapshot.TYPE, TableSnapshot.CODEC);
+        PayloadTypeRegistry.playS2C().register(TableVisualSnapshot.TYPE, TableVisualSnapshot.CODEC);
         PayloadTypeRegistry.playS2C().register(TableNotice.TYPE, TableNotice.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(
             TableAction.TYPE, (action, context) -> handler.accept(context.player(), action)
@@ -28,9 +29,11 @@ public final class CasinoNetworking {
         }
     }
 
-    public static void send(ServerPlayer player, TableSnapshot snapshot) {
-        if (ServerPlayNetworking.canSend(player, TableSnapshot.TYPE)) {
+    public static void send(ServerPlayer player, TableVisualSnapshot snapshot) {
+        if (ServerPlayNetworking.canSend(player, TableVisualSnapshot.TYPE)) {
             ServerPlayNetworking.send(player, snapshot);
+        } else if (ServerPlayNetworking.canSend(player, TableSnapshot.TYPE)) {
+            ServerPlayNetworking.send(player, snapshot.table());
         }
     }
 }

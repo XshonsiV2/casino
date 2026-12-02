@@ -204,6 +204,10 @@ tasks.register('verifyReleaseJar') {
                 requireEntry("assets/cobbleroyale/blockstates/${name}.json")
                 requireEntry("data/cobbleroyale/recipe/${name}.json")
             }
+            ['cards', 'marquee', 'slot_symbols', 'felt_slots', 'felt_blackjack', 'felt_poker',
+                'felt_european_roulette', 'felt_american_roulette'].each { name ->
+                requireEntry("assets/cobbleroyale/textures/gui/${name}.png")
+            }
             requireEntry('assets/cobbleroyale/sounds.json')
             requireEntry('LICENSE_cobble-royale-casino')
 

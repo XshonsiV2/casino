@@ -13,6 +13,16 @@ Las cinco estaciones ocupan un bloque. Los gabinetes llevan laca oscura, detalle
 
 Las 12 texturas de bloque ocupan 26.624 bytes si se decodifican como RGBA8. El atlas de detalles de 128 × 64 y las dos ruedas de 256 × 256 suman 557.056 bytes. El icono añade 65.536 bytes. La estimación usa cuatro bytes por píxel y deja fuera el empaquetado del atlas de Minecraft, mipmaps y buffers. Los modelos estáticos tienen geometría de bloque vanilla y UV de 0 a 16. Las mascotas y piezas móviles se articulan mediante transformaciones rígidas en el renderer de cliente.
 
+## Interfaces
+
+Los tres carretes del gabinete y de la pantalla comparten un atlas de 24 × 24 px por símbolo. Brote, Gota y Brasa son criaturas originales dibujadas píxel a píxel. Una baya y el nueve dorado completan los símbolos. La marquesina, los marcos color latón y la palanca reproducen la disposición de una tragamonedas clásica con el `999` como premio principal. Con una apuesta introducida, la palanca y el botón **Girar** envían la misma acción.
+
+Cada juego tiene su propio tapete. Blackjack y póker usan cartas ilustradas con reversos de Poké Ball. La vista de blackjack cubre la segunda carta del crupier hasta que se revela. En póker se ilustran las cartas comunitarias y las de quien tiene abierta la mesa. Las ruletas usan la misma rueda en el mundo y en la pantalla. Durante la fase de apuestas se puede pulsar un número del tablero o escribirlo en el campo de apuesta directa.
+
+Los recursos de interfaz viven en `assets/cobbleroyale/textures/gui`. Los cinco tapetes, las cartas, los símbolos y la marquesina suman 119.808 bytes en RGBA8. Los clientes compatibles reciben las caras visibles en un paquete dedicado. El servidor conserva el paquete de texto para clientes anteriores.
+
+La galería se capturó en Minecraft 1.21.1 con Cobblemon. Incluye estados de prueba para mostrar el `999`, la carta tapada de blackjack, un flop en póker y el resultado `00` de la ruleta americana. [Galería de las cinco interfaces](../media/interfaces-cobblemon.webp) · [Gabinete dentro del mundo](../media/gabinete-999-minecraft.webp).
+
 ## Reproducción y edición
 
 1. Ejecuta `python3 tools/generate_casino_assets.py` con Pillow para regenerar los PNG, modelos Java, estados, recetas, botín e icono. El generador es la fuente de los recursos incluidos en el mod. Para conservar un cambio de arte en futuras regeneraciones, aplícalo también en el generador.

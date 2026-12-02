@@ -2,6 +2,16 @@
 
 ## 0.1.0-alpha
 
+### Interfaces con temática Cobblemon
+
+- La tragamonedas tiene marquesina `999`, tres carretes, palanca y sprites
+  originales de Brote, Gota y Brasa. El gabinete y el menú comparten los
+  símbolos y la animación de los carretes.
+- Blackjack y póker muestran cartas ilustradas sobre su propio tapete. El
+  servidor decide qué caras puede ver cada jugador.
+- Las ruletas muestran su rueda animada y un tablero que permite seleccionar
+  el número de la apuesta directa, incluido el `00` de la americana.
+
 ### Revisión de calidad de Minecraft
 
 - La pantalla adapta los controles al tamaño de ventana, conserva el foco al

@@ -26,7 +26,11 @@ public final class RouletteGame {
     }
 
     public List<Pocket> wheel() {
-        return rules.doubleZero() ? AMERICAN_WHEEL : EUROPEAN_WHEEL;
+        return wheelOrder(rules.doubleZero());
+    }
+
+    public static List<Pocket> wheelOrder(boolean doubleZero) {
+        return doubleZero ? AMERICAN_WHEEL : EUROPEAN_WHEEL;
     }
 
     public Pocket spin() {

@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.roulette.Pocket;
+import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -22,10 +24,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     private static final RenderType DETAILS = RenderType.entityCutoutNoCull(texture("casino_details"));
     private static final RenderType EUROPEAN_WHEEL = RenderType.entityCutoutNoCull(texture("european_roulette_wheel"));
     private static final RenderType AMERICAN_WHEEL = RenderType.entityCutoutNoCull(texture("american_roulette_wheel"));
-    private static final int[] EUROPEAN_POCKETS = {0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11,
-            30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26};
-    private static final int[] AMERICAN_POCKETS = {0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36,
-            13, 1, 37, 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2};
+    private static final RenderType REEL_ART = RenderType.entityCutoutNoCull(ReelAnimation.TEXTURE);
     private static final int WHITE = 0xffffffff;
     private static final int DARK = 0xff211a26;
     private static final int GOLD = 0xffc59456;
@@ -38,7 +37,9 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
     static {
         for (int index = 0; index < SYMBOLS.length; index++) {
-            SYMBOLS[index] = Sprite.tile(index * 8, 0, (index + 1) * 8, 8);
+            int size = ReelAnimation.SYMBOL_SIZE;
+            SYMBOLS[index] = Sprite.region(index * size, 0, (index + 1) * size, size,
+                    ReelAnimation.ATLAS_WIDTH, ReelAnimation.ATLAS_HEIGHT);
         }
     }
 
@@ -63,7 +64,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         }
         Mesh details = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
         switch (kind) {
-            case SLOTS -> reels(details, phase, result, ticks / duration);
+            case SLOTS -> reelWindows(details);
             case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> roulette(details, phase, result, ticks / duration);
             case BLACKJACK, POKER -> cards(details, kind == GameKind.POKER, phase, ticks);
         }
@@ -75,6 +76,10 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
             default -> 0;
         };
         mascot(details, kind, activity, ambient);
+        // Switching to the reel texture can finish the active details buffer.
+        if (kind == GameKind.SLOTS) {
+            reels(new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay), phase, result, ticks / duration);
+        }
         pose.popPose();
     }
 
@@ -83,24 +88,29 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         return RENDER_DISTANCE_BLOCKS;
     }
 
-    private static void reels(Mesh mesh, int phase, int result, float spinProgress) {
-        for (int reel = 0; reel < 3; reel++) {
-            float minX = .224F + .185F * reel;
+    private static void reelWindows(Mesh details) {
+        for (int reel = 0; reel < ReelAnimation.REELS; reel++) {
+            float minX = reelX(reel);
+            details.front(minX, .522F, minX + .174F, .713F, .157F, SOLID, 0xffe4caab);
+        }
+    }
+
+    private static float reelX(int reel) {
+        return .224F + .185F * (ReelAnimation.REELS - 1 - reel);
+    }
+
+    private static void reels(Mesh symbols, int phase, int result, float progress) {
+        for (int reel = 0; reel < ReelAnimation.REELS; reel++) {
+            float minX = reelX(reel);
             float maxX = minX + .174F;
-            mesh.front(minX, .522F, maxX, .713F, .157F, SOLID, 0xffe4caab);
-            int target = result < 0 ? reel : Math.floorMod((result >>> (reel * Byte.SIZE)) & 0xff, SYMBOLS.length);
-            float staggeredProgress = spinProgress / (.76F + reel * .12F);
-            if (phase == 1 && staggeredProgress < 1) {
-                int distance = (2 + reel) * SYMBOLS.length + Math.floorMod(target - reel, SYMBOLS.length);
-                float position = reel + distance * easeOut(staggeredProgress);
-                int step = Mth.floor(position);
-                float shift = (position - step) * .15F;
+            ReelAnimation.Frame frame = ReelAnimation.frame(reel, phase, result, progress);
+            if (frame.rolling()) {
                 for (int row = -1; row <= 1; row++) {
-                    int symbol = Math.floorMod(step + row, SYMBOLS.length);
-                    reelSymbol(mesh, minX, maxX, .553F + row * .15F - shift, SYMBOLS[symbol]);
+                    float y = .553F + (frame.offset() - row) * .15F;
+                    reelSymbol(symbols, minX, maxX, y, SYMBOLS[frame.symbol(row)]);
                 }
             } else {
-                reelSymbol(mesh, minX, maxX, .553F, SYMBOLS[target]);
+                reelSymbol(symbols, minX, maxX, .553F, SYMBOLS[frame.symbol(0)]);
             }
         }
     }
@@ -117,15 +127,10 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
     private static void wheel(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
                               boolean american, int phase, int result, float spinProgress) {
-        int[] pockets = american ? AMERICAN_POCKETS : EUROPEAN_POCKETS;
-        int index = 0;
-        for (int i = 0; phase != 0 && i < pockets.length; i++) {
-            if (pockets[i] == result) {
-                index = i;
-                break;
-            }
-        }
-        float target = 360F * index / pockets.length;
+        var pockets = RouletteGame.wheelOrder(american);
+        int index = phase != 0 && result >= 0 && result <= Pocket.DOUBLE_ZERO.number()
+                ? Math.max(0, pockets.indexOf(new Pocket(result))) : 0;
+        float target = 360F * index / pockets.size();
         float spin = phase == 1 ? (4 * 360F + target) * easeOut(spinProgress) : target;
         pose.pushPose();
         pose.translate(.5, 0, .48);
@@ -222,7 +227,12 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
     private record Sprite(float u0, float v0, float u1, float v1) {
         static Sprite tile(int x0, int y0, int x1, int y1) {
-            return new Sprite((x0 + .01F) / 128, (y0 + .01F) / 64, (x1 - .01F) / 128, (y1 - .01F) / 64);
+            return region(x0, y0, x1, y1, 128, 64);
+        }
+
+        static Sprite region(int x0, int y0, int x1, int y1, int width, int height) {
+            return new Sprite((x0 + .01F) / width, (y0 + .01F) / height,
+                    (x1 - .01F) / width, (y1 - .01F) / height);
         }
     }
 

@@ -29,7 +29,7 @@ public final class TableWatchGameTest {
 
         try {
             first.interact(player);
-            TableSnapshot firstView = first.snapshot(player, false);
+            TableSnapshot firstView = first.snapshot(player, false).table();
             test.assertTrue(runtime.isWatching(id, first), "Opening a table registers the view");
 
             second.interact(player);
@@ -38,7 +38,7 @@ public final class TableWatchGameTest {
             first.onAction(player, action(firstView, "join"));
             test.assertTrue(!player.isPassenger(), "The previous table cannot seat the player");
 
-            TableSnapshot secondView = second.snapshot(player, false);
+            TableSnapshot secondView = second.snapshot(player, false).table();
             second.onAction(player, action(secondView, "join"));
             var seat = player.getVehicle();
             test.assertTrue(seat != null, "The current table seats the player");
@@ -49,7 +49,7 @@ public final class TableWatchGameTest {
 
             second.interact(player);
             test.assertTrue(runtime.isWatching(id, second), "A seated player can open the view again");
-            test.assertTrue(second.snapshot(player, false).controls().stream()
+            test.assertTrue(second.snapshot(player, false).table().controls().stream()
                     .anyMatch(control -> control.action().equals("leave")), "The reopened screen still represents the seat");
         } finally {
             first.close();

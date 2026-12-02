@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.client.screen;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -7,6 +8,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class TablePanelLayoutTest {
@@ -17,7 +20,12 @@ final class TablePanelLayoutTest {
         int occupiedRows = Math.min(layout.actionRows(), (controls + layout.columns() - 1) / layout.columns());
         int actionsBottom = layout.actionsTop() + occupiedRows * (layout.buttonHeight() + layout.gap());
 
+        TableStage.Layout content = TableStage.Layout.fit(layout);
+
         assertAll(
+                () -> assertTrue(content.info().height() >= 20 && content.info().bottom() <= layout.statusBottom()),
+                () -> assertTrue(content.play().right() <= content.info().x()
+                        || content.play().bottom() <= content.info().y()),
                 () -> assertTrue(layout.left() >= 0 && layout.left() + layout.width() <= width),
                 () -> assertTrue(layout.top() >= 0 && layout.top() + layout.height() <= height),
                 () -> assertTrue(layout.footerTop() + layout.buttonHeight() <= layout.top() + layout.height()),
@@ -26,6 +34,24 @@ final class TablePanelLayoutTest {
                 () -> assertTrue(layout.statusTop() + 20 <= layout.statusBottom()),
                 () -> assertTrue(layout.statusBottom() < layout.inputTop())
         );
+    }
+
+    @Test
+    void clickableRouletteBoardKeepsDoubleZeroExclusiveToTheAmericanWheel() {
+        var area = new TableStage.Area(0, 0, 260, 64);
+        var european = TableStage.Board.fit(area, false);
+        var american = TableStage.Board.fit(area, true);
+        assertEquals("0", european.at(european.x() + 1, european.y() + 30));
+        assertEquals("0", american.at(american.x() + 1, american.y() + 4));
+        assertEquals("00", american.at(american.x() + 1, american.y() + 30));
+        assertEquals("36", american.at(american.x() + american.cell() * 12, american.y()));
+        assertEquals("34", american.at(american.x() + american.cell() * 12, american.y() + 38));
+        assertNull(american.at(american.x() + american.cell() * 13, american.y()));
+
+        var stacked = TableStage.Board.fit(new TableStage.Area(12, 4, 300, 140), true);
+        assertTrue(stacked.stacked());
+        assertEquals("00", stacked.at(stacked.x() + 1, stacked.y() + 30));
+        assertEquals("17", stacked.at(stacked.x() + stacked.cell() * 6, stacked.y() + 18));
     }
 
     private static Stream<Arguments> viewports() {

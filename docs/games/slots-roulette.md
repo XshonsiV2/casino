@@ -14,13 +14,16 @@ en cualquier posición, devuelve la apuesta. Tres símbolos diferentes
 pagan cero. El peso de cada símbolo determina su probabilidad en cada
 carrete.
 
-| Símbolo | Peso | Devolución por triple |
-| --- | ---: | ---: |
-| Poké Ball | 38 | ×4 |
-| Great Ball | 25 | ×5 |
-| Ultra Ball | 17 | ×10 |
-| Baya | 15 | ×14 |
-| Estrella | 5 | ×50 |
+| Símbolo | Clave de configuración | Peso | Devolución por triple |
+| --- | --- | ---: | ---: |
+| Brote | `POKE_BALL` | 38 | ×4 |
+| Gota | `GREAT_BALL` | 25 | ×5 |
+| Brasa | `ULTRA_BALL` | 17 | ×10 |
+| Baya | `BERRY` | 15 | ×14 |
+| 9 dorado | `STAR` | 5 | ×50 |
+
+Tres nueves dorados forman el `999` de la marquesina. Las claves de la tabla
+permiten reutilizar la configuración de pesos y pagos de versiones anteriores.
 
 Con estos pesos, el retorno teórico al jugador es **94,5913 %**, incluida la
 devolución de las parejas. Por cada peso normalizado (p) y multiplicador de
