@@ -1,0 +1,71 @@
+name: Fabric build and tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Temurin JDK
+        env:
+          JDK_URL: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz
+          JDK_SHA256: bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/temurin21.tar.gz"
+          java_dir="$RUNNER_TEMP/temurin21"
+          curl --fail --silent --show-error --location --retry 3 --max-time 180 "$JDK_URL" --output "$archive"
+          printf '%s  %s\n' "$JDK_SHA256" "$archive" | sha256sum --check --strict
+          mkdir -p "$java_dir"
+          tar -xzf "$archive" --strip-components=1 -C "$java_dir"
+          printf 'JAVA_HOME=%s\n' "$java_dir" >> "$GITHUB_ENV"
+          printf '%s\n' "$java_dir/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Gradle wrapper
+        shell: bash
+        run: |
+          printf '%s  %s\n' 7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172 gradle/wrapper/gradle-wrapper.jar | sha256sum --check --strict
+          java -version
+          ./gradlew --version
+
+      - name: Build and run JUnit and dedicated GameTests
+        shell: bash
+        run: ./gradlew --no-daemon --console=plain clean build |& tee "$RUNNER_TEMP/cobble-royale-build.log"
+
+      - name: Upload the verified distribution
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: cobble-royale-casino
+          path: |
+            build/libs/cobble-royale-casino-*.jar
+            build/libs/cobble-royale-casino-*.jar.sha256
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: build-and-test-reports
+          path: |
+            ${{ runner.temp }}/cobble-royale-build.log
+            build/test-results/test/TEST-*.xml
+            build/run/gameTest/*/reports/results.xml
+            build/run/gameTest/*/crash-reports/*.txt
+          if-no-files-found: warn
