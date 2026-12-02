@@ -403,7 +403,7 @@ public final class CasinoTableScreen extends Screen {
         int wagerBoxW = twoRows ? Math.min(66, Math.max(44, bar.width() - chipCount * 22 - 2 * stepW - 22)) : 56;
         int chipsBudget = twoRows
                 ? bar.width() - (2 * stepW + wagerBoxW + 8)
-                : Math.min(200, (int) (bar.width() * 0.38));
+                : Math.min(224, (int) (bar.width() * 0.40));
         int chipW = Math.max(16, (chipsBudget - (chipCount - 1) * chipGap) / chipCount);
 
         int cursorX = bar.x();

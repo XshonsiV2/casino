@@ -8,7 +8,7 @@ de las reglas. Cada variante tiene su propia receta de fabricación.
 | --- | ---: | --- |
 | Primera ronda | 1 CobbleDollar | La devolución de una pareja de tragamonedas y de un empate de blackjack es íntegra. Si gana un blackjack natural, el beneficio entero es 1. |
 | Sesión habitual | 100 CobbleDollars | Un blackjack natural ganador paga un beneficio de 150. La compra de Texas Hold’em equivale a 10 ciegas grandes con las ciegas iniciales de 5 y 10. |
-| Límite configurable | 100 000 CobbleDollars | Todas las apuestas de ruleta de un jugador comparten este límite por ronda. El límite también incluye los importes adicionales de blackjack. |
+| Límite configurable | 10 000 000 CobbleDollars | En ruleta el límite se aplica a cada apuesta (`maximumWager`) y a la suma por ronda (`maximumRoundTotal`, por defecto igual a `maximumWager`). En los demás juegos se aplica por apuesta o mano. |
 
 La compra mínima inicial de Texas Hold’em es 10, el mayor valor entre la
 apuesta mínima general y la ciega grande. Los pozos se reparten entre
@@ -79,7 +79,7 @@ EOF
 
 | Configuración inicial | Ticks | A 20 TPS |
 | --- | ---: | ---: |
-| Ventana de apuestas compartidas | 400 | 20 s |
+| Ventana de apuestas compartidas | 600 | 30 s |
 | Turno de cartas | 600 | 30 s |
 | Animación de resolución | 80 | 4 s |
 | Resultado visible | 140 | 7 s |

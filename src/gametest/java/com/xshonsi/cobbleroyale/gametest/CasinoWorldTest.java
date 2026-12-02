@@ -112,7 +112,7 @@ public final class CasinoWorldTest {
                 test.assertTrue(table.isGrand(), "Controller reports grand roulette table");
                 test.assertValueEqual(table.kind(), GameKind.EUROPEAN_ROULETTE, "Grand table game kind");
             } else {
-                test.assertTrue(test.getBlockEntity(partPos) == null,
+                test.assertTrue(test.getLevel().getBlockEntity(test.absolutePos(partPos)) == null,
                         "Secondary part " + part + " must not allocate a BlockEntity");
             }
         }
