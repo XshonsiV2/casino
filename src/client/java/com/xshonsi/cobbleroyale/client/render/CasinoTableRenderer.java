@@ -17,6 +17,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity> {
+    private static final int RENDER_DISTANCE_BLOCKS = 32;
+    private static final int LEGACY_SPIN_TICKS = 40;
     private static final RenderType DETAILS = RenderType.entityCutoutNoCull(texture("casino_details"));
     private static final RenderType EUROPEAN_WHEEL = RenderType.entityCutoutNoCull(texture("european_roulette_wheel"));
     private static final RenderType AMERICAN_WHEEL = RenderType.entityCutoutNoCull(texture("american_roulette_wheel"));
@@ -32,6 +34,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     private static final Sprite FACE = Sprite.tile(16, 16, 32, 32);
     private static final Sprite WHEEL = new Sprite(0, 0, 1, 1);
     private static final Sprite[] SYMBOLS = new Sprite[SlotSymbol.values().length];
+    private static final RimSegment[] RIM = makeRim();
 
     static {
         for (int index = 0; index < SYMBOLS.length; index++) {
@@ -48,6 +51,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         float ticks = table.visualTicks() + partialTick;
         int phase = table.visualPhase();
         int result = table.visualResult();
+        int duration = table.visualDuration() > 0 ? table.visualDuration() : LEGACY_SPIN_TICKS;
         pose.pushPose();
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
@@ -55,41 +59,48 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
         GameKind kind = table.kind();
         if (kind == GameKind.AMERICAN_ROULETTE || kind == GameKind.EUROPEAN_ROULETTE) {
-            wheel(pose, buffers, light, overlay, kind == GameKind.AMERICAN_ROULETTE, phase, result, ticks);
+            wheel(pose, buffers, light, overlay, kind == GameKind.AMERICAN_ROULETTE, phase, result, ticks / duration);
         }
         Mesh details = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
         switch (kind) {
-            case SLOTS -> reels(details, phase, result, ticks);
-            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> roulette(details, phase, result, ticks);
+            case SLOTS -> reels(details, phase, result, ticks / duration);
+            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> roulette(details, phase, result, ticks / duration);
             case BLACKJACK, POKER -> cards(details, kind == GameKind.POKER, phase, ticks);
         }
         float ambient = table.getLevel() == null ? 0
                 : (table.getLevel().getGameTime() % 320 + partialTick) * Mth.TWO_PI / 80;
-        mascot(details, kind, phase == 1, ambient);
+        float activity = switch (phase) {
+            case 1 -> easeOut(ticks / Math.min(duration, 6));
+            case 2 -> 1 - easeOut(ticks / 6);
+            default -> 0;
+        };
+        mascot(details, kind, activity, ambient);
         pose.popPose();
     }
 
     @Override
     public int getViewDistance() {
-        return 32;
+        return RENDER_DISTANCE_BLOCKS;
     }
 
-    private static void reels(Mesh mesh, int phase, int result, float ticks) {
+    private static void reels(Mesh mesh, int phase, int result, float spinProgress) {
         for (int reel = 0; reel < 3; reel++) {
             float minX = .224F + .185F * reel;
             float maxX = minX + .174F;
             mesh.front(minX, .522F, maxX, .713F, .157F, SOLID, 0xffe4caab);
-            if (phase == 1) {
-                float position = ticks * (.38F - .065F * reel);
+            int target = result < 0 ? reel : Math.floorMod((result >>> (reel * Byte.SIZE)) & 0xff, SYMBOLS.length);
+            float staggeredProgress = spinProgress / (.76F + reel * .12F);
+            if (phase == 1 && staggeredProgress < 1) {
+                int distance = (2 + reel) * SYMBOLS.length + Math.floorMod(target - reel, SYMBOLS.length);
+                float position = reel + distance * easeOut(staggeredProgress);
                 int step = Mth.floor(position);
                 float shift = (position - step) * .15F;
                 for (int row = -1; row <= 1; row++) {
-                    int symbol = Math.floorMod(step + row + reel * 2, SYMBOLS.length);
+                    int symbol = Math.floorMod(step + row, SYMBOLS.length);
                     reelSymbol(mesh, minX, maxX, .553F + row * .15F - shift, SYMBOLS[symbol]);
                 }
             } else {
-                int ordinal = result < 0 ? reel : (result >>> (reel * Byte.SIZE)) & 0xff;
-                reelSymbol(mesh, minX, maxX, .553F, SYMBOLS[Math.floorMod(ordinal, SYMBOLS.length)]);
+                reelSymbol(mesh, minX, maxX, .553F, SYMBOLS[target]);
             }
         }
     }
@@ -105,16 +116,17 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     }
 
     private static void wheel(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
-                              boolean american, int phase, int result, float ticks) {
+                              boolean american, int phase, int result, float spinProgress) {
         int[] pockets = american ? AMERICAN_POCKETS : EUROPEAN_POCKETS;
         int index = 0;
-        for (int i = 0; phase == 2 && i < pockets.length; i++) {
+        for (int i = 0; phase != 0 && i < pockets.length; i++) {
             if (pockets[i] == result) {
                 index = i;
                 break;
             }
         }
-        float spin = phase == 1 ? -(ticks * 8.5F % 360) : 360F * index / pockets.length;
+        float target = 360F * index / pockets.length;
+        float spin = phase == 1 ? (4 * 360F + target) * easeOut(spinProgress) : target;
         pose.pushPose();
         pose.translate(.5, 0, .48);
         pose.mulPose(Axis.YP.rotationDegrees(spin));
@@ -123,13 +135,14 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         pose.popPose();
     }
 
-    private static void roulette(Mesh details, int phase, int result, float ticks) {
+    private static void roulette(Mesh details, int phase, int result, float spinProgress) {
         details.wheelWall();
         details.box(.478F, .768F, .458F, .522F, .821F, .502F, GOLD);
         details.box(.486F, .821F, .466F, .514F, .838F, .494F, 0xffeac886);
         if (phase == 1 || (phase == 2 && result >= 0)) {
-            float radians = phase == 1 ? ticks * .27F : 0;
-            float radius = phase == 1 ? .304F : .25F;
+            float remaining = phase == 1 ? 1 - easeOut(spinProgress) : 0;
+            float radians = -5 * Mth.TWO_PI * remaining;
+            float radius = .25F + .054F * remaining;
             float x = .5F + Mth.sin(radians) * radius;
             float z = .48F - Mth.cos(radians) * radius;
             details.box(x - .015F, .789F, z - .015F, x + .015F, .82F, z + .015F, 0xffffefd0);
@@ -160,11 +173,11 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         }
     }
 
-    private static void mascot(Mesh mesh, GameKind kind, boolean active, float time) {
+    private static void mascot(Mesh mesh, GameKind kind, float activity, float time) {
         float base = kind == GameKind.SLOTS ? .908F : .753F;
         float centerX = kind == GameKind.SLOTS ? .5F : .43F;
         float z = .715F;
-        float lift = Mth.sin(time * (active ? 4 : 1)) * (active ? .02F : .008F);
+        float lift = Mth.lerp(activity, Mth.sin(time) * .008F, Mth.sin(time * 4) * .02F);
         int coat = switch (kind) {
             case BLACKJACK -> 0xff904052;
             case POKER -> 0xff326969;
@@ -186,6 +199,26 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     private static ResourceLocation texture(String file) {
         return CobbleRoyale.id("textures/entity/" + file + ".png");
     }
+
+    private static float easeOut(float progress) {
+        float remaining = 1 - Mth.clamp(progress, 0, 1);
+        return 1 - remaining * remaining * remaining;
+    }
+
+    private static RimSegment[] makeRim() {
+        RimSegment[] rim = new RimSegment[32];
+        float radius = .328F;
+        for (int segment = 0; segment < rim.length; segment++) {
+            float start = Mth.TWO_PI * segment / rim.length;
+            float end = Mth.TWO_PI * (segment + 1) / rim.length;
+            float middle = (start + end) / 2;
+            rim[segment] = new RimSegment(.5F + radius * Mth.sin(start), .48F - radius * Mth.cos(start),
+                    .5F + radius * Mth.sin(end), .48F - radius * Mth.cos(end), Mth.sin(middle), -Mth.cos(middle));
+        }
+        return rim;
+    }
+
+    private record RimSegment(float x0, float z0, float x1, float z1, float nx, float nz) {}
 
     private record Sprite(float u0, float v0, float u1, float v1) {
         static Sprite tile(int x0, int y0, int x1, int y1) {
@@ -242,21 +275,11 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         }
 
         private void wheelWall() {
-            int segments = 32;
-            float radius = .328F;
-            for (int segment = 0; segment < segments; segment++) {
-                float start = Mth.TWO_PI * segment / segments;
-                float end = Mth.TWO_PI * (segment + 1) / segments;
-                float x0 = .5F + radius * Mth.sin(start);
-                float x1 = .5F + radius * Mth.sin(end);
-                float z0 = .48F - radius * Mth.cos(start);
-                float z1 = .48F - radius * Mth.cos(end);
-                float nx = Mth.sin((start + end) / 2);
-                float nz = -Mth.cos((start + end) / 2);
-                solid(x0, .75F, z0, nx, 0, nz, 0xff764b3c);
-                solid(x1, .75F, z1, nx, 0, nz, 0xff764b3c);
-                solid(x1, .786F, z1, nx, 0, nz, 0xff764b3c);
-                solid(x0, .786F, z0, nx, 0, nz, 0xff764b3c);
+            for (RimSegment segment : RIM) {
+                solid(segment.x0(), .75F, segment.z0(), segment.nx(), 0, segment.nz(), 0xff764b3c);
+                solid(segment.x1(), .75F, segment.z1(), segment.nx(), 0, segment.nz(), 0xff764b3c);
+                solid(segment.x1(), .786F, segment.z1(), segment.nx(), 0, segment.nz(), 0xff764b3c);
+                solid(segment.x0(), .786F, segment.z0(), segment.nx(), 0, segment.nz(), 0xff764b3c);
             }
         }
 

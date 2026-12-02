@@ -25,6 +25,7 @@ public final class CasinoBlockEntity extends BlockEntity {
     private int visualPhase;
     private int visualTicks;
     private int visualResult = -1;
+    private int visualDuration;
 
     public CasinoBlockEntity(BlockPos pos, BlockState state) {
         super(CasinoBlocks.TABLE_ENTITY, pos, state);
@@ -44,6 +45,10 @@ public final class CasinoBlockEntity extends BlockEntity {
 
     public int visualResult() {
         return visualResult;
+    }
+
+    public int visualDuration() {
+        return visualDuration;
     }
 
     public static boolean inRange(ServerPlayer player, BlockPos pos) {
@@ -88,12 +93,17 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     public void visual(int phase, int result) {
+        visual(phase, result, 0);
+    }
+
+    public void visual(int phase, int result, int duration) {
         if (visualPhase == phase && visualResult == result) {
             return;
         }
         visualPhase = phase;
         visualTicks = 0;
         visualResult = result;
+        visualDuration = duration;
         if (level instanceof ServerLevel serverLevel) {
             BlockState state = getBlockState();
             serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
@@ -130,6 +140,7 @@ public final class CasinoBlockEntity extends BlockEntity {
         tag.putInt("VisualPhase", visualPhase);
         tag.putInt("VisualTicks", visualTicks);
         tag.putInt("VisualResult", visualResult);
+        tag.putInt("VisualDuration", visualDuration);
         return tag;
     }
 
@@ -139,6 +150,7 @@ public final class CasinoBlockEntity extends BlockEntity {
         visualPhase = tag.getInt("VisualPhase");
         visualTicks = tag.getInt("VisualTicks");
         visualResult = tag.contains("VisualResult") ? tag.getInt("VisualResult") : -1;
+        visualDuration = tag.getInt("VisualDuration");
     }
 
     @Override

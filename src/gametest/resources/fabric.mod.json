@@ -8,7 +8,9 @@
     "fabric-gametest": [
       "com.xshonsi.cobbleroyale.gametest.CasinoWorldTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoReservationTest",
-      "com.xshonsi.cobbleroyale.gametest.CasinoSeatTest"
+      "com.xshonsi.cobbleroyale.gametest.CasinoSeatTest",
+      "com.xshonsi.cobbleroyale.service.table.TableWatchGameTest",
+      "com.xshonsi.cobbleroyale.gametest.CasinoIdleBenchmark"
     ]
   },
   "depends": {

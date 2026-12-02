@@ -60,7 +60,7 @@ public final class CasinoWorldTest {
         BlockPos pos = new BlockPos(1, 1, 1);
         test.setBlock(pos, CasinoBlocks.block(GameKind.EUROPEAN_ROULETTE));
         CasinoBlockEntity table = requireTable(test, pos);
-        table.visual(2, 17);
+        table.visual(1, 17, 80);
         ClientboundBlockEntityDataPacket packet = table.getUpdatePacket();
 
         test.assertValueEqual(packet.getPos(), test.absolutePos(pos), "Packet position");
@@ -68,9 +68,10 @@ public final class CasinoWorldTest {
 
         CasinoBlockEntity clientCopy = new CasinoBlockEntity(packet.getPos(), table.getBlockState());
         clientCopy.loadWithComponents(packet.getTag(), test.getLevel().registryAccess());
-        test.assertValueEqual(clientCopy.visualPhase(), 2, "Synchronized phase");
+        test.assertValueEqual(clientCopy.visualPhase(), 1, "Synchronized phase");
         test.assertValueEqual(clientCopy.visualTicks(), 0, "Synchronized animation clock");
         test.assertValueEqual(clientCopy.visualResult(), 17, "Synchronized result");
+        test.assertValueEqual(clientCopy.visualDuration(), 80, "Synchronized duration");
         test.succeed();
     }
 

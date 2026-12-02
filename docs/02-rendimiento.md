@@ -1,0 +1,69 @@
+# Rendimiento de mesas en reposo
+
+**Resultado** PASS para el escenario de reposo. La prueba dedicada registró
+1 200 ticks completos en seis ventanas. Todos estuvieron por debajo del
+presupuesto de 50 ms por tick en esta ejecución.
+
+## Reproducción
+
+Con Java 21 y las dependencias fijadas en el repositorio.
+
+```sh
+./gradlew --console=plain -PcasinoBenchmark runGameTest
+```
+
+La prueba añade `casinoidlebenchmark.paired_ticks` al servidor GameTest.
+El log está en `build/run/gameTest/benchmark/PdOzYHKU-cqsHXSXe/logs/latest.log`
+y el resultado JUnit XML está en `reports/results.xml` dentro del mismo
+directorio de ejecución. Busca `Casino benchmark pair=` para recuperar
+los datos. El comando estándar `./gradlew runGameTest` incluye el conjunto
+funcional.
+
+La arena plana de GameTest tiene semilla 0 y las reglas de prueba de
+Minecraft, que deshabilitan generación de criaturas, clima y ticks
+aleatorios. Se colocan 128 bloques en dos niveles de la misma zona de
+8 × 8. La comparación alterna cuarzo y bloques de casino en las mismas
+coordenadas. Los cinco tipos de mesa rotan en la colocación. Se comprueba
+que cada bloque esté en un chunk que procesa ticks. El mismo proceso de
+servidor ejecuta los tres pares en orden base/mesas, mesas/base y base/mesas.
+
+Cada ventana empieza con 150 ticks de calentamiento y recoge 200 muestras.
+Se usa el último tick concluido de `MinecraftServer.getTickTimesNanos()`,
+tal como se registra en `MinecraftServer.tickServer` de 1.21.1. Se excluyen
+las colocaciones y las transiciones entre ventanas. Los percentiles usan
+el rango entero superior. La prueba comprueba la arena y la lectura de
+muestras. El presupuesto de 50 ms se interpreta en el informe.
+
+## Medición del 2 de diciembre de 2026
+
+Linux x86_64 en Intel Xeon Platinum 8573C, con cuota efectiva de dos CPU y
+8 GiB de memoria para el contenedor, Java Temurin 21.0.13.1+2 y heap máximo
+de 2 048 MiB. Minecraft 1.21.1, Loader 0.20.1, Fabric API 0.116.18+1.21.1,
+Cobblemon Fabric 1.8.4 y CobbleDollars Beta-5.1. Pasaron los seis GameTests
+de la ejecución, incluido el de medición.
+
+| Par | Escenario | p50 MSPT | p95 MSPT | p99 MSPT | Máximo MSPT | Heap al cerrar MiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Base | 0,4073 | 0,6671 | 0,9144 | 2,3639 | 861 |
+| 1 | 128 mesas | 0,4092 | 0,6577 | 0,8131 | 19,3358 | 870 |
+| 2 | Base | 0,1465 | 0,2668 | 0,3213 | 0,3943 | 882 |
+| 2 | 128 mesas | 0,2618 | 0,4140 | 0,6627 | 0,7523 | 876 |
+| 3 | Base | 0,1521 | 0,3087 | 0,4018 | 0,4706 | 887 |
+| 3 | 128 mesas | 0,1746 | 0,3059 | 0,4372 | 7,0000 | 892 |
+
+Se observaron cero recolecciones de basura de la JVM durante las seis
+ventanas. El p95 de las mesas osciló entre 0,3059 y 0,6577 ms. La diferencia
+con la base cambió entre pares. Los números describen esta ejecución
+compartida y el heap corresponde a todo el servidor dentro de cada ventana.
+
+## Cobertura
+
+La base ya carga el mod y las dependencias. Mide el efecto de colocar mesas
+inactivas en ese mismo servidor. No hubo jugadores, asientos ocupados,
+rondas activas ni reservas durante la medición. El servidor GameTest ejecuta
+los ticks sin la espera de un servidor normal. El informe compara el tiempo
+de procesamiento por tick con el presupuesto de 20 TPS.
+
+Quedan pendientes la carga con espectadores y mesas activas, las esperas
+de red y guardado, el perfil de asignaciones y CPU, y el tiempo de cuadro
+del cliente con mods de renderizado.

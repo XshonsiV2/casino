@@ -1,3 +1,9 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.jar.Manifest
+import java.util.zip.ZipFile
+import javax.imageio.ImageIO
+
 plugins {
     id 'fabric-loom' version '1.13.6'
     // This enables Loom's Kotlin metadata remapper for Cobblemon. Mod sources use Java.
@@ -67,6 +73,10 @@ loom {
     }
 }
 
+dependencies {
+    testImplementation sourceSets.client.output
+}
+
 fabricApi {
     configureDataGeneration()
     configureTests {
@@ -77,7 +87,13 @@ fabricApi {
 }
 
 loom.runs.named('gameTest') {
-    runDir "build/run/gameTest/${project.cobblemon_release}-${project.cobbledollars_release}"
+    def profile = "${project.cobblemon_release}-${project.cobbledollars_release}"
+    if (providers.gradleProperty('casinoBenchmark').isPresent()) {
+        runDir "build/run/gameTest/benchmark/${profile}"
+        property 'cobbleroyale.benchmark', 'true'
+    } else {
+        runDir "build/run/gameTest/${profile}"
+    }
     property 'fabric-api.gametest.report-file', 'reports/results.xml'
 }
 
@@ -113,4 +129,115 @@ tasks.named('jar') {
     from('LICENSE') {
         rename { "${it}_${project.archives_base_name}" }
     }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+def releaseJar = tasks.named('remapJar').flatMap { it.archiveFile }
+def releaseChecksum = layout.buildDirectory.file(releaseJar.map { "libs/${it.asFile.name}.sha256" })
+
+tasks.register('verifyReleaseJar') {
+    group = 'verification'
+    description = 'Verifies the distributable Fabric JAR and records its SHA-256.'
+    inputs.file(releaseJar)
+    inputs.properties(modVersion: project.version, minecraftVersion: minecraft_version, loaderMinimum: loader_min_version)
+    outputs.file(releaseChecksum)
+
+    doLast {
+        File artifact = releaseJar.get().asFile
+        def expectedMetadata = [
+            schemaVersion: 1, id: 'cobbleroyale', name: 'Cobble Royale Casino',
+            version: inputs.properties.modVersion.toString(), license: 'MIT', environment: '*',
+            icon: 'assets/cobbleroyale/icon.png'
+        ]
+        def expectedDependencies = [
+            minecraft: inputs.properties.minecraftVersion.toString(),
+            fabricloader: ">=${inputs.properties.loaderMinimum}".toString(),
+            java: '>=21', 'fabric-api': '*', cobblemon: '>=1.8.0', cobbledollars: '*'
+        ]
+        new ZipFile(artifact).withCloseable { archive ->
+            def requireEntry = { String name ->
+                def entry = archive.getEntry(name)
+                if (entry == null || entry.directory) {
+                    throw new GradleException("Missing release JAR entry: ${name}")
+                }
+                entry
+            }
+            def json = { entry ->
+                archive.getInputStream(entry).withCloseable { new JsonSlurper().parse(it, 'UTF-8') }
+            }
+            def manifest = archive.getInputStream(requireEntry('META-INF/MANIFEST.MF')).withCloseable { new Manifest(it) }
+            if (manifest.mainAttributes.getValue('Fabric-Mapping-Namespace') != 'intermediary' ||
+                manifest.mainAttributes.getValue('Fabric-Loom-Split-Environment') != 'true') {
+                throw new GradleException('Expected a remapped intermediary JAR with split Fabric environments')
+            }
+
+            def metadata = json(requireEntry('fabric.mod.json'))
+            expectedMetadata.each { key, value ->
+                if (metadata[key] != value) {
+                    throw new GradleException("Unexpected value for fabric.mod.json key ${key}")
+                }
+            }
+            if (!metadata.description || !metadata.authors || metadata.depends != expectedDependencies || metadata.jars) {
+                throw new GradleException('Release metadata is incomplete or declares unexpected dependencies')
+            }
+            ['main', 'client'].each { side ->
+                def entrypoints = metadata.entrypoints[side]
+                if (!entrypoints) {
+                    throw new GradleException("Missing Fabric entrypoint for ${side}")
+                }
+                entrypoints.each { requireEntry(it.replace('.', '/') + '.class') }
+            }
+            if (!(metadata.mixins?.contains('cobbleroyale.mixins.json'))) {
+                throw new GradleException('Missing the required player persistence mixin configuration')
+            }
+            def mixins = json(requireEntry('cobbleroyale.mixins.json'))
+            if (!mixins.required || !mixins.package || !mixins.mixins) {
+                throw new GradleException('The player persistence mixin must be present and required')
+            }
+            mixins.mixins.each { requireEntry(mixins.package.replace('.', '/') + '/' + it + '.class') }
+            ['en_us', 'es_es', 'es_mx'].each { requireEntry("assets/cobbleroyale/lang/${it}.json") }
+            ['slots', 'blackjack', 'european_roulette', 'american_roulette', 'poker'].each { name ->
+                requireEntry("assets/cobbleroyale/blockstates/${name}.json")
+                requireEntry("data/cobbleroyale/recipe/${name}.json")
+            }
+            requireEntry('assets/cobbleroyale/sounds.json')
+            requireEntry('LICENSE_cobble-royale-casino')
+
+            def icon = archive.getInputStream(requireEntry(metadata.icon)).withCloseable { ImageIO.read(it) }
+            if (icon == null || icon.width != icon.height || icon.width < 64) {
+                throw new GradleException('The release icon must be a square image of at least 64 pixels')
+            }
+            def releaseFiles = [
+                'fabric.mod.json', 'cobbleroyale.mixins.json', 'LICENSE_cobble-royale-casino', 'META-INF/MANIFEST.MF'
+            ]
+            archive.entries().each { entry ->
+                if (entry.directory) {
+                    return
+                }
+                def name = entry.name
+                def modClass = name.startsWith('com/xshonsi/cobbleroyale/') && name.endsWith('.class') &&
+                    !name.startsWith('com/xshonsi/cobbleroyale/gametest/') && !name.endsWith('GameTest.class')
+                def modResource = (name.startsWith('assets/cobbleroyale/') || name.startsWith('data/cobbleroyale/')) &&
+                    ['.json', '.png', '.ogg', '.mcmeta', '.nbt'].any { name.endsWith(it) }
+                if (!(releaseFiles.contains(name) || modClass || modResource)) {
+                    throw new GradleException("Unexpected file in release JAR: ${name}")
+                }
+                if (name.endsWith('.json')) {
+                    json(entry)
+                }
+            }
+        }
+
+        def sha256 = HexFormat.of().formatHex(MessageDigest.getInstance('SHA-256').digest(artifact.bytes))
+        releaseChecksum.get().asFile.setText("${sha256}  ${artifact.name}\n", 'UTF-8')
+        logger.lifecycle("Verified ${artifact.name} (SHA-256 ${sha256})")
+    }
+}
+
+tasks.named('check') {
+    dependsOn('verifyReleaseJar')
 }

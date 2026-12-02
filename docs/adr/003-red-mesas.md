@@ -40,3 +40,14 @@ con el bloque abre la pantalla. Los mensajes puntuales se envían al
 destinatario y aparecen dentro de la pantalla activa o en la barra de
 acción del juego. El cliente usa los paquetes de idioma instalados para
 mostrar las etiquetas y avisos.
+
+
+Cada jugador conserva una sola vista activa. Abrir otra mesa reemplaza la
+anterior. El cierre acepta una revisión emitida por esa mesa activa, aunque
+la ronda haya avanzado. Cerrar libera únicamente la vista. El asiento se
+mantiene hasta desmontar o dejar la mesa. Desconexión, cambio de dimensión y
+descarga de la mesa liberan las referencias del servidor.
+
+Las actualizaciones periódicas se limitan a los jugadores que están viendo la
+mesa. Si no cambia la revisión, el texto o los controles, se omite el envío.
+La apertura y las respuestas a una acción se entregan de forma explícita.

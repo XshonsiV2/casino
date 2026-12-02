@@ -19,6 +19,14 @@ transiciones en un único escritor asíncrono. Cuando se reabre, comprueba
 el historial y recorta una escritura terminal incompleta. Un frame completo
 con checksum inválido detiene la economía.
 
+El escritor admite hasta 1024 solicitudes simultáneas. Reserva 128 plazas
+para confirmaciones, cancelaciones, resultados y reembolsos. El sondeo rota
+por los jugadores conectados en lotes de hasta 32 y consulta una operación
+pendiente por jugador. Si una confirmación encuentra la cola llena, el
+sondeo vuelve a comprobar el marcador. En el apagado ordenado el escritor
+cierra después de que las comprobaciones de archivos ya encoladas hayan
+podido enviar sus confirmaciones.
+
 El hilo de servidor aplica la operación de saldo autorizada y su marcador de
 transacción de forma consecutiva. Un mixin de servidor conserva el marcador
 en el mismo NBT que CobbleDollars y lo transfiere en `ServerPlayer.restoreFrom`.
@@ -52,3 +60,22 @@ o marcado como ambiguo ante una operación confirmada suspende la economía
 para preservar el registro. Se deben respaldar conjuntamente los datos de
 jugador y el journal del mundo. Tras un fallo, el journal no reanuda la
 presentación visual de una mano interrumpida.
+
+## Pruebas de interrupción
+
+`CasinoProcessRecoveryTest` mata procesos JVM hijos con `destroyForcibly()`
+una vez que llegan a un punto de interrupción. Cada caso usa un directorio
+temporal, el journal del mod y archivos NBT comprimidos con `NbtIo` para
+representar el saldo de un jugador. La prueba reabre el journal y ejecuta
+la misma decisión de recuperación que usa el servidor.
+
+| Punto de interrupción | Verificación tras reabrir |
+| --- | --- |
+| Reserva registrada antes de mutar el saldo | Cancela la reserva y conserva el saldo inicial. |
+| Débito guardado antes de confirmarlo en el journal | Reconoce el marcador y autoriza un único reembolso. |
+| Reembolso guardado antes de confirmarlo en el journal | Reconoce el marcador, confirma el reembolso y conserva el saldo inicial. |
+| Resultado confirmado antes de aplicar el crédito | Conserva el resultado y permite aplicar una sola vez el crédito pendiente. |
+
+Los GameTests dedicados comprueban por separado el guardado y la recarga por
+Minecraft con CobbleDollars. La interrupción de un servidor dedicado en
+ejecución y un corte eléctrico siguen fuera del alcance de estas pruebas.

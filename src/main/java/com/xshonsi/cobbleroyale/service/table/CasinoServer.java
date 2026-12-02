@@ -10,6 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
@@ -18,6 +21,7 @@ public final class CasinoServer {
     private final Path configPath;
     private final boolean economyRequested;
     private final RngService rng = RngService.secure();
+    private final Map<UUID, TableSession> watchedTables = new HashMap<>();
     private CasinoConfig config;
     private CasinoEconomy economy;
     private boolean closing;
@@ -73,6 +77,28 @@ public final class CasinoServer {
         }
     }
 
+    void watch(UUID player, TableSession table) {
+        TableSession previous = watchedTables.put(player, table);
+        if (previous != null && previous != table) {
+            previous.stopWatching(player);
+        }
+    }
+
+    boolean isWatching(UUID player, TableSession table) {
+        return watchedTables.get(player) == table;
+    }
+
+    void removeWatch(UUID player, TableSession table) {
+        watchedTables.remove(player, table);
+    }
+
+    public void stopWatching(UUID player) {
+        TableSession table = watchedTables.get(player);
+        if (table != null) {
+            table.stopWatching(player);
+        }
+    }
+
     public void reload(CommandSourceStack source) {
         if (reloading) {
             source.sendFailure(CobbleRoyale.message("command.reload_busy"));
@@ -102,6 +128,7 @@ public final class CasinoServer {
 
     public void close() {
         closing = true;
+        watchedTables.clear();
         if (economy != null) {
             economy.close();
         }

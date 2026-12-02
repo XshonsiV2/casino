@@ -37,7 +37,10 @@ las rondas nuevas.
 ```
 
 La matriz ejecutada y la ubicación del JAR se registran en el informe de
-validación. [Validación de la versión alfa](docs/01-validacion-alfa.md).
+validación. [Validación inicial de la versión alfa](docs/01-validacion-alfa.md).
+
+La revisión de calidad detalla la interfaz, la recuperación, los modelos
+editables, el rendimiento y el empaquetado. [Pautas de Minecraft aplicadas](docs/03-calidad-minecraft.md).
 
 La [fase de reconocimiento](docs/00-fase0-informe.md) identifica los
 artefactos de referencia y sus licencias. Los JAR de terceros se descargan

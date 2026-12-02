@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness.Witness;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal.Account;
+import com.xshonsi.cobbleroyale.service.journal.CasinoJournal.BusyException;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal.Kind;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal.Operation;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal.Snapshot;
@@ -33,6 +34,10 @@ import org.slf4j.Logger;
 public final class CasinoEconomy implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int POLL_INTERVAL_TICKS = 20;
+    private static final int PLAYERS_PER_POLL = 32;
+    private static final int MAX_CHECKPOINTS_IN_FLIGHT = 32;
+
+    enum RecoveryAction { IDLE, CONFIRM, CANCEL, APPLY }
 
     private record Reservation(UUID round, UUID player, BigInteger amount, CompletableFuture<Boolean> result) {}
 
@@ -45,6 +50,7 @@ public final class CasinoEconomy implements AutoCloseable {
     private final Set<UUID> updating = new HashSet<>();
     private boolean polling;
     private int pollDelay;
+    private int pollStart;
     private volatile boolean failed;
     private volatile boolean closed;
 
@@ -184,19 +190,29 @@ public final class CasinoEconomy implements AutoCloseable {
 
     public void tick() {
         requireServerThread();
-        if (!isAvailable() || polling || pollDelay-- > 0) {
+        if (!isAvailable() || polling || updating.size() >= MAX_CHECKPOINTS_IN_FLIGHT || pollDelay-- > 0) {
             return;
         }
         pollDelay = POLL_INTERVAL_TICKS - 1;
-        var onlinePlayers = server.getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).toList();
+        var onlinePlayers = server.getPlayerList().getPlayers();
         if (onlinePlayers.isEmpty()) {
+            pollStart = 0;
             return;
         }
+        int size = onlinePlayers.size();
+        int count = Math.min(Math.min(size, PLAYERS_PER_POLL), MAX_CHECKPOINTS_IN_FLIGHT - updating.size());
+        int position = pollStart % size;
+        var playerIds = new ArrayList<UUID>(count);
+        for (int i = 0; i < count; i++) {
+            playerIds.add(onlinePlayers.get(position).getUUID());
+            position = (position + 1) % size;
+        }
+        pollStart = position;
         polling = true;
-        journal.snapshot(onlinePlayers).whenComplete((snapshot, error) -> server.execute(() -> {
+        journal.nextOperations(playerIds).whenComplete((snapshot, error) -> server.execute(() -> {
             polling = false;
             if (error != null) {
-                fail(error);
+                failUnlessBusy(error);
             } else if (isAvailable()) {
                 advance(snapshot);
             }
@@ -205,6 +221,9 @@ public final class CasinoEconomy implements AutoCloseable {
 
     private void advance(Snapshot snapshot) {
         for (Map.Entry<UUID, Account> entry : snapshot.accounts().entrySet()) {
+            if (updating.size() >= MAX_CHECKPOINTS_IN_FLIGHT) {
+                return;
+            }
             UUID id = entry.getKey();
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null || updating.contains(id)) {
@@ -222,26 +241,38 @@ public final class CasinoEconomy implements AutoCloseable {
     private void advancePlayer(ServerPlayer player, Account account, Snapshot snapshot) {
         PlayerWitness witnessHolder = (PlayerWitness) player;
         Witness witness = witnessHolder.cobbleroyale$getWitness();
-        if (witness.ambiguous() || witness.operation() < account.confirmedOperation()
-            || witness.operation() != 0 && !journal.identity().equals(witness.journal())) {
-            throw new IllegalStateException("Player economy witness conflicts with the journal for " + player.getUUID());
-        }
         Operation next = account.pending().isEmpty() ? null : account.pending().getFirst();
-        if (witness.operation() > account.confirmedOperation()) {
-            if (next == null || witness.operation() != next.id()) {
-                throw new IllegalStateException("Player economy witness identifies an unknown operation for " + player.getUUID());
-            }
-            confirmAfterCheckpoint(next, witness);
-            return;
+        boolean currentReservation = next != null && !snapshot.roundClosed(next.round()) && reservations.containsKey(next.request());
+        switch (recoveryAction(journal.identity(), player.getUUID(), witness, account.confirmedOperation(), next, currentReservation)) {
+            case IDLE -> { }
+            case CONFIRM -> confirmAfterCheckpoint(next, witness);
+            case CANCEL -> cancel(next);
+            case APPLY -> applyOperation(player, witnessHolder, next);
         }
-        if (next == null) {
-            return;
-        }
-        if (next.kind() == Kind.RESERVATION && (snapshot.roundClosed(next.round()) || !reservations.containsKey(next.request()))) {
-            cancel(next);
-            return;
-        }
+    }
 
+    static RecoveryAction recoveryAction(UUID journalId, UUID playerId, Witness witness, long confirmedOperation,
+                                         Operation pending, boolean currentReservation) {
+        if (witness.ambiguous() || witness.operation() < confirmedOperation
+            || witness.operation() != 0 && !journalId.equals(witness.journal())) {
+            throw new IllegalStateException("Player economy witness conflicts with the journal for " + playerId);
+        }
+        if (witness.operation() > confirmedOperation) {
+            if (pending == null || witness.operation() != pending.id()) {
+                throw new IllegalStateException("Player economy witness identifies an unknown operation for " + playerId);
+            }
+            return RecoveryAction.CONFIRM;
+        }
+        if (pending == null) {
+            return RecoveryAction.IDLE;
+        }
+        if (pending.kind() == Kind.RESERVATION && !currentReservation) {
+            return RecoveryAction.CANCEL;
+        }
+        return RecoveryAction.APPLY;
+    }
+
+    private void applyOperation(ServerPlayer player, PlayerWitness witnessHolder, Operation next) {
         BigInteger before = provider.balance(player);
         if (next.kind() == Kind.RESERVATION && before.compareTo(next.amount()) < 0) {
             cancel(next);
@@ -276,7 +307,7 @@ public final class CasinoEconomy implements AutoCloseable {
                 return;
             }
             if (error != null) {
-                fail(error);
+                failUnlessBusy(error);
             } else if (Boolean.TRUE.equals(confirmed)) {
                 completeReservation(operation.request(), true, null);
                 pollDelay = 0;
@@ -292,7 +323,7 @@ public final class CasinoEconomy implements AutoCloseable {
                 return;
             }
             if (error != null) {
-                fail(error);
+                failUnlessBusy(error);
             } else {
                 completeReservation(operation.request(), false, null);
                 pollDelay = 0;
@@ -315,10 +346,21 @@ public final class CasinoEconomy implements AutoCloseable {
     }
 
     private void reportJournalFailure(Throwable error) {
-        Throwable cause = error instanceof CompletionException ? error.getCause() : error;
+        Throwable cause = underlying(error);
         if (cause instanceof IOException) {
             fail(cause);
         }
+    }
+
+    private void failUnlessBusy(Throwable error) {
+        Throwable cause = underlying(error);
+        if (!(cause instanceof BusyException)) {
+            fail(cause);
+        }
+    }
+
+    private static Throwable underlying(Throwable error) {
+        return error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
     }
 
     private void fail(Throwable error) {
@@ -340,13 +382,17 @@ public final class CasinoEconomy implements AutoCloseable {
 
     @Override
     public void close() {
+        if (closed) {
+            return;
+        }
         closed = true;
         for (UUID request : new ArrayList<>(reservations.keySet())) {
             completeReservation(request, false, new IllegalStateException("Casino economy is closing"));
         }
         if (checkpointWorker != null) {
+            // Already accepted checkpoint work may still enqueue its journal confirmation.
+            checkpointWorker.execute(journal::close);
             checkpointWorker.shutdown();
-            journal.close();
         }
     }
 }

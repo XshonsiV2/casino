@@ -30,12 +30,21 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.Semaphore;
 import java.util.zip.CRC32C;
 
 /** The journal's single worker owns both the file and the replayed index. */
 public final class CasinoJournal implements AutoCloseable {
     public enum Kind { RESERVATION, CREDIT }
     public enum Status { PENDING, CONFIRMED, CANCELLED }
+
+    public static final class BusyException extends RejectedExecutionException {
+        private static final long serialVersionUID = 1L;
+
+        private BusyException() {
+            super("Casino journal queue is full");
+        }
+    }
 
     public record Operation(long id, UUID round, UUID request, UUID player, BigInteger amount, Kind kind, Status status) {
         public Operation {
@@ -110,9 +119,13 @@ public final class CasinoJournal implements AutoCloseable {
     private static final int MAX_OUTCOME_LENGTH = 256 * 1024;
     private static final int MAX_PAYOUT_RECIPIENTS = 64;
     private static final int MAX_AMOUNT_BITS = 8192;
+    private static final int MAX_ACTIONS = 1024;
+    private static final int RESERVED_SETTLEMENT_ACTIONS = 128;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task ->
         Thread.ofPlatform().name("Cobble Royale journal").unstarted(task));
+    private final Semaphore actionSlots = new Semaphore(MAX_ACTIONS);
+    private final Semaphore routineSlots = new Semaphore(MAX_ACTIONS - RESERVED_SETTLEMENT_ACTIONS);
     private final CompletableFuture<Void> termination = new CompletableFuture<>();
     private final Map<UUID, Round> rounds = new HashMap<>();
     private final Map<Long, Operation> operations = new HashMap<>();
@@ -183,7 +196,7 @@ public final class CasinoJournal implements AutoCloseable {
             }
             append(Entry.result(round, outcome, immutablePayouts));
             return null;
-        });
+        }, true);
     }
 
     public CompletableFuture<Void> refund(UUID round) {
@@ -194,7 +207,7 @@ public final class CasinoJournal implements AutoCloseable {
                 append(Entry.refund(round));
             }
             return null;
-        });
+        }, true);
     }
 
     public CompletableFuture<Void> confirm(long operation) {
@@ -212,17 +225,28 @@ public final class CasinoJournal implements AutoCloseable {
                 append(Entry.operation(event, id));
             }
             return null;
-        });
+        }, true);
     }
 
     public CompletableFuture<Snapshot> snapshot(List<UUID> players) {
+        return snapshot(players, false);
+    }
+
+    public CompletableFuture<Snapshot> nextOperations(List<UUID> players) {
+        return snapshot(players, true);
+    }
+
+    private CompletableFuture<Snapshot> snapshot(List<UUID> players, boolean firstOnly) {
         List<UUID> requestedPlayers = List.copyOf(players);
         return submit(() -> {
             Map<UUID, Account> accounts = new HashMap<>();
             Set<UUID> closed = new HashSet<>();
             for (UUID player : requestedPlayers) {
                 LinkedHashMap<Long, Operation> entries = pendingByPlayer.get(player);
-                List<Operation> pending = entries == null ? List.of() : new ArrayList<>(entries.values());
+                List<Operation> pending = List.of();
+                if (entries != null) {
+                    pending = firstOnly ? List.of(entries.firstEntry().getValue()) : new ArrayList<>(entries.values());
+                }
                 for (Operation operation : pending) {
                     if (rounds.get(operation.round()).status != RoundStatus.OPEN) {
                         closed.add(operation.round());
@@ -239,29 +263,59 @@ public final class CasinoJournal implements AutoCloseable {
         return submit(() -> statisticsByPlayer.getOrDefault(player, PlayerStatistics.EMPTY));
     }
 
-    private synchronized <T> CompletableFuture<T> submit(JournalAction<T> action) {
+    private <T> CompletableFuture<T> submit(JournalAction<T> action) {
+        return submit(action, false);
+    }
+
+    private synchronized <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement) {
         if (closing) {
             return CompletableFuture.failedFuture(new IllegalStateException("Casino journal is closing"));
+        }
+        if (!settlement && !routineSlots.tryAcquire()) {
+            return CompletableFuture.failedFuture(new BusyException());
+        }
+        if (!actionSlots.tryAcquire()) {
+            if (!settlement) {
+                routineSlots.release();
+            }
+            return CompletableFuture.failedFuture(new BusyException());
         }
         CompletableFuture<T> future = new CompletableFuture<>();
         try {
             worker.execute(() -> {
+                T result = null;
+                Throwable cause = null;
                 try {
                     if (failure != null) {
                         throw failure;
                     }
-                    future.complete(action.run());
+                    result = action.run();
                 } catch (IOException error) {
                     failure = error;
-                    future.completeExceptionally(error);
+                    cause = error;
                 } catch (RuntimeException error) {
-                    future.completeExceptionally(error);
+                    cause = error;
+                } finally {
+                    releaseSlot(settlement);
+                }
+                if (cause == null) {
+                    future.complete(result);
+                } else {
+                    future.completeExceptionally(cause);
                 }
             });
         } catch (RejectedExecutionException error) {
+            releaseSlot(settlement);
             future.completeExceptionally(error);
         }
         return future;
+    }
+
+    private void releaseSlot(boolean settlement) {
+        actionSlots.release();
+        if (!settlement) {
+            routineSlots.release();
+        }
     }
 
     private void openFile(Path path) throws IOException {

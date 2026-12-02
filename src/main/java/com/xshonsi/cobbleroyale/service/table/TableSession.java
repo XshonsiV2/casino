@@ -41,6 +41,11 @@ public final class TableSession {
     private record Stake(UUID player, Bet target, BigInteger amount) {}
     private record Occupant(int index, CasinoSeat mount) {}
 
+    private static final class Viewer {
+        private long lastAction = Long.MIN_VALUE;
+        private TableSnapshot lastSnapshot;
+    }
+
     private static final String TEXT = "casino.cobbleroyale.";
     private static final Gson GSON = new Gson();
 
@@ -49,12 +54,13 @@ public final class TableSession {
     private final CasinoServer runtime;
     private final GameKind kind;
     private final Map<UUID, Occupant> seats = new LinkedHashMap<>();
-    private final Map<UUID, Long> viewers = new LinkedHashMap<>();
+    private final Map<UUID, Viewer> viewers = new LinkedHashMap<>();
     private final Map<UUID, BigInteger> stakes = new LinkedHashMap<>();
     private final Map<UUID, Integer> stakedSeats = new LinkedHashMap<>();
     private final List<Stake> rouletteStakes = new ArrayList<>();
 
-    private long revision = ThreadLocalRandom.current().nextLong(1L << 58);
+    private final long initialRevision = ThreadLocalRandom.current().nextLong(1L << 58);
+    private long revision = initialRevision;
     private long deadline;
     private int dealerIndex;
     private Phase phase = Phase.LOBBY;
@@ -87,20 +93,30 @@ public final class TableSession {
             fail(player, "table.full");
             return;
         }
-        viewers.putIfAbsent(id, Long.MIN_VALUE);
-        snapshot(player, true);
+        runtime.watch(id, this);
+        viewers.computeIfAbsent(id, ignored -> new Viewer());
+        sendSnapshot(player, true, true);
     }
 
     public void onAction(ServerPlayer player, TableAction action) {
         UUID id = player.getUUID();
-        Long last = viewers.get(id);
-        long now = now();
-        if (closed || last == null || player.isSpectator() || (last != Long.MIN_VALUE && now - last < 2)) {
+        Viewer viewer = viewers.get(id);
+        if (closed || viewer == null || !runtime.isWatching(id, this)) {
             return;
         }
-        viewers.put(id, now);
+        if (action.action().equals("close")) {
+            if (action.revision() >= initialRevision && action.revision() <= revision) {
+                stopWatching(id);
+            }
+            return;
+        }
+        long now = now();
+        if (player.isSpectator() || (viewer.lastAction != Long.MIN_VALUE && now - viewer.lastAction < 2)) {
+            return;
+        }
+        viewer.lastAction = now;
         if (revision != action.revision()) {
-            snapshot(player, false);
+            sendSnapshot(player, false, true);
             return;
         }
         if (action.action().equals("leave")) {
@@ -115,7 +131,7 @@ public final class TableSession {
             return;
         }
         if (!seated(player) || pending || ((phase == Phase.BETTING || phase == Phase.PLAYING) && now >= deadline)) {
-            snapshot(player, false);
+            sendSnapshot(player, false, true);
             return;
         }
         try {
@@ -126,7 +142,7 @@ public final class TableSession {
             }
         } catch (IllegalArgumentException e) {
             fail(player, "action.invalid");
-            snapshot(player, false);
+            sendSnapshot(player, false, true);
         }
     }
 
@@ -190,7 +206,14 @@ public final class TableSession {
         if (roundId != null && phase != Phase.SAVING && phase != Phase.ANIMATING && phase != Phase.SHOWING) {
             refund(roundId);
         }
-        viewers.clear();
+        for (UUID id : List.copyOf(viewers.keySet())) {
+            stopWatching(id);
+        }
+    }
+
+    void stopWatching(UUID player) {
+        viewers.remove(player);
+        runtime.removeWatch(player, this);
     }
 
     private void join(ServerPlayer player) {
@@ -249,14 +272,15 @@ public final class TableSession {
     }
 
     private boolean pruneViewers() {
-        boolean changed = false;
         for (UUID id : List.copyOf(viewers.keySet())) {
+            if (player(id) == null) {
+                stopWatching(id);
+            }
+        }
+        boolean changed = false;
+        for (UUID id : List.copyOf(seats.keySet())) {
             ServerPlayer player = player(id);
-            if (player == null) {
-                changed |= seats.containsKey(id);
-                unseat(id);
-                viewers.remove(id);
-            } else if (seats.containsKey(id) && !seated(player)) {
+            if (player == null || !seated(player)) {
                 unseat(id);
                 changed = true;
             }
@@ -520,7 +544,7 @@ public final class TableSession {
                     resultLine = summary;
                     payouts = Map.copyOf(gross);
                     visualResult = result;
-                    table.visual(1, result);
+                    table.visual(1, result, rules.animationTicks());
                     advance(Phase.ANIMATING, rules.animationTicks());
                 }));
     }
@@ -584,7 +608,7 @@ public final class TableSession {
         for (UUID id : viewers.keySet()) {
             ServerPlayer player = player(id);
             if (player != null) {
-                snapshot(player, false);
+                sendSnapshot(player, false, false);
             }
         }
     }
@@ -598,7 +622,21 @@ public final class TableSession {
         }
     }
 
-    private void snapshot(ServerPlayer player, boolean open) {
+    private void sendSnapshot(ServerPlayer player, boolean open, boolean response) {
+        Viewer viewer = viewers.get(player.getUUID());
+        if (viewer == null) {
+            return;
+        }
+        TableSnapshot current = snapshot(player, open);
+        TableSnapshot previous = viewer.lastSnapshot;
+        if (open || response || previous == null || current.revision() != previous.revision()
+                || !current.lines().equals(previous.lines()) || !current.controls().equals(previous.controls())) {
+            viewer.lastSnapshot = current;
+            CasinoNetworking.send(player, current);
+        }
+    }
+
+    TableSnapshot snapshot(ServerPlayer player, boolean open) {
         UUID id = player.getUUID();
         List<TableText> lines = new ArrayList<>();
         List<TableControl> controls = new ArrayList<>();
@@ -656,7 +694,7 @@ public final class TableSession {
                 lines.add(text("result.payout", payouts.get(id).toString()));
             }
         }
-        CasinoNetworking.send(player, new TableSnapshot(table.getBlockPos(), revision, kind.id(), open, lines, controls));
+        return new TableSnapshot(table.getBlockPos(), revision, kind.id(), open, lines, controls);
     }
 
     private void blackjackSnapshot(UUID id, List<TableText> lines, List<TableControl> controls, boolean canAct) {

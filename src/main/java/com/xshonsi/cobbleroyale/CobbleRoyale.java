@@ -10,6 +10,7 @@ import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -69,6 +70,8 @@ public final class CobbleRoyale implements ModInitializer {
                 runtime.onJoin(listener.player);
             }
         });
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> stopWatching(listener.player));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> stopWatching(player));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("casino")
                     .executes(context -> {
@@ -116,6 +119,13 @@ public final class CobbleRoyale implements ModInitializer {
                                 return Command.SINGLE_SUCCESS;
                             }))));
         });
+    }
+
+    private static void stopWatching(ServerPlayer player) {
+        CasinoServer runtime = runtime(player.serverLevel().getServer());
+        if (runtime != null) {
+            runtime.stopWatching(player.getUUID());
+        }
     }
 
     private static void onAction(ServerPlayer player, TableAction action) {

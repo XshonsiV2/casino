@@ -120,6 +120,33 @@ def artwork():
         save_texture(image, f'block/{game}_felt')
 
 
+def icon():
+    image = Image.new('RGBA', (64, 64))
+    draw = ImageDraw.Draw(image)
+    frame = [(12, 3), (51, 3), (60, 12), (60, 51), (51, 60), (12, 60), (3, 51), (3, 12)]
+    draw.polygon(frame, fill=DARK, outline=GOLD, width=2)
+    draw.line((13, 5, 50, 5), fill=HIGHLIGHT)
+    draw.line((5, 13, 5, 50), fill=HIGHLIGHT)
+    for y in range(9, 56, 2):
+        for x in range(9, 56, 2):
+            if (x - y) % 8 == 0:
+                draw.point((x, y), fill=PLUM)
+    draw.ellipse((11, 11, 52, 52), fill=GOLD)
+    draw.ellipse((13, 13, 50, 50), fill='#423042')
+    draw.pieslice((16, 16, 47, 47), 180, 360, fill=RED)
+    draw.arc((17, 17, 46, 46), 205, 288, fill='#ea7d73', width=2)
+    draw.pieslice((16, 16, 47, 47), 0, 180, fill='#292231')
+    draw.arc((16, 16, 47, 47), 10, 155, fill='#694756', width=2)
+    draw.rectangle((16, 29, 47, 34), fill=DARK)
+    draw.ellipse((25, 25, 38, 38), fill=GOLD)
+    draw.ellipse((27, 27, 36, 36), fill=CREAM)
+    draw.point((35, 35), fill=HIGHLIGHT)
+    for x, y in ((10, 10), (53, 10), (10, 53), (53, 53)):
+        draw.line((x - 1, y, x + 1, y), fill=HIGHLIGHT)
+        draw.line((x, y - 1, x, y + 1), fill=HIGHLIGHT)
+    image.resize((128, 128), Image.Resampling.NEAREST).save(ASSETS / 'icon.png', optimize=True)
+
+
 def part(start, end, material, **face_material):
     return {'from': list(start), 'to': list(end), 'faces': {
         face: {'uv': [0, 0, 16, 16], 'texture': '#' + face_material.get(face, material)}
@@ -275,6 +302,7 @@ def wheel(game, pockets):
 if __name__ == '__main__':
     materials()
     artwork()
+    icon()
     models_and_data()
     atlas()
     wheel('european_roulette', EUROPEAN)

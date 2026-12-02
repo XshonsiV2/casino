@@ -1,0 +1,30 @@
+# Cambios
+
+## 0.1.0-alpha
+
+### Revisión de calidad de Minecraft
+
+- La pantalla adapta los controles al tamaño de ventana, conserva el foco al
+  redimensionar y admite navegación por teclado y narración.
+- El servidor conserva una vista de mesa por jugador, omite actualizaciones
+  idénticas y libera la suscripción al cerrar la pantalla. El asiento sigue
+  disponible para reabrir la vista.
+- Los carretes, la rueda y la bola frenan hacia el resultado confirmado según
+  la duración de ronda sincronizada por el servidor.
+- El journal limita el trabajo en cola y termina las confirmaciones aceptadas
+  durante el apagado. Las pruebas de recuperación cubren cierres forzados en
+  cuatro puntos de persistencia.
+- Se añadió un perfil opcional para medir MSPT con 128 mesas en reposo, fuentes
+  editables para Blockbench y revisión de modelos en Blender.
+- La compilación verifica el JAR remapeado y genera su archivo SHA-256.
+
+### Alfa inicial
+
+- Tragamonedas, blackjack, ruleta europea, ruleta americana y Texas Hold’em.
+- Mesas colocables, asientos, espectadores, sonido posicional e interfaz en
+  inglés, español de España y español de México.
+- CobbleDollars como única moneda, con custodia recuperable y estadísticas
+  derivadas del journal.
+
+Los identificadores de bloques y entidades, los formatos de guardado y las
+versiones de dependencias son compatibles con el alfa inicial.

@@ -10,6 +10,7 @@
     "issues": "https://github.com/XshonsiV2/casino/issues"
   },
   "license": "MIT",
+  "icon": "assets/cobbleroyale/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["com.xshonsi.cobbleroyale.CobbleRoyale"],
