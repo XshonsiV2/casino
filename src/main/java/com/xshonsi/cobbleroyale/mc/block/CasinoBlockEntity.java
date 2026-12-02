@@ -10,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,13 +21,21 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
 public final class CasinoBlockEntity extends BlockEntity {
+    public record WorldChip(String betId, int colorIndex, BigInteger amount) {}
+
     private static final double INTERACTION_RANGE_SQUARED = 64.0;
     private TableSession session;
     private int visualPhase;
     private int visualTicks;
     private int visualResult = -1;
     private int visualDuration;
+    private List<WorldChip> rouletteChips = List.of();
+    private List<Integer> rouletteHistory = List.of();
 
     public CasinoBlockEntity(BlockPos pos, BlockState state) {
         super(CasinoBlocks.TABLE_ENTITY, pos, state);
@@ -49,6 +59,28 @@ public final class CasinoBlockEntity extends BlockEntity {
 
     public int visualDuration() {
         return visualDuration;
+    }
+
+    public List<WorldChip> rouletteChips() {
+        return rouletteChips;
+    }
+
+    public List<Integer> rouletteHistory() {
+        return rouletteHistory;
+    }
+
+    public void updateRouletteVisual(List<WorldChip> chips, List<Integer> history) {
+        List<WorldChip> nextChips = List.copyOf(chips);
+        List<Integer> nextHistory = List.copyOf(history);
+        if (rouletteChips.equals(nextChips) && rouletteHistory.equals(nextHistory)) {
+            return;
+        }
+        rouletteChips = nextChips;
+        rouletteHistory = nextHistory;
+        if (level instanceof ServerLevel serverLevel) {
+            BlockState state = getBlockState();
+            serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     public static boolean inRange(ServerPlayer player, BlockPos pos) {
@@ -141,6 +173,20 @@ public final class CasinoBlockEntity extends BlockEntity {
         tag.putInt("VisualTicks", visualTicks);
         tag.putInt("VisualResult", visualResult);
         tag.putInt("VisualDuration", visualDuration);
+        if (!rouletteChips.isEmpty()) {
+            ListTag chipsTag = new ListTag();
+            for (WorldChip chip : rouletteChips) {
+                CompoundTag entry = new CompoundTag();
+                entry.putString("Id", chip.betId());
+                entry.putInt("Color", chip.colorIndex());
+                entry.putString("Amount", chip.amount().toString());
+                chipsTag.add(entry);
+            }
+            tag.put("RouletteChips", chipsTag);
+        }
+        if (!rouletteHistory.isEmpty()) {
+            tag.putIntArray("RouletteHistory", rouletteHistory.stream().mapToInt(Integer::intValue).toArray());
+        }
         return tag;
     }
 
@@ -151,6 +197,33 @@ public final class CasinoBlockEntity extends BlockEntity {
         visualTicks = tag.getInt("VisualTicks");
         visualResult = tag.contains("VisualResult") ? tag.getInt("VisualResult") : -1;
         visualDuration = tag.getInt("VisualDuration");
+        if (tag.contains("RouletteChips", Tag.TAG_LIST)) {
+            ListTag chipsTag = tag.getList("RouletteChips", Tag.TAG_COMPOUND);
+            List<WorldChip> loaded = new ArrayList<>(chipsTag.size());
+            for (int i = 0; i < chipsTag.size(); i++) {
+                CompoundTag entry = chipsTag.getCompound(i);
+                String id = entry.getString("Id");
+                String amt = entry.getString("Amount");
+                if (!id.isEmpty() && TableAction.isPositiveAmount(amt)) {
+                    loaded.add(new WorldChip(id, Math.max(0, Math.min(15, entry.getInt("Color"))), new BigInteger(amt)));
+                }
+            }
+            rouletteChips = List.copyOf(loaded);
+        } else {
+            rouletteChips = List.of();
+        }
+        if (tag.contains("RouletteHistory", Tag.TAG_INT_ARRAY)) {
+            int[] raw = tag.getIntArray("RouletteHistory");
+            List<Integer> hist = new ArrayList<>(raw.length);
+            for (int value : raw) {
+                if (value >= 0 && value <= 37) {
+                    hist.add(value);
+                }
+            }
+            rouletteHistory = List.copyOf(hist);
+        } else {
+            rouletteHistory = List.of();
+        }
     }
 
     @Override

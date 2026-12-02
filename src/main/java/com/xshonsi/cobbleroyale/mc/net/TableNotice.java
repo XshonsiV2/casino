@@ -10,14 +10,18 @@ import java.util.Objects;
 
 public record TableNotice(BlockPos pos, TableText text) implements CustomPacketPayload {
     public static final Type<TableNotice> TYPE = new Type<>(
-        ResourceLocation.fromNamespaceAndPath("cobbleroyale", "table_notice")
+        ResourceLocation.fromNamespaceAndPath("cobbleroyale", "table_notice_v2")
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, TableNotice> CODEC = StreamCodec.of(
         (buffer, notice) -> {
+            buffer.writeVarInt(CasinoNetworking.PROTOCOL_VERSION);
             buffer.writeBlockPos(notice.pos);
             notice.text.write(buffer);
         },
-        buffer -> new TableNotice(buffer.readBlockPos(), TableText.read(buffer))
+        buffer -> {
+            CasinoNetworking.requireProtocolVersion(buffer.readVarInt());
+            return new TableNotice(buffer.readBlockPos(), TableText.read(buffer));
+        }
     );
 
     public TableNotice {

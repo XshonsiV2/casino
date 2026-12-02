@@ -22,7 +22,7 @@ public record TableSnapshot(
     private static final int MAX_CONTROLS = 64;
 
     public static final Type<TableSnapshot> TYPE = new Type<>(
-        ResourceLocation.fromNamespaceAndPath("cobbleroyale", "table_snapshot")
+        ResourceLocation.fromNamespaceAndPath("cobbleroyale", "table_snapshot_v2")
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, TableSnapshot> CODEC = StreamCodec.of(
         TableSnapshot::write, TableSnapshot::read
@@ -42,6 +42,7 @@ public record TableSnapshot(
     }
 
     private static TableSnapshot read(RegistryFriendlyByteBuf buffer) {
+        CasinoNetworking.requireProtocolVersion(buffer.readVarInt());
         BlockPos pos = buffer.readBlockPos();
         long revision = buffer.readVarLong();
         String game = buffer.readUtf(TableAction.MAX_ID_LENGTH);
@@ -62,6 +63,7 @@ public record TableSnapshot(
     }
 
     private static void write(RegistryFriendlyByteBuf buffer, TableSnapshot snapshot) {
+        buffer.writeVarInt(CasinoNetworking.PROTOCOL_VERSION);
         buffer.writeBlockPos(snapshot.pos);
         buffer.writeVarLong(snapshot.revision);
         buffer.writeUtf(snapshot.game, TableAction.MAX_ID_LENGTH);
