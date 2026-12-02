@@ -1,6 +1,7 @@
 package com.xshonsi.cobbleroyale.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
 import com.xshonsi.cobbleroyale.game.roulette.Pocket;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.net.ControlInput;
@@ -23,9 +24,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class CasinoTableScreen extends Screen {
@@ -46,8 +49,14 @@ public final class CasinoTableScreen extends Screen {
     private static final Component POCKET_GUIDE = text("pocket_hint");
     private static final Component BALANCE_LABEL = text("balance");
     private static final Component PAYOUT_LABEL = text("last_payout");
+    private static final Component WAGER_DECREASE = text("wager_decrease");
+    private static final Component WAGER_INCREASE = text("wager_increase");
     private static final String BALANCE_KEY = "casino.cobbleroyale.balance";
     private static final String PAYOUT_KEY = "casino.cobbleroyale.result.payout";
+    private static final String WAGER_RANGE_KEY = "casino.cobbleroyale.wager.range";
+    private static final String WAGER_PROPOSED_KEY = "casino.cobbleroyale.wager.proposed";
+    private static final String WAGER_RESERVED_KEY = "casino.cobbleroyale.wager.reserved";
+    private static final String WAGER_TOTAL_KEY = "casino.cobbleroyale.wager.total";
     private static final int AMBER_BUTTON = 0xffc87b30;
 
     private final TableStage.Theme theme;
@@ -78,7 +87,13 @@ public final class CasinoTableScreen extends Screen {
     private Component pageLabel;
     private String displayedTitle;
     private String balance = "—";
+    private String balanceExact = "";
     private String lastPayout = "—";
+    private String lastPayoutExact = "";
+    private BigInteger minWagerBound = BigInteger.ONE;
+    private BigInteger maxWagerBound = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
+    private Button wagerMinus;
+    private Button wagerPlus;
     private TableStage.Area balanceMeter;
     private TableStage.Area payoutMeter;
     private TableStage.Area wagerStrip;
@@ -161,6 +176,8 @@ public final class CasinoTableScreen extends Screen {
         wager = null;
         pocket = null;
         spin = null;
+        wagerMinus = null;
+        wagerPlus = null;
 
         List<TableControl> controls = snapshot.controls();
         boolean canBet = controls.stream().anyMatch(control -> control.input() != ControlInput.NONE);
@@ -184,15 +201,25 @@ public final class CasinoTableScreen extends Screen {
 
         if (canBet) {
             int inset = 5;
-            int wagerX = innerLeft + inset + (inlineInput ? font.width(wagerLabel()) + 5 : 0);
+            int stepButtonWidth = inlineInput ? 16 : 18;
+            int stepGap = 2;
+            int labelOffset = inlineInput ? font.width(wagerLabel()) + 5 : 0;
+            int minusX = innerLeft + inset + labelOffset;
+            int wagerX = minusX + stepButtonWidth + stepGap;
             int pocketLabelWidth = inlineInput ? font.width(POCKET_LABEL) + 5 : 0;
             int pocketWidth = inlineInput ? 24 : 50;
-            int reserved = canPickPocket ? pocketWidth + pocketLabelWidth + gap : 0;
-            int wagerWidth = Math.min(230, innerLeft + innerWidth - inset - wagerX - reserved);
+            int reserved = stepButtonWidth + stepGap + (canPickPocket ? pocketWidth + pocketLabelWidth + gap : 0);
+            int wagerWidth = Math.max(54, Math.min(180, innerLeft + innerWidth - inset - wagerX - reserved));
             int fieldY = headerBottom + (inlineInput ? 0 : 13);
+            int fieldH = layout.inputFieldHeight();
             wagerStrip = new TableStage.Area(innerLeft, headerBottom - 1, innerWidth,
                     layout.statusTop() - headerBottom - gap + 2);
-            wager = new EditBox(font, wagerX, fieldY, wagerWidth, layout.inputFieldHeight(), wagerLabel());
+            wagerMinus = new TableButton(minusX, fieldY, stepButtonWidth, fieldH,
+                    Component.literal("−"), ignored -> stepWager(-1), theme.button);
+            wagerMinus.setTooltip(Tooltip.create(WAGER_DECREASE));
+            registerWidget("wager_minus", wagerMinus);
+
+            wager = new EditBox(font, wagerX, fieldY, wagerWidth, fieldH, wagerLabel());
             wager.setTextColor(TEXT);
             wager.setMaxLength(TableAction.MAX_AMOUNT_LENGTH);
             wager.setFilter(CasinoTableScreen::digitsOnly);
@@ -210,10 +237,15 @@ public final class CasinoTableScreen extends Screen {
             });
             wager.setTooltip(Tooltip.create(raiseInput ? RAISE_GUIDE : WAGER_GUIDE));
             registerWidget("wager", wager);
+
+            wagerPlus = new TableButton(wager.getRight() + stepGap, fieldY, stepButtonWidth, fieldH,
+                    Component.literal("+"), ignored -> stepWager(1), theme.button);
+            wagerPlus.setTooltip(Tooltip.create(WAGER_INCREASE));
+            registerWidget("wager_plus", wagerPlus);
         }
         if (canPickPocket) {
             int width = inlineInput ? 24 : 50;
-            int x = wager.getRight() + gap + (inlineInput ? font.width(POCKET_LABEL) + 5 : 0);
+            int x = wagerPlus.getRight() + gap + (inlineInput ? font.width(POCKET_LABEL) + 5 : 0);
             pocket = new EditBox(font, x, wager.getY(), width, layout.inputFieldHeight(), POCKET_LABEL);
             pocket.setTextColor(TEXT);
             pocket.setMaxLength(2);
@@ -351,15 +383,43 @@ public final class CasinoTableScreen extends Screen {
                 pocket == null ? null : pocket.getValue(), mouseX, mouseY, spin != null && spin.active);
         if (wager != null) {
             TableChrome.panel(graphics, wagerStrip, TableChrome.mix(theme.caseColor, theme.rim, 3), theme.rim);
-            drawInputLabel(graphics, wager, wagerLabel());
+            drawWagerLabel(graphics, wagerLabel());
             if (pocket != null) {
                 drawInputLabel(graphics, pocket, POCKET_LABEL);
-            } else if (wagerStrip.right() - wager.getRight() >= font.width(CURRENCY_LABEL) + 12) {
-                graphics.drawString(font, CURRENCY_LABEL, wager.getRight() + 8, wager.getY() + 5, TEXT, true);
+            } else if (wagerPlus != null) {
+                String compactBadge = formatCompactWagerInput();
+                int rightStart = wagerPlus.getRight() + 8;
+                int availableRight = wagerStrip.right() - rightStart - 4;
+                if (!compactBadge.isEmpty() && availableRight >= font.width(compactBadge)) {
+                    graphics.drawString(font, compactBadge, rightStart, wager.getY() + 5, GOLD, true);
+                    int afterBadge = rightStart + font.width(compactBadge) + 6;
+                    if (wagerStrip.right() - afterBadge >= font.width(CURRENCY_LABEL) + 4) {
+                        graphics.drawString(font, CURRENCY_LABEL, afterBadge, wager.getY() + 5, TEXT, true);
+                    }
+                } else if (availableRight >= font.width(CURRENCY_LABEL)) {
+                    graphics.drawString(font, CURRENCY_LABEL, rightStart, wager.getY() + 5, TEXT, true);
+                }
             }
         }
         renderMeter(graphics, balanceMeter, BALANCE_LABEL, balance, 0xffa2f0ac);
         renderMeter(graphics, payoutMeter, PAYOUT_LABEL, lastPayout, GOLD);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (balanceMeter != null && balanceMeter.contains(mouseX, mouseY) && !balanceExact.isEmpty()) {
+            graphics.renderTooltip(font, Component.literal(balanceExact + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
+        } else if (payoutMeter != null && payoutMeter.contains(mouseX, mouseY) && !lastPayoutExact.isEmpty()) {
+            graphics.renderTooltip(font, Component.literal(lastPayoutExact + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
+        }
+    }
+
+    private void drawWagerLabel(GuiGraphics graphics, Component label) {
+        int anchorX = wagerMinus != null ? wagerMinus.getX() : wager.getX();
+        int x = inlineInput ? anchorX - font.width(label) - 4 : anchorX;
+        int y = inlineInput ? wager.getY() + (wager.getHeight() - font.lineHeight) / 2 : headerBottom + 2;
+        graphics.drawString(font, label, x, y, TEXT, true);
     }
 
     private void drawInputLabel(GuiGraphics graphics, EditBox field, Component label) {
@@ -485,21 +545,110 @@ public final class CasinoTableScreen extends Screen {
     }
 
     private void wrapLines() {
+        Locale locale = uiLocale();
         balance = "—";
+        balanceExact = "";
+        minWagerBound = BigInteger.ONE;
+        maxWagerBound = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
         for (TableText line : snapshot.lines()) {
             if (line.args().isEmpty()) {
                 continue;
             }
             switch (line.key()) {
-                case BALANCE_KEY -> balance = line.args().getFirst();
-                case PAYOUT_KEY -> lastPayout = line.args().getFirst();
+                case BALANCE_KEY -> {
+                    String raw = line.args().getFirst();
+                    BigInteger parsed = parseAmount(raw);
+                    balance = parsed != null ? MoneyFormat.compact(parsed, locale) : raw;
+                    balanceExact = parsed != null ? MoneyFormat.exact(parsed, locale) : raw;
+                }
+                case PAYOUT_KEY -> {
+                    String raw = line.args().getFirst();
+                    BigInteger parsed = parseAmount(raw);
+                    lastPayout = parsed != null ? MoneyFormat.compact(parsed, locale) : raw;
+                    lastPayoutExact = parsed != null ? MoneyFormat.exact(parsed, locale) : raw;
+                }
+                case WAGER_RANGE_KEY -> {
+                    if (line.args().size() >= 2) {
+                        BigInteger min = parseAmount(line.args().get(0));
+                        BigInteger max = parseAmount(line.args().get(1));
+                        if (min != null) {
+                            minWagerBound = min;
+                        }
+                        if (max != null && max.compareTo(minWagerBound) >= 0) {
+                            maxWagerBound = max;
+                        }
+                    }
+                }
             }
         }
         renderedLines = snapshot.lines().stream()
             .filter(this::needsStatusLine)
-            .flatMap(line -> font.split(line.component(), Math.max(1, content.info().width() - 20)).stream())
+            .map(line -> formatStatusLine(line, locale))
+            .flatMap(component -> font.split(component, Math.max(1, content.info().width() - 20)).stream())
             .toList();
         clampScroll();
+    }
+
+    private Component formatStatusLine(TableText line, Locale locale) {
+        return switch (line.key()) {
+            case WAGER_RANGE_KEY -> {
+                if (line.args().size() >= 2) {
+                    yield Component.translatable(line.key(),
+                            formatCompactOrRaw(line.args().get(0), locale),
+                            formatCompactOrRaw(line.args().get(1), locale));
+                }
+                yield line.component();
+            }
+            case WAGER_PROPOSED_KEY, WAGER_RESERVED_KEY, WAGER_TOTAL_KEY, BALANCE_KEY, PAYOUT_KEY -> {
+                if (!line.args().isEmpty()) {
+                    yield Component.translatable(line.key(), formatCompactOrRaw(line.args().getFirst(), locale));
+                }
+                yield line.component();
+            }
+            default -> line.component();
+        };
+    }
+
+    private Locale uiLocale() {
+        String langCode = minecraft == null ? "en_us" : minecraft.getLanguageManager().getSelected();
+        return MoneyFormat.localeForMinecraftCode(langCode);
+    }
+
+    private static BigInteger parseAmount(String raw) {
+        if (raw == null || raw.isEmpty() || !digitsOnly(raw)) {
+            return null;
+        }
+        try {
+            return new BigInteger(raw);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private static String formatCompactOrRaw(String raw, Locale locale) {
+        BigInteger parsed = parseAmount(raw);
+        return parsed == null ? raw : MoneyFormat.compact(parsed, locale);
+    }
+
+    private String formatCompactWagerInput() {
+        if (wager == null) {
+            return "";
+        }
+        BigInteger parsed = parseAmount(wager.getValue());
+        return parsed == null || parsed.signum() <= 0 ? "" : MoneyFormat.compact(parsed, uiLocale());
+    }
+
+    private void stepWager(int direction) {
+        if (wager == null) {
+            return;
+        }
+        BigInteger current = parseAmount(wager.getValue());
+        BigInteger min = minWagerBound;
+        BigInteger max = maxWagerBound.compareTo(min) >= 0 ? maxWagerBound : min;
+        BigInteger next = direction > 0
+                ? MoneyFormat.stepUp(current, min, max)
+                : MoneyFormat.stepDown(current, min, max);
+        wager.setValue(next.toString());
     }
 
     private boolean needsStatusLine(TableText line) {
@@ -542,6 +691,22 @@ public final class CasinoTableScreen extends Screen {
     private void refreshActions() {
         boolean hasWager = wager != null && TableAction.isPositiveAmount(wager.getValue());
         boolean hasPocket = pocket != null && validPocket(pocket.getValue());
+        if (wager != null) {
+            BigInteger parsed = parseAmount(wager.getValue());
+            Component guide = raiseInput ? RAISE_GUIDE : WAGER_GUIDE;
+            if (parsed != null && parsed.signum() > 0) {
+                wager.setTooltip(Tooltip.create(Component.literal(
+                        MoneyFormat.exact(parsed, uiLocale()) + " " + CURRENCY_LABEL.getString())));
+            } else {
+                wager.setTooltip(Tooltip.create(guide));
+            }
+        }
+        if (wagerMinus != null) {
+            wagerMinus.active = pendingTicks == 0;
+        }
+        if (wagerPlus != null) {
+            wagerPlus.active = pendingTicks == 0;
+        }
         for (int index = 0; index < actionButtons.size(); index++) {
             ControlInput input = visibleControls.get(index).input();
             actionButtons.get(index).active = pendingTicks == 0 && switch (input) {

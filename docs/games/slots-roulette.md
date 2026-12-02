@@ -6,6 +6,12 @@ producen resultados en el servidor. Todo pago se expresa como un
 20 devuelve los 10 apostados más 10 de ganancia. Las tablas siguientes
 describen los valores iniciales de las reglas configurables.
 
+El límite por defecto (`maximumWager`) es `10.000.000` CobbleDollars. En ruleta
+el límite se aplica tanto a cada apuesta individual como a la suma de las
+apuestas del jugador en la ronda (`maximumRoundTotal`, por defecto igual a
+`maximumWager`). En tragamonedas, blackjack y póker el límite se aplica a cada
+apuesta o mano. Un pleno de ruleta con el máximo paga `36 × 10.000.000 = 360.000.000`.
+
 ## Tragamonedas
 
 La línea central consta de tres carretes con sorteos independientes.

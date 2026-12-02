@@ -318,9 +318,13 @@ public final class TableSession {
         }
         BigInteger minimum = kind == GameKind.POKER
                 ? current.minimumWager().max(current.poker().bigBlind()) : current.minimumWager();
-        if (amount.compareTo(minimum) < 0
-                || amount.add(stakes.getOrDefault(id, BigInteger.ZERO)).compareTo(current.maximumWager()) > 0) {
+        if (amount.compareTo(minimum) < 0 || amount.compareTo(current.maximumWager()) > 0) {
             fail(player, "wager.limit", minimum.toString(), current.maximumWager().toString());
+            return;
+        }
+        if (isRoulette() && amount.add(stakes.getOrDefault(id, BigInteger.ZERO))
+                .compareTo(current.maximumRoundTotal()) > 0) {
+            fail(player, "wager.round_limit", current.maximumRoundTotal().toString());
             return;
         }
         if (!runtime.canWager()) {
@@ -495,8 +499,10 @@ public final class TableSession {
             }
             BigInteger extra = blackjack.requiredAdditionalWager(id, next);
             if (extra.signum() > 0) {
+                BigInteger handWager = next == BlackjackRound.Action.DOUBLE
+                        ? extra.multiply(BigInteger.TWO) : extra;
                 BigInteger total = stakes.get(id).add(extra);
-                if (total.compareTo(rules.maximumWager()) > 0 || !runtime.canWager()) {
+                if (handWager.compareTo(rules.maximumWager()) > 0 || !runtime.canWager()) {
                     fail(player, "wager.limit", rules.minimumWager().toString(), rules.maximumWager().toString());
                     return;
                 }

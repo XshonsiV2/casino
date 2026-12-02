@@ -1,5 +1,24 @@
 # Cambios
 
+## Sin publicar
+
+### Límite de apuesta de 10.000.000 y formato monetario
+
+- `CasinoConfig` sube el esquema de configuración a la versión `2`, aumenta
+  `maximumWager` por defecto de `100.000` a `10.000.000`, añade el campo
+  opcional `maximumRoundTotal` (por defecto igual a `maximumWager`) y eleva
+  `bettingTicks` por defecto de `400` a `600` (30 s).
+- Migración automática desde esquema `1`: si `maximumWager` conservaba el valor
+  antiguo por defecto (`100.000`), se actualiza a `10.000.000`; si el
+  administrador lo personalizó, se respeta y se registra una vez en el log.
+  Los tiempos `bettingTicks` ya guardados se respetan sin sobrescribirlos.
+- En ruleta el límite se aplica tanto a cada apuesta individual (`maximumWager`)
+  como al total del jugador en la ronda (`maximumRoundTotal`); en el resto de
+  juegos se aplica a cada apuesta o mano.
+- Se añade la utilidad pura `MoneyFormat` con formato compacto por idioma
+  (`500`, `1K`, `2,5K`, `1M`, `10M`), formato exacto en descripciones
+  emergentes y escalera de importes con botones `−` y `+`.
+
 ## 0.1.0-alpha
 
 ### Interfaces con temática Cobblemon
