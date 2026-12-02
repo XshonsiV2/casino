@@ -79,8 +79,8 @@
   "casino.cobbleroyale.poker.street.turn": "Turn",
   "casino.cobbleroyale.poker.street.river": "River",
   "casino.cobbleroyale.poker.street.finished": "Hand finished",
-  "casino.cobbleroyale.result.cards": "The hand is settled.",
-  "casino.cobbleroyale.result.payout": "Gross return: %s CobbleDollars",
+  "casino.cobbleroyale.result.cards": "Hand result recorded.",
+  "casino.cobbleroyale.result.payout": "Recorded gross return: %s CobbleDollars",
   "casino.cobbleroyale.result.roulette": "Winning pocket: %s",
   "casino.cobbleroyale.result.slots": "Reels: %s · %s · %s",
   "casino.cobbleroyale.round.seconds": "%s s remaining",
@@ -103,6 +103,7 @@
   "casino.cobbleroyale.wager.pending": "Waiting for Minecraft to save the reserved balance…",
   "casino.cobbleroyale.wager.range": "Wager range: %s–%s",
   "casino.cobbleroyale.wager.reserved": "Reserved: %s CobbleDollars",
+  "casino.cobbleroyale.wager.total": "Wagered: %s CobbleDollars",
   "casino.cobbleroyale.wager.too_many": "You can place at most %s bets per spin.",
   "casino.cobbleroyale.phase.funding": "Reserving wagers",
   "casino.cobbleroyale.wager.proposed": "Wager submitted: %s CobbleDollars"

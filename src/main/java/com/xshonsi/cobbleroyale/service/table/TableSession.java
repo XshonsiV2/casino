@@ -657,7 +657,11 @@ public final class TableSession {
             lines.add(text("economy.unavailable"));
         }
         if (stakes.containsKey(id)) {
-            String key = phase == Phase.BETTING || phase == Phase.FUNDING ? "wager.proposed" : "wager.reserved";
+            String key = switch (phase) {
+                case BETTING, FUNDING -> "wager.proposed";
+                case ANIMATING, SHOWING -> "wager.total";
+                default -> "wager.reserved";
+            };
             lines.add(text(key, stakes.get(id).toString()));
         }
         if (sitting) {
