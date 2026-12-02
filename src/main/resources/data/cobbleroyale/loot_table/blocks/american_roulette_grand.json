@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobbleroyale:american_roulette_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:american_roulette_grand",
+              "properties": {
+                "part": "wheel_fl"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

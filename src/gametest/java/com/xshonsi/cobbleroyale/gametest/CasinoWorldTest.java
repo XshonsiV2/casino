@@ -5,6 +5,8 @@ import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlock;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
+import com.xshonsi.cobbleroyale.mc.block.GrandRouletteBlock;
+import com.xshonsi.cobbleroyale.mc.block.GrandRoulettePart;
 import com.xshonsi.cobbleroyale.service.economy.CobbleDollarsAdapter;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -22,12 +24,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 public final class CasinoWorldTest {
@@ -61,6 +65,10 @@ public final class CasinoWorldTest {
         test.setBlock(pos, CasinoBlocks.block(GameKind.EUROPEAN_ROULETTE));
         CasinoBlockEntity table = requireTable(test, pos);
         table.visual(1, 17, 80);
+        table.updateRouletteVisual(
+                List.of(new CasinoBlockEntity.WorldChip("corner:17-18-20-21", 2, BigInteger.valueOf(10_000_000))),
+                List.of(17, 0, 32)
+        );
         ClientboundBlockEntityDataPacket packet = table.getUpdatePacket();
 
         test.assertValueEqual(packet.getPos(), test.absolutePos(pos), "Packet position");
@@ -72,6 +80,64 @@ public final class CasinoWorldTest {
         test.assertValueEqual(clientCopy.visualTicks(), 0, "Synchronized animation clock");
         test.assertValueEqual(clientCopy.visualResult(), 17, "Synchronized result");
         test.assertValueEqual(clientCopy.visualDuration(), 80, "Synchronized duration");
+        test.assertValueEqual(clientCopy.rouletteChips().size(), 1, "Synchronized roulette chip count");
+        test.assertValueEqual(clientCopy.rouletteChips().getFirst().betId(), "corner:17-18-20-21", "Synchronized chip betId");
+        test.assertValueEqual(clientCopy.rouletteHistory(), List.of(17, 0, 32), "Synchronized roulette history");
+        test.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    @SuppressWarnings("removal")
+    public void placesSeatsAndClearsGrandRouletteMultiblock(GameTestHelper test) {
+        GrandRouletteBlock euroGrand = CasinoBlocks.grandRoulette(false);
+        GrandRouletteBlock amerGrand = CasinoBlocks.grandRoulette(true);
+        test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(euroGrand),
+                CobbleRoyale.id("european_roulette_grand"), "European grand ID");
+        test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(amerGrand),
+                CobbleRoyale.id("american_roulette_grand"), "American grand ID");
+
+        BlockPos origin = new BlockPos(6, 1, 3);
+        Direction facing = Direction.NORTH;
+        test.setBlock(origin, euroGrand.defaultBlockState()
+                .setValue(GrandRouletteBlock.FACING, facing)
+                .setValue(GrandRouletteBlock.PART, GrandRoulettePart.WHEEL_FL));
+        euroGrand.placeMultiblockParts(test.getLevel(), test.absolutePos(origin), facing);
+
+        for (GrandRoulettePart part : GrandRoulettePart.values()) {
+            BlockPos partPos = origin.offset(part.offset(facing));
+            test.assertBlockPresent(euroGrand, partPos);
+            test.assertBlockProperty(partPos, GrandRouletteBlock.PART, part);
+            if (part.isController()) {
+                CasinoBlockEntity table = requireTable(test, partPos);
+                test.assertTrue(table.isGrand(), "Controller reports grand roulette table");
+                test.assertValueEqual(table.kind(), GameKind.EUROPEAN_ROULETTE, "Grand table game kind");
+            } else {
+                test.assertTrue(test.getBlockEntity(partPos) == null,
+                        "Secondary part " + part + " must not allocate a BlockEntity");
+            }
+        }
+
+        // Verify right-clicking a stool seats the player on that stool
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        try {
+            BlockPos stoolPos = test.absolutePos(origin.offset(GrandRoulettePart.STOOL_3.offset(facing)));
+            player.teleportTo(stoolPos.getX() + 0.5, stoolPos.getY() + 0.5, stoolPos.getZ() + 0.5);
+            CasinoBlockEntity controller = requireTable(test, origin);
+            controller.interact(player, GrandRoulettePart.STOOL_3.seatIndex());
+            test.assertTrue(player.isPassenger(), "Interacting with a grand roulette stool seats the player");
+            test.assertTrue(Math.abs(player.getVehicle().getX() - (stoolPos.getX() + 0.5)) < 0.1,
+                    "Seated player is centered on STOOL_3");
+            player.stopRiding();
+        } finally {
+            test.getLevel().getServer().getPlayerList().remove(player);
+        }
+
+        // Breaking any part clears the full 5x2 + stools multiblock
+        BlockPos secondary = origin.offset(GrandRoulettePart.FELT_B3.offset(facing));
+        test.setBlock(secondary, Blocks.AIR);
+        for (GrandRoulettePart part : GrandRoulettePart.values()) {
+            test.assertBlockPresent(Blocks.AIR, origin.offset(part.offset(facing)));
+        }
         test.succeed();
     }
 

@@ -5,6 +5,8 @@
   "block.cobbleroyale.blackjack": "Mesa de blackjack",
   "block.cobbleroyale.european_roulette": "Ruleta europea",
   "block.cobbleroyale.american_roulette": "Ruleta americana",
+  "block.cobbleroyale.european_roulette_grand": "Gran mesa de ruleta europea",
+  "block.cobbleroyale.american_roulette_grand": "Gran mesa de ruleta americana",
   "block.cobbleroyale.poker": "Mesa de Texas Hold’em",
   "screen.cobbleroyale.spin": "Girar",
   "screen.cobbleroyale.dealer": "Crupier",

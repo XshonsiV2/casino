@@ -28,7 +28,7 @@ import java.util.List;
 public final class CasinoBlockEntity extends BlockEntity {
     public record WorldChip(String betId, int colorIndex, BigInteger amount) {}
 
-    private static final double INTERACTION_RANGE_SQUARED = 64.0;
+    private static final double INTERACTION_RANGE_SQUARED = 100.0;
     private TableSession session;
     private int visualPhase;
     private int visualTicks;
@@ -42,7 +42,15 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     public GameKind kind() {
-        return ((CasinoBlock) getBlockState().getBlock()).kind();
+        Block block = getBlockState().getBlock();
+        if (block instanceof GrandRouletteBlock grand) {
+            return grand.kind();
+        }
+        return ((CasinoBlock) block).kind();
+    }
+
+    public boolean isGrand() {
+        return getBlockState().getBlock() instanceof GrandRouletteBlock;
     }
 
     public int visualPhase() {
@@ -89,6 +97,10 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     public void interact(ServerPlayer player) {
+        interact(player, -1);
+    }
+
+    public void interact(ServerPlayer player, int preferredSeat) {
         if (!(level instanceof ServerLevel serverLevel) || !inRange(player, worldPosition)) {
             return;
         }
@@ -97,7 +109,7 @@ public final class CasinoBlockEntity extends BlockEntity {
             if (session == null) {
                 session = new TableSession(this, serverLevel, runtime);
             }
-            session.interact(player);
+            session.interact(player, preferredSeat);
         }
     }
 
@@ -148,9 +160,21 @@ public final class CasinoBlockEntity extends BlockEntity {
             return null;
         }
         Direction facing = getBlockState().getValue(CasinoBlock.FACING);
+        CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, serverLevel);
+        if (isGrand()) {
+            GrandRoulettePart stool = GrandRoulettePart.stoolForSeat(seatIndex);
+            BlockPos stoolPos = worldPosition.offset(stool.offset(facing));
+            boolean hasStoolBlock = serverLevel.getBlockState(stoolPos).getBlock() instanceof GrandRouletteBlock;
+            Vec3 stoolCenter = Vec3.atCenterOf(stoolPos);
+            seat.setPos(stoolCenter.x, stoolPos.getY() + (hasStoolBlock ? 0.42 : 0.02), stoolCenter.z);
+            if (!serverLevel.addFreshEntity(seat) || !player.startRiding(seat, true)) {
+                seat.discard();
+                return null;
+            }
+            return seat;
+        }
         Vec3 center = Vec3.atCenterOf(worldPosition);
         double angle = Math.toRadians(facing.toYRot()) + Math.PI * 2 * seatIndex / seatCount;
-        CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, serverLevel);
         seat.setPos(center.x - Math.sin(angle) * 1.32, worldPosition.getY() + 0.02,
                 center.z + Math.cos(angle) * 1.32);
         if (!serverLevel.noCollision(player, player.getBoundingBox().move(seat.position().subtract(player.position())))

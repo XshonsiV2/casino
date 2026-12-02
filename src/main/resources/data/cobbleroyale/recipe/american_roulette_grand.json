@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GWG",
+    "WRW",
+    "OLO"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "W": {
+      "item": "minecraft:red_wool"
+    },
+    "R": {
+      "item": "cobbleroyale:american_roulette"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "L": {
+      "item": "minecraft:redstone_lamp"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:american_roulette_grand",
+    "count": 1
+  }
+}

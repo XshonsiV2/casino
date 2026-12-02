@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,part=wheel_fl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=wheel_fr": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=wheel_bl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=wheel_br": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=felt_f1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=felt_f2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=felt_f3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=felt_b1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=felt_b2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=felt_b3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table"
+    },
+    "facing=north,part=stool_0": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool"
+    },
+    "facing=north,part=stool_1": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool"
+    },
+    "facing=north,part=stool_2": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool"
+    },
+    "facing=north,part=stool_3": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool"
+    },
+    "facing=north,part=stool_4": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool"
+    },
+    "facing=north,part=stool_5": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool"
+    },
+    "facing=east,part=wheel_fl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=wheel_fr": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=wheel_bl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=wheel_br": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=felt_f1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=felt_f2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=felt_f3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=felt_b1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=felt_b2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=felt_b3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 90
+    },
+    "facing=east,part=stool_0": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 90
+    },
+    "facing=east,part=stool_1": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 90
+    },
+    "facing=east,part=stool_2": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 90
+    },
+    "facing=east,part=stool_3": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 90
+    },
+    "facing=east,part=stool_4": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 90
+    },
+    "facing=east,part=stool_5": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 90
+    },
+    "facing=south,part=wheel_fl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=wheel_fr": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=wheel_bl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=wheel_br": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=felt_f1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=felt_f2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=felt_f3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=felt_b1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=felt_b2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=felt_b3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 180
+    },
+    "facing=south,part=stool_0": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 180
+    },
+    "facing=south,part=stool_1": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 180
+    },
+    "facing=south,part=stool_2": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 180
+    },
+    "facing=south,part=stool_3": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 180
+    },
+    "facing=south,part=stool_4": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 180
+    },
+    "facing=south,part=stool_5": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 180
+    },
+    "facing=west,part=wheel_fl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=wheel_fr": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=wheel_bl": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=wheel_br": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=felt_f1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=felt_f2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=felt_f3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=felt_b1": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=felt_b2": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=felt_b3": {
+      "model": "cobbleroyale:block/american_roulette_grand_table",
+      "y": 270
+    },
+    "facing=west,part=stool_0": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 270
+    },
+    "facing=west,part=stool_1": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 270
+    },
+    "facing=west,part=stool_2": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 270
+    },
+    "facing=west,part=stool_3": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 270
+    },
+    "facing=west,part=stool_4": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 270
+    },
+    "facing=west,part=stool_5": {
+      "model": "cobbleroyale:block/american_roulette_grand_stool",
+      "y": 270
+    }
+  }
+}

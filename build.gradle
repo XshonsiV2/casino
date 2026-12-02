@@ -200,7 +200,8 @@ tasks.register('verifyReleaseJar') {
             }
             mixins.mixins.each { requireEntry(mixins.package.replace('.', '/') + '/' + it + '.class') }
             ['en_us', 'es_es', 'es_mx'].each { requireEntry("assets/cobbleroyale/lang/${it}.json") }
-            ['slots', 'blackjack', 'european_roulette', 'american_roulette', 'poker'].each { name ->
+            ['slots', 'blackjack', 'european_roulette', 'american_roulette', 'poker',
+                'european_roulette_grand', 'american_roulette_grand'].each { name ->
                 requireEntry("assets/cobbleroyale/blockstates/${name}.json")
                 requireEntry("data/cobbleroyale/recipe/${name}.json")
             }
