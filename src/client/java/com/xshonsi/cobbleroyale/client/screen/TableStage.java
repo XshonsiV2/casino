@@ -126,7 +126,7 @@ final class TableStage {
             }
             int column = ((int) mouseX - x) / cell;
             int row = (int) mouseY - y;
-            return column == 0 ? (american && row >= 23 ? "00" : "0") : NUMBERS.get(column * 3 - row / POCKET_ROW).uiLabel();
+            return column == 0 ? (american && row < 23 ? "00" : "0") : NUMBERS.get(column * 3 - row / POCKET_ROW).uiLabel();
         }
     }
 
@@ -291,10 +291,11 @@ final class TableStage {
         }
         String hovered = board.at(mouseX, mouseY);
         boolean american = board.american();
-        int zero = american ? 22 : BOARD_HEIGHT - 1;
-        pocket(graphics, font, board, NUMBERS.getFirst(), 0, 0, zero, selected, hovered, motion.revealed());
         if (american) {
-            pocket(graphics, font, board, Pocket.DOUBLE_ZERO, 0, 23, 21, selected, hovered, motion.revealed());
+            pocket(graphics, font, board, Pocket.DOUBLE_ZERO, 0, 0, 22, selected, hovered, motion.revealed());
+            pocket(graphics, font, board, NUMBERS.getFirst(), 0, 23, 21, selected, hovered, motion.revealed());
+        } else {
+            pocket(graphics, font, board, NUMBERS.getFirst(), 0, 0, BOARD_HEIGHT - 1, selected, hovered, motion.revealed());
         }
         for (int column = 1; column <= 12; column++) {
             for (int row = 0; row < 3; row++) {

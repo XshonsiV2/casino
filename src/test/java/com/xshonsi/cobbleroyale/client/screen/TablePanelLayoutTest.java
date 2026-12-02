@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.client.screen;
 
+import com.xshonsi.cobbleroyale.game.roulette.RouletteBoardGeometry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -9,6 +10,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,22 +39,97 @@ final class TablePanelLayoutTest {
         );
     }
 
+    @ParameterizedTest(name = "Roulette GUI {0}×{1} ({2})")
+    @MethodSource("rouletteGuiScales")
+    void rouletteLayoutMeetsWheelAndBoardInvariantsAcrossAllGuiScales(int width, int height, String label) {
+        RouletteScreenLayout layout = RouletteScreenLayout.fit(width, height);
+        int usableStageH = layout.stage().height();
+        double wheelRatio = (double) layout.wheelDiameter() / usableStageH;
+        RouletteBoardGeometry euro = layout.boardGeometry(false);
+        RouletteBoardGeometry amer = layout.boardGeometry(true);
+
+        assertAll(
+                () -> assertTrue(layout.panel().x() >= 0 && layout.panel().right() <= width, "Panel within width: " + label),
+                () -> assertTrue(layout.panel().y() >= 0 && layout.panel().bottom() <= height, "Panel within height: " + label),
+                () -> assertTrue(layout.header().bottom() <= layout.historyBar().y(), "Header above history: " + label),
+                () -> assertTrue(layout.historyBar().bottom() <= layout.stage().y(), "History above stage: " + label),
+                () -> assertTrue(layout.stage().bottom() <= layout.controlBar().y(), "Stage above controls: " + label),
+                () -> assertTrue(layout.controlBar().bottom() <= layout.footer().y(), "Controls above footer: " + label),
+                () -> assertTrue(layout.footer().bottom() <= layout.panel().bottom(), "Footer inside panel: " + label),
+                () -> assertTrue(layout.wheelBox().x() >= layout.stage().x()
+                        && layout.wheelBox().right() <= layout.stage().right(), "Wheel inside stage X: " + label),
+                () -> assertTrue(layout.wheelBox().y() >= layout.stage().y()
+                        && layout.wheelBox().bottom() <= layout.stage().bottom(), "Wheel inside stage Y: " + label),
+                () -> assertTrue(layout.boardBox().x() >= layout.stage().x()
+                        && layout.boardBox().right() <= layout.stage().right(), "Board inside stage X: " + label),
+                () -> assertTrue(layout.boardBox().y() >= layout.stage().y()
+                        && layout.boardBox().bottom() <= layout.stage().bottom(), "Board inside stage Y: " + label),
+                () -> assertTrue(wheelRatio >= 0.45,
+                        "Wheel must be >= 45% of usable stage height (" + wheelRatio + ") at " + label),
+                () -> {
+                    if (!layout.tabbed()) {
+                        assertTrue(layout.wheelDiameter() >= RouletteScreenLayout.MIN_STACKED_WHEEL,
+                                "Stacked wheel >= 150px at " + label);
+                        assertTrue(layout.wheelBox().bottom() <= layout.boardBox().y(),
+                                "Stacked wheel must not overlap board at " + label);
+                        assertTrue(euro.cellWidth() >= RouletteScreenLayout.MIN_CELL_PX,
+                                "Stacked cellWidth >= 16px at " + label);
+                        assertTrue(euro.cellHeight() >= RouletteScreenLayout.MIN_CELL_PX,
+                                "Stacked cellHeight >= 16px at " + label);
+                    }
+                },
+                () -> assertEquals(157, euro.anchors().size()),
+                () -> assertEquals(158, amer.anchors().size())
+        );
+    }
+
     @Test
-    void clickableRouletteBoardKeepsDoubleZeroExclusiveToTheAmericanWheel() {
+    void standardDesktopScalesStackWheelAndBoardWithoutTabs() {
+        // 1920x1080 at GUI scale 2 (960x540) and scale 3 (640x360) must be stacked (wheel >= 150px, cells >= 16px)
+        RouletteScreenLayout fhdScale2 = RouletteScreenLayout.fit(960, 540);
+        assertFalse(fhdScale2.tabbed());
+        assertTrue(fhdScale2.wheelDiameter() >= 150);
+
+        RouletteScreenLayout fhdScale3 = RouletteScreenLayout.fit(640, 360);
+        assertFalse(fhdScale3.tabbed());
+        assertTrue(fhdScale3.wheelDiameter() >= 150);
+    }
+
+    @Test
+    void clickableRouletteBoardKeepsDoubleZeroOnTopHalfOfAmericanWheel() {
         var area = new TableStage.Area(0, 0, 260, 64);
         var european = TableStage.Board.fit(area, false);
         var american = TableStage.Board.fit(area, true);
         assertEquals("0", european.at(european.x() + 1, european.y() + 30));
-        assertEquals("0", american.at(american.x() + 1, american.y() + 4));
-        assertEquals("00", american.at(american.x() + 1, american.y() + 30));
+        assertEquals("00", american.at(american.x() + 1, american.y() + 4));
+        assertEquals("0", american.at(american.x() + 1, american.y() + 30));
         assertEquals("36", american.at(american.x() + american.cell() * 12, american.y()));
         assertEquals("34", american.at(american.x() + american.cell() * 12, american.y() + 38));
         assertNull(american.at(american.x() + american.cell() * 13, american.y()));
 
         var stacked = TableStage.Board.fit(new TableStage.Area(12, 4, 300, 140), true);
         assertTrue(stacked.stacked());
-        assertEquals("00", stacked.at(stacked.x() + 1, stacked.y() + 30));
+        assertEquals("00", stacked.at(stacked.x() + 1, stacked.y() + 4));
+        assertEquals("0", stacked.at(stacked.x() + 1, stacked.y() + 30));
         assertEquals("17", stacked.at(stacked.x() + stacked.cell() * 6, stacked.y() + 18));
+    }
+
+    private static Stream<Arguments> rouletteGuiScales() {
+        return Stream.of(
+                // 1920x1080 at GUI scales 1, 2, 3, 4 (auto)
+                Arguments.of(1920, 1080, "1920x1080 scale 1"),
+                Arguments.of(960, 540, "1920x1080 scale 2"),
+                Arguments.of(640, 360, "1920x1080 scale 3"),
+                Arguments.of(480, 270, "1920x1080 scale 4 / auto"),
+                // 854x480 at GUI scales 1, 2 (auto), 3, 4
+                Arguments.of(854, 480, "854x480 scale 1"),
+                Arguments.of(427, 240, "854x480 scale 2 / auto"),
+                Arguments.of(284, 160, "854x480 scale 3"),
+                Arguments.of(213, 120, "854x480 scale 4"),
+                // Ultrawide & 4K
+                Arguments.of(1280, 720, "1280x720 scale 1"),
+                Arguments.of(3440, 1440, "3440x1440 scale 1")
+        );
     }
 
     private static Stream<Arguments> viewports() {
