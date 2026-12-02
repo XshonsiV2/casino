@@ -37,4 +37,5 @@ Cliente y servidor comparten la fase, el resultado, los ticks transcurridos y la
 | Fuentes de bloque editables | PASS. Cinco exportaciones deterministas y comparación de ida y vuelta con los codecs de Blockbench 5.2.4. |
 | Escena y render de Blender | PASS. Blender 4.3.2 creó la escena con texturas empaquetadas y renderizó las cinco piezas estáticas a 1440 × 620 px con Cycles CPU. Se revisó la imagen de perspectiva. |
 | Vista en el escritorio de Blockbench | BLOCKED. La aplicación de escritorio no estaba disponible en el entorno de trabajo. |
-| Prueba visual de animación y rendimiento de cliente | Pendiente medir el tiempo de cuadro p95 con varias mesas visibles, recargar recursos y revisar iluminación a distancia de juego y con shaders. |
+| Vista en Minecraft | PASS. Los cinco modelos y la interfaz se abrieron en el mundo de prueba. Se completó una ronda de tragamonedas atravesando reserva, guardado, animación y resultado. [Modelos en Minecraft](../media/mesas-en-minecraft.webp) |
+| Tiempo de iteración del cliente | FAIL para 60 FPS en renderizado por software. Hay mediciones de pantalla abierta y cerrada. Quedaron pendientes shaders y carga gráfica en hardware. [Medición](../02-rendimiento.md#cliente-en-minecraft) |

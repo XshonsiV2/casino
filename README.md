@@ -8,6 +8,9 @@ de España y español de México.
 
 ## Instalación y juego
 
+El artefacto `cobble-royale-casino` del workflow contiene el JAR remapeado y
+su SHA-256. [Ejecuciones de GitHub Actions](https://github.com/XshonsiV2/casino/actions/workflows/build.yml).
+
 1. Instala Java 21 y Fabric Loader 0.17.2 o superior. Usa Minecraft 1.21.1.
 2. Instala el JAR de Cobble Royale, Fabric API, Cobblemon 1.8.x y CobbleDollars
    en los clientes y el servidor. La matriz de versiones está en el

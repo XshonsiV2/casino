@@ -6,9 +6,13 @@
 
 - La pantalla adapta los controles al tamaño de ventana, conserva el foco al
   redimensionar y admite navegación por teclado y narración.
+- Los textos de la mesa se dibujan nítidos y el resultado distingue el total
+  apostado del saldo aún en custodia.
 - El servidor conserva una vista de mesa por jugador, omite actualizaciones
   idénticas y libera la suscripción al cerrar la pantalla. El asiento sigue
   disponible para reabrir la vista.
+- Los asientos conservan la posición del jugador a ras de suelo y se
+  excluyen del registro de vehículos al guardar.
 - Los carretes, la rueda y la bola frenan hacia el resultado confirmado según
   la duración de ronda sincronizada por el servidor.
 - El journal limita el trabajo en cola y termina las confirmaciones aceptadas
@@ -17,6 +21,7 @@
 - Se añadió un perfil opcional para medir MSPT con 128 mesas en reposo, fuentes
   editables para Blockbench y revisión de modelos en Blender.
 - La compilación verifica el JAR remapeado y genera su archivo SHA-256.
+  GitHub Actions conserva ambos archivos junto con los informes de prueba.
 
 ### Alfa inicial
 

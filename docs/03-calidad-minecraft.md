@@ -24,6 +24,12 @@ Para el servidor se fija un objetivo de permanecer por debajo de 50 ms por tick
 en el escenario medido. Para una revisión de cliente a 60 FPS, 16,7 ms es el
 presupuesto de cuadro. [Escenario, límites y datos](02-rendimiento.md).
 
+Los asientos son entidades temporales. El mixin de asiento actúa al final de
+`ServerPlayer.addAdditionalSaveData` y retira el registro de vehículo solo si
+el jugador monta un asiento del casino. Un evento de desconexión por sí solo
+dejaría fuera los autoguardados que ocurren mientras alguien está sentado.
+El GameTest verifica la altura y la ausencia del asiento en el NBT.
+
 ## Evidencia por fase
 
 | Fase | Estado | Cambio o prueba |
@@ -32,19 +38,25 @@ presupuesto de cuadro. [Escenario, límites y datos](02-rendimiento.md).
 | 02 · Fabric y Gradle | PASS | Validación del JAR remapeado, manifiesto, recursos y SHA-256 durante el build. |
 | 03 · Cobblemon | PASS | El adaptador usa miembros públicos de CobbleDollars. Se comprobó la recuperación del journal con NBT temporal y el guardado nativo con GameTest. [ADR-002](adr/002-journal-checkpoints.md) |
 | 04 · Gameplay | PASS | Las reglas y pagos mantienen las pruebas unitarias. Se documentó el efecto del redondeo en blackjack con 100.000 manos por perfil. [Balance](games/balance.md) |
-| 05 · GUI y HUD | PASS · geometría | 132 combinaciones de tamaño y controles. JUnit verifica que texto y controles disponen de espacio. El GameTest verifica la suscripción. |
+| 05 · GUI y HUD | PASS | 132 combinaciones en JUnit. En Minecraft se abrió la mesa en español, se conservó el importe al redimensionar y se mantuvo el asiento al reabrir. [Vista compacta](media/mesa-en-ventana-compacta.webp) |
 | 06 · Blockbench | PASS · codec | Cinco proyectos editables, con 60 cuboides y 360 caras conservadas al pasar por los codecs de Blockbench 5.2.4. |
 | 07 · Blender | PASS | Escena editable con texturas empaquetadas y render en Blender 4.3.2. Evalúa los modelos estáticos. |
-| 08 · Animación | PASS · sincronización | GameTest verifica fase, resultado y duración. Las piezas frenan según los ticks de la animación. |
+| 08 · Animación | PASS | GameTest verifica fase, resultado y duración. Una ronda de tragamonedas en el cliente verificó apertura, reserva, guardado y resultado. [Reserva real de prueba](media/reserva-en-minecraft.webp) |
 | 09 · Red | PASS | Se rechazan acciones de la vista anterior. Se omiten estados idénticos y se conservan los límites del codec. [ADR-003](adr/003-red-mesas.md) |
-| 10 · Rendimiento | PASS · reposo | Prueba dedicada opcional de 128 mesas. Registra p50, p95, p99 y máximo en tres pares de ventanas. [Medición](02-rendimiento.md) |
-| 11 · Pruebas | PASS | JUnit y GameTest. Se terminaron cuatro procesos JVM en puntos distintos de persistencia. |
-| 12 · Empaquetado | PASS · local | JAR validado y huella reproducible. El workflow define compilación, pruebas y artefactos. [Distribución](#distribución) |
+| 10 · Rendimiento | PASS · servidor en reposo / FAIL · objetivo de cliente | Se midieron 128 mesas en un servidor dedicado y dos perfiles de cliente. p95 de 0,31–0,66 ms en servidor con mesas y de 57,88–60,96 ms en el cliente con GPU por software. [Medición](02-rendimiento.md) |
+| 11 · Pruebas | PASS | 167 casos JUnit y seis GameTests por combinación. Se terminaron cuatro procesos JVM en puntos distintos de persistencia. |
+| 12 · Empaquetado | PASS | JAR validado en Cloud y GitHub Actions, con el mismo SHA-256. El workflow guarda binario, huella e informes. [Distribución](#distribución) |
 
 La revisión de Blockbench se hizo con sus codecs. El render de Blender y las
 fuentes editables se describen en el flujo de arte. La prueba de cierres forzados
 termina procesos JVM de prueba que usan el journal real. Los GameTests verifican
 el guardado nativo del servidor con jugadores simulados. [Arte y renderizado](analysis/arte-y-renderizado.md).
+
+La primera prueba gráfica mostró que el fondo de Minecraft desenfocaba el
+panel después de dibujarlo. Se movió el dibujo al punto de entrada de fondo
+de la pantalla y se repitieron apertura, redimensionado y cierre. La prueba
+con 50 CobbleDollars verificó la reserva visible, el guardado nativo y el retorno
+registrado tras terminar la ronda.
 
 ## Reproducción
 
@@ -52,6 +64,7 @@ el guardado nativo del servidor con jugadores simulados. [Arte y renderizado](an
 ./gradlew clean build
 ./gradlew verifyReleaseJar
 ./gradlew -PcasinoBenchmark runGameTest
+./gradlew -Ploader_version=0.17.2 runGameTest
 ./gradlew -Pcobblemon_release=gBW3vLC7 runGameTest
 ./gradlew -Pcobbledollars_release=yWsg35wD runGameTest
 ./gradlew -Pcobbledollars_release=NQdxKsW7 runGameTest
@@ -61,6 +74,33 @@ El build guarda resultados JUnit en `build/test-results/test/` y resultados
 GameTest en `build/run/gameTest/<perfil>/reports/results.xml`. El perfil opcional
 usa un directorio propio. Los scripts de arte reproducen el material desde
 `src/main/resources/assets/cobbleroyale`. [Flujo de arte](analysis/arte-y-renderizado.md).
+
+## Pruebas ejecutadas
+
+| Cobblemon Fabric | CobbleDollars | Loader | GameTests |
+| --- | --- | --- | ---: |
+| 1.8.4 | Beta-5.1 | 0.20.1 | 6/6 |
+| 1.8.4 | Beta-5.1 | 0.17.2 | 6/6 |
+| 1.8.1 | Beta-5.1 | 0.20.1 | 6/6 |
+| 1.8.4 | Beta-6 | 0.20.1 | 6/6 |
+| 1.8.4 | Beta-6.1 | 0.20.1 | 6/6 |
+
+La compilación limpia de GitHub Actions del código `6e1af19` terminó con
+`BUILD SUCCESSFUL`. En local pasaron las cinco combinaciones dedicadas y
+los 167 casos JUnit.
+Coincidieron el SHA-256 local, el generado por CI y el del JAR instalado en
+un perfil limpio del cliente. El perfil abrió un mundo guardado con Fabric
+API, Cobblemon 1.8.4 y CobbleDollars Beta-5.1. Al cerrar el juego sentado, el
+NBT guardó la posición a ras de suelo y omitió el vehículo temporal.
+[Mesa en el JAR instalado](media/mesa-jar-instalado.webp).
+
+```text
+b7c00bb5a88f5c149f4c454032210e25371a94f1d98bc6abb094f923f15b9e3a
+```
+
+[Build de GitHub Actions](https://github.com/XshonsiV2/casino/actions/runs/46898208892) ·
+[Artefacto con JAR y SHA-256](https://github.com/XshonsiV2/casino/actions/runs/46898208892/artifacts/15612297790) ·
+[Informes](https://github.com/XshonsiV2/casino/actions/runs/46898208892/artifacts/15612063038).
 
 ## Distribución
 

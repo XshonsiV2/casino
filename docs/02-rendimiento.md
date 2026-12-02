@@ -1,4 +1,4 @@
-# Rendimiento de mesas en reposo
+# Rendimiento de mesas y cliente
 
 **Resultado** PASS para el escenario de reposo. La prueba dedicada registró
 1 200 ticks completos en seis ventanas. Todos estuvieron por debajo del
@@ -67,3 +67,24 @@ de procesamiento por tick con el presupuesto de 20 TPS.
 Quedan pendientes la carga con espectadores y mesas activas, las esperas
 de red y guardado, el perfil de asignaciones y CPU, y el tiempo de cuadro
 del cliente con mods de renderizado.
+
+
+## Cliente en Minecraft
+
+Se midieron dos ventanas de diez segundos con F3 + L a 1120 × 630, escala
+de interfaz 2, renderizado por software llvmpipe, límite de 60 FPS y distancia
+de renderizado de cuatro chunks. El mundo plano tenía cinco bloques de casino
+colocados y las dos ventanas mantuvieron la misma cámara. En la segunda se
+abrió la pantalla de tragamonedas al comienzo, así que su muestra incluye
+la transición. Se leyó `ticktime` de `client/metrics/ticking.csv` en los perfiles
+generados por Minecraft y se convirtió a milisegundos. [Muestras](media/perfil-cliente.csv).
+
+| Estado | Muestras | p50 (ms) | p95 (ms) | p99 (ms) | Máximo (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mesa cerrada | 331 | 24,67 | 57,88 | 79,80 | 133,74 |
+| Pantalla abierta | 286 | 31,10 | 60,96 | 73,57 | 84,80 |
+
+**FAIL** para el presupuesto de 16,7 ms en este escenario virtual. Estos datos
+cubren una muestra por estado con GPU por software. El coste no permite
+aislar el panel del resto del cuadro. Quedaron pendientes la repetición con
+hardware gráfico y un escenario de carga multijugador.
