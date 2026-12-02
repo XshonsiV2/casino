@@ -5,6 +5,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class CasinoSeat extends Entity {
     public CasinoSeat(EntityType<? extends CasinoSeat> type, Level level) {
@@ -22,6 +23,11 @@ public final class CasinoSeat extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {}
+
+    @Override
+    public Vec3 getPassengerRidingPosition(Entity passenger) {
+        return position().add(passenger.getVehicleAttachmentPoint(this));
+    }
 
     @Override
     public void tick() {
