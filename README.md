@@ -36,6 +36,9 @@ las rondas nuevas.
 ./gradlew runGameTest
 ```
 
+La matriz ejecutada y la ubicación del JAR se registran en el informe de
+validación. [Validación de la versión alfa](docs/01-validacion-alfa.md).
+
 La [fase de reconocimiento](docs/00-fase0-informe.md) identifica los
 artefactos de referencia y sus licencias. Los JAR de terceros se descargan
 desde sus distribuidores a la caché de Gradle. El ZIP de referencia y sus
