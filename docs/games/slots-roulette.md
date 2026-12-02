@@ -49,23 +49,27 @@ contiene 37 casillas, del 0 al 36. La americana tiene 38 e incorpora el
 física. Las casillas verdes se pueden elegir como apuesta directa y
 pierden en todas las apuestas exteriores.
 
-| Apuesta | Casillas cubiertas | Devolución |
-| --- | ---: | ---: |
-| Número exacto | 1 | ×36 |
-| Rojo o negro | 18 | ×2 |
-| Par o impar | 18 | ×2 |
-| Bajos (1–18) o altos (19–36) | 18 | ×2 |
-| Primera, segunda o tercera docena | 12 | ×3 |
-| Primera, segunda o tercera columna | 12 | ×3 |
+| Apuesta | Tipo | Casillas cubiertas | Devolución total | Pago neto |
+| --- | --- | ---: | ---: | ---: |
+| Pleno (`straight:17`) | `STRAIGHT` | 1 | ×36 | 35 a 1 |
+| Caballo (`split:17-20`) | `SPLIT` | 2 | ×18 | 17 a 1 |
+| Calle (`street:16`) | `STREET` | 3 | ×12 | 11 a 1 |
+| Trío de cero (`trio:0-1-2`, `trio:0-2-3`, am. `trio:0-00-2`) | `TRIO` | 3 | ×12 | 11 a 1 |
+| Cuadro (`corner:17-18-20-21`) | `CORNER` | 4 | ×9 | 8 a 1 |
+| Primeros cuatro europea (`firstfour:0-1-2-3`) | `FIRST_FOUR` | 4 | ×9 | 8 a 1 |
+| Seisena (`sixline:16`) | `SIX_LINE` | 6 | ×6 | 5 a 1 |
+| Docena o columna (`outside:first_dozen`, `outside:first_column`) | `OUTSIDE` | 12 | ×3 | 2 a 1 |
+| Rojo, negro, par, impar, 1–18, 19–36 (`outside:red`, …) | `OUTSIDE` | 18 | ×2 | 1 a 1 |
 
-Con los pagos iniciales, todas las apuestas de la tabla tienen la misma
-ventaja teórica de la casa dentro de cada variante. La ventaja es
-`1/37` en la europea (≈ 2,70 %) y `2/38` en la americana (≈ 5,26 %).
-Las reglas iniciales liquidan íntegramente una apuesta exterior perdida en
-`0` o `00`.
+Con los pagos estándar, **todas** las apuestas válidas (157 en la europea y 158
+en la americana) satisfacen `casillas × devolución_total = 36`, de modo que el
+retorno teórico es exactamente `36/37` (97,30 %, ventaja `2,70 %`) en la europea
+y `36/38` (94,74 %, ventaja `5,26 %`) en la americana. La apuesta «basket»
+(`0-00-1-2-3`) permanece desactivada.
 
-Los identificadores del motor para números son `0` a `36` y `00`. Las
-apuestas exteriores usan `red`, `black`, `odd`, `even`, `low`, `high`,
-`first_dozen`, `second_dozen`, `third_dozen`, `first_column`,
-`second_column` y `third_column`. El motor comprueba si el objetivo y el
-resultado existen en la variante seleccionada.
+En la disposición estándar del paño americano, `00` ocupa la mitad superior
+junto a `3` y `2`, y `0` ocupa la mitad inferior junto a `2` y `1`; ambos
+comparten frontera entre sí, lo que genera geométricamente los caballos `0-00`,
+`0-1`, `0-2`, `00-2` y `00-3` y el trío `0-00-2`. Todas las apuestas usan
+identificadores canónicos ordenados (`0 < 00 < 1 < … < 36`) y `Bet.fromId`
+rechaza cualquier formato no canónico o no adyacente.

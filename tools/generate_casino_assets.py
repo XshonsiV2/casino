@@ -418,6 +418,67 @@ def models_and_data():
                 'W': {'item': 'minecraft:green_wool'},
             }, 'result': {'id': item, 'count': 1}})
 
+    grand_table_parts = ('wheel_fl', 'wheel_fr', 'wheel_bl', 'wheel_br',
+                         'felt_f1', 'felt_f2', 'felt_f3', 'felt_b1', 'felt_b2', 'felt_b3')
+    grand_stool_parts = ('stool_0', 'stool_1', 'stool_2', 'stool_3', 'stool_4', 'stool_5')
+    for variant, shell, pad, felt, dye, compact_id in (
+        ('european_roulette_grand', 'shell', 'lacquer', 'european_roulette_felt',
+         'minecraft:green_wool', f'{NAMESPACE}:european_roulette'),
+        ('american_roulette_grand', 'steel', 'cushion', 'american_roulette_felt',
+         'minecraft:red_wool', f'{NAMESPACE}:american_roulette'),
+    ):
+        table_elements = [
+            part((1, 0, 1), (15, 1, 15), 'brass'),
+            part((2, 1, 2), (14, 9.5, 14), shell),
+            part((0, 9.5, 0), (16, 10.5, 16), 'brass'),
+            part((0, 10.5, 0), (16, 12.2, 16), pad),
+            part((0, 12.2, 0), (16, 12.5, 16), shell, up='felt'),
+        ]
+        stool_elements = [
+            part((4.5, 0, 4.5), (11.5, 1, 11.5), 'brass'),
+            part((7, 1, 7), (9, 6.5, 9), 'steel'),
+            part((5.5, 3, 5.5), (10.5, 3.6, 10.5), 'brass'),
+            part((3.5, 6.5, 3.5), (12.5, 7.2, 12.5), 'brass'),
+            part((3.2, 7.2, 3.2), (12.8, 8.5, 12.8), pad),
+        ]
+        table_textures = {
+            'shell': f'{NAMESPACE}:block/shell', 'steel': f'{NAMESPACE}:block/steel',
+            'lacquer': f'{NAMESPACE}:block/lacquer', 'cushion': f'{NAMESPACE}:block/cushion',
+            'brass': f'{NAMESPACE}:block/brass', 'felt': f'{NAMESPACE}:block/{felt}',
+            'particle': f'{NAMESPACE}:block/{shell}',
+        }
+        write_json(ASSETS / f'models/block/{variant}_table.json',
+                   {'parent': 'minecraft:block/block', 'textures': table_textures, 'elements': table_elements})
+        write_json(ASSETS / f'models/block/{variant}_stool.json',
+                   {'parent': 'minecraft:block/block', 'textures': {
+                       'brass': f'{NAMESPACE}:block/brass', 'steel': f'{NAMESPACE}:block/steel',
+                       'lacquer': f'{NAMESPACE}:block/lacquer', 'cushion': f'{NAMESPACE}:block/cushion',
+                       'particle': f'{NAMESPACE}:block/{pad}',
+                   }, 'elements': stool_elements})
+        write_json(ASSETS / f'models/item/{variant}.json', {'parent': f'{NAMESPACE}:block/{variant}_table'})
+        variants = {}
+        for face, angle in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            for p in grand_table_parts:
+                variants[f'facing={face},part={p}'] = {
+                    'model': f'{NAMESPACE}:block/{variant}_table', **({'y': angle} if angle else {})
+                }
+            for p in grand_stool_parts:
+                variants[f'facing={face},part={p}'] = {
+                    'model': f'{NAMESPACE}:block/{variant}_stool', **({'y': angle} if angle else {})
+                }
+        write_json(ASSETS / f'blockstates/{variant}.json', {'variants': variants})
+        write_json(DATA / f'loot_table/blocks/{variant}.json', {'type': 'minecraft:block', 'pools': [{
+            'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{NAMESPACE}:{variant}', 'conditions': [{
+                'condition': 'minecraft:block_state_property', 'block': f'{NAMESPACE}:{variant}',
+                'properties': {'part': 'wheel_fl'},
+            }]}], 'conditions': [{'condition': 'minecraft:survives_explosion'}],
+        }]})
+        write_json(DATA / f'recipe/{variant}.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc',
+            'pattern': ['GWG', 'WRW', 'OLO'], 'key': {
+                'G': {'item': 'minecraft:gold_block'}, 'W': {'item': dye}, 'R': {'item': compact_id},
+                'O': {'item': 'minecraft:obsidian'}, 'L': {'item': 'minecraft:redstone_lamp'},
+            }, 'result': {'id': f'{NAMESPACE}:{variant}', 'count': 1}})
+
 
 def atlas():
     image = Image.new('RGBA', (128, 64))

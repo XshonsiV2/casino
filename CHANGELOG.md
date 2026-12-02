@@ -19,6 +19,36 @@
   (`500`, `1K`, `2,5K`, `1M`, `10M`), formato exacto en descripciones
   emergentes y escalera de importes con botones `−` y `+`.
 
+### Fase A · Ruleta interactiva, protocolo v2 y mesas grandes 5×2
+
+- **Motor de ruleta**: nuevo modelo canónico de apuestas internas y externas
+  (`STRAIGHT`, `SPLIT`, `STREET`, `TRIO`, `CORNER`, `FIRST_FOUR`, `SIX_LINE` y
+  `OUTSIDE`) generado desde la geometría del paño (`RouletteLayout`), con 157
+  apuestas válidas en ruleta europea y 158 en americana (disposición estándar
+  con `00` arriba junto a `3` y `2`, `0` abajo junto a `2` y `1`, trío `0-00-2`
+  y «basket» desactivado). Invariante `36/37` y `36/38` verificado por
+  enumeración completa.
+- **Protocolo v2 (cambio incompatible con clientes v1)**: los paquetes de mesa
+  suben a protocolo v2 (`table_*_v2` con cabecera de versión); los clientes v1
+  reciben un aviso localizado claro al intentar interactuar con una mesa. Se
+  elimina `ControlInput.WAGER_AND_OPTION` y el campo «Casilla» en favor de las
+  acciones `roulette_bet`, `roulette_undo`, `roulette_clear`, `roulette_repeat`
+  y `roulette_double` con acumulación por zona y snapshot visual de fichas e
+  historial de 12 salidas (`ADR-005`).
+- **Interfaz de ruleta**: nueva geometría pura `RouletteBoardGeometry`, rueda
+  ampliada (`≥ 45 %` de la altura útil y zoom al girar con bola visible),
+  tablero clicable completo (`14×5`) con selector de 7 fichas (`10` a `10M`),
+  pilas por jugador con borde de color y contador `×N`, historial de las
+  últimas 12 salidas, modo automático en dos pestañas (`Mesa`/`Rueda`) en
+  ventanas pequeñas, navegación por teclado (flechas, `Intro`, `1–7`, `Supr`) y
+  narración localizada en `en_us`, `es_es` y `es_mx`.
+- **Mesas grandes multibloque (`ADR-006`)**: nuevos bloques e ítems
+  `cobbleroyale:european_roulette_grand` y `cobbleroyale:american_roulette_grand`
+  (`5×2` bloques con rueda de `1,80` bloques, paño 3D con fichas sincronizadas,
+  marcador luminoso, panel emisivo de historial, mascota crupier y hasta 6
+  taburetes integrados). Las mesas compactas existentes se conservan sin
+  cambios de ID y comparten la misma pantalla nueva.
+
 ## 0.1.0-alpha
 
 ### Interfaces con temática Cobblemon
