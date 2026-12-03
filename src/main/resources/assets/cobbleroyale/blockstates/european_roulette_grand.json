@@ -4,31 +4,31 @@
       "model": "cobbleroyale:block/european_roulette_grand_table"
     },
     "facing=north,part=wheel_fr": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_fr"
     },
     "facing=north,part=wheel_bl": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_bl"
     },
     "facing=north,part=wheel_br": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_br"
     },
     "facing=north,part=felt_f1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f1"
     },
     "facing=north,part=felt_f2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f2"
     },
     "facing=north,part=felt_f3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f3"
     },
     "facing=north,part=felt_b1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b1"
     },
     "facing=north,part=felt_b2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b2"
     },
     "facing=north,part=felt_b3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table"
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b3"
     },
     "facing=north,part=stool_0": {
       "model": "cobbleroyale:block/european_roulette_grand_stool"
@@ -53,39 +53,39 @@
       "y": 90
     },
     "facing=east,part=wheel_fr": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_fr",
       "y": 90
     },
     "facing=east,part=wheel_bl": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_bl",
       "y": 90
     },
     "facing=east,part=wheel_br": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_br",
       "y": 90
     },
     "facing=east,part=felt_f1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f1",
       "y": 90
     },
     "facing=east,part=felt_f2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f2",
       "y": 90
     },
     "facing=east,part=felt_f3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f3",
       "y": 90
     },
     "facing=east,part=felt_b1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b1",
       "y": 90
     },
     "facing=east,part=felt_b2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b2",
       "y": 90
     },
     "facing=east,part=felt_b3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b3",
       "y": 90
     },
     "facing=east,part=stool_0": {
@@ -117,39 +117,39 @@
       "y": 180
     },
     "facing=south,part=wheel_fr": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_fr",
       "y": 180
     },
     "facing=south,part=wheel_bl": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_bl",
       "y": 180
     },
     "facing=south,part=wheel_br": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_br",
       "y": 180
     },
     "facing=south,part=felt_f1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f1",
       "y": 180
     },
     "facing=south,part=felt_f2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f2",
       "y": 180
     },
     "facing=south,part=felt_f3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f3",
       "y": 180
     },
     "facing=south,part=felt_b1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b1",
       "y": 180
     },
     "facing=south,part=felt_b2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b2",
       "y": 180
     },
     "facing=south,part=felt_b3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b3",
       "y": 180
     },
     "facing=south,part=stool_0": {
@@ -181,39 +181,39 @@
       "y": 270
     },
     "facing=west,part=wheel_fr": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_fr",
       "y": 270
     },
     "facing=west,part=wheel_bl": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_bl",
       "y": 270
     },
     "facing=west,part=wheel_br": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_wheel_br",
       "y": 270
     },
     "facing=west,part=felt_f1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f1",
       "y": 270
     },
     "facing=west,part=felt_f2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f2",
       "y": 270
     },
     "facing=west,part=felt_f3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_f3",
       "y": 270
     },
     "facing=west,part=felt_b1": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b1",
       "y": 270
     },
     "facing=west,part=felt_b2": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b2",
       "y": 270
     },
     "facing=west,part=felt_b3": {
-      "model": "cobbleroyale:block/european_roulette_grand_table",
+      "model": "cobbleroyale:block/european_roulette_grand_table_felt_b3",
       "y": 270
     },
     "facing=west,part=stool_0": {
