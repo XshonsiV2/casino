@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+### Master UI/UX Overhaul (`design/ui-overhaul`)
+
+- **Design System Cobble Royale**: añadidos `RoyalePalette` (Obsidiana `#101216`, Carbón `#191C22`, Esmeralda `#103E30`/`#19533D`, Oro `#C49A52`/`#E8C77A`, Marfil `#F1E7D3`, Burdeos `#641F35`) y 5 variantes cromáticas diferenciadas en `GameTheme`.
+- **Componentes, animaciones y caché de layout**: `RoyaleChrome`, `RoyaleButton` con 7 estados explícitos (`NORMAL`, `HOVER`, `PRESSED`, `SELECTED`, `DISABLED`, `WAITING`, `ERROR`), motor temporal `UiMotion` independiente de FPS con `Reduced Motion` (`M`), e invalidación por eventos mediante `LayoutCache`.
+- **Atlas 2D originales (`textures/gui/`)**: generador determinista en Python (`tools/generate_ui_atlases.py`) para `ui_icons.png` (16 iconos pixel-art), `ui_chips.png` (7 fichas + Dealer `D`), `ai_avatars.png` (6 retratos), `cards.png` (reverso exclusivo Cobble Royale), `slot_symbols.png`, `marquee.png` y los 5 tapetes `felt_*.png`, sin tocar ningún recurso 3D ni renderizador de mundo reservado a Codex.
+- **Cinco vistas dedicadas sin saturación educativa**: `SlotsTableView` (gabinete completo, palanca física interactiva y tabla de pagos alimentada 100% por el servidor sin `SlotRules.defaults()`), `BlackjackTableView` (mesa clásica con soporte lado a lado para manos divididas y contorno activo), `PokerTableView` (mesa ovalada dinámica de 2 a 9 participantes con avatares, bote, ciegas y botón Dealer) y `RouletteTableView` (variantes Europea y Americana diferenciadas sin solapamiento en giro).
+- **Contrato servidor→cliente v2**: `TableSession` emite reglas efectivas de Slots (`slots.rule`), índice de mano activa en split (`blackjack.active_hand`) y ciegas de Póker (`poker.blinds`) dentro del protocolo v2 existente.
+- **Pruebas**: ampliada la batería a 313 pruebas JUnit (`UiOverhaulLayoutTest` sobre 21 resoluciones/escalas 720p–4K, 16:10, 21:9 y compactas) + 8/8 GameTests con CobbleDollars Beta-5.1 y Beta-6.1.
+
 ### Next Generation Update (`feat/next-gen-update` · `ADR-009`)
 
 - **Arquitectura IA modular en Java puro (`com.xshonsi.cobbleroyale.ai`)**:
