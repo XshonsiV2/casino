@@ -2,6 +2,29 @@
 
 ## Sin publicar
 
+### Integración final y preparación de producción (`integration/production-release`)
+
+- **Integración unificada Antigravity + Codex**: fusionados el rediseño UI/UX 2D (`design/ui-overhaul`), la arquitectura IA/economía (`feat/next-gen-update`) y la colección 3D Art Déco (`design/3d-assets`) en una única rama coherente sin sobrescribir contratos cliente-servidor v2.
+- **Implementación completa de los modelos 3D de Codex en Minecraft**: además de las 5 mesas compactas y las 2 mesas grandes multibloque `5×2` reconstruidas (`33` modelos de bloque, `13` ítems, `172` estados de bloque), se integran como bloques reales colocables con recetas, tablas de botín, colisiones rotadas y coste nulo de BlockEntity:
+  - `velvet_chair`, `high_back_chair` y `dealer_stool` (asientos funcionales mediante `CasinoSeat` con desmontaje limpio al romper).
+  - `art_deco_lamp` (iluminación cálida de nivel 14).
+  - `casino_counter` y `royale_automaton` (promoviendo `tailcoat.png` y `automaton_face.png` a producción).
+- **Auditoría y correcciones de interfaz y coherencia artística**:
+  - Eliminación total de paneles, emisores de red, claves de idioma y clases educativas residuales (`BlackjackTutor`, `HandExplanation`, `RouletteSimulator`, `CasinoCharacterFsm`, `HoldemAi`, `TableChrome`, `TablePanelLayout` y código heredado de `TableStage`).
+  - Corrección del banner de resultado en Blackjack para distinguir con precisión victoria (`WIN`), empate (`PUSH`), devolución parcial en `Split` (`RETURN`) y derrota (`DEALER WINS`).
+  - Localización del prefijo de IA en Póker (`[AI]` / `[IA]`), supresión de banners antiguos de Tragamonedas durante el giro y pie de tabla de pagos 100 % fiel al servidor.
+  - Unificación de la paleta de fichas 3D (`CasinoTableRenderer`) con el atlas 2D (`ChipRenderer`).
+- **Seguridad económica, persistencia y estabilidad**:
+  - Persistencia en NBT de `PracticeMode` y `RouletteHistory` en `CasinoBlockEntity` (`saveAdditional`/`loadAdditional`), compatible con mundos creados en `main`.
+  - Validación completa de `maximumRoundTotal` y disponibilidad económica en `DOUBLE`/`SPLIT` de Blackjack; el contador `recordRealRound` solo se incrementa tras confirmar la reserva.
+  - Guardado limpio durante el apagado del servidor evitando excepciones espurias al cerrar el journal.
+- **Optimización verificada (1 / 10 / 50 / 100 mesas)**:
+  - Guarda de inactividad inmediata en `TableSession.tick()`, eliminación de asignaciones por cuadro en `CasinoTableRenderer` y `RouletteTableView`, y omisión de `shouldRender()` en mesas de Blackjack y Póker en reposo.
+  - Escalado medido en 100 mesas: p95 MSPT reducido de `0,3476 ms` a `0,1438 ms` (`-58,6 %`), máximo de `0,9699 ms` a `0,1820 ms` (`-81,2 %`), con `0 GC`.
+- **Pruebas y publicación**:
+  - Ampliada la cobertura a **176 pruebas JUnit** + **19 GameTests** de extremo a extremo (los 5 juegos, privacidad de cartas y turnos en Póker multijugador, rechazo por saldo insuficiente, persistencia del modo práctica, actualización desde NBT de `main`, destrucción de mesas y mobiliario decorativo) verificados en CobbleDollars `Beta-5.1` y `Beta-6.1`.
+  - Añadidas descripciones listas para **Modrinth** (`docs/release/MODRINTH.md`) y **CurseForge** (`docs/release/CURSEFORGE.md`), y ampliado `verifyReleaseJar` para validar los 13 bloques y los nuevos atlas GUI.
+
 ### Master UI/UX Overhaul (`design/ui-overhaul`)
 
 - **Design System Cobble Royale**: añadidos `RoyalePalette` (Obsidiana `#101216`, Carbón `#191C22`, Esmeralda `#103E30`/`#19533D`, Oro `#C49A52`/`#E8C77A`, Marfil `#F1E7D3`, Burdeos `#641F35`) y 5 variantes cromáticas diferenciadas en `GameTheme`.

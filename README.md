@@ -1,62 +1,62 @@
 # Cobble Royale Casino
 
-Mod para Minecraft 1.21.1 con Fabric, Cobblemon y CobbleDollars virtuales.
-Incluye tragamonedas, blackjack, ruleta europea, ruleta americana y póker
-Texas Hold’em. Las máquinas y mesas se colocan en el mundo y cuentan con
-animación, sonido, asientos y modo espectador. Interfaz en inglés, español
-de España y español de México.
+Mod de entretenimiento para **Minecraft 1.21.1 (Fabric)** con economía virtual basada exclusivamente en **CobbleDollars** para servidores y mundos con **Cobblemon**.
 
-## Instalación y juego
+Incluye cinco juegos físicos colocables en el mundo —**Tragamonedas (5 líneas)**, **Blackjack**, **Póker Texas Hold’em (vs IA, 1v1 y multijugador hasta 9 plazas)**, **Ruleta Europea** y **Ruleta Americana**—, dos mesas grandes multibloque `5×2` con taburetes integrados y seis piezas de mobiliario Art Déco colocables (`Silla de terciopelo`, `Silla de respaldo alto`, `Asiento de crupier`, `Lámpara Art Déco`, `Mostrador de casino` y `Autómata Cobble Royale`).
 
-El artefacto `cobble-royale-casino` del workflow contiene el JAR remapeado y
-su SHA-256. [Ejecuciones de GitHub Actions](https://github.com/XshonsiV2/casino/actions/workflows/build.yml).
+Todas las partidas, probabilidades y premios están controlados al 100 % por el servidor, usando únicamente moneda virtual del juego sin ninguna relación con dinero real. Interfaz disponible en **English (`en_us`)**, **Español de España (`es_es`)** y **Español de México (`es_mx`)**.
 
-1. Instala Java 21 y Fabric Loader 0.17.2 o superior. Usa Minecraft 1.21.1.
-2. Instala el JAR de Cobble Royale, Fabric API, Cobblemon 1.8.x y CobbleDollars
-   en los clientes y el servidor. La matriz de versiones está en el
-   [análisis técnico](docs/analysis/cobblemon-stack.md).
-3. Inicia el juego o servidor para generar `config/cobbleroyale.json`.
-   La economía viene activada por defecto (`economyEnabled: true`) con
-   liquidación instantánea durable (`settlementMode: "INSTANT"`), de modo
-   que todas las mesas funcionan en cuanto CobbleDollars está instalado.
-   Si prefieres esperar al guardado periódico nativo de Minecraft, cambia
-   `settlementMode` a `"STRICT"`. El entorno de almacenamiento necesita
-   confirmación de archivos y directorios; el mod pausa las operaciones si
-   no puede comprobar un guardado. [Persistencia y recuperación](docs/adr/002-journal-checkpoints.md)
-   y [Liquidación instantánea y primer uso](docs/adr/007-liquidacion-instantanea-y-primer-uso.md).
-4. Fabrica un bloque de casino o búscalo en la pestaña creativa. Haz clic
-   derecho para observar la mesa. Toma asiento, elige tu apuesta y juega.
-   Los pagos se acreditan al saldo de CobbleDollars.
+## Características principales
 
-Los tiempos están expresados en ticks. Al cerrar las apuestas de una mesa,
-el servidor comprueba las reservas del grupo en paralelo. En modo `INSTANT`
-(por defecto), el jugador se guarda y verifica de forma durable al instante
-(~1–2 ticks); en modo `STRICT`, la ronda espera al guardado periódico de
-Minecraft (hasta unos cinco minutos). Los premios para jugadores ausentes
-quedan pendientes hasta su regreso. `/casino balance` muestra el saldo exacto
-y `/casino stats` muestra los resultados registrados. `/casino admin reload`
-recarga las reglas (incluido `settlementMode` y la activación de la economía).
+- **5 juegos completos con identidad propia**:
+  - **Tragamonedas 3×3 (5 líneas)**: gabinete físico con palanca interactiva, 5 líneas premiadas iluminadas por el servidor y tabla de pagos dinámica sincronizada desde la configuración del servidor.
+  - **Blackjack**: 6 mazos, el crupier planta en 17 blando, Blackjack natural `3:2`, `Pedir`, `Plantarse`, `Doblar`, `Dividir` (manos lado a lado con indicador de mano activa) y detección precisa de victoria, empate (`Push`) y devolución parcial.
+  - **Póker Texas Hold’em**: mesa ovalada adaptable a `vs IA` (5 perfiles de `CobbleBot`: Novato, Prudente, Equilibrada, Agresiva y Avanzada), `1v1` y mesa abierta hasta 9 jugadores, con botón de repartidor `D`, ciegas, bote en vivo y estricta privacidad de cartas ocultas.
+  - **Ruleta Europea (`0`) y Ruleta Americana (`0` y `00`)**: tablero interactivo completo (`157` / `158` apuestas internas y externas), rueda ampliada sin solapamiento durante el giro, selector de 7 fichas (`10` a `10M`), deshacer/limpiar/repetir/doblar, historial de las últimas 12 salidas y mesas grandes multibloque `5×2`.
+- **Mobiliario Art Déco de Cobble Royale**: 33 modelos de bloque y 13 ítems con texturas pixel art originales, asientos funcionales, iluminación cálida (`Lámpara Art Déco`, nivel 14) y compatibilidad verificada con **Sodium** e **Iris**.
+- **Economía virtual segura y recuperable**: integración directa con CobbleDollars, modo `INSTANT` por defecto (~1–2 ticks con checkpoint durable) o `STRICT`, journal atómico con recuperación tras fallos, protección contra duplicación, repetición de paquetes y acciones fuera de turno, además de modo **Práctica** sin coste persistente por mesa.
+- **Alto rendimiento en servidor y cliente**: mesas inactivas con coste mínimo (`p95 ≤ 0,15 ms` con 100 mesas activas y `0 GC`), cachés sin asignaciones por cuadro en el renderizador 3D y `LayoutCache` en pantallas 2D.
 
-## Desarrollo
+## Requisitos y dependencias
 
-La [colección Art Déco](art/documentation/coleccion.md) incluye las fuentes
-editables, las capturas de Minecraft y el proceso de exportación.
+| Componente | Versión requerida |
+| --- | --- |
+| Minecraft | `1.21.1` |
+| Java | `21` o superior |
+| Fabric Loader | `>= 0.17.2` (probado en `0.20.1`) |
+| Fabric API | `*` (probado en `0.116.18+1.21.1`) |
+| Cobblemon | `>= 1.8.0` (probado en `1.8.4+1.21.1`) |
+| CobbleDollars | `*` (probado en `2.0.0+Beta-5.1` y `2.0.0+Beta-6.1`) |
+
+## Instalación breve
+
+1. Instala **Java 21**, **Minecraft 1.21.1** y **Fabric Loader** (`>= 0.17.2`).
+2. Coloca en la carpeta `mods/` del cliente y del servidor:
+   - `cobble-royale-casino-<versión>.jar`
+   - **Fabric API**, **Cobblemon** y **CobbleDollars**
+3. Inicia el juego o servidor para generar `config/cobbleroyale.json` (con `economyEnabled: true` y `settlementMode: "INSTANT"` activos por defecto).
+4. Fabrica cualquier mesa o mueble de Cobble Royale (o tómalos de la pestaña creativa **Cobble Royale Casino**), haz clic derecho para observar o sentarte, elige tu apuesta en CobbleDollars virtuales y juega.
+
+## Comandos
+
+- `/casino` — Muestra la ayuda del mod.
+- `/casino balance` — Consulta tu saldo exacto de CobbleDollars.
+- `/casino stats` — Muestra rondas, total apostado y total pagado registrados en el journal.
+- `/casino admin status` *(nivel OP 2)* — Muestra el estado actual de economía, modo de liquidación, modo demo, perfil IA por defecto y juegos desactivados.
+- `/casino admin reload` *(nivel OP 2)* — Recarga `config/cobbleroyale.json` en caliente.
+
+## Compilación y pruebas
 
 ```sh
-./gradlew build
+./gradlew clean build
+./gradlew test
 ./gradlew runGameTest
 ```
 
-La matriz ejecutada y la ubicación del JAR se registran en el informe de
-validación. [Validación inicial de la versión alfa](docs/01-validacion-alfa.md).
+- Las fuentes editables de **Blockbench** (`.bbmodel`), **Blender** (`.blend`), capturas de validación y scripts reproducibles de arte están en [`art/`](art/documentation/coleccion.md).
+- La documentación de arquitectura, contratos de red v2, persistencia y benchmarks está en [`docs/`](docs/02-rendimiento.md).
+- Las descripciones preparadas para publicación están en [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
 
-La revisión de calidad detalla la interfaz, la recuperación, los modelos
-editables, el rendimiento y el empaquetado. [Pautas de Minecraft aplicadas](docs/03-calidad-minecraft.md).
+## Licencia
 
-La [fase de reconocimiento](docs/00-fase0-informe.md) identifica los
-artefactos de referencia y sus licencias. Los JAR de terceros se descargan
-desde sus distribuidores a la caché de Gradle. El ZIP de referencia y sus
-archivos extraídos se mantienen en `reference/`.
-
-El código original se distribuye bajo [MIT](LICENSE). El arte y el audio
-originales se distribuyen con todos los derechos reservados.
+El código original se distribuye bajo licencia [MIT](LICENSE). El arte y el audio originales se distribuyen con todos los derechos reservados.

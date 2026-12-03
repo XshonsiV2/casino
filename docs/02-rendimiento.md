@@ -116,3 +116,38 @@ ejecutando `./gradlew --console=plain -PcasinoBenchmark runGameTest`.
 
 Todos los escenarios se mantienen por debajo de `0,26 ms` en p95 (< 0,6 % del
 presupuesto de `50 ms` por tick a 20 TPS) con cero recolecciones de basura.
+
+---
+
+## Comparación Final de Integración — Antes vs Después (1 / 10 / 50 / 100 mesas)
+
+Misma máquina (Linux x86_64, 12 CPUs, Temurin Java 21.0.13.1+2-LTS, Minecraft
+1.21.1, Fabric Loader 0.20.1, Cobblemon 1.8.4, CobbleDollars Beta-5.1),
+ejecutando `./gradlew -PcasinoBenchmark=true runGameTest` antes y después de las
+optimizaciones de integración (`TableSession.tick()` con guarda de reposo,
+eliminación de emisores educativos por snapshot, cachés sin asignación en
+`CasinoTableRenderer` y `RouletteTableView`, y omisión de `shouldRender()` en
+mesas de cartas inactivas).
+
+### 1. Matriz de escalado `1 / 10 / 50 / 100` mesas (`casinoidlebenchmark.scaling_1_10_50_100`)
+
+| Mesas | Antes p50 (ms) | Después p50 (ms) | Antes p95 (ms) | Después p95 (ms) | Antes máx. (ms) | Después máx. (ms) | GC |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0,2411 | 0,1269 | 0,4169 | 0,3821 | 1,6745 | 1,7391 | 0 → 0 |
+| 10 | 0,1586 | 0,1110 | 0,2391 | 0,1547 | 0,2791 | 0,7343 | 0 → 0 |
+| 50 | 0,2086 | 0,1074 | 0,2470 | 0,1424 | 0,2877 | 0,1769 | 0 → 0 |
+| 100 | 0,1886 | 0,0985 | 0,3476 | 0,1438 | 0,9699 | 0,1820 | 0 → 0 |
+
+### 2. Comparación pareada con 128 mesas inactivas (`casinoidlebenchmark.paired_ticks`)
+
+| Par | Escenario | Antes p50 (ms) | Después p50 (ms) | Antes p95 (ms) | Después p95 (ms) | GC |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 128 mesas inactivas | 0,1651 | 0,1026 | 0,2176 | 0,1359 | 0 → 0 |
+| 2 | 128 mesas inactivas | 0,1484 | 0,1002 | 0,2682 | 0,1226 | 0 → 0 |
+| 3 | 128 mesas inactivas | 0,1468 | 0,0980 | 0,2296 | 0,1260 | 0 → 0 |
+
+Con 100 mesas el p95 cayó un **58,6 %** (`0,3476 ms → 0,1438 ms`, menos del
+`0,29 %` del presupuesto de `50 ms` por tick a 20 TPS) y con 128 mesas inactivas
+el p95 se mantiene en `0,1226–0,1359 ms` con **0 GC**. Los 6 bloques decorativos
+Art Déco no asignan `BlockEntity` (`0 ms` de tick de servidor y `0` draw calls
+de `BlockEntityRenderer`).
