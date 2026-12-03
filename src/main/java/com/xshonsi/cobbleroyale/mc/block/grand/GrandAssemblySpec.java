@@ -291,12 +291,12 @@ public final class GrandAssemblySpec {
     }
 
     public VoxelShape collisionShape(GrandPart part, Direction facing) {
-        Map<Direction, VoxelShape> byDir = collisionShapes.get(part);
+        Map<Direction, VoxelShape> byDir = collisionShapes.getOrDefault(part, collisionShapes.get(rootPart));
         return byDir == null ? Shapes.empty() : byDir.getOrDefault(facing, Shapes.empty());
     }
 
     public VoxelShape outlineShape(GrandPart part, Direction facing) {
-        Map<Direction, VoxelShape> byDir = outlineShapes.get(part);
+        Map<Direction, VoxelShape> byDir = outlineShapes.getOrDefault(part, outlineShapes.get(rootPart));
         return byDir == null ? INTERACTION_FALLBACK : byDir.getOrDefault(facing, INTERACTION_FALLBACK);
     }
 

@@ -12,8 +12,16 @@ import java.util.Optional;
 /**
  * Custom Minecraft BlockState property named {@code part} whose allowed values are the exact
  * {@code p_x_y_z} parts declared in an assembly's Codex manifest.
+ *
+ * <p>Minecraft's {@code StateDefinition.Builder.validateProperty()} strictly requires every block
+ * property to declare at least two possible values. For single-block assemblies (such as the 1x1x1
+ * {@code royale_table_perch}), an inert sentinel value ({@code unused}) is appended so the
+ * {@code part=p_0_0_0} property remains 100% compatible with blockstates, loot tables, and all 13
+ * NBT structures without ever being placed in the world.
  */
 public final class GrandPartProperty extends Property<GrandPart> {
+    private static final GrandPart SINGLETON_SENTINEL = new GrandPart("unused", 1, 0, 0);
+
     private final List<GrandPart> values;
     private final Map<String, GrandPart> byName;
 
@@ -22,8 +30,11 @@ public final class GrandPartProperty extends Property<GrandPart> {
         if (parts == null || parts.isEmpty()) {
             throw new IllegalArgumentException("GrandPartProperty requires at least one part");
         }
-        this.values = List.copyOf(parts);
-        Map<String, GrandPart> lookup = new LinkedHashMap<>(parts.size());
+        List<GrandPart> effective = parts.size() == 1
+                ? List.of(parts.getFirst(), SINGLETON_SENTINEL)
+                : List.copyOf(parts);
+        this.values = effective;
+        Map<String, GrandPart> lookup = new LinkedHashMap<>(effective.size());
         for (GrandPart part : this.values) {
             if (lookup.put(part.name(), part) != null) {
                 throw new IllegalArgumentException("Duplicate GrandPart: " + part.name());

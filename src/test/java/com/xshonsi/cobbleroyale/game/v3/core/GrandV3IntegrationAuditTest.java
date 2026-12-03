@@ -6,9 +6,15 @@ import com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentationAdapter;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblySpec;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandPart;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandPartProperty;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructureCatalog;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.StateHolder;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +60,37 @@ final class GrandV3IntegrationAuditTest {
         assertEquals(12, GrandAssemblyCatalog.EXPANSION_GAME_KEYS.size());
         assertEquals(14, GrandAssemblyCatalog.FURNITURE_KEYS.size());
         assertTrue(GrandAssemblyCatalog.byKey("royale_vitrine").isCutout());
+    }
+
+    @Test
+    void everyGrandAssemblyBuildsValidMinecraftStateDefinitionIncludingSinglePartPerch() {
+        for (GrandAssemblySpec spec : GrandAssemblyCatalog.all()) {
+            GrandPartProperty partProp = new GrandPartProperty(spec.parts());
+            assertTrue(partProp.getPossibleValues().size() >= 2,
+                    "Minecraft StateDefinition requires >= 2 property values for " + spec.blockId());
+            assertEquals(spec.rootPart(), partProp.getValue(spec.rootPart().name()).orElseThrow(),
+                    "Root part must resolve in GrandPartProperty for " + spec.blockId());
+            // Exercise Minecraft's exact StateDefinition.Builder.validateProperty()!
+            DirectionProperty facingProp = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
+            StateDefinition.Builder<String, TestStateHolder> builder = new StateDefinition.Builder<>(spec.blockId());
+            builder.add(facingProp, partProp);
+            StateDefinition<String, TestStateHolder> def = builder.create(
+                    owner -> new TestStateHolder(owner, new it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<>()),
+                    (owner, values, codec) -> new TestStateHolder(owner, values)
+            );
+            assertTrue(def.getPossibleStates().size() >= 8, "Expected >= 8 states for " + spec.blockId());
+            for (GrandPart p : spec.parts()) {
+                assertTrue(partProp.getValue(p.name()).isPresent(),
+                        "Missing manifest part " + p.name() + " in " + spec.blockId());
+            }
+        }
+    }
+
+    private static final class TestStateHolder extends StateHolder<String, TestStateHolder> {
+        private TestStateHolder(String owner,
+                                it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> values) {
+            super(owner, values, null);
+        }
     }
 
     @Test
