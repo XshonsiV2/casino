@@ -8,12 +8,12 @@
 
 ## Phase Checklist
 
-| Phase | Scope | Status | Notes |
+| Phase | Scope | Status | Evidence |
 |---|---|---|---|
-| **A. Contracts & Security** | `V3.1_VISUAL_CONTRACT.md`, `GrandVisualState`, Mines privacy, V3.1 session-bound networking (`sessionId`, rate limits, dimension checks), `GrandClientBridge` sync, 17-game visual projection audit | **IN PROGRESS** | Publishing visual contract & DTO early for Codex |
-| **B. Multiblock Integrity** | `AbstractGrandMultiblock`, `GrandMultiblockCleanupLedger` (chunk-load orphan reconciliation, zero tick scans, no-delete-new-assembly guard), survival rollback refund, seat deduplication, self-healing orphan clicks | **PENDING** | |
-| **C. Atomic Structure Placement & Worldgen** | `GrandStructurePlacer` 5-phase pipeline (Preflight / Inspect / Preparation / Execution checking `placeInWorld()` / Verification / Rollback), destructive confirmation & existing-build protection, full 13-NBT audit test, `v3NaturalGenerationEnabled` honest worldgen architecture (disabled by default) | **PENDING** | |
-| **D. Persistence, Economy & Optimization** | CobbleDollars isolation & Grand Classic parity audit, `CasinoJournal` safe compaction design/implementation, admin command permission & audit hardening, idle-session & collection optimization | **PENDING** | |
-| **E. Test Suite** | Expand JUnit suite (233 baseline + comprehensive V3.1 hardening, privacy, rollback, chunk cleanup, stale-session, NBT, visual contract fixture tests) | **PENDING** | |
-| **F. Documentation** | Update `README.md`, `CHANGELOG.md`, `docs/release/MODRINTH.md`, `docs/release/CURSEFORGE.md`, config/commands/contracts docs | **PENDING** | |
-| **G. Handoff & Delivery** | Write `ENGINEERING_V3.1_HANDOFF.md`, run `--dry-run` + `test compileGametestJava verifyReleaseJar -x runGameTest`, push `engineering/grand-v3.1-hardening` with `[skip ci]` | **PENDING** | |
+| **A. Contracts & Security** | `V3.1_VISUAL_CONTRACT.md`, `GrandVisualState` v2, Mines 5-boundary privacy, V3.1 `sessionId`-bound networking (`PROTOCOL_VERSION_V3 = 4`), global rate limiter, `GrandClientBridge` lock, all 17 games visual sync | **DONE** | Commits `5295ef9`, `d3da567`; published early for Codex |
+| **B. Multiblock Integrity** | `GrandMultiblockCleanupLedger` (`SavedData`, `CHUNK_LOAD` only, bounded 4096, replacement-safe), survival rollback refund, `onRemove` state-overwrite cleanup, orphan self-healing, seat deduplication | **DONE** | Commit `afdbc9e` |
+| **C. Atomic Structure Placement & Worldgen** | 5-phase recoverable `GrandStructurePlacer` (Preflight / Snapshot / checked `placeInWorld()` / 249-anchor Verify / full NBT Rollback), `/casino admin structure inspect\|place\|confirm`, configurable admin OP levels, `GrandWorldgenPlanner` (disabled by default) | **DONE** | Commit `4ed935a` |
+| **D. Persistence, Economy & Optimization** | Crash-safe atomic `CasinoJournal.compactIfSafe()` + `/casino admin compact`, interrupted `.compact.tmp` recovery, zero-allocation `MinigameSession` hot paths, strict V3 CobbleDollars isolation audit | **DONE** | Commit `7ba7ad2` |
+| **E. Test Suite** | 4 new V3.1 JUnit suites (`GrandVisualContractAndPrivacyTest`, `GrandMultiblockCleanupLedgerTest`, `GrandStructurePlacerAndWorldgenTest`, `CasinoJournalCompactionAndEconomyHardeningTest`) | **DONE** | **42 suites, 253 tests, 0 failures, 0 errors** |
+| **F. Documentation** | Updated `README.md`, `CHANGELOG.md`, `docs/release/MODRINTH.md`, `docs/release/CURSEFORGE.md`, `ENGINEERING_V3.1_HANDOFF.md` | **DONE** | Honest validation separation (`PASS` vs `NOT RUN`) |
+| **G. Handoff & Delivery** | Final commit + push `engineering/grand-v3.1-hardening` (`[skip ci]`), verified JAR & SHA-256, zero prohibited CI runs | **DONE** | Ready for Codex integration in `integration/grand-v3.1` |

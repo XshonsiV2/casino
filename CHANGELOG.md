@@ -2,6 +2,28 @@
 
 ## Sin publicar
 
+### Cobble Royale Grand V3.1 — Production Hardening (`engineering/grand-v3.1-hardening`)
+
+- **Contrato visual versionado V3.1 y sincronización de los 17 juegos (`V3.1_VISUAL_CONTRACT.md`)**:
+  - Nuevo DTO inmutable y versionado `GrandVisualState` (`CONTRACT_VERSION = 2`) integrado en `MinigameBlockEntity` y `CasinoBlockEntity` de forma aditiva y retrocompatible con `VisualPhase`/`VisualTicks`/`VisualDuration`/`VisualResult`/`VisualAux`.
+  - Secuencia monotónica `VisualSequence` que garantiza re-disparo de animaciones incluso en resultados consecutivos idénticos.
+  - Emisión de datos visuales exactos y públicos en los 17 juegos (paradas de carretes en Slots, `0` vs `00` explícito en Ruleta Americana, caras de dados `die_1..3` en Chuck-a-Luck, ala `last_dealt_side` y `first_visible_side` en Andar Bahar, sectores/índice en Boule, bitmask `revealed_safe_mask` de 25 bits en Mines, resultado confirmado en Limbo, curva sin crash point oculto en Crash, cartas públicas exclusivamente en Blackjack/Póker/Stud/Omaha/Hi-Lo/Red Dog).
+  - Fixtures compartidos con Codex en `docs/v3.1/fixtures/visual_states.json` y `docs/v3.1/fixtures/session_lifecycle.json`.
+- **Privacidad estricta de Mines y seguridad de red V3.1**:
+  - Privacidad en cinco fronteras para `Mines`: `revealed_hazard_mask = 0` y `triggered_hazard_index = -1` forzados por invariante fuera de `showing`; cancelación/desconexión sin revelar minas ocultas; separación entre participante activo (`own_active`, `own_last_revealed`) y espectadores sin controles.
+  - Protocolo V3.1 (`PROTOCOL_VERSION_V3 = 4`) con vinculación estricta por `sessionId` en `MinigameActionPayload` y `MinigameNoticePayload`, impidiendo que paquetes antiguos de una sesión cerrada afecten a una nueva sesión en la misma posición.
+  - Limitador global de acciones por jugador acotado en `CasinoServer`, validación explícita de dimensión y alcance, y bloqueo de envíos duplicados pendientes en `GrandClientBridge`.
+- **Integridad multibloque y reconciliación de chunks descargados**:
+  - Nuevo `GrandMultiblockCleanupLedger` persistido por dimensión (`SavedData`, acotado a 4096 entradas) conectado únicamente a `ServerChunkEvents.CHUNK_LOAD` (sin escaneos por tick ni carga forzada de chunks) para limpiar piezas huérfanas de `AbstractGrandMultiblock` y `GrandRouletteBlock` cuando vuelvan a cargarse, protegiendo siempre montajes nuevos colocados en el mismo lugar.
+  - Reembolso del ítem en supervivencia si falla la colocación de partes secundarias, limpieza ante sobreescritura in-place de `facing`/`part`, auto-sanación de piezas huérfanas al interactuar y prevención de entidades `CasinoSeat` duplicadas.
+- **Colocación recuperable de edificios en 5 fases y worldgen honesto**:
+  - Reescritura completa de `GrandStructurePlacer` en 5 fases (`Preflight` -> `Preparación con snapshot de bloques y NBT` -> `Ejecución verificando cada booleano de StructureTemplate.placeInWorld() y excepciones` -> `Post-verificación de los 249 anclajes de manifiesto` -> `Rollback completo ante fallo`).
+  - Protección de construcciones, contenedores y entidades existentes mediante `/casino admin structure inspect`, token de confirmación temporal en `/casino admin structure confirm <token>`, permisos configurables (`adminPermissionLevel`, `structureAdminPermissionLevel`) y límite de volumen (`maxStructurePlacementVolume`).
+  - Planificador determinista `GrandWorldgenPlanner` para `v3NaturalGenerationEnabled` (desactivado por defecto `false`), documentado honestamente como arquitectura lista offline pendiente de validación dentro de Minecraft 1.21.1.
+- **Mantenimiento seguro del journal y pruebas**:
+  - Compactación atómica segura `CasinoJournal.compactIfSafe()` + `/casino admin compact`, rechazada incondicionalmente si existen rondas abiertas u operaciones pendientes, con recuperación limpia ante `.compact.tmp` interrumpidos.
+  - Batería JUnit independiente ampliada de 233 a **253 pruebas** (incluyendo auditoría profunda de las 13 plantillas NBT DataVersion 3955, rollback de `GrandStructurePlacer`, reconciliación de chunks, compactación del journal, aislamiento económico V3 y fixtures del contrato visual).
+
 ### Endurecimiento de producción (`engineering/production-hardening`)
 
 - **Arquitectura y sesiones de mesa**:
