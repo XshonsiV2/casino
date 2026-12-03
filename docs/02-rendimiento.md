@@ -151,3 +151,44 @@ Con 100 mesas el p95 cayó un **58,6 %** (`0,3476 ms → 0,1438 ms`, menos del
 el p95 se mantiene en `0,1226–0,1359 ms` con **0 GC**. Los 6 bloques decorativos
 Art Déco no asignan `BlockEntity` (`0 ms` de tick de servidor y `0` draw calls
 de `BlockEntityRenderer`).
+
+---
+
+## Benchmarks de Endurecimiento de Producción (`engineering/production-hardening` — 3 de diciembre de 2026)
+
+Misma máquina (Linux x86_64, 12 CPUs, Temurin Java 21.0.13.1+2-LTS, Minecraft
+1.21.1, Fabric Loader 0.20.1, Fabric API 0.116.18, Cobblemon 1.8.4,
+CobbleDollars Beta-5.1), midiendo `./gradlew -PcasinoBenchmark=true runGameTest`
+**antes** (`bf1d40d`) y **después** de:
+- ruta rápida sin trabajo en reposo en `CasinoEconomy.tick()` (evita consultas al hilo del journal cuando no hay operaciones pendientes),
+- evaluador directo O(N) sin asignaciones en `PokerHandRank.bestScoreOf(...)` para rollouts Monte Carlo de IA,
+- caché de instancias `ProfilePokerAgent` por perfil y `pruneViewers()` sin asignaciones innecesarias.
+
+### 1. Escalado de mesas en servidor (`1 / 10 / 50 / 100 / 250` mesas, con precalentamiento JIT)
+
+| Mesas | Antes p50 (ms) | Después p50 (ms) | Antes p95 (ms) | Después p95 (ms) | Después p99 (ms) | Después máx. (ms) | TPS | Heap MiB | GC |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0,5419 *(frío)* | 0,0765 | 0,9600 *(frío)* | 0,1047 | 0,2540 | 0,3123 | 20,00 | 833 | 0 |
+| 10 | 0,2949 | 0,0766 | 0,4911 | 0,0857 | 0,0922 | 0,1066 | 20,00 | 833 | 0 |
+| 50 | 0,2559 | 0,0780 | 0,3640 | 0,0907 | 0,1241 | 0,1598 | 20,00 | 837 | 0 |
+| 100 | 0,0850 | 0,0800 | 0,1031 | 0,0887 | 0,0942 | 0,1176 | 20,00 | 841 | 0 |
+| 250 | — *(no medido)* | 0,0883 | — *(no medido)* | 0,1002 | 0,1045 | 0,1243 | 20,00 | 841 | 0 |
+
+Con 100 mesas el p95 bajó adicionalmente un **14,0 %** (`0,1031 ms → 0,0887 ms`) y
+el p99 un **21,4 %** (`0,1198 ms → 0,0942 ms`). A escala de **250 mesas simultáneas**
+el servidor mantiene `p95 = 0,1002 ms` (`0,20 %` del presupuesto de `50 ms` a 20 TPS)
+con `0 GC`.
+
+### 2. Escenario de carga activa multijuego (`casinoidlebenchmark.active_multi_game`)
+
+12 mesas activas simultáneas (3 Tragamonedas, 3 Blackjack, 3 Ruletas Europea/Americana,
+3 Póker vs IA) con 12 jugadores concurrentes operando con CobbleDollars reales,
+checkpoints durables, envíos de snapshot y decisiones de IA:
+
+| Escenario | Muestras | p50 MSPT (ms) | p95 MSPT (ms) | p99 MSPT (ms) | Máx. MSPT (ms) | TPS | Snapshots | Acciones | Ops economía | Checkpoints | IA `ADVANCED` p50 / p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 mesas activas + 12 jugadores | 160 | 0,4416 | 1,1713 | 3,0365 | 3,2085 | 20,00 | 76 | 64 | 10 | 10 | `115,8 µs` / `312,8 µs` |
+
+Todas las muestras permanecen muy por debajo del presupuesto de `50 ms` por tick
+(`p95 = 1,17 ms`, `2,3 %` del presupuesto) y cada decisión de IA `ADVANCED` (40
+simulaciones Monte Carlo de 7 cartas) toma `0,116 ms` de mediana (`0,313 ms` p95).

@@ -2,6 +2,24 @@
 
 ## Sin publicar
 
+### Endurecimiento de producción (`engineering/production-hardening`)
+
+- **Arquitectura y sesiones de mesa**:
+  - Descomposición limpia de `TableSession` extrayendo `RouletteBetLedger` (libro de apuestas de ruleta acotado e independientemente testeable) y `TableSnapshotBuilder` (proyección de snapshots v2 con privacidad estricta y corrección de duplicación en historial de acciones de IA).
+  - Registro centralizado de mesas y asientos en `CasinoServer`: impide doble asiento simultáneo entre dos mesas, desconecta y desasienta inmediatamente al salir o cambiar de dimensión (aunque la interfaz esté cerrada) y cierra limpiamente todas las sesiones antes de cerrar la economía.
+  - Cancelación inmediata de apuestas propuestas al abandonar la mesa en `LOBBY`/`BETTING` (limpiando fichas 3D y volviendo a `LOBBY`), bloqueo de salida durante reservas `FUNDING`/`pending`, watchdog de recuperación en `SAVING`, y corrección para no descontar cupo `maxRoundsPerSession` en rondas de póker abortadas por falta de rival.
+- **Seguridad, economía, persistencia y multibloque**:
+  - Límites de frecuencia aplicados a `interact()`, acciones y revisiones obsoletas; rechazo de paquetes de jugadores muertos, eliminados o espectadores; acotación estricta de memoria en `undoLogs` (máx. 128/jugador), `lastBets` (LRU 64 jugadores) y `sessionRounds` (LRU 4096 jugadores).
+  - Ruta rápida sin trabajo ni asignaciones en `CasinoEconomy.tick()` cuando no hay operaciones pendientes en el journal ni verificaciones de entrada pendientes; validación defensiva ante saldos negativos del proveedor y escritura resiliente de `CasinoConfig` con fallback si `ATOMIC_MOVE` no está soportado.
+  - Protección contra pistones (`PushReaction.BLOCK`) en mesas compactas y en las 16 piezas de las mesas grandes `5×2` (`GrandRouletteBlock`), limpieza multibloque sin recursión O(16) y segura en bordes de chunks (`level.isLoaded`), verificación de espacio libre sobre taburetes y sanitización estricta de NBT cargado en `CasinoBlockEntity`.
+  - Nuevos comandos administrativos (OP 2): `/casino admin diagnostics` y `/casino admin recover` (con traducciones completas en `en_us`, `es_es`, `es_mx`).
+- **Motores de juego e IA**:
+  - Evaluador directo O(N) sin asignaciones en `PokerHandRank.bestScoreOf(...)` validado contra oráculo de fuerza bruta sobre 10.000 manos aleatorias; guardia defensiva de conservación en botes secundarios de `HoldemRound`; bandera `finished` explícita y límites de ratio en `BlackjackRound`; protección contra desbordamiento de multiplicadores en `SlotRules`/`SlotGame` y `RouletteRules`.
+  - `ProfilePokerAgent`: cálculo de pot odds seguro frente a `BigInteger` arbitrariamente grandes (`safeRatio`), soporte multi-oponente en rollouts Monte Carlo de `ADVANCED`, caché estática de agentes por perfil y respaldo automático ante errores.
+- **Benchmarks, pruebas y CI/CD**:
+  - Ampliado `CasinoIdleBenchmark` a matriz `1 / 10 / 50 / 100 / 250` mesas (`p95 = 0,1002 ms` con 250 mesas y `0 GC`) más benchmark activo multijuego (`12` mesas + `12` jugadores concurrentes, `p95 = 1,17 ms`, `20,00 TPS`, IA `ADVANCED` en `115,8 µs` p50).
+  - Cobertura ampliada a **189 pruebas JUnit** + **26 GameTests** verificados en CobbleDollars `Beta-5.1` y `Beta-6.1`, más caché de Gradle, validación de recursos y perfil `Beta-6.1` integrados en GitHub Actions.
+
 ### Integración final y preparación de producción (`integration/production-release`)
 
 - **Integración unificada Antigravity + Codex**: fusionados el rediseño UI/UX 2D (`design/ui-overhaul`), la arquitectura IA/economía (`feat/next-gen-update`) y la colección 3D Art Déco (`design/3d-assets`) en una única rama coherente sin sobrescribir contratos cliente-servidor v2.

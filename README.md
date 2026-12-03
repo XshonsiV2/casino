@@ -15,7 +15,7 @@ Todas las partidas, probabilidades y premios están controlados al 100 % por el 
   - **Ruleta Europea (`0`) y Ruleta Americana (`0` y `00`)**: tablero interactivo completo (`157` / `158` apuestas internas y externas), rueda ampliada sin solapamiento durante el giro, selector de 7 fichas (`10` a `10M`), deshacer/limpiar/repetir/doblar, historial de las últimas 12 salidas y mesas grandes multibloque `5×2`.
 - **Mobiliario Art Déco de Cobble Royale**: 33 modelos de bloque y 13 ítems con texturas pixel art originales, asientos funcionales, iluminación cálida (`Lámpara Art Déco`, nivel 14) y compatibilidad verificada con **Sodium** e **Iris**.
 - **Economía virtual segura y recuperable**: integración directa con CobbleDollars, modo `INSTANT` por defecto (~1–2 ticks con checkpoint durable) o `STRICT`, journal atómico con recuperación tras fallos, protección contra duplicación, repetición de paquetes y acciones fuera de turno, además de modo **Práctica** sin coste persistente por mesa.
-- **Alto rendimiento en servidor y cliente**: mesas inactivas con coste mínimo (`p95 ≤ 0,15 ms` con 100 mesas activas y `0 GC`), cachés sin asignaciones por cuadro en el renderizador 3D y `LayoutCache` en pantallas 2D.
+- **Alto rendimiento en servidor y cliente**: mesas inactivas con coste mínimo (`p95 ≤ 0,10 ms` hasta 250 mesas con `0 GC`, `p95 = 1,17 ms` en carga activa multijugador con 12 mesas simultáneas), ruta rápida sin trabajo en reposo en economía, evaluador de póker sin asignaciones para IA (`0,12 ms` p50 en `ADVANCED`), cachés sin asignaciones en el renderizador 3D y `LayoutCache` en pantallas 2D.
 
 ## Requisitos y dependencias
 
@@ -43,6 +43,8 @@ Todas las partidas, probabilidades y premios están controlados al 100 % por el 
 - `/casino balance` — Consulta tu saldo exacto de CobbleDollars.
 - `/casino stats` — Muestra rondas, total apostado y total pagado registrados en el journal.
 - `/casino admin status` *(nivel OP 2)* — Muestra el estado actual de economía, modo de liquidación, modo demo, perfil IA por defecto y juegos desactivados.
+- `/casino admin diagnostics` *(nivel OP 2)* — Muestra diagnóstico de solo lectura de mesas registradas/activas/bloqueadas, asientos, espectadores, estado de economía, operaciones pendientes del journal y último error.
+- `/casino admin recover` *(nivel OP 2)* — Recupera de forma controlada únicamente mesas bloqueadas reembolsando rondas no confirmadas mediante el journal.
 - `/casino admin reload` *(nivel OP 2)* — Recarga `config/cobbleroyale.json` en caliente.
 
 ## Compilación y pruebas

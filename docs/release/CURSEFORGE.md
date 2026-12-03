@@ -20,9 +20,9 @@
 ## Key Technical Highlights
 
 * **Crash-Safe Virtual Economy:** Atomic journal + durable player checkpoints (`INSTANT` mode by default, ~1–2 ticks; optional `STRICT` mode) protect against CobbleDollars duplication or loss.
-* **Full Multiplayer Safety:** Rate limiting, revision checks, out-of-turn rejection, range checks, and safe refunds if a table is broken or a player disconnects.
+* **Full Multiplayer Safety:** Rate limiting, revision checks, cross-table double-seat prevention, piston protection on multiblock tables, out-of-turn rejection, range checks, admin diagnostics/recovery, and safe refunds if a table is broken or a player disconnects.
 * **Persistent Practice Mode:** Toggle free demo play per table (saved across restarts) or globally via `config/cobbleroyale.json`.
-* **Performance & Mod Compatibility:** Tested up to 100–128 tables with minimal MSPT impact and verified visually with **Sodium** and **Iris**.
+* **Performance & Mod Compatibility:** Benchmarked up to 250 tables (`p95 = 0.10 ms`, `0 GC`) and active multi-game server load (`20.00 TPS`), with **Sodium** and **Iris** visual compatibility.
 * **Localization:** English (`en_us`), Spanish (Spain `es_es`), and Spanish (Mexico `es_mx`).
 
 ## Required Dependencies

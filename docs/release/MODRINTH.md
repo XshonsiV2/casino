@@ -26,9 +26,9 @@ Every piece is built to match the tables with original pixel art textures, accur
 ## Security, Persistence & Performance
 
 - **Server-Authoritative & Crash-Safe:** All RNG, payouts, and CobbleDollars transfers run strictly on the server with an atomic transaction journal and durable player checkpoints (`INSTANT` ~1–2 ticks by default, or `STRICT` vanilla-save mode).
-- **Anti-Exploit Protections:** Prevents currency duplication, packet replay, double execution, out-of-turn actions, out-of-range packets, and hole-card leaks.
+- **Anti-Exploit Protections:** Prevents currency duplication, packet replay, spam bursts, double seating across tables, piston corruption of multiblock tables, out-of-turn actions, out-of-range packets, and hole-card leaks.
 - **Persistent Practice Mode:** Toggle free practice mode directly on any table (persists across chunk reloads and restarts) or enforce server-wide `demoOnlyMode`.
-- **Optimized for Servers & Shaders:** Verified at `p95 ≤ 0.15 ms` MSPT with 100 tables (`0 GC`), zero-allocation 3D renderer caches, and tested alongside **Sodium** and **Iris**.
+- **Optimized for Servers & Shaders:** Verified at `p95 = 0.10 ms` MSPT up to 250 tables (`0 GC`) and `p95 = 1.17 ms` under 12 simultaneous active multi-game tables (`20.00 TPS`), with zero-allocation 3D renderer caches and tested alongside **Sodium** and **Iris**.
 - **Languages:** English (`en_us`), Spanish — Spain (`es_es`), Spanish — Mexico (`es_mx`).
 
 ---
@@ -54,4 +54,6 @@ Every piece is built to match the tables with original pixel art textures, accur
 - `/casino balance` — Check your exact CobbleDollars balance.
 - `/casino stats` — View recorded rounds, total wagered, and total paid.
 - `/casino admin status` *(OP 2)* — Inspect live economy, settlement mode, AI profile, and disabled games.
+- `/casino admin diagnostics` *(OP 2)* — Read-only operational diagnostics for tables, seats, viewers, economy, and journal state.
+- `/casino admin recover` *(OP 2)* — Safely reset stuck sessions and refund uncommitted rounds through the journal.
 - `/casino admin reload` *(OP 2)* — Hot-reload `config/cobbleroyale.json`.
