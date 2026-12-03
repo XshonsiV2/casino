@@ -5,8 +5,13 @@ import java.util.ArrayList;
 
 public final class VerifyGrandLayout {
     public static void main(String[] args) {
+        if (args.length == 3 && "--export".equals(args[0])) {
+            export(Integer.parseInt(args[1]), Integer.parseInt(args[2]));
+            return;
+        }
         int checked = 0;
-        int[][] screens = {{854, 480}, {1280, 720}, {1920, 1080}, {1440, 900}, {2560, 1080}};
+        int[][] screens = {{854, 480}, {1280, 720}, {1920, 1080}, {1440, 900}, {2560, 1080},
+                {800, 480}, {3440, 1440}};
         for (int[] screen : screens) {
             for (int scale = 1; scale <= 4; scale++) {
                 int width = Math.ceilDiv(screen[0], scale);
@@ -24,6 +29,9 @@ public final class VerifyGrandLayout {
                     regions.addAll(ui.controls());
                     regions.add(ui.header());
                     regions.add(ui.readout());
+                    regions.add(ui.previous());
+                    regions.add(ui.next());
+                    ui.captions().forEach(caption -> regions.add(caption.bounds()));
                     if (!ui.meter().isEmpty()) {
                         regions.add(ui.meter());
                     }
@@ -39,6 +47,27 @@ public final class VerifyGrandLayout {
             }
         }
         System.out.println("Grand UI: " + checked + " layout configurations verified.");
+    }
+
+    private static void export(int width, int height) {
+        for (GrandLayout.Game game : GrandLayout.Game.values()) {
+            GrandLayout layout = GrandLayout.calculate(width, height, game);
+            print(game, "shell", "", layout.shell());
+            print(game, "stage", "", layout.stage());
+            print(game, "header", "", layout.header());
+            print(game, "readout", "", layout.readout());
+            print(game, "meter", "", layout.meter());
+            print(game, "pager", "‹", layout.previous());
+            print(game, "pager", "›", layout.next());
+            layout.tiles().forEach(tile -> print(game, "tile", "", tile));
+            layout.controls().forEach(control -> print(game, "control", "", control));
+            layout.captions().forEach(caption -> print(game, "caption", caption.key(), caption.bounds()));
+        }
+    }
+
+    private static void print(GrandLayout.Game game, String role, String key, UiRect rect) {
+        System.out.printf("%s\t%s\t%s\t%d\t%d\t%d\t%d%n", game.id(), role, key,
+                rect.x(), rect.y(), rect.width(), rect.height());
     }
 
     private static void check(boolean condition, GrandLayout.Game game) {

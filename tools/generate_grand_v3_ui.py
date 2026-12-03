@@ -29,7 +29,7 @@ UI={
     "covered":("Covered","Oculto"),
     "practice":("Practice","Práctica"),
     "points":("%s round points","%s puntos de ronda"),
-    "heads":("Crown","Corona"), "tails":("Sun","Sol"),
+    "heads":("Crown","Corona"), "tails":("Crest","Emblema"),
     "up":("Higher","Mayor"), "down":("Lower","Menor"), "tie":("Tie","Empate"),
     "pick":("Select %s","Elegir %s"), "open":("Open cell %s","Abrir casilla %s"),
     "confirm":("Confirm","Confirmar"), "leave":("Leave","Salir"),
@@ -40,6 +40,17 @@ UI={
     "mine":("Hazard","Peligro"), "safe":("Gem","Gema"),
     "hand":("Your hand","Tu mano"), "dealer":("Dealer","Crupier"),
     "remainder":("Remainder","Resto"), "pot":("Pot","Bote"),
+    "session_points":("Free points %s","Puntos gratis %s"),
+    "spread":("Spread %s","Intervalo %s"), "side_count":("%s (%s)","%s (%s)"),
+    "pot_value":("Pot %s","Bote %s"), "ready":("Ready","En espera"),
+    "target_down":("− Target","− Objetivo"), "target_up":("+ Target","+ Objetivo"),
+    "launch_value":("Launch %s","Lanzar %s"), "raise_value":("Raise to %s","Subir a %s"),
+    "action_value":("%s %s","%s %s"), "go_back":("Back","Volver"),
+    "confirm_action":("Confirm %s?","¿Confirmar %s?"),
+    "previous_actions":("Previous actions","Acciones anteriores"),
+    "next_actions":("More actions","Más acciones"),
+    "red":("Red","Rojo"), "black":("Black","Negro"), "odd":("Odd","Impar"),
+    "even":("Even","Par"), "low":("Low","Bajo"), "high":("High","Alto"),
 }
 SPANISH={
     "slots":"Crown · Tragamonedas Grand", "blackjack":"Blackjack · Salón Esmeralda",
@@ -130,23 +141,25 @@ def board_texture(key,index):
     base,accent=map(rgb,BOARD_PALETTE[index])
     im=Image.new("RGB",(64,64),base)
     d=ImageDraw.Draw(im)
-    faint=tuple((a*3+b)//4 for a,b in zip(base,accent))
+    faint=tuple((a*5+b)//6 for a,b in zip(base,accent))
+    frame=tuple((a+b)//2 for a,b in zip(base,accent))
     for x in range(2,64,4):
         for y in range(2+(x%8)//2,64,4):
-            d.point((x,y),fill=faint)
-    d.rectangle((2,2,61,61),outline=accent)
+            if min(x,y,63-x,63-y)<14:
+                d.point((x,y),fill=faint)
+    d.rectangle((2,2,61,61),outline=frame)
     d.rectangle((5,5,58,58),outline=faint)
     for x,y in ((3,3),(56,3),(3,56),(56,56)):
         d.line((x,y,x+4,y),fill=accent)
         d.line((x,y,x,y+4),fill=accent)
     if key in ("coin_flip","chuck_a_luck","boule","limbo"):
         if key=="coin_flip":
-            centers=((18,32),(46,32))
+            centers=((32,32),)
         else:
             centers=((32,31),)
         for x,y in centers:
-            radius=10 if key=="coin_flip" else 20
-            for r,ink in ((radius,accent),(radius-3,faint),(radius-8,faint)):
+            radius=13 if key=="coin_flip" else 20
+            for r,ink in ((radius,frame),(radius-3,faint),(radius-8,faint)):
                 d.ellipse((x-r,y-r,x+r,y+r),outline=ink)
         if key=="chuck_a_luck":
             for x in (23,28,33,38,43):

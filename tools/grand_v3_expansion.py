@@ -1,9 +1,12 @@
 """The twelve Grand V3 games. Motion channels describe approved presentation inputs."""
 
-from grand_v3_classics import card_station, holdem, live_wheel, reference_card, shoe
+import re
+from math import cos, radians, sin
+
+from grand_v3_classics import ROOT, card_station, live_wheel, omaha, reference_card, shoe
 from grand_v3_geometry import (
     Assembly, OVAL, SEMICIRCLE, SHIP, desk, fan, frame, lantern, panel, pedestal,
-    radial_points, raster_disc, stud_line, tray,
+    radial_points, raster_disc, stud_line, terraces, tray,
 )
 
 FLIP = [(0,0,0,0),(.42,-75,0,0),(1,-180,0,0)]
@@ -48,6 +51,12 @@ def coin_flip():
         lantern(m,"Mint/post lantern",x,41,20,4.1,7.5)
     for x0,x1 in ((15.3,19),(45,48.7)):
         m.box("Mint/axle bearings","brass_dark",x0,31,24,x1,37,29,solid=True)
+    for x in (12,52):
+        raster_disc(m,"Mint/bearing inspection dial",x,34,21.45,5.4,0,1.2,"brass_dark",axis="z",step=.6)
+        raster_disc(m,"Mint/inspection dial ring",x,34,20.9,4.2,3.15,.56,"nickel",axis="z",step=.5)
+        raster_disc(m,"Mint/dial hub",x,34,20.5,1.7,0,.42,"copper",axis="z",step=.5)
+        m.box("Mint/counterweight guide","obsidian",x-2,10,27.5,x+2,27,31.4)
+        m.box("Mint/counterweight","brass",x-2.2,13.5,27.25,x+2.2,19,31.7)
     with m.moving("coin",(32,34,26.5),"confirmed flip","authorized front/back face",
                   [(0,0,0,0),(.46,0,230,0),(1,0,360,0)]):
         raster_disc(m,"Coin/milled edge",32,34,24.5,13,0,4,"brass_dark",axis="z",step=1)
@@ -60,6 +69,7 @@ def coin_flip():
         for x,z in radial_points(32,34,8,12):
             m.box("Coin/sun rays","gold",x-.46,z-.46,29,x+.46,z+.46,29.65)
     console(m,21,43,3.5,14,finish="walnut")
+    tray(m,"Mint/struck coin return",24,40,16.2,21,8.5,trim="copper",inlay="ebony")
     m.seat(1,-1)
     return m
 
@@ -67,12 +77,18 @@ def coin_flip():
 def hilo():
     m=Assembly("hilo","Crown Duel",(4,3,2),(2,0,1))
     desk(m,"lake",SEMICIRCLE,y=17,stations=((15,28),(34,24),(50,29)),trim="gold")
+    for x in (15,50):
+        terraces(m,"Duel/marble pier",x,29,((0,1.5,6.3,5.7,"ebony"),(1.5,3.5,5.6,5.1,"nickel"),
+                  (3.5,11.4,4.4,4.2,"marble"),(11.4,12.6,5.2,4.7,"brass")))
+    m.box("Duel/keyhole stretcher","walnut",15,6.5,28,50,10.2,30.75,solid=True)
     shoe(m,32,35,18,"gold")
     for i,x in enumerate((16.5,47.5)):
         m.box("Duel/lectern post","walnut",x-5,18,25,x+5,23,38,solid=True)
         m.box("Duel/escutcheon","brass_dark",x-6.1,22,24,x+6.1,24,37)
         m.box("Duel/backplate","lake",x-5.8,24,32,x+5.8,31.5,36.6,solid=True)
         panel(m,"Duel/frame",x-5.1,x+5.1,25,31.3,32,"lake","gold")
+        mark = "mark_higher" if i == 0 else "mark_lower"
+        m.box("Duel/enamel escutcheon",mark,x-4.7,26.45,29.75,x+4.7,30.5,30.2)
         for dz in (27,35):
             m.box("Duel/inlaid keys","brass",x-2,24,dz,x+2,24.5,dz+.9)
         tray(m,"Duel/selection well",x-4.8,x+4.8,16,20,18,trim="gold")
@@ -116,16 +132,22 @@ def chuck():
     fan(m,"Suspension/crest",40,59,23,19,5,"gold")
     for x0,x1 in ((19,26),(54,61)):
         m.box("Suspension/bearing","brass_dark",x0,33,24,x1,37,31,solid=True)
+    for x in (22,58):
+        raster_disc(m,"Suspension/bearing flange",x,35,23.25,4,2.4,.76,"copper",axis="z",step=.5)
+        raster_disc(m,"Suspension/axle head",x,35,22.75,1.75,0,.5,"nickel",axis="z",step=.5)
     pivot=(40,35,28)
     with m.moving("cage",pivot,"confirmed dice roll","cage rotation",
                   [(0,0,0,0),(.3,-27,0,0),(.62,33,0,0),(1,0,0,0)]):
         for y,out in ((20,9.8),(25,12.4),(47,12.4),(50,9.8)):
             raster_disc(m,"Cage/forged hoops",40,y,28,out,out-1.25,1.25,"gold",step=.75)
+        inner = list(radial_points(40,28,8.6,16))
         for i,(x,z) in enumerate(radial_points(40,28,11.75,16)):
             m.box("Cage/upright","brass",x-.42,25,z-.42,x+.42,47.5,z+.42)
-            xx,zz=list(radial_points(40,28,8.6,16))[i]
+            xx,zz=inner[i]
             m.box("Cage/foot finial","brass_dark",xx-.7,20.9,zz-.7,xx+.7,25.2,zz+.7)
             m.box("Cage/top finial","brass_dark",xx-.7,47.9,zz-.7,xx+.7,51.1,zz+.7)
+            if i % 2 == 0:
+                m.box("Cage/laminated splint","copper",x-.66,31,z-.66,x+.66,39,z+.66)
         raster_disc(m,"Cage/collection pan",40,20.4,28,8.7,0,1.2,"brass_dark",step=1)
     for i,(x,y,z) in enumerate(((35.4,25,25.4),(44,25,24.5),(40,28.8,31.2)),1):
         with m.moving(f"die_{i}",(x,y,z),"authorized die result","individual confirmed die face",
@@ -147,6 +169,11 @@ def chuck():
 def red_dog():
     m=Assembly("red_dog","Scarlet Hound",(5,3,2),(2,0,1))
     desk(m,"burgundy",SHIP,y=17,stations=((17,22),(40,25),(64,22)),trim="copper")
+    m.box("Scarlet/apron bridge","porphyry",11,9,21,69,12.4,25.7,solid=True)
+    for x in (18,62):
+        panel(m,"Scarlet/beveled corbel",x-6,x+6,4,12.1,20,"oxblood","copper")
+    m.box("Scarlet/shared stepped dais","ebony",16.5,18,14.3,63.5,19,28,solid=True)
+    m.box("Scarlet/dais copper stringer","copper",17,18.82,14,63,19.26,14.6)
     shoe(m,66,31,18,"copper")
     for i,x in enumerate((23,40,57)):
         m.box("Range/lectern base","ebony",x-5.2,18,16,x+5.2,19.4,27,solid=True)
@@ -174,6 +201,9 @@ def red_dog():
 def fan_tan():
     m=Assembly("fan_tan","Jade Chamber",(5,3,2),(2,0,1))
     desk(m,"felt",OVAL,y=17,stations=((16,24),(40,23),(64,24)),trim="gold")
+    terraces(m,"Chamber/main plinth",40,25,((0,1.5,12,7.3,"ebony"),(1.5,3,10.3,6.9,"brass_dark"),
+             (3,12.4,8.8,6,"jade"),(12.4,13.25,10,7,"gold")))
+    panel(m,"Chamber/floating panel",32.2,47.8,4.25,11.8,19,"jade","brass")
     for i,x in enumerate((23.5,34.5,45.5,56.5),1):
         tray(m,"Counting/four partitions",x-4.8,x+4.8,10,18,18,trim="gold",inlay="jade")
         stud_line(m,"Counting/engraved selector",x-1.25,19,13,i,.83,r=.3)
@@ -189,7 +219,8 @@ def fan_tan():
     with m.moving("bowl_cover",(40,21.95,27),"authorized reveal","cover lifts before authorized count",
                   [(0,0,0,0),(.45,0,4.4,0),(1,0,5.5,0)], transform="position"):
         raster_disc(m,"Counting/bowl cover",40,22,27,7.8,0,.65,"jade",step=.75)
-        raster_disc(m,"Counting/finial",40,22.65,27,2,0,1.1,"gold",step=.5)
+        raster_disc(m,"Counting/cover pedestal",40,22.65,27,3.3,0,.54,"brass_dark",step=.75)
+        raster_disc(m,"Counting/finial",40,23.19,27,2,0,1.1,"gold",step=.5)
     for i,(x,z) in enumerate(((34,29),(38,26),(44,27),(46,32)),1):
         with m.moving(f"counter_group_{i}",(x,19.3,z),"authorized reveal","visible count/remainder only",
                       [(0,0,0,0),(.55,(-1)**i*5.2,.7,-1.8),(1,(-1)**i*8,0,0)],
@@ -210,6 +241,9 @@ def fan_tan():
 def andar_bahar():
     m=Assembly("andar_bahar","Twin Palaces",(6,3,2),(3,0,1))
     desk(m,"felt",SEMICIRCLE,y=18,stations=((18,25),(51,28),(78,25)),trim="gold")
+    for x in (23,73):
+        terraces(m,"Palaces/stepped foundations",x,26,((0,1.6,10.5,7,"ebony"),(1.6,3.4,9.65,6.15,"marble"),
+                 (3.4,12.4,7,5.6,"walnut"),(12.4,13.3,8.8,6.3,"brass")))
     for side,x,finish in (("andar",26,"jade"),("bahar",70,"ruby")):
         for idx in range(5):
             xx=x+idx*5.0-10
@@ -221,7 +255,14 @@ def andar_bahar():
             m.box(f"{side}/capital","gold",xx-2,27.8,30,xx+2,29,36)
         m.box(f"{side}/lintel",finish,x-13,29,31.5,x+13,30.6,34.6)
         m.box(f"{side}/cornice","brass",x-14,30.6,31,x+14,31.4,35)
-        fan(m,f"{side}/crest",x,25,31,12,4.6,"gold")
+        if side == "andar":
+            fan(m,"Andar/crest",x,25,31,12,4.6,"gold")
+            m.box("Andar/lanes keystone","jade",x-1.1,19.2,25.6,x+1.1,20.65,30.2)
+        else:
+            for span,y in ((11,24.5),(7.8,25.9),(4.6,27.3),(1.5,28.7)):
+                m.box("Bahar/stepped diamond","copper",x-span/2,y,30.6,x+span/2,y+1.4,31.35)
+            for dx in (-3,3):
+                m.box("Bahar/double keystone","ruby",x+dx-.75,19.2,25.6,x+dx+.75,20.65,30.2)
         with m.moving(f"{side}_deal",(48,21,26),"authorized alternating deal","recipient-visible history only",DEAL):
             reference_card(m,f"{side}/deal",(48,21,26))
     shoe(m,48,33.2,19,"gold")
@@ -233,7 +274,11 @@ def andar_bahar():
 
 def stud():
     m=Assembly("stud","Sovereign Court",(6,3,2),(3,0,1))
-    desk(m,"lake",SEMICIRCLE,y=17,stations=((17,22),(49,27),(79,22)),trim="gold")
+    tribunal = ((.049,.24),(.13,.12),(.25,.056),(.35,.017),(.45,0),(.85,.055),(.93,0))
+    desk(m,"lake",tribunal,y=17,stations=((17,22),(49,27),(79,22)),trim="gold")
+    m.box("Court/dais wall","walnut",18,6.2,24,78,12.4,28,solid=True)
+    for x in (25,40,55,70):
+        panel(m,"Court/inlaid front panel",x-6,x+6,7,12.1,24,"porphyry","gold")
     m.box("Dealer/lectern plinth","ebony",30,18,29,66,19.5,42,solid=True)
     for i in range(5):
         m.box("Dealer/terraced lectern","walnut",33+i*.8,19.5+i,31+i*1.3,
@@ -241,6 +286,8 @@ def stud():
     card_station(m,"dealer_public",48,28,20.2,1,bw=5.6,depth=7)
     shoe(m,48,37,24.5,"gold")
     for i,x in enumerate((20,37.5,58.5,76)):
+        z = 16 if i in (1,2) else 22
+        tray(m,"Court/individual card mat",x-8,x+8,z-3.65,z+3.65,17.95,trim="brass",inlay="porphyry")
         card_station(m,f"seat_{i+1}_hand",x,16 if i in (1,2) else 22,18,5,
                      step=3,bw=2.7,depth=5.6)
         tray(m,"Playfield/chip pocket",x-5,x+5,23.5 if i in (1,2) else 27,
@@ -253,11 +300,24 @@ def stud():
     return m
 
 
+def boule_pockets():
+    enum = ROOT / "src/main/java/com/xshonsi/cobbleroyale/game/v3/boule/BouleSector.java"
+    source = enum.read_text()
+    colors = {"RED": "ruby", "BLACK": "obsidian", "GOLD": "gold"}
+    pockets = sorted((int(i), int(n), colors[color]) for n,color,i in
+                     re.findall(r'\((\d), Color\.(RED|BLACK|GOLD), (\d)\)', source))
+    assert [index for index,_,_ in pockets] == list(range(9))
+    return {number: color for _,number,color in pockets}
+
+
 def boule():
     m=Assembly("boule","Nine Crowns",(6,5,3),(1,0,2))
     desk(m,"burgundy",SHIP,y=19,stations=((22,39),(48,39),(75,39)),trim="copper")
-    colors=["ruby","obsidian","ruby","obsidian","gold","ruby","obsidian","ruby","obsidian"]
-    live_wheel(m,28,37,20,20,list(range(1,10)),colors,"copper")
+    terraces(m,"Boule/bowl foundation",28,37,((0,1.1,13,13.5,"ebony"),(1.1,3.6,12.4,12.7,"porphyry"),
+        (3.6,4.8,11.2,11.4,"copper"),(4.8,11,7.9,8,"marble"),(11,14.7,10.8,10.7,"ebony")))
+    pockets = boule_pockets()
+    live_wheel(m,28,37,20,20,list(pockets.values()),"copper","marble","porphyry")
+    raster_disc(m,"Boule/faceted outer buttress",28,21.4,37,21.5,19.75,2.05,"copper",step=1.5)
     for i,(x,z) in enumerate(radial_points(28,37,18,9),1):
         # Nine visible fixed pedestals make the French bowl read distinctly at a distance.
         m.box("Wheel/crown shoe","brass_dark",x-.95,24.9,z-.95,x+.95,25.45,z+.95)
@@ -267,7 +327,7 @@ def boule():
         for col in range(3):
             i=1+row*3+col
             x,z=57+9.2*col,26+9*row
-            tray(m,"Select/raised tile",x,x+8.2,z,z+7.6,20,trim="copper",inlay=colors[i-1])
+            tray(m,"Select/raised tile",x,x+8.2,z,z+7.6,20,trim="copper",inlay=pockets[i])
             m.anchor(f"selection_{i}",x+4.1,21.3,z+3.8)
             m.box("Select/numeral",f"mark_boule_{i}",x+2,20.86,z+1.75,x+6.2,20.99,z+5.85)
     for x in (18,39):
@@ -284,6 +344,9 @@ def mines():
     m=Assembly("mines","Emerald Vault",(5,5,2),(2,0,2))
     desk(m,"felt",OVAL,y=16,stations=((14,24),(39,38),(65,24),(25,59),(55,59)),trim="gold")
     frame(m,"Vault/bezel","gold",10.6,17,13.3,69.4,69.4,1.3,1.45)
+    for x in (17,63):
+        terraces(m,"Vault/safe plinth",x,39,((0,1.4,7.3,12,"ebony"),(1.4,3.7,6.8,10.8,"marble"),
+                 (3.7,11.6,5,8.75,"walnut"),(11.6,12.8,6.75,10,"brass_dark")))
     for row in range(5):
         for col in range(5):
             x,z=12.7+11*col,14.9+10.45*row
@@ -291,11 +354,15 @@ def mines():
             m.box("Vault/cell cavity","obsidian",x,17,z,x+9.6,17.9,z+9.25)
             frame(m,"Vault/cell walls","brass_dark",x,17.7,z,x+9.6,z+9.25,.52,1.44)
             m.box("Vault/hinge","brass",x+2,19,z+8.52,x+7.6,19.8,z+9.25)
+            for dx in (1.2,8.4):
+                m.box("Vault/hinge pin","nickel",x+dx-.26,19.25,z+8.44,x+dx+.26,20,z+9.27)
             with m.moving(f"lid_{idx}",(x+4.8,19.15,z+8.52),"authorized cell opening",
                           "only that recipient-visible cell",[(0,0,0,0),(.62,73,0,0),(1,98,0,0)]):
                 m.box("Vault/clad lid","jade",x+.56,19.14,z+.56,x+9.04,19.7,z+8.52)
                 m.box("Vault/rim cap","brass",x+1.5,19.7,z+1.5,x+8.1,19.96,z+7.2)
-                m.box("Vault/pull","walnut",x+2.6,19.96,z+1.8,x+7,20.3,z+3)
+                m.box("Vault/pull","walnut_end",x+2.6,19.96,z+1.8,x+7,20.3,z+3)
+                m.box("Vault/neutral escutcheon","jade",x+2.35,19.96,z+3.55,x+7.25,20.24,z+6.55)
+                m.box("Vault/lock inset","brass_dark",x+4.5,20.24,z+4.6,x+5.1,20.44,z+5.5)
             m.anchor(f"cell_{idx}",x+4.8,18,z+4.63)
     # A neutral, empty display cabinet receives only the authorized reveal asset.
     for x in (12,67):
@@ -320,6 +387,16 @@ def limbo():
                           (59,62,15,"walnut"),(62,64,7,"brass")):
         m.box("Observatory/stepped arch",mat,40-half,y0,26,40+half,y1,37,solid=True)
     fan(m,"Observatory/zenith crest",40,58,25.6,23,4.8,"gold")
+    for z, r1, r2, finish in ((21.4,13.2,12.45,"brass"),(28.2,11.5,10.85,"copper")):
+        raster_disc(m,"Observatory/armillary meridian",40,36,z,r1,r2,.78,finish,axis="z",step=.9)
+    raster_disc(m,"Observatory/armillary equatorial band",40,35.3,28.5,12.15,11.35,.76,"brass",step=.9)
+    raster_disc(m,"Observatory/front scale ring",40,36,19.8,16,14.8,.68,"brass_dark",axis="z",step=.75)
+    for value,angle in ((1,120),(2,84),(5,36),(10,0),(20,-36),(50,-84),(100,-120)):
+        arc=radians(angle)
+        x,y=40-15.45*sin(arc),36+15.45*cos(arc)
+        m.box("Observatory/logarithmic scale",f"mark_dial_{value}",x-1.8,y-.77,19.4,x+1.8,y+.77,19.81)
+    terraces(m,"Observatory/instrument base",40,25,((16,17.1,9,6.3,"porphyry"),
+        (17.1,18.6,8,5.6,"brass"),(18.6,24.8,4.1,4.1,"walnut")))
     raster_disc(m,"Observatory/dial plate",40,36,35,16,0,2.25,"lake",axis="z",step=1.25,solid=True)
     raster_disc(m,"Observatory/dial trim",40,36,34,16,14.2,1.1,"gold",axis="z",step=1)
     for x,y in radial_points(40,36,13.1,24):
@@ -330,10 +407,11 @@ def limbo():
         raster_disc(m,"Observatory/astral globe",40,y,25,w,0,2.1,"lapis" if y%2==0 else "lake",
                     step=1,solid=True)
     raster_disc(m,"Observatory/equator",40,35.5,25,8.8,8,.6,"brass",step=1)
+    raster_disc(m,"Observatory/pointer boss",40,36,19.05,1.52,0,.8,"brass_dark",axis="z",step=.55)
     with m.moving("pointer",(40,36,32.4),"authorized result","target scale angle derived from confirmed value",
                   [(0,0,0,0),(.83,0,0,70),(1,0,0,64)]):
-        m.box("Observatory/pointer","gold",39.55,36,32,40.45,47,32.8)
-        m.box("Observatory/pointer tip","mint",39.72,46.6,31.8,40.28,48.45,32.9)
+        m.box("Observatory/pointer","gold",39.55,36,18.45,40.45,47,19.02)
+        m.box("Observatory/pointer tip","ivory",39.72,46.6,18.25,40.28,49.2,19.05)
     console(m,27,53,3.5,13.5,finish="lake")
     m.seat(2,-1)
     return m
@@ -362,6 +440,8 @@ def crash():
     m.box("Gantry/top rim","brass",57.5,78,30,85.5,79.5,53)
     m.box("Gantry/guide spine","ebony",49.8,18,37,52.7,74,40,solid=True)
     m.box("Gantry/guide rail","copper",49.1,18.5,37.8,49.8,74,39.2)
+    for y in (22,28,34,40,46,52,58,64,70):
+        m.box("Gantry/scale marker","ivory",48.15,y,38.05,49.15,y+.46,38.95)
     for y in (20,33,52,70):
         m.box("Gantry/guide cantilever","brass_dark",51,y,37.5,62,y+1.2,39.2,solid=True)
     m.box("Gantry/launch cradle","walnut",46.8,40,36,60,42,41,solid=True)
@@ -379,6 +459,8 @@ def crash():
                       x+2.5-j*.31,21+j*2,35.3)
         raster_disc(m,"Rocket/porthole",37,32,27.13,3.15,0,.95,"brass_dark",axis="z",step=.6)
         raster_disc(m,"Rocket/porthole glazing",37,32,26.66,2.1,0,.47,"lapis",axis="z",step=.5)
+        raster_disc(m,"Rocket/cast thrust collar",37,24,34,6.53,6.06,.6,"nickel",step=.8)
+        raster_disc(m,"Rocket/equatorial flange",37,36.4,34,6.53,6.06,.56,"copper",step=.8)
     console(m,72,101,8,23,finish="lake")
     m.box("Countdown/large instrument housing","ebony",86,26,42,105,56,48,solid=True)
     panel(m,"Countdown/dial mounting",86.8,104.2,27,55,42,"lake","copper")
@@ -394,4 +476,4 @@ def crash():
 
 def expansion_games():
     return [coin_flip(),hilo(),chuck(),red_dog(),fan_tan(),andar_bahar(),boule(),stud(),
-            mines(),limbo(),crash(),holdem(omaha=True)]
+            mines(),limbo(),crash(),omaha()]

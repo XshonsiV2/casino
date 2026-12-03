@@ -6,74 +6,174 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect readout,
-                          UiRect meter, List<UiRect> tiles, List<UiRect> controls) {
+                          UiRect meter, List<UiRect> tiles, List<UiRect> controls,
+                          List<Caption> captions, UiRect previous, UiRect next) {
     public enum Game {
-        COIN_FLIP("coin_flip", 2, 1, 0x402b23, false),
-        HILO("hilo", 3, 1, 0x233f46, false),
-        CHUCK_A_LUCK("chuck_a_luck", 3, 3, 0x462a32, false),
-        RED_DOG("red_dog", 3, 1, 0x502b37, false),
-        FAN_TAN("fan_tan", 4, 1, 0x22483d, false),
-        ANDAR_BAHAR("andar_bahar", 5, 3, 0x233f36, false),
-        BOULE("boule", 3, 3, 0x4b3037, false),
-        STUD("stud", 5, 2, 0x213e45, false),
-        MINES("mines", 5, 5, 0x214639, false),
-        LIMBO("limbo", 2, 1, 0x26364d, true),
-        CRASH("crash", 1, 1, 0x203746, true),
-        OMAHA("omaha", 5, 2, 0x253b47, false);
+        COIN_FLIP("coin_flip", 2, 0x402b23),
+        HILO("hilo", 3, 0x233f46),
+        CHUCK_A_LUCK("chuck_a_luck", 9, 0x462a32),
+        RED_DOG("red_dog", 3, 0x502b37),
+        FAN_TAN("fan_tan", 4, 0x22483d),
+        ANDAR_BAHAR("andar_bahar", 15, 0x233f36),
+        BOULE("boule", 9, 0x4b3037),
+        STUD("stud", 10, 0x213e45),
+        MINES("mines", 25, 0x214639),
+        LIMBO("limbo", 2, 0x26364d),
+        CRASH("crash", 1, 0x203746),
+        OMAHA("omaha", 10, 0x253b47);
 
         private final String id;
-        private final int columns;
-        private final int rows;
+        private final int tiles;
         private final int tint;
-        private final boolean hasMeter;
 
-        Game(String id, int columns, int rows, int tint, boolean hasMeter) {
+        Game(String id, int tiles, int tint) {
             this.id = id;
-            this.columns = columns;
-            this.rows = rows;
+            this.tiles = tiles;
             this.tint = tint;
-            this.hasMeter = hasMeter;
         }
 
         public String id() { return id; }
         public int tint() { return 0xff000000 | tint; }
-        public int tiles() { return columns * rows; }
+        public int tiles() { return tiles; }
     }
+
+    public record Caption(String key, UiRect bounds) {}
 
     public static final int CONTROLS = 4;
 
     public static GrandLayout calculate(int width, int height, Game game) {
-        int frameWidth = Math.min(444, width - 10);
-        int frameHeight = Math.min(246, height - 10);
+        int frameWidth = Math.min(456, width - 8);
+        int frameHeight = Math.min(260, height - 8);
         UiRect shell = new UiRect((width - frameWidth) / 2, (height - frameHeight) / 2, frameWidth, frameHeight);
-        UiRect header = new UiRect(shell.x() + 8, shell.y() + 4, shell.width() - 16, 13);
-        UiRect stage = new UiRect(shell.x() + 6, header.bottom() + 1, shell.width() - 12, shell.height() - 55);
-        UiRect readout = new UiRect(stage.x() + 3, stage.bottom() + 3, stage.width() - 6, 12);
-
-        int meterHeight = game.hasMeter ? Math.min(stage.height() / 3, 24) : 0;
-        UiRect meter = game.hasMeter
-                ? new UiRect(stage.x() + 6, stage.bottom() - meterHeight - 4, stage.width() - 12, meterHeight)
-                : UiRect.EMPTY;
-        UiRect board = new UiRect(stage.x() + 4, stage.y() + 4, stage.width() - 8,
-                stage.height() - 8 - meterHeight);
-        int cellGap = game.rows >= 4 ? 1 : 4;
-        int cellWidth = Math.min(86, (board.width() - (game.columns - 1) * cellGap) / game.columns);
-        int cellHeight = Math.min(66, (board.height() - (game.rows - 1) * cellGap) / game.rows);
-        int tileLeft = board.centerX() - (game.columns * cellWidth + (game.columns - 1) * cellGap) / 2;
-        int tileTop = board.centerY() - (game.rows * cellHeight + (game.rows - 1) * cellGap) / 2;
+        UiRect header = new UiRect(shell.x()+8, shell.y()+4, shell.width()-16, 13);
+        UiRect stage = new UiRect(shell.x()+5, header.bottom()+1, shell.width()-10, shell.height()-53);
+        UiRect readout = new UiRect(stage.x()+3, stage.bottom()+3, stage.width()-6, 11);
+        UiRect board = stage.inset(4);
         List<UiRect> tiles = new ArrayList<>(game.tiles());
-        for (int row = 0; row < game.rows; row++) {
-            for (int column = 0; column < game.columns; column++) {
-                tiles.add(new UiRect(tileLeft + column * (cellWidth + cellGap),
-                        tileTop + row * (cellHeight + cellGap), cellWidth, cellHeight));
+        List<Caption> captions = new ArrayList<>(3);
+        UiRect meter = UiRect.EMPTY;
+
+        switch (game) {
+            case COIN_FLIP -> tiles.addAll(row(board, 2, 54, 54, Math.min(22, board.width()/9)));
+            case HILO -> lecterns(tiles, board, true);
+            case RED_DOG -> lecterns(tiles, board, false);
+            case CHUCK_A_LUCK -> {
+                List<UiRect> bands = bands(board, 2);
+                tiles.addAll(row(bands.get(0), 3, 43, 38, 5));
+                tiles.addAll(row(bands.get(1), 6, 36, 28, 3));
+            }
+            case FAN_TAN -> tiles.addAll(row(board, 4, 51, 44, 4));
+            case ANDAR_BAHAR -> {
+                List<UiRect> bands = bands(board, 3);
+                tiles.addAll(row(bands.get(0), 5, 63, 36, 4));
+                strip(tiles, bands.get(1), 68, 43);
+                strip(tiles, bands.get(2), 68, 43);
+            }
+            case BOULE -> wheel(tiles, board);
+            case STUD, OMAHA -> {
+                List<UiRect> bands = bands(board, 2);
+                captionRow(tiles, captions, bands.get(0), game == Game.STUD ? "dealer" : "community", false);
+                captionRow(tiles, captions, bands.get(1), "hand", game == Game.OMAHA);
+            }
+            case MINES -> {
+                int size = Math.min(30, Math.min(board.width()-4, board.height()-4) / 5);
+                int top = board.centerY()-(size*5+4)/2;
+                for (int y = 0; y < 5; y++) {
+                    tiles.addAll(row(new UiRect(board.x(), top+y*(size+1), board.width(), size), 5, size, size, 1));
+                }
+            }
+            case LIMBO, CRASH -> {
+                int meterHeight = Math.min(game == Game.CRASH ? 17 : 24, board.height()/3);
+                int meterWidth = Math.min(274, board.width()-8);
+                meter = new UiRect(board.centerX()-meterWidth/2, board.bottom()-meterHeight, meterWidth, meterHeight);
+                UiRect reading = new UiRect(board.x(), board.y(), board.width(), meter.y()-board.y()-3);
+                if (game == Game.LIMBO) {
+                    List<UiRect> values = row(reading, 2, 114, reading.height(), 7);
+                    for (int i = 0; i < values.size(); i++) {
+                        UiRect rect = values.get(i);
+                        captions.add(new Caption(i == 0 ? "target" : "result",
+                                new UiRect(rect.x(), rect.y(), rect.width(), 10)));
+                        tiles.add(new UiRect(rect.x(), rect.y()+10, rect.width(), rect.height()-10));
+                    }
+                } else {
+                    tiles.addAll(row(reading, 1, 130, 52, 0));
+                }
             }
         }
 
-        List<UiRect> controls = new ArrayList<>(CONTROLS);
-        int controlWidth = (readout.width() - (CONTROLS - 1) * 4) / CONTROLS;
-        for (int i = 0; i < CONTROLS; i++) {
-            controls.add(new UiRect(readout.x() + i * (controlWidth + 4), readout.bottom() + 2, controlWidth, 14));
+        int barY = readout.bottom()+2;
+        UiRect previous = new UiRect(readout.x(), barY, 13, 14);
+        UiRect next = new UiRect(readout.right()-13, barY, 13, 14);
+        List<UiRect> controls = row(new UiRect(previous.right()+3, barY, next.x()-previous.right()-6, 14),
+                CONTROLS, 100, 14, 3);
+        return new GrandLayout(shell, stage, header, readout, meter, List.copyOf(tiles), controls,
+                List.copyOf(captions), previous, next);
+    }
+
+    private static List<UiRect> row(UiRect area, int count, int maxWidth, int maxHeight, int gap) {
+        int width = Math.min(maxWidth, (area.width() - (count-1)*gap)/count);
+        int height = Math.min(maxHeight, area.height());
+        int left = area.centerX() - (width*count + gap*(count-1))/2;
+        int top = area.centerY()-height/2;
+        List<UiRect> cells = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            cells.add(new UiRect(left+i*(width+gap), top, width, height));
         }
-        return new GrandLayout(shell, stage, header, readout, meter, List.copyOf(tiles), List.copyOf(controls));
+        return List.copyOf(cells);
+    }
+
+    private static List<UiRect> bands(UiRect area, int count) {
+        List<UiRect> result = new ArrayList<>(count);
+        int height = (area.height()-(count-1)*3)/count;
+        for (int i = 0; i < count; i++) {
+            result.add(new UiRect(area.x(), area.y()+i*(height+3), area.width(), height));
+        }
+        return result;
+    }
+
+    private static void lecterns(List<UiRect> tiles, UiRect area, boolean compactSides) {
+        List<UiRect> blocks = row(area, 3, 77, compactSides ? 76 : 62, 5);
+        for (int i = 0; i < 3; i++) {
+            UiRect rect = blocks.get(i);
+            tiles.add(compactSides == (i == 1) ? rect : rect.inset(Math.min(6, rect.height()/8)));
+        }
+    }
+
+    private static void strip(List<UiRect> tiles, UiRect row, int labelMax, int cardMax) {
+        int gap = 3;
+        int labelWidth = Math.min(labelMax, row.width()/3);
+        int cardWidth = Math.min(cardMax, (row.width()-labelWidth-4*gap)/4);
+        int left = row.centerX()-(labelWidth+4*(cardWidth+gap))/2;
+        tiles.add(new UiRect(left, row.y(), labelWidth, row.height()));
+        for (int i = 0; i < 4; i++) {
+            tiles.add(new UiRect(left+labelWidth+gap+i*(cardWidth+gap), row.y(), cardWidth, row.height()));
+        }
+    }
+
+    private static void captionRow(List<UiRect> tiles, List<Caption> captions, UiRect row,
+                                   String key, boolean pot) {
+        int labelWidth = Math.min(75, row.width()/3);
+        captions.add(new Caption(key, new UiRect(row.x(), row.y(), labelWidth-4, row.height())));
+        UiRect cards = new UiRect(row.x()+labelWidth, row.y(), row.width()-labelWidth, row.height());
+        if (!pot) {
+            tiles.addAll(row(cards, 5, 55, 51, 3));
+            return;
+        }
+        int potWidth = Math.min(72, cards.width()/3);
+        UiRect hand = new UiRect(cards.x(), cards.y(), cards.width()-potWidth-4, cards.height());
+        tiles.addAll(row(hand, 4, 48, 51, 3));
+        tiles.add(new UiRect(hand.right()+4, cards.y(), potWidth, cards.height()));
+    }
+
+    private static void wheel(List<UiRect> tiles, UiRect area) {
+        int rx = Math.min(86, area.width()/3);
+        int ry = Math.min(58, area.height()/3);
+        int w = Math.min(45, rx/2);
+        int h = Math.min(29, area.height()/4);
+        int[] x = {-rx*3/4, 0, rx*3/4, -rx, 0, rx, -rx*3/4, 0, rx*3/4};
+        int[] y = {-ry, -ry, -ry, 0, 0, 0, ry, ry, ry};
+        for (int i = 0; i < x.length; i++) {
+            tiles.add(new UiRect(area.centerX()+x[i]-w/2, area.centerY()+y[i]-h/2, w, h));
+        }
     }
 }

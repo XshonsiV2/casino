@@ -8,7 +8,7 @@ import java.util.Objects;
 /** Presentation data provided by the caller for the current recipient. */
 public record GrandPresentation(Connection connection, boolean practice, boolean waiting,
                                 Component status, Component points,
-                                List<Tile> tiles, List<Action> controls, Meter meter) {
+                                List<Tile> tiles, List<Action> authorizedControls, Meter meter) {
     public enum Connection { CONNECTED, WAITING, DISCONNECTED, ERROR }
 
     /** Atlas order matches tools/generate_grand_v3_ui.py. */
@@ -19,10 +19,14 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
 
     public enum TileState { EMPTY, HIDDEN, DISPLAY, SELECTED, REVEALED, ERROR }
 
-    public record Action(Component title, boolean enabled, Runnable submit) {
+    public record Action(Component title, boolean enabled, Runnable submit, boolean confirm) {
         public Action {
             Objects.requireNonNull(title);
             Objects.requireNonNull(submit);
+        }
+
+        public Action(Component title, boolean enabled, Runnable submit) {
+            this(title, enabled, submit, false);
         }
     }
 
@@ -62,15 +66,12 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
         Objects.requireNonNull(points);
         if (connection == Connection.DISCONNECTED) {
             tiles = List.of();
-            controls = List.of();
+            authorizedControls = List.of();
             points = Component.empty();
             meter = null;
         } else {
             tiles = List.copyOf(tiles);
-            controls = List.copyOf(controls);
-        }
-        if (controls.size() > GrandLayout.CONTROLS) {
-            throw new IllegalArgumentException("Too many Grand table controls");
+            authorizedControls = List.copyOf(authorizedControls);
         }
     }
 
@@ -81,5 +82,18 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
 
     public boolean acceptsInput() {
         return connection == Connection.CONNECTED && !waiting;
+    }
+
+    public List<Action> controls() {
+        return controls(0);
+    }
+
+    public int lastControlPage() {
+        return Math.max(0, (authorizedControls.size()-1) / GrandLayout.CONTROLS);
+    }
+
+    public List<Action> controls(int page) {
+        int start = Math.clamp(page, 0, lastControlPage()) * GrandLayout.CONTROLS;
+        return authorizedControls.subList(start, Math.min(authorizedControls.size(), start+GrandLayout.CONTROLS));
     }
 }
