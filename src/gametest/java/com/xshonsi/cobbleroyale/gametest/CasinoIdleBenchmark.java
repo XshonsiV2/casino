@@ -33,14 +33,88 @@ public final class CasinoIdleBenchmark {
     private static final int TIMEOUT = (WARMUP_TICKS + SAMPLE_TICKS) * IDLE_WINDOWS.size() + 20;
     private static final long MEBIBYTE = 1024L * 1024L;
 
+    private static final int[] SCALING_COUNTS = {1, 16, 64, 128};
+    private static final int SCALING_WARMUP = 60;
+    private static final int SCALING_SAMPLES = 100;
+    private static final int SCALING_TIMEOUT = (SCALING_WARMUP + SCALING_SAMPLES) * SCALING_COUNTS.length + 40;
+
     @GameTestGenerator
     public List<TestFunction> benchmarkTests() {
         if (!Boolean.getBoolean("cobbleroyale.benchmark")) {
             return List.of();
         }
-        return List.of(new TestFunction("casino_benchmark", "casinoidlebenchmark.paired_ticks",
-                FabricGameTest.EMPTY_STRUCTURE, TIMEOUT, 4, true,
-                test -> new Measurement(test).beginWindow()));
+        return List.of(
+                new TestFunction("casino_benchmark", "casinoidlebenchmark.paired_ticks",
+                        FabricGameTest.EMPTY_STRUCTURE, TIMEOUT, 4, true,
+                        test -> new Measurement(test).beginWindow()),
+                new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.scaling_1_16_64_128",
+                        FabricGameTest.EMPTY_STRUCTURE, SCALING_TIMEOUT, 4, true,
+                        test -> new ScalingMeasurement(test).beginStep())
+        );
+    }
+
+    private static final class ScalingMeasurement {
+        private final GameTestHelper test;
+        private final MinecraftServer server;
+        private final List<GarbageCollectorMXBean> collectors = ManagementFactory.getGarbageCollectorMXBeans();
+        private final long[] samples = new long[SCALING_SAMPLES];
+        private int step;
+        private int sampleIndex;
+        private long gcCount;
+
+        private ScalingMeasurement(GameTestHelper test) {
+            this.test = test;
+            this.server = test.getLevel().getServer();
+        }
+
+        private void beginStep() {
+            int count = SCALING_COUNTS[step];
+            GameKind[] games = GameKind.values();
+            for (int index = 0; index < BLOCK_COUNT; index++) {
+                Block block = index < count ? CasinoBlocks.block(games[index % games.length]) : Blocks.AIR;
+                BlockPos rel = position(index);
+                test.setBlock(rel, block);
+                if (index < count && test.getBlockEntity(rel) instanceof CasinoBlockEntity be) {
+                    be.visual(index % 3, index % 5, 80);
+                }
+            }
+            sampleIndex = 0;
+            test.runAfterDelay(SCALING_WARMUP, () -> {
+                gcCount = collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionCount).filter(n -> n >= 0).sum();
+                test.runAfterDelay(1, this::record);
+            });
+        }
+
+        private void record() {
+            long[] ring = server.getTickTimesNanos();
+            samples[sampleIndex++] = ring[Math.floorMod(server.getTickCount() - 1, ring.length)];
+            if (sampleIndex < samples.length) {
+                test.runAfterDelay(1, this::record);
+            } else {
+                Arrays.sort(samples);
+                long deltaGc = collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionCount)
+                        .filter(n -> n >= 0).sum() - gcCount;
+                long heap = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() / MEBIBYTE;
+                LOGGER.info(String.format(Locale.ROOT,
+                        "Casino scaling tables=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f heap_used_mib=%d gc=%d",
+                        SCALING_COUNTS[step], samples.length,
+                        pct(50), pct(95), pct(99), pct(100), heap, deltaGc));
+                step++;
+                if (step < SCALING_COUNTS.length) {
+                    beginStep();
+                } else {
+                    for (int i = 0; i < BLOCK_COUNT; i++) {
+                        test.setBlock(position(i), Blocks.AIR);
+                    }
+                    test.succeed();
+                }
+            }
+        }
+
+        private double pct(int p) {
+            int idx = (samples.length * p + 99) / 100 - 1;
+            return samples[idx] / 1_000_000.0;
+        }
     }
 
     private static final class Measurement {

@@ -88,3 +88,31 @@ generados por Minecraft y se convirtió a milisegundos. [Muestras](media/perfil-
 cubren una muestra por estado con GPU por software. El coste no permite
 aislar el panel del resto del cuadro. Quedaron pendientes la repetición con
 hardware gráfico y un escenario de carga multijugador.
+
+---
+
+## Comparación Next-Gen (Fase 0 vs Fase 6/8 — 2 de diciembre de 2026)
+
+Misma máquina (Linux x86_64, 12 CPUs, Temurin Java 21.0.13.1+2-LTS, Minecraft
+1.21.1, Fabric Loader 0.20.1, Cobblemon 1.8.4, CobbleDollars Beta-5.1),
+ejecutando `./gradlew --console=plain -PcasinoBenchmark runGameTest`.
+
+### 1. Comparación pareada antes/después (128 mesas inactivas, 0 GC)
+
+| Par | Fase 0 p95 (ms) | Fase 8 p95 (ms) | Fase 8 máx. (ms) | Fase 8 Heap MiB | GC |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 (128 mesas) | 0,2440 | 0,1657 | 0,2096 | 1 021 | 0 |
+| 2 (128 mesas) | 0,2071 | 0,1971 | 0,2569 | 1 029 | 0 |
+| 3 (128 mesas) | 0,1128 | 0,1688 | 0,1891 | 1 045 | 0 |
+
+### 2. Matriz de escalado con reloj visual activo (`casinoidlebenchmark.scaling_1_16_64_128`)
+
+| Mesas activas | Muestras | p50 MSPT (ms) | p95 MSPT (ms) | p99 MSPT (ms) | Máx. MSPT (ms) | Heap MiB | GC |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 100 | 0,1771 | 0,2577 | 0,3299 | 1,1042 | 1 570 | 0 |
+| 16 | 100 | 0,1364 | 0,2023 | 0,2602 | 0,3732 | 1 574 | 0 |
+| 64 | 100 | 0,1212 | 0,1919 | 0,2215 | 0,2418 | 1 578 | 0 |
+| 128 | 100 | 0,1191 | 0,2111 | 0,2404 | 0,2431 | 1 582 | 0 |
+
+Todos los escenarios se mantienen por debajo de `0,26 ms` en p95 (< 0,6 % del
+presupuesto de `50 ms` por tick a 20 TPS) con cero recolecciones de basura.

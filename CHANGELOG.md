@@ -2,6 +2,38 @@
 
 ## Sin publicar
 
+### Next Generation Update (`feat/next-gen-update` · `ADR-009`)
+
+- **Arquitectura IA modular en Java puro (`com.xshonsi.cobbleroyale.ai`)**:
+  - Interfaz `PokerAgent`, cinco perfiles verificables (`BEGINNER`, `CONSERVATIVE`,
+    `BALANCED`, `UNPREDICTABLE`, `ADVANCED`) en `ProfilePokerAgent` con estados
+    explícitos, presupuesto de tiempo acotado, respaldo seguro y selector de
+    dificultad en la mesa de póker.
+  - Explicaciones educativas post-mano (`HandExplanation`), historial de jugadas,
+    insignias explícitas `IA` y botón de repartidor `D` en póker.
+  - Tutor educativo de Blackjack (`BlackjackTutor`) con clasificación de mano
+    blanda/dura/natural, guía de reglas desplegable y consejos en modo práctica.
+  - Simulador estadístico educativo y comparativa Ruleta Europea (97,30 % RTP) vs
+    Americana (94,74 % RTP) en `RouletteSimulator` (sin predicción de giros).
+  - Máquina de estados de personajes (`CasinoCharacterFsm`) integrada en el
+    renderizador con suspensión automática en `IDLE` sin jugadores cercanos.
+- **Modo práctica / demostración sin CobbleDollars**: disponible en los cinco
+  juegos desde la cabecera (`Práctica` / `Saldo real`) o de forma global con
+  `demoOnlyMode: true`, sin tocar `CasinoEconomy` ni `CasinoJournal`.
+- **Cobble Royale Design System**: refactorización de `CasinoTableScreen` en
+  `TableUiState`, `TableClientBridge` y `CasinoUiComponents`, más opción de
+  movimiento reducido (`M`).
+- **Audio, diferenciación visual y gobernanza administrativa (`CasinoConfig` v5)**:
+  - Tres nuevos sonidos originales (`ui_click`, `chip_place`, `card_flip`) con
+    `soundEnabled` y `soundVolume` configurables.
+  - Identidad visual diferenciada en 3D entre Ruleta Europea (caoba/latón/esmeralda)
+    y Americana (ébano/cobre dorado/azul petróleo).
+  - Controles de administrador: `disabledGames`, `demoOnlyMode`,
+    `maxRoundsPerSession`, `defaultPokerAiProfile` y `/casino admin status`.
+- **Optimizaciones y benchmarks**: eliminación de asignaciones por cuadro en
+  `CasinoTableRenderer` y por paquete en `CasinoBlockEntity`; matriz de escalado
+  1/16/64/128 mesas añadida a `CasinoIdleBenchmark` (`p95 <= 0,26 ms`, 0 GC).
+
 ### Correcciones F1–F4, interfaz de referencia, slots 5 líneas y póker con IA (`ADR-008`)
 
 - **Ruleta en pantalla completa (F1)**: al girar, el tablero se despeja por
