@@ -1,0 +1,55 @@
+{
+  "gameId": "coin_flip",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 4,
+    "gameId": "coin_flip",
+    "actionId": "flip",
+    "option": "crown"
+  },
+  "sampleSnapshots": {
+    "showing": {
+      "protocolVersion": 3,
+      "revision": 5,
+      "gameId": "coin_flip",
+      "phase": "showing",
+      "sessionPoints": 10,
+      "seatCount": 1,
+      "seatCapacity": 1,
+      "seated": true,
+      "publicFields": {
+        "selected_side": "crown",
+        "result_side": "crown",
+        "outcome": "win",
+        "round_points": "10"
+      },
+      "privateFields": {
+        "own_points": "10"
+      },
+      "publicCards": [],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "flip",
+          "inputType": "option",
+          "optionHint": "crown"
+        },
+        {
+          "actionId": "flip",
+          "inputType": "option",
+          "optionHint": "crest"
+        },
+        {
+          "actionId": "leave",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

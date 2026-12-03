@@ -1,0 +1,75 @@
+{
+  "gameId": "omaha",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 31,
+    "gameId": "omaha",
+    "actionId": "raise",
+    "option": "60"
+  },
+  "sampleSnapshots": {
+    "playing": {
+      "protocolVersion": 3,
+      "revision": 31,
+      "gameId": "omaha",
+      "phase": "playing",
+      "sessionPoints": 80,
+      "seatCount": 2,
+      "seatCapacity": 6,
+      "seated": true,
+      "publicFields": {
+        "mode": "vs_ai",
+        "street": "flop",
+        "pot": "80",
+        "dealer_seat": "0",
+        "amount_to_call": "20",
+        "min_raise_to": "40",
+        "max_raise_to": "100"
+      },
+      "privateFields": {
+        "own_stack": "960",
+        "own_committed": "40",
+        "own_best_rank": "two_pair",
+        "own_points": "80"
+      },
+      "publicCards": [
+        "AS",
+        "KS",
+        "7D"
+      ],
+      "privateCards": [
+        "AH",
+        "KD",
+        "9S",
+        "8C"
+      ],
+      "controls": [
+        {
+          "actionId": "fold",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "call",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "raise",
+          "inputType": "integer",
+          "optionHint": "40-100"
+        },
+        {
+          "actionId": "all_in",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

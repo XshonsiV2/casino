@@ -1,0 +1,53 @@
+{
+  "gameId": "red_dog",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 6,
+    "gameId": "red_dog",
+    "actionId": "draw_third",
+    "option": ""
+  },
+  "sampleSnapshots": {
+    "playing": {
+      "protocolVersion": 3,
+      "revision": 6,
+      "gameId": "red_dog",
+      "phase": "playing",
+      "sessionPoints": 30,
+      "seatCount": 1,
+      "seatCapacity": 1,
+      "seated": true,
+      "publicFields": {
+        "low_card": "5D",
+        "high_card": "9S",
+        "spread": "3",
+        "state": "decision"
+      },
+      "privateFields": {
+        "own_points": "30"
+      },
+      "publicCards": [
+        "5D",
+        "9S"
+      ],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "draw_third",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "pass",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

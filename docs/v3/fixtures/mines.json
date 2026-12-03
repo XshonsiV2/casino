@@ -1,0 +1,56 @@
+{
+  "gameId": "mines",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 12,
+    "gameId": "mines",
+    "actionId": "reveal",
+    "option": "12"
+  },
+  "sampleSnapshots": {
+    "playing": {
+      "protocolVersion": 3,
+      "revision": 13,
+      "gameId": "mines",
+      "phase": "playing",
+      "sessionPoints": 20,
+      "seatCount": 1,
+      "seatCapacity": 1,
+      "seated": true,
+      "publicFields": {
+        "grid_size": "5",
+        "hazard_count": "5",
+        "board_mask": "............S............",
+        "safe_revealed": "1",
+        "round_points": "10"
+      },
+      "privateFields": {
+        "own_points": "20"
+      },
+      "publicCards": [],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "reveal",
+          "inputType": "integer",
+          "optionHint": "0-24"
+        },
+        {
+          "actionId": "finish_round",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "cancel",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "gameId": "fan_tan",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 2,
+    "gameId": "fan_tan",
+    "actionId": "select_sector",
+    "option": "4"
+  },
+  "sampleSnapshots": {
+    "showing": {
+      "protocolVersion": 3,
+      "revision": 3,
+      "gameId": "fan_tan",
+      "phase": "showing",
+      "sessionPoints": 25,
+      "seatCount": 1,
+      "seatCapacity": 4,
+      "seated": true,
+      "publicFields": {
+        "winning_sector": "4",
+        "outcome": "match",
+        "round_points": "25"
+      },
+      "privateFields": {
+        "own_sector": "4",
+        "own_points": "25"
+      },
+      "publicCards": [],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "new_round",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "leave",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

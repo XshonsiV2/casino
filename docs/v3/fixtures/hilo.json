@@ -1,0 +1,64 @@
+{
+  "gameId": "hilo",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 7,
+    "gameId": "hilo",
+    "actionId": "guess",
+    "option": "higher"
+  },
+  "sampleSnapshots": {
+    "playing": {
+      "protocolVersion": 3,
+      "revision": 7,
+      "gameId": "hilo",
+      "phase": "playing",
+      "sessionPoints": 20,
+      "seatCount": 1,
+      "seatCapacity": 1,
+      "seated": true,
+      "publicFields": {
+        "current_card": "7H",
+        "previous_card": "4C",
+        "remaining_cards": "49",
+        "streak": "1",
+        "last_outcome": "correct",
+        "round_points": "10"
+      },
+      "privateFields": {
+        "own_points": "20"
+      },
+      "publicCards": [
+        "7H"
+      ],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "guess",
+          "inputType": "option",
+          "optionHint": "higher"
+        },
+        {
+          "actionId": "guess",
+          "inputType": "option",
+          "optionHint": "lower"
+        },
+        {
+          "actionId": "finish_round",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "cancel",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

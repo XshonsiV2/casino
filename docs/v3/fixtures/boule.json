@@ -1,0 +1,52 @@
+{
+  "gameId": "boule",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 8,
+    "gameId": "boule",
+    "actionId": "select_zone",
+    "option": "outside:red"
+  },
+  "sampleSnapshots": {
+    "showing": {
+      "protocolVersion": 3,
+      "revision": 9,
+      "gameId": "boule",
+      "phase": "showing",
+      "sessionPoints": 15,
+      "seatCount": 1,
+      "seatCapacity": 6,
+      "seated": true,
+      "publicFields": {
+        "wheel_order": "1,4,7,2,5,8,3,6,9",
+        "winning_sector": "3",
+        "winning_index": "6",
+        "winning_color": "red",
+        "history": "3,5,8"
+      },
+      "privateFields": {
+        "own_zone": "outside:red",
+        "own_points": "15"
+      },
+      "publicCards": [],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "new_round",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "leave",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

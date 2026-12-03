@@ -1,0 +1,58 @@
+{
+  "gameId": "stud",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 11,
+    "gameId": "stud",
+    "actionId": "play",
+    "option": ""
+  },
+  "sampleSnapshots": {
+    "playing": {
+      "protocolVersion": 3,
+      "revision": 11,
+      "gameId": "stud",
+      "phase": "playing",
+      "sessionPoints": 40,
+      "seatCount": 2,
+      "seatCapacity": 4,
+      "seated": true,
+      "publicFields": {
+        "dealer_upcard": "KC",
+        "dealer_hidden_count": "4"
+      },
+      "privateFields": {
+        "own_decision": "pending",
+        "own_rank": "pair",
+        "own_points": "40"
+      },
+      "publicCards": [
+        "KC"
+      ],
+      "privateCards": [
+        "AS",
+        "AD",
+        "7H",
+        "4C",
+        "2S"
+      ],
+      "controls": [
+        {
+          "actionId": "play",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "fold",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

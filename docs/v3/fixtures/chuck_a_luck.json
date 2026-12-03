@@ -1,0 +1,51 @@
+{
+  "gameId": "chuck_a_luck",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 3,
+    "gameId": "chuck_a_luck",
+    "actionId": "select_number",
+    "option": "4"
+  },
+  "sampleSnapshots": {
+    "showing": {
+      "protocolVersion": 3,
+      "revision": 4,
+      "gameId": "chuck_a_luck",
+      "phase": "showing",
+      "sessionPoints": 25,
+      "seatCount": 1,
+      "seatCapacity": 4,
+      "seated": true,
+      "publicFields": {
+        "dice": "4,2,4",
+        "round_points": "25",
+        "outcome": "matches_2"
+      },
+      "privateFields": {
+        "own_selection": "4",
+        "own_matches": "2",
+        "own_points": "25"
+      },
+      "publicCards": [],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "new_round",
+          "inputType": "none",
+          "optionHint": ""
+        },
+        {
+          "actionId": "leave",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

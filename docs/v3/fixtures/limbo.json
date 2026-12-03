@@ -1,0 +1,50 @@
+{
+  "gameId": "limbo",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 15,
+    "gameId": "limbo",
+    "actionId": "launch",
+    "option": "250"
+  },
+  "sampleSnapshots": {
+    "showing": {
+      "protocolVersion": 3,
+      "revision": 16,
+      "gameId": "limbo",
+      "phase": "showing",
+      "sessionPoints": 12,
+      "seatCount": 1,
+      "seatCapacity": 1,
+      "seated": true,
+      "publicFields": {
+        "target_basis": "250",
+        "result_basis": "312",
+        "outcome": "hit",
+        "round_points": "12"
+      },
+      "privateFields": {
+        "own_points": "12"
+      },
+      "publicCards": [],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "launch",
+          "inputType": "integer",
+          "optionHint": "105-10000"
+        },
+        {
+          "actionId": "leave",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

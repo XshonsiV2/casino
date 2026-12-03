@@ -1,0 +1,51 @@
+{
+  "gameId": "andar_bahar",
+  "sampleAction": {
+    "protocolVersion": 3,
+    "pos": [
+      10,
+      64,
+      10
+    ],
+    "revision": 5,
+    "gameId": "andar_bahar",
+    "actionId": "select_side",
+    "option": "andar"
+  },
+  "sampleSnapshots": {
+    "playing": {
+      "protocolVersion": 3,
+      "revision": 6,
+      "gameId": "andar_bahar",
+      "phase": "playing",
+      "sessionPoints": 0,
+      "seatCount": 1,
+      "seatCapacity": 4,
+      "seated": true,
+      "publicFields": {
+        "joker_card": "KS",
+        "starting_side": "andar",
+        "dealt_count": "2",
+        "andar_count": "1",
+        "bahar_count": "1"
+      },
+      "privateFields": {
+        "own_side": "andar",
+        "own_points": "0"
+      },
+      "publicCards": [
+        "KS",
+        "3H",
+        "9D"
+      ],
+      "privateCards": [],
+      "controls": [
+        {
+          "actionId": "leave",
+          "inputType": "none",
+          "optionHint": ""
+        }
+      ]
+    }
+  }
+}

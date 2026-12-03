@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 3,
+  "protocolVersion": 3,
+  "namespace": "cobbleroyale",
+  "modVersion": "0.1.0-alpha",
+  "channels": {
+    "c2sAction": "cobbleroyale:minigame_action_v3",
+    "s2cSnapshot": "cobbleroyale:minigame_snapshot_v3",
+    "s2cNotice": "cobbleroyale:minigame_notice_v3"
+  },
+  "coordinateConvention": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "localToWorld": {
+      "north": "(-lx, +ly, +lz)",
+      "east": "(-lz, +ly, -lx)",
+      "south": "(+lx, +ly, -lz)",
+      "west": "(+lz, +ly, +lx)"
+    }
+  },
+  "limits": {
+    "maxSessionPoints": 10000,
+    "maxFields": 48,
+    "maxFieldValueLength": 192,
+    "maxCards": 24,
+    "maxLines": 48,
+    "maxControls": 32,
+    "maxOptionLength": 64
+  },
+  "games": [
+    {
+      "game_id": "coin_flip",
+      "phase": "A",
+      "name": "Coin Flip · Royal Mint",
+      "rootBlock": "cobbleroyale:coin_flip_grand",
+      "partBlock": "cobbleroyale:coin_flip_grand_part",
+      "footprint": [
+        4,
+        3,
+        4
+      ],
+      "pivot": [
+        2.0,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 1,
+      "seatAnchors": [
+        [
+          1.5,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/coin_flip/"
+    },
+    {
+      "game_id": "hilo",
+      "phase": "A",
+      "name": "Hi-Lo · Crown Duel",
+      "rootBlock": "cobbleroyale:hilo_grand",
+      "partBlock": "cobbleroyale:hilo_grand_part",
+      "footprint": [
+        4,
+        3,
+        2
+      ],
+      "pivot": [
+        2.0,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 1,
+      "seatAnchors": [
+        [
+          1.5,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/hilo/"
+    },
+    {
+      "game_id": "chuck_a_luck",
+      "phase": "A",
+      "name": "Chuck-a-Luck · Golden Cage",
+      "rootBlock": "cobbleroyale:chuck_a_luck_grand",
+      "partBlock": "cobbleroyale:chuck_a_luck_grand_part",
+      "footprint": [
+        5,
+        3,
+        4
+      ],
+      "pivot": [
+        2.5,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 4,
+      "seatAnchors": [
+        [
+          0.5,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          1.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          3.2,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          4.5,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/chuck_a_luck/"
+    },
+    {
+      "game_id": "red_dog",
+      "phase": "A",
+      "name": "Red Dog · Scarlet Hound",
+      "rootBlock": "cobbleroyale:red_dog_grand",
+      "partBlock": "cobbleroyale:red_dog_grand_part",
+      "footprint": [
+        5,
+        3,
+        2
+      ],
+      "pivot": [
+        2.5,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 1,
+      "seatAnchors": [
+        [
+          2.0,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/red_dog/"
+    },
+    {
+      "game_id": "fan_tan",
+      "phase": "B",
+      "name": "Fan-Tan · Jade Chamber",
+      "rootBlock": "cobbleroyale:fan_tan_grand",
+      "partBlock": "cobbleroyale:fan_tan_grand_part",
+      "footprint": [
+        5,
+        3,
+        2
+      ],
+      "pivot": [
+        2.5,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 4,
+      "seatAnchors": [
+        [
+          0.5,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          1.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          3.2,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          4.5,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/fan_tan/"
+    },
+    {
+      "game_id": "andar_bahar",
+      "phase": "B",
+      "name": "Andar Bahar · Twin Palaces",
+      "rootBlock": "cobbleroyale:andar_bahar_grand",
+      "partBlock": "cobbleroyale:andar_bahar_grand_part",
+      "footprint": [
+        6,
+        3,
+        2
+      ],
+      "pivot": [
+        3.0,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 4,
+      "seatAnchors": [
+        [
+          0.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          2.2,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          3.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          5.2,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/andar_bahar/"
+    },
+    {
+      "game_id": "boule",
+      "phase": "B",
+      "name": "Boule · Nine Crowns",
+      "rootBlock": "cobbleroyale:boule_grand",
+      "partBlock": "cobbleroyale:boule_grand_part",
+      "footprint": [
+        6,
+        5,
+        3
+      ],
+      "pivot": [
+        3.0,
+        0.0,
+        2.5
+      ],
+      "maxSeats": 6,
+      "seatAnchors": [
+        [
+          0.5,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          1.7,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          2.9,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          4.1,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          5.3,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          6.4,
+          0.0,
+          1.5,
+          90.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/boule/"
+    },
+    {
+      "game_id": "stud",
+      "phase": "B",
+      "name": "Sovereign Court · Five-Card Stud",
+      "rootBlock": "cobbleroyale:stud_grand",
+      "partBlock": "cobbleroyale:stud_grand_part",
+      "footprint": [
+        6,
+        3,
+        2
+      ],
+      "pivot": [
+        3.0,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 4,
+      "seatAnchors": [
+        [
+          0.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          2.2,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          3.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          5.2,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/stud/"
+    },
+    {
+      "game_id": "mines",
+      "phase": "C",
+      "name": "Mines · Emerald Vault",
+      "rootBlock": "cobbleroyale:mines_grand",
+      "partBlock": "cobbleroyale:mines_grand_part",
+      "footprint": [
+        5,
+        5,
+        2
+      ],
+      "pivot": [
+        2.5,
+        0.0,
+        2.5
+      ],
+      "maxSeats": 1,
+      "seatAnchors": [
+        [
+          2.0,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/mines/"
+    },
+    {
+      "game_id": "limbo",
+      "phase": "C",
+      "name": "Limbo · Astral Observatory",
+      "rootBlock": "cobbleroyale:limbo_grand",
+      "partBlock": "cobbleroyale:limbo_grand_part",
+      "footprint": [
+        5,
+        3,
+        4
+      ],
+      "pivot": [
+        2.5,
+        0.0,
+        1.5
+      ],
+      "maxSeats": 1,
+      "seatAnchors": [
+        [
+          2.0,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/limbo/"
+    },
+    {
+      "game_id": "crash",
+      "phase": "C",
+      "name": "Crash · Royale Launch",
+      "rootBlock": "cobbleroyale:crash_grand",
+      "partBlock": "cobbleroyale:crash_grand_part",
+      "footprint": [
+        7,
+        4,
+        5
+      ],
+      "pivot": [
+        3.5,
+        0.0,
+        2.0
+      ],
+      "maxSeats": 6,
+      "seatAnchors": [
+        [
+          0.6,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          1.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          3.0,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          4.2,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          5.4,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          6.4,
+          0.0,
+          -0.8,
+          0.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/crash/"
+    },
+    {
+      "game_id": "omaha",
+      "phase": "C",
+      "name": "Omaha · Imperial Table",
+      "rootBlock": "cobbleroyale:omaha_grand",
+      "partBlock": "cobbleroyale:omaha_grand_part",
+      "footprint": [
+        7,
+        4,
+        2
+      ],
+      "pivot": [
+        3.5,
+        0.0,
+        2.0
+      ],
+      "maxSeats": 6,
+      "seatAnchors": [
+        [
+          0.6,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          2.2,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          4.8,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          6.4,
+          0.0,
+          -0.8,
+          0.0
+        ],
+        [
+          6.4,
+          0.0,
+          2.2,
+          90.0
+        ],
+        [
+          0.6,
+          0.0,
+          2.2,
+          -90.0
+        ]
+      ],
+      "textureDir": "textures/block/v3/omaha/"
+    }
+  ]
+}
