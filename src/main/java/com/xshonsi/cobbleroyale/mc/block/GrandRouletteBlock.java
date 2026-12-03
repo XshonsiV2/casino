@@ -2,8 +2,10 @@ package com.xshonsi.cobbleroyale.mc.block;
 
 import com.mojang.serialization.MapCodec;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandMultiblockCleanupLedger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -103,7 +105,15 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
         if (level.isClientSide || !state.getValue(PART).isController()) {
             return;
         }
-        placeMultiblockParts(level, pos, state.getValue(FACING));
+        Direction facing = state.getValue(FACING);
+        if (level instanceof ServerLevel serverLevel) {
+            java.util.List<BlockPos> occupied = new java.util.ArrayList<>(GrandRoulettePart.values().length);
+            for (GrandRoulettePart part : GrandRoulettePart.values()) {
+                occupied.add(pos.offset(part.offset(facing)));
+            }
+            GrandMultiblockCleanupLedger.cancelForAssembly(serverLevel, this, pos, facing, occupied);
+        }
+        placeMultiblockParts(level, pos, facing);
     }
 
     /** Places all secondary table parts and any unobstructed stools around an already-placed controller block. */
@@ -152,6 +162,16 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
+    public static void runWhileClearing(Runnable task) {
+        boolean prev = Boolean.TRUE.equals(CLEARING.get());
+        CLEARING.set(Boolean.TRUE);
+        try {
+            task.run();
+        } finally {
+            CLEARING.set(prev);
+        }
+    }
+
     private void clearMultiblock(Level level, BlockPos controllerPos, Direction facing, BlockPos skipPos) {
         if (Boolean.TRUE.equals(CLEARING.get())) {
             return;
@@ -160,7 +180,14 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
         try {
             for (GrandRoulettePart part : GrandRoulettePart.values()) {
                 BlockPos target = controllerPos.offset(part.offset(facing));
-                if (target.equals(skipPos) || !level.isLoaded(target)) {
+                if (target.equals(skipPos)) {
+                    continue;
+                }
+                if (!level.isLoaded(target)) {
+                    if (level instanceof ServerLevel serverLevel) {
+                        GrandMultiblockCleanupLedger.enqueue(serverLevel, this, controllerPos, facing,
+                                part.getSerializedName(), target);
+                    }
                     continue;
                 }
                 BlockState existing = level.getBlockState(target);

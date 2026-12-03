@@ -1,7 +1,9 @@
 package com.xshonsi.cobbleroyale.mc.block.grand;
 
+import com.xshonsi.cobbleroyale.CobbleRoyale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -57,6 +59,16 @@ public abstract class AbstractGrandMultiblock extends Block {
 
     protected static void clearPendingProperty() {
         PENDING_PART_PROPERTY.remove();
+    }
+
+    public static void runWhileClearing(Runnable task) {
+        boolean prev = Boolean.TRUE.equals(CLEARING.get());
+        CLEARING.set(Boolean.TRUE);
+        try {
+            task.run();
+        } finally {
+            CLEARING.set(prev);
+        }
     }
 
     public final GrandAssemblySpec spec() {
@@ -137,11 +149,30 @@ public abstract class AbstractGrandMultiblock extends Block {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide || !isRoot(state) || spec.parts().size() <= 1) {
+        if (level.isClientSide || !isRoot(state)) {
             return;
         }
-        if (!placeSecondaryParts(level, pos, state.getValue(FACING))) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+        Direction facing = state.getValue(FACING);
+        if (level instanceof ServerLevel serverLevel) {
+            List<BlockPos> occupied = new ArrayList<>(spec.parts().size());
+            for (BlockPos off : spec.offsets(facing).values()) {
+                occupied.add(pos.offset(off));
+            }
+            GrandMultiblockCleanupLedger.cancelForAssembly(serverLevel, this, pos, facing, occupied);
+        }
+        if (spec.parts().size() <= 1) {
+            return;
+        }
+        if (!placeSecondaryParts(level, pos, facing)) {
+            runWhileClearing(() -> level.setBlock(pos, Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS));
+            // Refund survival player's item so failed secondary placement never destroys the block item
+            if (placer instanceof Player player && !player.isCreative()) {
+                ItemStack refund = new ItemStack(asItem());
+                if (!refund.isEmpty() && !player.getInventory().add(refund)) {
+                    player.drop(refund, false);
+                }
+            }
         }
     }
 
@@ -206,7 +237,10 @@ public abstract class AbstractGrandMultiblock extends Block {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+        boolean structureChanged = !state.is(newState.getBlock())
+                || state.getValue(FACING) != newState.getValue(FACING)
+                || !state.getValue(partProperty).equals(newState.getValue(partProperty));
+        if (structureChanged && !level.isClientSide) {
             Direction facing = state.getValue(FACING);
             BlockPos root = rootPos(pos, state);
             clearAssembly(level, root, facing, pos);
@@ -222,7 +256,14 @@ public abstract class AbstractGrandMultiblock extends Block {
         try {
             for (Map.Entry<GrandPart, BlockPos> entry : spec.offsets(facing).entrySet()) {
                 BlockPos target = rootPos.offset(entry.getValue());
-                if (target.equals(skipPos) || !level.isLoaded(target)) {
+                if (target.equals(skipPos)) {
+                    continue;
+                }
+                if (!level.isLoaded(target)) {
+                    if (level instanceof ServerLevel serverLevel) {
+                        GrandMultiblockCleanupLedger.enqueue(serverLevel, this, rootPos, facing,
+                                entry.getKey().name(), target);
+                    }
                     continue;
                 }
                 BlockState existing = level.getBlockState(target);
@@ -235,6 +276,29 @@ public abstract class AbstractGrandMultiblock extends Block {
         } finally {
             CLEARING.set(Boolean.FALSE);
         }
+    }
+
+    /**
+     * Self-heals an orphaned secondary part whose root is loaded yet missing or mismatched
+     * (e.g., corrupted by external world editing), preventing dead non-interactive ghost blocks.
+     */
+    protected final boolean cleanupIfOrphanedRoot(Level level, BlockPos clickedPos, BlockState clickedState) {
+        if (level.isClientSide) {
+            return false;
+        }
+        BlockPos root = rootPos(clickedPos, clickedState);
+        if (!level.isLoaded(root)) {
+            return false;
+        }
+        Direction facing = clickedState.getValue(FACING);
+        BlockState rootState = level.getBlockState(root);
+        if (rootState.is(this) && isRoot(rootState) && rootState.getValue(FACING) == facing) {
+            return false;
+        }
+        CobbleRoyale.LOGGER.warn("Detected orphaned Grand multiblock part {} at {} (missing root at {}); cleaning assembly",
+                spec.blockId(), clickedPos, root);
+        clearAssembly(level, root, facing, null);
+        return true;
     }
 
     @Override

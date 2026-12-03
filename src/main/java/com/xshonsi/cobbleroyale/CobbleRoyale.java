@@ -7,6 +7,7 @@ import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.CasinoEffects;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandMultiblockCleanupLedger;
 import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -82,6 +84,7 @@ public final class CobbleRoyale implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> onPlayerLeave(listener.player));
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> onPlayerLeave(player));
+        ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> GrandMultiblockCleanupLedger.onChunkLoad(world, chunk.getPos()));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("casino")
                     .executes(context -> {

@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -99,12 +100,21 @@ public final class GrandFurnitureBlock extends AbstractGrandMultiblock {
     }
 
     private static void mountStandalone(ServerLevel level, ServerPlayer player, Vec3 pos) {
-        if (player.isPassenger() || player.isSpectator()) {
+        if (player.serverLevel() != level || player.isPassenger() || player.isSpectator()) {
             return;
         }
         BlockPos headPos = BlockPos.containing(pos.x, pos.y + 1.0, pos.z);
         if (!level.isLoaded(headPos) || !level.getBlockState(headPos).getCollisionShape(level, headPos).isEmpty()) {
             return;
+        }
+        // Prevent duplicate overlapping seats on the same furniture anchor
+        AABB seatBox = new AABB(pos.x - 0.35, pos.y - 0.25, pos.z - 0.35,
+                pos.x + 0.35, pos.y + 0.5, pos.z + 0.35);
+        for (CasinoSeat existing : level.getEntitiesOfClass(CasinoSeat.class, seatBox)) {
+            if (existing.isVehicle()) {
+                return;
+            }
+            existing.discard();
         }
         CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, level);
         seat.setPos(pos.x, pos.y, pos.z);

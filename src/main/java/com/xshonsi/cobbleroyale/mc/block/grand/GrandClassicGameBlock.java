@@ -52,6 +52,9 @@ public final class GrandClassicGameBlock extends AbstractGrandMultiblock impleme
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
+            if (cleanupIfOrphanedRoot(level, pos, state)) {
+                return InteractionResult.CONSUME;
+            }
             BlockPos root = rootPos(pos, state);
             if (level.isLoaded(root) && level.getBlockEntity(root) instanceof CasinoBlockEntity table) {
                 int seat = spec().nearestSeatIndex(state.getValue(FACING), state.getValue(partProperty()));
