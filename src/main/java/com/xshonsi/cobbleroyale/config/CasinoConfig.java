@@ -5,7 +5,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.xshonsi.cobbleroyale.ai.AiProfile;
 import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteRules;
@@ -19,12 +21,20 @@ import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public record CasinoConfig(
         int schemaVersion,
         boolean economyEnabled,
         SettlementMode settlementMode,
+        boolean demoOnlyMode,
+        List<String> disabledGames,
+        int maxRoundsPerSession,
+        AiProfile defaultPokerAiProfile,
+        boolean soundEnabled,
+        float soundVolume,
         BigInteger minimumWager,
         BigInteger maximumWager,
         BigInteger maximumRoundTotal,
@@ -42,7 +52,7 @@ public record CasinoConfig(
         BlackjackRound.Rules blackjack,
         HoldemRound.Rules poker
 ) {
-    public static final int SCHEMA = 4;
+    public static final int SCHEMA = 5;
     public static final BigInteger LEGACY_DEFAULT_MAXIMUM_WAGER = BigInteger.valueOf(100_000L);
     public static final BigInteger DEFAULT_MAXIMUM_WAGER = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
     public static final int DEFAULT_BETTING_TICKS = 600;
@@ -57,6 +67,20 @@ public record CasinoConfig(
         }
         if (settlementMode == null) {
             settlementMode = DEFAULT_SETTLEMENT_MODE;
+        }
+        disabledGames = disabledGames == null ? List.of() : disabledGames.stream()
+                .filter(Objects::nonNull)
+                .map(s -> s.toLowerCase(Locale.ROOT).trim())
+                .distinct()
+                .toList();
+        if (maxRoundsPerSession < 0 || maxRoundsPerSession > 100_000) {
+            throw new IllegalArgumentException("maxRoundsPerSession must be between 0 and 100000");
+        }
+        if (defaultPokerAiProfile == null) {
+            defaultPokerAiProfile = AiProfile.BALANCED;
+        }
+        if (Float.isNaN(soundVolume) || soundVolume < 0.0F || soundVolume > 1.0F) {
+            throw new IllegalArgumentException("soundVolume must be between 0.0 and 1.0");
         }
         Objects.requireNonNull(minimumWager, "minimumWager");
         Objects.requireNonNull(maximumWager, "maximumWager");
@@ -90,8 +114,13 @@ public record CasinoConfig(
         }
     }
 
+    public boolean isGameEnabled(GameKind kind) {
+        return !disabledGames.contains(kind.id());
+    }
+
     public static CasinoConfig defaults() {
-        return new CasinoConfig(SCHEMA, true, DEFAULT_SETTLEMENT_MODE, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER,
+        return new CasinoConfig(SCHEMA, true, DEFAULT_SETTLEMENT_MODE, false, List.of(), 0,
+                AiProfile.BALANCED, true, 0.55F, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER,
                 DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
                 HoldemRound.Rules.defaults());
@@ -99,7 +128,9 @@ public record CasinoConfig(
 
     public static CasinoConfig disabledDefaults() {
         CasinoConfig base = defaults();
-        return new CasinoConfig(base.schemaVersion(), false, base.settlementMode(), base.minimumWager(),
+        return new CasinoConfig(base.schemaVersion(), false, base.settlementMode(), base.demoOnlyMode(),
+                base.disabledGames(), base.maxRoundsPerSession(), base.defaultPokerAiProfile(),
+                base.soundEnabled(), base.soundVolume(), base.minimumWager(),
                 base.maximumWager(), base.maximumRoundTotal(), base.reservationTicks(), base.rouletteSeats(),
                 base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(), base.actionTicks(),
                 base.animationTicks(), base.resultTicks(), base.slots(), base.europeanRoulette(),
@@ -119,7 +150,7 @@ public record CasinoConfig(
         }
         JsonElement schema = object.get("schemaVersion");
         int version = schema == null ? 0 : schema.getAsInt();
-        if (version == 0 || version == 1 || version == 2 || version == 3) {
+        if (version >= 0 && version < SCHEMA) {
             JsonObject migrated = GSON.toJsonTree(defaults()).getAsJsonObject();
             object.entrySet().forEach(entry -> migrated.add(entry.getKey(), entry.getValue()));
 
@@ -177,6 +208,10 @@ public record CasinoConfig(
         JsonElement savedMode = object.get("settlementMode");
         if (savedMode != null && !savedMode.isJsonNull()) {
             SettlementMode.valueOf(savedMode.getAsString());
+        }
+        JsonElement savedAi = object.get("defaultPokerAiProfile");
+        if (savedAi != null && !savedAi.isJsonNull()) {
+            AiProfile.valueOf(savedAi.getAsString());
         }
         return GSON.fromJson(object, CasinoConfig.class);
     }

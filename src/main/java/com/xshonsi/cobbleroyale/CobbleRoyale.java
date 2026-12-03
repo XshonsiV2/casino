@@ -118,6 +118,22 @@ public final class CobbleRoyale implements ModInitializer {
                                 }
                                 runtime.reload(context.getSource());
                                 return Command.SINGLE_SUCCESS;
+                            }))
+                            .then(Commands.literal("status").executes(context -> {
+                                CasinoServer runtime = runtime(context.getSource().getServer());
+                                if (runtime == null) {
+                                    return 0;
+                                }
+                                CasinoConfig cfg = runtime.config();
+                                String disabled = cfg.disabledGames().isEmpty()
+                                        ? "-" : String.join(", ", cfg.disabledGames());
+                                context.getSource().sendSuccess(() -> message("command.status",
+                                        Boolean.toString(runtime.canWager()),
+                                        cfg.settlementMode().name(),
+                                        Boolean.toString(cfg.demoOnlyMode()),
+                                        cfg.defaultPokerAiProfile().id(),
+                                        disabled), false);
+                                return Command.SINGLE_SUCCESS;
                             }))));
         });
     }

@@ -367,6 +367,41 @@ final class RouletteStageRenderer {
         };
     }
 
+    static void drawStatsOverlay(GuiGraphics graphics, Font font, TableStage.Area stage,
+                                 com.xshonsi.cobbleroyale.ai.RouletteSimulator.Report report) {
+        TableStage.Area box = CasinoUiComponents.drawModal(graphics, font, stage,
+                Component.translatable("screen.cobbleroyale.roulette.stats_title"), GOLD);
+        int x = box.x() + 10;
+        int w = box.width() - 20;
+        int y = box.y() + 22;
+        CasinoUiComponents.drawFit(graphics, font,
+                Component.translatable("screen.cobbleroyale.roulette.compare_eu").getString(), x, y, w, 0xff9ef0ac);
+        y += 14;
+        CasinoUiComponents.drawFit(graphics, font,
+                Component.translatable("screen.cobbleroyale.roulette.compare_us").getString(), x, y, w, 0xffffb8c6);
+        y += 16;
+        if (report != null) {
+            String simLine = Component.translatable("screen.cobbleroyale.roulette.sim_summary",
+                    Integer.toString(report.spins()),
+                    String.format(Locale.ROOT, "%.1f%%", report.observedRedPct()),
+                    String.format(Locale.ROOT, "%.1f%%", report.observedBlackPct()),
+                    String.format(Locale.ROOT, "%.1f%%", report.observedGreenPct())).getString();
+            CasinoUiComponents.drawFit(graphics, font, simLine, x, y, w, GOLD);
+            y += 14;
+            String theoLine = Component.translatable("screen.cobbleroyale.roulette.sim_theory",
+                    String.format(Locale.ROOT, "%.2f%%", report.theoreticalRedPct()),
+                    String.format(Locale.ROOT, "%.2f%%", report.theoreticalGreenPct()),
+                    String.format(Locale.ROOT, "%.2f%%", report.houseEdgePct())).getString();
+            CasinoUiComponents.drawFit(graphics, font, theoLine, x, y, w, TableStage.MUTED_TEXT);
+            y += 14;
+        }
+        if (y + 10 <= box.bottom() - 4) {
+            CasinoUiComponents.drawFit(graphics, font,
+                    Component.translatable("screen.cobbleroyale.roulette.sim_disclaimer").getString(),
+                    x, y, w, TEXT);
+        }
+    }
+
     static String chipLabel(int index, Locale locale) {
         return MoneyFormat.compact(MoneyFormat.CHIP_DENOMINATIONS.get(index), locale);
     }

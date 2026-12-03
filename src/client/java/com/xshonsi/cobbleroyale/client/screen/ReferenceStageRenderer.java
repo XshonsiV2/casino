@@ -311,7 +311,8 @@ final class ReferenceStageRenderer {
     static void drawBlackjackStage(GuiGraphics graphics, Font font, TableStage.Theme theme,
                                    ReferenceScreenLayout layout, Cards cards,
                                    String dealerScore, String ownScore, String activeStake,
-                                   String seatsInfo, String bannerText, boolean bannerWin) {
+                                   String seatsInfo, String bannerText, boolean bannerWin,
+                                   String handTypeLabel, String tutorTip, boolean showGuide) {
         TableStage.Area stage = layout.stage();
         TableChrome.panel(graphics, stage, theme.caseColor, theme.rim);
         graphics.blit(theme.felt, stage.x() + 3, stage.y() + 3,
@@ -348,8 +349,9 @@ final class ReferenceStageRenderer {
         }
 
         // Center green felt: Dealer's Hand (4 slots), central BLACKJACK ribbon, Player's Hand (4 slots)
+        int tipReserve = tutorTip != null && !tutorTip.isEmpty() && stage.height() >= 120 ? 15 : 0;
         int midBannerH = stage.height() >= 130 ? 20 : 14;
-        int handAvailH = Math.max(26, (stage.height() - midBannerH - 20) / 2);
+        int handAvailH = Math.max(24, (stage.height() - midBannerH - tipReserve - 20) / 2);
         int dealerTop = stage.y() + 8;
         int bannerY = dealerTop + handAvailH + 2;
         int playerTop = bannerY + midBannerH + 2;
@@ -370,16 +372,51 @@ final class ReferenceStageRenderer {
         graphics.drawCenteredString(font, midLabel, centerX + centerW / 2,
                 bannerY + (midBannerH - font.lineHeight) / 2, bannerWin ? 0xfffff29e : GOLD);
 
-        String ownCaption = Component.translatable("screen.cobbleroyale.blackjack.player_hand",
+        String ownBase = Component.translatable("screen.cobbleroyale.blackjack.player_hand",
                 ownScore == null || ownScore.isEmpty() ? "0" : ownScore).getString();
+        String ownCaption = handTypeLabel != null && !handTypeLabel.isEmpty()
+                ? ownBase + " (" + handTypeLabel + ")"
+                : ownBase;
         drawCardSlotsRow(graphics, font, ownCaption, new TableStage.Area(centerX, playerTop, centerW, handAvailH),
                 cards.own(), 4, false, 0xffd4a057);
+
+        if (tipReserve > 0) {
+            int ty = stage.bottom() - 16;
+            TableChrome.panel(graphics, new TableStage.Area(centerX + 4, ty, centerW - 8, 13), 0xd8182e2b, 0xff69c9a8);
+            graphics.drawCenteredString(font, fit(font, tutorTip, centerW - 18),
+                    centerX + centerW / 2, ty + 2, 0xffb6f7dc);
+        }
+
+        if (showGuide) {
+            drawBlackjackGuideModal(graphics, font, stage);
+        }
+    }
+
+    private static void drawBlackjackGuideModal(GuiGraphics graphics, Font font, TableStage.Area stage) {
+        TableStage.Area box = CasinoUiComponents.drawModal(graphics, font, stage,
+                Component.translatable("screen.cobbleroyale.blackjack.guide_title"), GOLD);
+        String[] keys = {
+                "screen.cobbleroyale.blackjack.guide_1",
+                "screen.cobbleroyale.blackjack.guide_2",
+                "screen.cobbleroyale.blackjack.guide_3",
+                "screen.cobbleroyale.blackjack.guide_4",
+                "screen.cobbleroyale.blackjack.guide_5"
+        };
+        int y = box.y() + 22;
+        int lineStep = Math.max(12, (box.height() - 32) / keys.length);
+        for (String key : keys) {
+            if (y + 10 > box.bottom() - 6) break;
+            CasinoUiComponents.drawFit(graphics, font, Component.translatable(key).getString(),
+                    box.x() + 10, y, box.width() - 20, TEXT);
+            y += lineStep;
+        }
     }
 
     static void drawPokerStage(GuiGraphics graphics, Font font, TableStage.Theme theme,
                                ReferenceScreenLayout layout, Cards cards,
                                String opponentSummary, String aiLastMove, String potInfo,
-                               String ownSummary, boolean opponentHasHiddenCards) {
+                               String ownSummary, boolean opponentHasHiddenCards,
+                               String dealerName, String educationalNote, boolean vsAiMode) {
         TableStage.Area stage = layout.stage();
         TableChrome.panel(graphics, stage, theme.caseColor, theme.rim);
         graphics.blit(theme.felt, stage.x() + 3, stage.y() + 3,
@@ -390,24 +427,38 @@ final class ReferenceStageRenderer {
         int innerW = stage.width() - 2 * pad;
         int cx = stage.x() + stage.width() / 2;
 
-        // Top opponent bar + optional 2 face-down cards
+        // Top opponent bar + optional 2 face-down cards + explicit [AI] & Dealer (D) badges
         int oppH = stage.height() >= 150 ? 28 : 16;
         TableStage.Area oppBar = new TableStage.Area(innerX, stage.y() + 5, innerW, oppH);
         TableChrome.panel(graphics, oppBar, 0xff192642, 0xff6e92cc);
         String oppText = opponentSummary != null && !opponentSummary.isEmpty()
                 ? opponentSummary
                 : Component.translatable("screen.cobbleroyale.poker.waiting_opponent").getString();
+        int textLeft = oppBar.x() + 6;
         if (oppH >= 24 && opponentHasHiddenCards) {
             int cardY = oppBar.y() + 3;
             graphics.blit(CARD_ART, oppBar.x() + 6, cardY, 15, 21, CARD_W, 0, CARD_W, CARD_H, 64, 48);
             graphics.blit(CARD_ART, oppBar.x() + 23, cardY, 15, 21, CARD_W, 0, CARD_W, CARD_H, 64, 48);
-            graphics.drawString(font, fit(font, oppText, oppBar.width() - 50), oppBar.x() + 44, oppBar.y() + 5, TEXT, false);
-            if (aiLastMove != null && !aiLastMove.isEmpty()) {
-                graphics.drawString(font, fit(font, aiLastMove, oppBar.width() - 50), oppBar.x() + 44, oppBar.y() + 16, GOLD, false);
+            textLeft = oppBar.x() + 44;
+        }
+        if (vsAiMode) {
+            CasinoUiComponents.drawBadge(graphics, font, textLeft, oppBar.y() + 3, "IA", 0xff284f8c, GOLD, GOLD);
+            textLeft += font.width("IA") + 12;
+        }
+        if (dealerName != null && !dealerName.isEmpty() && oppText.contains(dealerName)) {
+            CasinoUiComponents.drawBadge(graphics, font, textLeft, oppBar.y() + 3, "D", 0xffd9a13b, 0xfffff4b8, INK);
+            textLeft += font.width("D") + 12;
+        }
+        int availOppW = Math.max(20, oppBar.right() - textLeft - 6);
+        if (oppH >= 24) {
+            graphics.drawString(font, fit(font, oppText, availOppW), textLeft, oppBar.y() + 4, TEXT, false);
+            String secondLine = educationalNote != null && !educationalNote.isEmpty() ? educationalNote : aiLastMove;
+            if (secondLine != null && !secondLine.isEmpty()) {
+                graphics.drawString(font, fit(font, secondLine, availOppW), textLeft, oppBar.y() + 16, GOLD, false);
             }
         } else {
-            graphics.drawCenteredString(font, fit(font, oppText, oppBar.width() - 10), cx,
-                    oppBar.y() + (oppBar.height() - font.lineHeight) / 2, TEXT);
+            graphics.drawString(font, fit(font, oppText, availOppW), textLeft,
+                    oppBar.y() + (oppBar.height() - font.lineHeight) / 2, TEXT, false);
         }
 
         // Community cards (5 slots) + Your cards (2 slots)
@@ -423,7 +474,11 @@ final class ReferenceStageRenderer {
         drawCardSlotsRow(graphics, font, commLabel, new TableStage.Area(innerX, bodyTop, innerW, commH),
                 cards.shared(), 5, false, 0xff719acf);
 
-        drawCardSlotsRow(graphics, font, Component.translatable("screen.cobbleroyale.your_cards").getString(),
+        String ownLabel = Component.translatable("screen.cobbleroyale.your_cards").getString();
+        if (dealerName != null && !dealerName.isEmpty() && ownSummary != null && ownSummary.contains(dealerName)) {
+            ownLabel = "[D] " + ownLabel;
+        }
+        drawCardSlotsRow(graphics, font, ownLabel,
                 new TableStage.Area(innerX, bodyTop + commH + 4, innerW, ownH),
                 cards.own(), 2, false, 0xff719acf);
 

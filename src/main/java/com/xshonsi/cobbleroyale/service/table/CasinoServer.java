@@ -21,6 +21,7 @@ public final class CasinoServer {
     private final Path configPath;
     private final RngService rng = RngService.secure();
     private final Map<UUID, TableSession> watchedTables = new HashMap<>();
+    private final Map<UUID, Integer> sessionRounds = new HashMap<>();
     private CasinoConfig config;
     private CasinoEconomy economy;
     private boolean economyOpening;
@@ -75,10 +76,24 @@ public final class CasinoServer {
     }
 
     public boolean canWager() {
-        return !closing && config.economyEnabled() && economy != null && economy.isAvailable();
+        return !closing && !config.demoOnlyMode() && config.economyEnabled() && economy != null && economy.isAvailable();
+    }
+
+    public boolean isSessionLimitReached(UUID player) {
+        int limit = config.maxRoundsPerSession();
+        return limit > 0 && sessionRounds.getOrDefault(player, 0) >= limit;
+    }
+
+    public void recordRealRound(UUID player) {
+        if (config.maxRoundsPerSession() > 0) {
+            sessionRounds.merge(player, 1, Integer::sum);
+        }
     }
 
     public String unavailableReasonKey() {
+        if (config.demoOnlyMode()) {
+            return "practice.active";
+        }
         if (!config.economyEnabled()) {
             return "economy.disabled";
         }

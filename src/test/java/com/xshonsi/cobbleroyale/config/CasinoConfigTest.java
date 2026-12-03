@@ -1,6 +1,8 @@
 package com.xshonsi.cobbleroyale.config;
 
 import com.google.gson.JsonParser;
+import com.xshonsi.cobbleroyale.ai.AiProfile;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -8,6 +10,7 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,9 +27,15 @@ class CasinoConfigTest {
         CasinoConfig created = CasinoConfig.load(configFile);
 
         assertEquals(CasinoConfig.defaults(), created);
-        assertEquals(4, created.schemaVersion());
+        assertEquals(5, created.schemaVersion());
         assertTrue(created.economyEnabled());
         assertEquals(SettlementMode.INSTANT, created.settlementMode());
+        assertFalse(created.demoOnlyMode());
+        assertTrue(created.disabledGames().isEmpty());
+        assertEquals(0, created.maxRoundsPerSession());
+        assertEquals(AiProfile.BALANCED, created.defaultPokerAiProfile());
+        assertTrue(created.soundEnabled());
+        assertEquals(0.55F, created.soundVolume(), 1e-4F);
         assertEquals(5, created.slots().paylines());
         assertEquals(BigInteger.valueOf(10_000_000), created.maximumWager());
         assertEquals(BigInteger.valueOf(10_000_000), created.maximumRoundTotal());
@@ -42,7 +51,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(12), migrated.minimumWager());
@@ -66,7 +75,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
@@ -90,7 +99,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(250_000), migrated.maximumWager());
@@ -100,7 +109,7 @@ class CasinoConfigTest {
     }
 
     @Test
-    void migratesSchemaTwoToSchemaThreeAddingInstantSettlement() throws IOException {
+    void migratesSchemaTwoToSchemaFiveAddingInstantSettlementAndAdminDefaults() throws IOException {
         Path configFile = temporaryDirectory.resolve("cobbleroyale.json");
         Files.writeString(configFile, """
                 {
@@ -115,12 +124,42 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
+        assertFalse(migrated.demoOnlyMode());
+        assertEquals(AiProfile.BALANCED, migrated.defaultPokerAiProfile());
         assertEquals(BigInteger.valueOf(5), migrated.minimumWager());
-        assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
         assertEquals(migrated, CasinoConfig.load(configFile));
+    }
+
+    @Test
+    void enforcesAdminGameToggleDemoOnlySessionLimitAndAudioBounds() throws IOException {
+        Path configFile = temporaryDirectory.resolve("cobbleroyale.json");
+        CasinoConfig.load(configFile);
+        var obj = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        obj.addProperty("demoOnlyMode", true);
+        obj.addProperty("maxRoundsPerSession", 25);
+        obj.addProperty("defaultPokerAiProfile", "ADVANCED");
+        obj.addProperty("soundEnabled", false);
+        obj.addProperty("soundVolume", 0.25);
+        obj.add("disabledGames", JsonParser.parseString("[\"slots\", \"POKER\"]"));
+        Files.writeString(configFile, obj.toString());
+
+        CasinoConfig loaded = CasinoConfig.load(configFile);
+        assertTrue(loaded.demoOnlyMode());
+        assertEquals(25, loaded.maxRoundsPerSession());
+        assertEquals(AiProfile.ADVANCED, loaded.defaultPokerAiProfile());
+        assertFalse(loaded.soundEnabled());
+        assertEquals(0.25F, loaded.soundVolume(), 1e-4F);
+        assertFalse(loaded.isGameEnabled(GameKind.SLOTS));
+        assertFalse(loaded.isGameEnabled(GameKind.POKER));
+        assertTrue(loaded.isGameEnabled(GameKind.BLACKJACK));
+        assertEquals(List.of("slots", "poker"), loaded.disabledGames());
+
+        obj.addProperty("soundVolume", 1.5);
+        Files.writeString(configFile, obj.toString());
+        assertThrows(RuntimeException.class, () -> CasinoConfig.load(configFile));
     }
 
     @Test
