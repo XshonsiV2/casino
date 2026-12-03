@@ -1,6 +1,6 @@
 # Cobble Royale Grand V3
 
-Rama local `design/3d-final-overhaul` sobre `bddeb5e0be929ae10a0e1b2cdbe1063c3080efa4` de `XshonsiV2/casino`. Antigravity mantiene el registro funcional, los motores, las sesiones y el protocolo. La consulta del remoto del 3 de diciembre de 2026 encontró la base de ingeniería publicada y la rama `engineering/grand-v3-games` pendiente de publicación. [Contrato compartido](art/grand_v3/V3_CONTRATO_COMPARTIDO.md)
+Rama de entrega `design/3d-final-overhaul` sobre `bddeb5e0be929ae10a0e1b2cdbe1063c3080efa4` de `XshonsiV2/casino`. Antigravity mantiene el registro funcional, los motores, las sesiones y el protocolo. Los registros y snapshots Grand V3 se conectan en la rama de ingeniería. [Contrato compartido](art/grand_v3/V3_CONTRATO_COMPARTIDO.md)
 
 ## Catálogo y conexión
 
@@ -38,6 +38,6 @@ Para la integración posterior, activa las plantillas cuando existan todos los e
 - Geometría, UV, colisiones declaradas, blockstates, inventario, rotaciones, NBT, paletas y enlaces de asientos pasaron el verificador de arte y el cotejo con los recursos de Java 1.21.1. Se comprobaron 240 combinaciones de vistas, tamaños y escalas GUI y 16.651 posiciones transitables entre ambos edificios.
 - `compileJava compileClientJava remapJar verifyReleaseJar` pasó tras revisar el grafo con `--dry-run`. JAR `cobble-royale-casino-0.1.0-alpha.jar`, SHA-256 `b9f5c2109f1b34639d7299ba4bfae5d4b6db0e60c0f4d5a65c69423893edbd2f`. Las plantillas usan IDs de integración y permanecen en staging fuera del JAR.
 - Cliente, servidor, GameTests, colocación, render, colisiones y rendimiento en juego quedaron **NOT RUN** por orden del propietario.
-- Commits de producción hasta `762e147`: `533cf63`, `18cb9a0`, `a598ad6`, `c384a6f`, `5d267ae`, `cfc26f7`, `40c698c`, `4917d06` y `762e147`. Este handoff va en el commit siguiente. La rama permanece local porque el workflow de cada push ejecuta GameTests.
+- El commit `1a992bf44987a9a07d7705c4f3fe0e031e915454` conserva la entrega artística original. El inventario de Git confirma 31 fuentes Blockbench, 797 piezas estáticas, 58 grupos de movimiento, 73 texturas y 13 plantillas NBT. La publicación del handoff usa `[skip ci]` para respetar la orden de mantener Minecraft y las pruebas sin ejecutar. [Rama de entrega](https://github.com/XshonsiV2/casino/tree/design/3d-final-overhaul)
 
 Para regenerar los recursos usa `tools/generate_grand_v3.py`, `tools/generate_grand_v3_ui.py`, `tools/grand_v3_structures.py` y `tools/grand_v3_plates.py`. Los generadores de arte usan Pillow y las láminas ortográficas usan NumPy. `tools/verify_casino_art.py --baseline bddeb5e` verifica el legado y Grand V3.
