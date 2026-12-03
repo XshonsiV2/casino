@@ -36,8 +36,24 @@ final class GrandVisualPose {
         return 26.0F * (basis - 100.0F) / (maximum - 100.0F);
     }
 
+    /** Logarithmic rocket climb (0..26 voxels) so early multipliers (1.00x–5.00x) rise visibly on the gantry. */
+    static float rocketTravelVoxels(float basis, int maximum) {
+        if (basis <= 100.0F || maximum <= 100) {
+            return 0.0F;
+        }
+        double clamped = Math.min(basis, (double) maximum);
+        double ratio = Math.log(clamped / 100.0) / Math.log((double) maximum / 100.0);
+        return (float) Math.clamp(ratio * 26.0, 0.0, 26.0);
+    }
+
     // A 240-degree logarithmic dial beginning at the upper-left positive-Z rotation.
     static float limboDial(int basis) {
         return 120.0F - 120.0F * (float) Math.log10(basis / 100.0);
+    }
+
+    /** Smoothly sweeps the Limbo pointer from the left rest stop (120°) to the confirmed dial angle. */
+    static float limboSweep(float eased, int basis) {
+        float target = limboDial(basis);
+        return 120.0F + (target - 120.0F) * Math.clamp(eased, 0.0F, 1.0F);
     }
 }

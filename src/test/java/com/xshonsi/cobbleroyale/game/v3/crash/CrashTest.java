@@ -86,4 +86,56 @@ final class CrashTest {
         assertEquals(0, ctx.sessionPoints(p1));
         assertEquals(0, ctx.sessionPoints(p2));
     }
+
+    @Test
+    void telemetryTicksPublishConfirmedAscendingAltitudeWithoutLeakingCrashPoint() {
+        UUID p1 = UUID.randomUUID();
+        UUID p2 = UUID.randomUUID();
+        UUID p3 = UUID.randomUUID();
+        TestSessionContext ctx = new TestSessionContext(bound -> 10); // long deterministic flight
+        ctx.setTick(500L);
+        ctx.seat(p1, "Alice");
+        ctx.seat(p2, "Bob");
+        ctx.seat(p3, "Carol");
+        CrashHandler handler = new CrashHandler();
+
+        assertTrue(handler.onAction(ctx, p1, "board", ""));
+        assertTrue(handler.onAction(ctx, p2, "board", ""));
+        assertTrue(handler.onAction(ctx, p3, "board", ""));
+        assertEquals(MinigamePhase.PLAYING, handler.phase());
+
+        // Immediate tick (delta 1 < TELEMETRY_INTERVAL_TICKS=2) emits nothing
+        ctx.advanceTicks(1);
+        assertFalse(handler.onTick(ctx));
+        assertFalse(handler.onTelemetryTick(ctx));
+
+        // Cadenced telemetry ticks advance strictly monotonically with server-confirmed altitude
+        int previousAlt = 100;
+        for (int step = 1; step <= 10; step++) {
+            ctx.advanceTicks(CrashHandler.TELEMETRY_INTERVAL_TICKS);
+            assertFalse(handler.onTick(ctx), "Structural onTick must not bump revision during flight");
+            assertTrue(handler.onTelemetryTick(ctx), "Telemetry tick must publish confirmed altitude");
+
+            var vis = ctx.lastVisualState();
+            assertNotNull(vis);
+            assertEquals("playing", vis.state());
+            assertEquals("flight_tick", vis.event());
+            int confirmedAlt = vis.intField("current_altitude_basis", -1);
+            int elapsed = vis.intField("elapsed_ticks", -1);
+            assertTrue(confirmedAlt > previousAlt, "Altitude must ascend monotonically");
+            assertEquals(CrashRound.altitudeBasisAtElapsed(elapsed), confirmedAlt);
+            assertEquals(elapsed, vis.visualTicks(), "Visual ticks must match elapsed flight ticks");
+            assertEquals(3, vis.intField("active_riders", -1), "Multi-rider count preserved");
+            assertFalse(vis.ints().containsKey("crash_tick"), "Hidden crash tick forbidden while flying");
+            assertFalse(vis.ints().containsKey("crash_altitude_basis"), "Hidden crash altitude forbidden while flying");
+            previousAlt = confirmedAlt;
+        }
+
+        // Rider p1 stops mid-flight -> points awarded, remaining riders keep flying
+        assertTrue(handler.onAction(ctx, p1, "stop", ""));
+        assertEquals(MinigamePhase.PLAYING, handler.phase());
+        MinigameProjection afterStop = handler.project(ctx, p1);
+        assertTrue(afterStop.privateFields().containsKey("own_stopped_altitude"));
+        assertTrue(ctx.sessionPoints(p1) > 0);
+    }
 }

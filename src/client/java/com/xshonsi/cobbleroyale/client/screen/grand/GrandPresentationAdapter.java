@@ -27,6 +27,14 @@ import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.Til
  */
 public final class GrandPresentationAdapter {
     private static final int[] LIMBO_PRESETS = {125, 150, 200, 300, 500, 1000, 2500, 5000};
+    private static final int MAX_CRASH_CURVE_POINTS = 48;
+
+    /** Optional client-interpolated Crash telemetry strictly bounded to server-confirmed altitude. */
+    public record CrashTelemetry(int displayAltitudeBasis, List<Double> samples) {
+        public CrashTelemetry {
+            samples = samples == null ? List.of() : List.copyOf(samples);
+        }
+    }
 
     private GrandPresentationAdapter() {}
 
@@ -51,6 +59,19 @@ public final class GrandPresentationAdapter {
             BiConsumer<String, String> submitAction,
             Component errorOverride
     ) {
+        return adapt(game, snap, limboPresetIndex, limboStepDown, limboStepUp, submitAction, errorOverride, null);
+    }
+
+    public static GrandPresentation adapt(
+            GrandLayout.Game game,
+            MinigameSnapshotPayload snap,
+            int limboPresetIndex,
+            Runnable limboStepDown,
+            Runnable limboStepUp,
+            BiConsumer<String, String> submitAction,
+            Component errorOverride,
+            CrashTelemetry crashTelemetry
+    ) {
         if (snap == null) {
             return GrandPresentation.awaiting();
         }
@@ -59,9 +80,9 @@ public final class GrandPresentationAdapter {
         // Keep CONNECTED for in-session server notices so buttons remain interactive instead of locking the UI.
         Connection conn = Connection.CONNECTED;
 
-        List<Tile> tiles = buildTiles(game, snap, limboPresetIndex, submitAction);
+        List<Tile> tiles = buildTiles(game, snap, limboPresetIndex, submitAction, crashTelemetry);
         List<Action> controls = buildControls(game, snap, limboPresetIndex, limboStepDown, limboStepUp, submitAction);
-        Meter meter = buildMeter(game, snap, limboPresetIndex);
+        Meter meter = buildMeter(game, snap, limboPresetIndex, crashTelemetry);
 
         return new GrandPresentation(conn, true, false, status, points, tiles, controls, meter);
     }
@@ -91,7 +112,8 @@ public final class GrandPresentationAdapter {
     }
 
     private static List<Tile> buildTiles(GrandLayout.Game game, MinigameSnapshotPayload snap,
-                                         int limboPresetIndex, BiConsumer<String, String> submit) {
+                                         int limboPresetIndex, BiConsumer<String, String> submit,
+                                         CrashTelemetry crashTelemetry) {
         Map<String, String> pub = snap.publicFields();
         Map<String, String> priv = snap.privateFields();
         boolean canPlay = snap.seated();
@@ -303,15 +325,19 @@ public final class GrandPresentationAdapter {
                 yield List.of(targetTile, resultTile);
             }
             case CRASH -> {
-                int alt = parseIntSafe(pub.get("current_altitude_basis"), -1);
+                int confirmedAlt = parseIntSafe(pub.get("current_altitude_basis"), -1);
+                int alt = resolveCrashDisplayAlt(confirmedAlt, crashTelemetry);
                 if (validAltitude(alt)) {
                     boolean crashed = MinigamePhase.SHOWING.equals(phase)
                             && "crashed".equals(pub.get("outcome"));
-                    yield List.of(new Tile(
-                            Component.literal("x" + LimboRound.formatBasis(alt)),
-                            crashed ? Icon.DANGER : Icon.ROCKET,
-                            crashed ? TileState.ERROR : TileState.REVEALED,
-                            null));
+                    int ownStopped = parseIntSafe(priv.get("own_stopped_altitude"), -1);
+                    boolean playerSafe = validAltitude(ownStopped);
+                    Component label = playerSafe && !crashed
+                            ? Component.literal("x" + LimboRound.formatBasis(alt) + " · ✓ x" + LimboRound.formatBasis(ownStopped))
+                            : Component.literal("x" + LimboRound.formatBasis(alt));
+                    Icon icon = crashed ? Icon.DANGER : playerSafe ? Icon.CHECK : Icon.ROCKET;
+                    TileState state = crashed ? TileState.ERROR : playerSafe ? TileState.SELECTED : TileState.REVEALED;
+                    yield List.of(new Tile(label, icon, state, null));
                 }
                 yield List.of(new Tile(ui("ready"), Icon.ROCKET, TileState.DISPLAY, null));
             }
@@ -409,8 +435,10 @@ public final class GrandPresentationAdapter {
         return snap.controls().stream().anyMatch(c -> c.actionId().equals(action) && c.optionHint().equals(option));
     }
 
-    private static Meter buildMeter(GrandLayout.Game game, MinigameSnapshotPayload snap, int limboPresetIndex) {
+    private static Meter buildMeter(GrandLayout.Game game, MinigameSnapshotPayload snap,
+                                    int limboPresetIndex, CrashTelemetry crashTelemetry) {
         Map<String, String> pub = snap.publicFields();
+        Map<String, String> priv = snap.privateFields();
         if (game == GrandLayout.Game.LIMBO) {
             int targetBasis = parseIntSafe(pub.getOrDefault("target_basis", ""), limboBasisForPreset(limboPresetIndex));
             double normTarget = normalizeLogScale(targetBasis, 100, 10_000);
@@ -421,12 +449,76 @@ public final class GrandPresentationAdapter {
             return new Meter(samples, normTarget);
         }
         if (game == GrandLayout.Game.CRASH) {
-            int altitude = parseIntSafe(pub.get("current_altitude_basis"), -1);
-            return validAltitude(altitude)
-                    ? new Meter(List.of(normalizeLogScale(altitude, 100, maxAltitude())), null)
-                    : null;
+            int confirmedAlt = parseIntSafe(pub.get("current_altitude_basis"), -1);
+            int displayAlt = resolveCrashDisplayAlt(confirmedAlt, crashTelemetry);
+            if (!validAltitude(displayAlt)) {
+                return null;
+            }
+            List<Double> samples;
+            if (crashTelemetry != null && !crashTelemetry.samples().isEmpty()) {
+                samples = crashTelemetry.samples();
+            } else {
+                int elapsed = parseIntSafe(pub.get("elapsed_ticks"),
+                        Math.max(0, parseIntSafe(pub.get("server_tick"), 0) - parseIntSafe(pub.get("start_tick"), 0)));
+                samples = buildConfirmedCrashCurve(elapsed, displayAlt);
+            }
+            int ownStopped = parseIntSafe(priv.get("own_stopped_altitude"), -1);
+            Double ejectMarker = validAltitude(ownStopped)
+                    ? normalizeLogScale(ownStopped, 100, maxAltitude()) : null;
+            return new Meter(samples, ejectMarker);
         }
         return null;
+    }
+
+    /**
+     * Reconstructs the exact server-confirmed Crash trajectory from tick 0 up to {@code confirmedElapsedTicks}
+     * and {@code displayAlt}. Strictly never extrapolates beyond confirmed altitude.
+     */
+    public static List<Double> buildConfirmedCrashCurve(int confirmedElapsedTicks, int displayAlt) {
+        int clampedAlt = Math.clamp(displayAlt, 100, maxAltitude());
+        int ticks = Math.clamp(confirmedElapsedTicks, 0, CrashRound.MAX_CRASH_TICKS);
+        if (ticks <= 0 && clampedAlt <= 100) {
+            return List.of(0.0);
+        }
+        int effectiveTicks = ticks > 0 ? ticks : estimateElapsedTicksForAltitude(clampedAlt);
+        int points = Math.clamp(Math.max(2, effectiveTicks / 2 + 1), 2, MAX_CRASH_CURVE_POINTS);
+        List<Double> out = new ArrayList<>(points);
+        for (int i = 0; i < points; i++) {
+            double frac = (double) i / (points - 1);
+            int sampleAlt = i == points - 1
+                    ? clampedAlt
+                    : Math.min(clampedAlt, CrashRound.altitudeBasisAtElapsed(Math.round(frac * effectiveTicks)));
+            out.add(normalizeLogScale(sampleAlt, 100, maxAltitude()));
+        }
+        return List.copyOf(out);
+    }
+
+    private static int estimateElapsedTicksForAltitude(int altitudeBasis) {
+        int lo = 0;
+        int hi = CrashRound.MAX_CRASH_TICKS;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (CrashRound.altitudeBasisAtElapsed(mid) < altitudeBasis) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
+    }
+
+    private static int resolveCrashDisplayAlt(int confirmedAlt, CrashTelemetry telemetry) {
+        if (!validAltitude(confirmedAlt)) {
+            return -1;
+        }
+        if (telemetry != null && validAltitude(telemetry.displayAltitudeBasis())) {
+            return Math.min(confirmedAlt, telemetry.displayAltitudeBasis());
+        }
+        return confirmedAlt;
+    }
+
+    public static double normalizeCrashAltitude(int altitudeBasis) {
+        return normalizeLogScale(altitudeBasis, 100, maxAltitude());
     }
 
     private static int maxAltitude() {

@@ -240,7 +240,7 @@ public final class TableSession implements SessionHandle {
             if (changedSeats) {
                 revision++;
             }
-            if (phase != Phase.LOBBY || changedSeats) {
+            if (phase != Phase.LOBBY || changedSeats || !viewers.isEmpty()) {
                 publish();
             }
         }
@@ -1147,6 +1147,9 @@ public final class TableSession implements SessionHandle {
     }
 
     private void applyRoundResult(TableText summary, Map<UUID, BigInteger> humanPayouts, int result) {
+        if (!roundIsPractice && runtime.economy() != null && runtime.canWager()) {
+            runtime.economy().tick();
+        }
         resultLine = summary;
         payouts = Map.copyOf(humanPayouts);
         visualResult = result;

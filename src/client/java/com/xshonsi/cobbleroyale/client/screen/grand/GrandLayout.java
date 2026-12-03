@@ -82,22 +82,32 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
                     tiles.addAll(row(new UiRect(board.x(), top+y*(size+1), board.width(), size), 5, size, size, 1));
                 }
             }
-            case LIMBO, CRASH -> {
-                int meterHeight = Math.min(game == Game.CRASH ? 17 : 24, board.height()/3);
-                int meterWidth = Math.min(274, board.width()-8);
-                meter = new UiRect(board.centerX()-meterWidth/2, board.bottom()-meterHeight, meterWidth, meterHeight);
-                UiRect reading = new UiRect(board.x(), board.y(), board.width(), meter.y()-board.y()-3);
-                if (game == Game.LIMBO) {
-                    List<UiRect> values = row(reading, 2, 114, reading.height(), 7);
-                    for (int i = 0; i < values.size(); i++) {
-                        UiRect rect = values.get(i);
-                        captions.add(new Caption(i == 0 ? "target" : "result",
-                                new UiRect(rect.x(), rect.y(), rect.width(), 10)));
-                        tiles.add(new UiRect(rect.x(), rect.y()+10, rect.width(), rect.height()-10));
-                    }
-                } else {
-                    tiles.addAll(row(reading, 1, 130, 52, 0));
+            case LIMBO -> {
+                int meterHeight = Math.min(24, board.height() / 3);
+                int meterWidth = Math.min(274, board.width() - 8);
+                meter = new UiRect(board.centerX() - meterWidth / 2, board.bottom() - meterHeight, meterWidth, meterHeight);
+                UiRect reading = new UiRect(board.x(), board.y(), board.width(), meter.y() - board.y() - 3);
+                int cardH = Math.min(reading.height(), 92);
+                int capH = Math.min(12, Math.max(8, cardH / 4));
+                List<UiRect> values = row(reading, 2, 118, cardH, 8);
+                for (int i = 0; i < values.size(); i++) {
+                    UiRect rect = values.get(i);
+                    captions.add(new Caption(i == 0 ? "target" : "result",
+                            new UiRect(rect.x(), rect.y(), rect.width(), capH)));
+                    tiles.add(new UiRect(rect.x(), rect.y() + capH, rect.width(), rect.height() - capH));
                 }
+            }
+            case CRASH -> {
+                int gap = 3;
+                int readingHeight = Math.clamp(board.height() * 28 / 100, 14, 38);
+                int meterHeight = Math.max(14, board.height() - readingHeight - gap);
+                if (readingHeight + gap + meterHeight > board.height()) {
+                    readingHeight = Math.max(8, board.height() - gap - meterHeight);
+                }
+                int meterWidth = Math.min(340, board.width() - 8);
+                UiRect reading = new UiRect(board.x(), board.y(), board.width(), readingHeight);
+                meter = new UiRect(board.centerX() - meterWidth / 2, reading.bottom() + gap, meterWidth, meterHeight);
+                tiles.addAll(row(reading, 1, Math.min(180, meterWidth), readingHeight, 0));
             }
         }
 
@@ -143,10 +153,12 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
         int gap = 3;
         int labelWidth = Math.min(labelMax, row.width()/3);
         int cardWidth = Math.min(cardMax, (row.width()-labelWidth-4*gap)/4);
+        int cellHeight = Math.min(row.height(), 46);
+        int top = row.centerY() - cellHeight / 2;
         int left = row.centerX()-(labelWidth+4*(cardWidth+gap))/2;
-        tiles.add(new UiRect(left, row.y(), labelWidth, row.height()));
+        tiles.add(new UiRect(left, top, labelWidth, cellHeight));
         for (int i = 0; i < 4; i++) {
-            tiles.add(new UiRect(left+labelWidth+gap+i*(cardWidth+gap), row.y(), cardWidth, row.height()));
+            tiles.add(new UiRect(left+labelWidth+gap+i*(cardWidth+gap), top, cardWidth, cellHeight));
         }
     }
 

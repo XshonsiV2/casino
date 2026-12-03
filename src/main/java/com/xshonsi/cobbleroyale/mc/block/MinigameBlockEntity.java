@@ -174,6 +174,7 @@ public final class MinigameBlockEntity extends BlockEntity {
             return;
         }
         visualSequence++;
+        int resolvedTicks = Math.clamp(state.visualTicks(), 0, GrandVisualState.MAX_VISUAL_TICKS);
         GrandVisualState stamped = new GrandVisualState(
                 GrandVisualState.CONTRACT_VERSION,
                 minigameId().id(),
@@ -185,7 +186,7 @@ public final class MinigameBlockEntity extends BlockEntity {
                 state.state(),
                 state.event(),
                 state.visualPhase(),
-                0,
+                resolvedTicks,
                 state.visualDuration(),
                 state.visualResult(),
                 state.visualAux(),
@@ -195,7 +196,7 @@ public final class MinigameBlockEntity extends BlockEntity {
         );
         visualState = stamped;
         visualPhase = stamped.visualPhase();
-        visualTicks = 0;
+        visualTicks = resolvedTicks;
         visualResult = stamped.visualResult();
         visualAux = stamped.visualAux();
         visualDuration = stamped.visualDuration();

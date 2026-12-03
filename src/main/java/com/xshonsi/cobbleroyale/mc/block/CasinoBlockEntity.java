@@ -268,6 +268,8 @@ public final class CasinoBlockEntity extends BlockEntity {
             return;
         }
         visualSequence++;
+        int clampedPhase = Math.clamp(state.visualPhase(), 0, 2);
+        int resolvedTicks = Math.clamp(state.visualTicks(), 0, GrandVisualState.MAX_VISUAL_TICKS);
         GrandVisualState stamped = new GrandVisualState(
                 GrandVisualState.CONTRACT_VERSION,
                 kind().id(),
@@ -277,8 +279,8 @@ public final class CasinoBlockEntity extends BlockEntity {
                 visualSequence,
                 state.state(),
                 state.event(),
-                state.visualPhase(),
-                0,
+                clampedPhase,
+                resolvedTicks,
                 state.visualDuration(),
                 state.visualResult(),
                 state.visualAux(),
@@ -288,7 +290,7 @@ public final class CasinoBlockEntity extends BlockEntity {
         );
         visualState = stamped;
         visualPhase = stamped.visualPhase();
-        visualTicks = 0;
+        visualTicks = resolvedTicks;
         visualResult = stamped.visualResult();
         visualAux = stamped.visualAux();
         visualDuration = stamped.visualDuration();
@@ -406,6 +408,16 @@ public final class CasinoBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         practiceMode = tag.getBoolean("PracticeMode");
         GrandVisualState decoded = GrandVisualState.readFromTag(tag, resolveGameId(getBlockState()));
+        int clampedPhase = Math.clamp(decoded.visualPhase(), 0, 2);
+        if (clampedPhase != decoded.visualPhase()) {
+            decoded = new GrandVisualState(
+                    decoded.contractVersion(), decoded.gameId(), decoded.sessionId(), decoded.roundId(),
+                    decoded.revision(), decoded.sequence(), decoded.state(), decoded.event(),
+                    clampedPhase, decoded.visualTicks(), decoded.visualDuration(),
+                    decoded.visualResult(), decoded.visualAux(),
+                    decoded.publicCards(), decoded.ints(), decoded.strings()
+            );
+        }
         visualState = decoded;
         visualSequence = decoded.sequence();
         visualPhase = decoded.visualPhase();

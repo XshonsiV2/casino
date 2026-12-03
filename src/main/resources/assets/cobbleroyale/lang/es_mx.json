@@ -17,7 +17,7 @@
   "screen.cobbleroyale.wager_increase": "Aumentar apuesta",
   "screen.cobbleroyale.option": "Casilla",
   "screen.cobbleroyale.currency": "CobbleDollars",
-  "screen.cobbleroyale.balance": "Saldo",
+  "screen.cobbleroyale.balance": "Saldo · CD",
   "screen.cobbleroyale.total_bet": "Total apostado",
   "screen.cobbleroyale.last_payout": "Último pago",
   "screen.cobbleroyale.roulette.history": "Últimos",
@@ -321,7 +321,7 @@
   "screen.cobbleroyale.grand.result": "Resultado",
   "screen.cobbleroyale.grand.andar": "Andar",
   "screen.cobbleroyale.grand.bahar": "Bahar",
-  "screen.cobbleroyale.grand.community": "Cartas comunitarias",
+  "screen.cobbleroyale.grand.community": "Comunitarias",
   "screen.cobbleroyale.grand.mine": "Peligro",
   "screen.cobbleroyale.grand.safe": "Gema",
   "screen.cobbleroyale.grand.hand": "Tu mano",
@@ -366,5 +366,7 @@
   "screen.cobbleroyale.grand.odd": "Impar",
   "screen.cobbleroyale.grand.even": "Par",
   "screen.cobbleroyale.grand.low": "Bajo",
-  "screen.cobbleroyale.grand.high": "Alto"
+  "screen.cobbleroyale.grand.high": "Alto",
+  "screen.cobbleroyale.grand.free_mode_badge": "Puntos gratis",
+  "screen.cobbleroyale.grand.free_mode_tooltip": "Solo puntos gratuitos de sesión (esta mesa no usa CobbleDollars)"
 }

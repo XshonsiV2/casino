@@ -23,16 +23,21 @@ import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3Text;
 
 /**
  * Authoritative handler for Crash · Royale Launch (1–6 riders).
- * Event-driven: never sends per-frame packets; broadcasts ONLY on launch, manual stop, and crash/completion.
+ * Structural state transitions bump session revision only on launch, manual stop, and crash/completion.
+ * During active flight, {@link #onTelemetryTick} publishes cadenced server-confirmed altitude checkpoints
+ * (every {@value #TELEMETRY_INTERVAL_TICKS} ticks = 10 Hz) without bumping revision, guaranteeing live
+ * ascending visuals with zero client-side future speculation and zero stale-revision stop rejections.
  */
 public final class CrashHandler implements MinigameHandler {
     private static final int STAGING_TICKS = 160;
     private static final int RESULT_DISPLAY_TICKS = 100;
+    public static final int TELEMETRY_INTERVAL_TICKS = 2;
 
     private String phase = MinigamePhase.LOBBY;
     private final Set<UUID> boarded = new LinkedHashSet<>();
     private CrashRound round;
     private long deadlineTick;
+    private long lastTelemetryTick = Long.MIN_VALUE;
 
     @Override
     public MinigameId id() {
@@ -106,13 +111,16 @@ public final class CrashHandler implements MinigameHandler {
         boarded.clear();
         phase = MinigamePhase.PLAYING;
         deadlineTick = 0L;
+        lastTelemetryTick = ctx.currentTick();
         // Visual phase 2 = flying; NEVER send hidden crash point!
         ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
                 .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
                         ctx.revision(), 0L)
                 .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_FLIGHT_START)
                 .legacy(2, 100, round.riders().size(), CrashRound.MAX_CRASH_TICKS)
+                .ticks(0)
                 .putInt("max_ticks", CrashRound.MAX_CRASH_TICKS)
+                .putInt("elapsed_ticks", 0)
                 .putInt("current_altitude_basis", 100)
                 .putInt("active_riders", round.riders().size())
                 .putInt("ejected_riders", 0)
@@ -136,14 +144,17 @@ public final class CrashHandler implements MinigameHandler {
             int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
             int active = round.riders().size() - ejected;
             int elapsed = (int) Math.clamp(ctx.currentTick() - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+            int curAlt = round.currentAltitudeBasis(ctx.currentTick());
+            lastTelemetryTick = ctx.currentTick();
             ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
                     .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
                             ctx.revision(), 0L)
                     .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_RIDER_STOP)
-                    .legacy(2, round.currentAltitudeBasis(ctx.currentTick()), active, CrashRound.MAX_CRASH_TICKS)
+                    .legacy(2, curAlt, active, CrashRound.MAX_CRASH_TICKS)
                     .ticks(elapsed)
                     .putInt("max_ticks", CrashRound.MAX_CRASH_TICKS)
-                    .putInt("current_altitude_basis", round.currentAltitudeBasis(ctx.currentTick()))
+                    .putInt("elapsed_ticks", elapsed)
+                    .putInt("current_altitude_basis", curAlt)
                     .putInt("active_riders", active)
                     .putInt("ejected_riders", ejected)
                     .build());
@@ -154,18 +165,25 @@ public final class CrashHandler implements MinigameHandler {
     private void conclude(MinigameSessionContext ctx) {
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
+        lastTelemetryTick = Long.MIN_VALUE;
         int crashAlt = round.revealedCrashAltitudeBasis() == null ? 100 : round.revealedCrashAltitudeBasis();
         int crashElapsed = round.revealedCrashTick() == null ? 0
                 : (int) Math.clamp(round.revealedCrashTick() - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
         int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
         int active = round.riders().size() - ejected;
         String reason = round.finishReason() == null ? "crashed" : round.finishReason();
+        int finalAlt = "all_ejected".equals(reason)
+                ? round.riders().values().stream()
+                    .mapToInt(CrashRound.RiderState::stoppedAltitudeBasis)
+                    .max().orElse(crashAlt)
+                : crashAlt;
         ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
                 .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
                         ctx.revision(), 0L)
                 .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_FLIGHT_END)
-                .legacy(3, crashAlt, "all_ejected".equals(reason) ? 1 : 0, RESULT_DISPLAY_TICKS)
+                .legacy(3, finalAlt, "all_ejected".equals(reason) ? 1 : 0, RESULT_DISPLAY_TICKS)
                 .putInt("crash_altitude_basis", crashAlt)
+                .putInt("current_altitude_basis", finalAlt)
                 .putInt("crash_tick", crashElapsed)
                 .putInt("active_riders", active)
                 .putInt("ejected_riders", ejected)
@@ -184,13 +202,42 @@ public final class CrashHandler implements MinigameHandler {
                 conclude(ctx);
                 return true;
             }
-            return false; // Zero packets per tick during smooth flight!
+            return false; // Structural revision remains stable during flight; telemetry refreshes via onTelemetryTick
         }
         if (MinigamePhase.SHOWING.equals(phase) && ctx.currentTick() >= deadlineTick) {
             reset(ctx);
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean onTelemetryTick(MinigameSessionContext ctx) {
+        if (!MinigamePhase.PLAYING.equals(phase) || round == null || round.finished()) {
+            return false;
+        }
+        long now = ctx.currentTick();
+        if (lastTelemetryTick != Long.MIN_VALUE && now - lastTelemetryTick < TELEMETRY_INTERVAL_TICKS) {
+            return false;
+        }
+        lastTelemetryTick = now;
+        int elapsed = (int) Math.clamp(now - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+        int curAlt = round.currentAltitudeBasis(now);
+        int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
+        int active = round.riders().size() - ejected;
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_FLIGHT_TICK)
+                .legacy(2, curAlt, active, CrashRound.MAX_CRASH_TICKS)
+                .ticks(elapsed)
+                .putInt("max_ticks", CrashRound.MAX_CRASH_TICKS)
+                .putInt("elapsed_ticks", elapsed)
+                .putInt("current_altitude_basis", curAlt)
+                .putInt("active_riders", active)
+                .putInt("ejected_riders", ejected)
+                .build());
+        return true;
     }
 
     @Override
@@ -225,6 +272,7 @@ public final class CrashHandler implements MinigameHandler {
         boarded.clear();
         round = null;
         deadlineTick = 0L;
+        lastTelemetryTick = Long.MIN_VALUE;
         ctx.clearRound();
         ctx.updateVisual(GrandVisualState.idle(
                 MinigameId.CRASH.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
@@ -245,11 +293,24 @@ public final class CrashHandler implements MinigameHandler {
             priv.put("own_boarded", Boolean.toString(boarded.contains(viewerId)));
         } else if (round != null) {
             long now = ctx.currentTick();
+            long elapsed = Math.clamp(now - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
             int curAlt = round.currentAltitudeBasis(now);
+            if (round.finished() && "all_ejected".equals(round.finishReason())) {
+                curAlt = round.riders().values().stream()
+                        .mapToInt(CrashRound.RiderState::stoppedAltitudeBasis)
+                        .max().orElse(curAlt);
+            }
+            int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
+            int active = round.riders().size() - ejected;
             pub.put("start_tick", Long.toString(round.startTick()));
             pub.put("server_tick", Long.toString(now));
+            pub.put("elapsed_ticks", Long.toString(elapsed));
             pub.put("current_altitude_basis", Integer.toString(curAlt));
             pub.put("max_ticks", Integer.toString(CrashRound.MAX_CRASH_TICKS));
+            pub.put("active_riders", Integer.toString(active));
+            pub.put("ejected_riders", Integer.toString(ejected));
+            pub.put("telemetry_event", round.finished() ? GrandVisualState.EVENT_FLIGHT_END
+                    : (elapsed > 0L ? GrandVisualState.EVENT_FLIGHT_TICK : GrandVisualState.EVENT_FLIGHT_START));
 
             CrashRound.RiderState own = round.riderState(viewerId);
             priv.put("own_boarded", Boolean.toString(own != null));
@@ -258,7 +319,7 @@ public final class CrashHandler implements MinigameHandler {
                 priv.put("own_round_points", Integer.toString(own.roundPoints()));
             }
             lines.add(v3Text("crash.status", LimboRound.formatBasis(curAlt),
-                    Long.toString(Math.max(0L, now - round.startTick()))));
+                    Long.toString(elapsed)));
 
             if (round.finished()) {
                 pub.put("crash_tick", Long.toString(round.revealedCrashTick()));

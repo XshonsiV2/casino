@@ -317,6 +317,8 @@ public final class MinigameSession implements SessionHandle {
         if (changed) {
             syncPhaseTracker();
             changed();
+        } else if (handler.onTelemetryTick(context)) {
+            publishTelemetry();
         }
     }
 
@@ -569,6 +571,15 @@ public final class MinigameSession implements SessionHandle {
 
     private void changed() {
         revision++;
+        publishToViewers();
+    }
+
+    /** Sends updated server-confirmed telemetry (e.g. Crash flight altitude) without bumping revision. */
+    private void publishTelemetry() {
+        publishToViewers();
+    }
+
+    private void publishToViewers() {
         for (UUID id : viewers.keySet()) {
             ServerPlayer player = player(id);
             if (player != null) {

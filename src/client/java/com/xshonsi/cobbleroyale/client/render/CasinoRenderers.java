@@ -26,10 +26,35 @@ public final class CasinoRenderers {
         ModelLoadingPlugin.register(GrandAssemblyRenderer::registerModels);
         GrandAssemblyRenderer.registerReload();
         for (GrandAssemblySpec spec : GrandAssemblyCatalog.all()) {
-            if (spec.isCutout() && spec.isFurniture()) {
+            if (!spec.isCutout()) {
+                continue;
+            }
+            if (spec.isFurniture()) {
                 var block = MinigameBlocks.furnitureBlock(spec.key());
                 if (block != null) {
                     BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
+                }
+            } else if (spec.isGame() && spec.gameId() != null) {
+                com.xshonsi.cobbleroyale.game.common.GameKind classicKind = null;
+                for (var kind : com.xshonsi.cobbleroyale.game.common.GameKind.values()) {
+                    if (kind.id().equals(spec.gameId())) {
+                        classicKind = kind;
+                        break;
+                    }
+                }
+                if (classicKind != null) {
+                    var block = MinigameBlocks.classicGrandBlock(classicKind);
+                    if (block != null) {
+                        BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
+                    }
+                } else {
+                    var minigameId = com.xshonsi.cobbleroyale.game.v3.core.MinigameId.byId(spec.gameId());
+                    if (minigameId != null) {
+                        var block = MinigameBlocks.rootBlock(minigameId);
+                        if (block != null) {
+                            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
+                        }
+                    }
                 }
             }
         }

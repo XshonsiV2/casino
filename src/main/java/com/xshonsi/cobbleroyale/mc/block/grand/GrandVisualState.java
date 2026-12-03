@@ -77,6 +77,7 @@ public record GrandVisualState(
     public static final String EVENT_BOWL_REVEAL = "bowl_reveal";
     public static final String EVENT_CELL_REVEAL = "cell_reveal";
     public static final String EVENT_FLIGHT_START = "flight_start";
+    public static final String EVENT_FLIGHT_TICK = "flight_tick";
     public static final String EVENT_RIDER_STOP = "rider_stop";
     public static final String EVENT_FLIGHT_END = "flight_end";
     public static final String EVENT_LIMBO_RESULT = "limbo_result";

@@ -29,6 +29,17 @@ public interface MinigameHandler {
     boolean onTick(MinigameSessionContext ctx);
 
     /**
+     * Optional cadenced server-confirmed telemetry refresh (e.g. live Crash flight altitude) that
+     * publishes updated public state to active viewers WITHOUT incrementing session revision,
+     * preserving click responsiveness for interactive controls under network latency.
+     *
+     * @return {@code true} if viewers should receive a non-revision-bumping telemetry snapshot.
+     */
+    default boolean onTelemetryTick(MinigameSessionContext ctx) {
+        return false;
+    }
+
+    /**
      * Handles a seated player leaving, disconnecting, or moving out of range.
      *
      * @return {@code true} if state changed.

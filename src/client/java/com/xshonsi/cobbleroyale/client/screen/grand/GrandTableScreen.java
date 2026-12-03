@@ -38,6 +38,7 @@ public final class GrandTableScreen extends Screen {
     private Action confirmation;
     private RoyaleButton previous;
     private RoyaleButton next;
+    private UiRect modeBadgeRect = UiRect.EMPTY;
 
     public GrandTableScreen(GrandLayout.Game game) {
         this(game, null);
@@ -74,6 +75,15 @@ public final class GrandTableScreen extends Screen {
         pendingInput = false;
         confirmation = null;
         actionPage = Math.min(actionPage, lastPage());
+        refreshWidgets();
+    }
+
+    /** Updates live telemetry (e.g. Crash flight curve & multiplier) without cancelling confirmation or input lock. */
+    public void presentTelemetry(GrandPresentation state) {
+        if (state.tiles().size() > game.tiles()) {
+            throw new IllegalArgumentException("Too many tiles for " + game.id());
+        }
+        presentation = state;
         refreshWidgets();
     }
 
@@ -225,6 +235,9 @@ public final class GrandTableScreen extends Screen {
         drawReadout(graphics);
         drawMeter(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (!modeBadgeRect.isEmpty() && modeBadgeRect.contains(mouseX, mouseY)) {
+            graphics.renderTooltip(font, Component.translatable(TEXT + "free_mode_tooltip"), mouseX, mouseY);
+        }
     }
 
     private void drawBaize(GuiGraphics graphics) {
@@ -236,8 +249,22 @@ public final class GrandTableScreen extends Screen {
 
     private void drawHeader(GuiGraphics graphics) {
         UiRect header = layout.header();
+        modeBadgeRect = UiRect.EMPTY;
+        int titleMaxWidth = header.width();
+        if (presentation.practice() && header.width() >= 140) {
+            String badge = Component.translatable(TEXT + "free_mode_badge").getString();
+            int badgeW = font.width(badge) + 8;
+            if (badgeW <= header.width() / 2) {
+                int bx = header.right() - badgeW;
+                int by = header.y() + 1;
+                RoyaleChrome.drawPill(graphics, font, bx, by, badge,
+                        0xff1a3f38, RoyalePalette.ANTIQUE_GOLD, RoyalePalette.BRIGHT_GOLD);
+                modeBadgeRect = new UiRect(bx, by, badgeW, font.lineHeight + 3);
+                titleMaxWidth = Math.max(24, bx - header.x() - 6);
+            }
+        }
         RoyaleChrome.drawFit(graphics, font, getTitle().getString(), header.x(), header.y() + 2,
-                header.width(), RoyalePalette.TEXT_PRIMARY, false);
+                titleMaxWidth, RoyalePalette.TEXT_PRIMARY, false);
     }
 
     private void drawCaptions(GuiGraphics graphics) {
@@ -276,7 +303,14 @@ public final class GrandTableScreen extends Screen {
     private void drawMeter(GuiGraphics graphics) {
         UiRect box = layout.meter();
         Meter meter = presentation.meter();
-        if (box.isEmpty() || meter == null) {
+        if (box.isEmpty()) {
+            return;
+        }
+        if (game == GrandLayout.Game.CRASH) {
+            drawCrashGraph(graphics, box, meter);
+            return;
+        }
+        if (meter == null) {
             return;
         }
         RoyaleChrome.drawWell(graphics, box, RoyalePalette.ANTIQUE_GOLD);
@@ -284,11 +318,11 @@ public final class GrandTableScreen extends Screen {
         int y = box.y() + 3;
         int width = box.width() - 6;
         int height = box.height() - 6;
-        int mid = y+height/2;
-        graphics.hLine(x, x+width-1, mid, RoyalePalette.BORDER_DISABLED);
+        int mid = y + height / 2;
+        graphics.hLine(x, x + width - 1, mid, RoyalePalette.BORDER_DISABLED);
         for (int i = 0; i <= 10; i++) {
-            int tick = x+i*(width-1)/10;
-            graphics.vLine(tick, mid-2, mid+2, RoyalePalette.ANTIQUE_GOLD);
+            int tick = x + i * (width - 1) / 10;
+            graphics.vLine(tick, mid - 2, mid + 2, RoyalePalette.ANTIQUE_GOLD);
         }
         if (game == GrandLayout.Game.LIMBO) {
             if (meter.target() != null) {
@@ -301,7 +335,103 @@ public final class GrandTableScreen extends Screen {
             }
         } else if (!meter.samples().isEmpty()) {
             int marker = x + (int) Math.round(meter.samples().getLast() * (width - 1));
-            graphics.vLine(marker, y, y+height-1, RoyalePalette.IVORY);
+            graphics.vLine(marker, y, y + height - 1, RoyalePalette.IVORY);
+        }
+    }
+
+    private void drawCrashGraph(GuiGraphics graphics, UiRect box, Meter meter) {
+        Tile hero = tileAt(0);
+        boolean crashed = hero != null && hero.state() == TileState.ERROR;
+        boolean playerSafe = meter != null && meter.target() != null && !crashed;
+        int border = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : RoyalePalette.ANTIQUE_GOLD;
+        RoyaleChrome.drawWell(graphics, box, border);
+
+        int padL = box.width() >= 140 ? 28 : 4;
+        int padR = 5;
+        int padT = 4;
+        int padB = 4;
+        int gx = box.x() + padL;
+        int gy = box.y() + padT;
+        int gw = Math.max(8, box.width() - padL - padR);
+        int gh = Math.max(6, box.height() - padT - padB);
+        int bottomY = gy + gh - 1;
+
+        // Horizontal log-scale reference gridlines: 1x, 2x, 5x, 15x, 60x
+        int[] refMultipliers = {100, 200, 500, 1500, 6000};
+        String[] refLabels = {"1x", "2x", "5x", "15x", "60x"};
+        boolean drawAxisLabels = padL >= 24 && gh >= 36;
+        int lastLabelY = Integer.MAX_VALUE;
+        for (int i = 0; i < refMultipliers.length; i++) {
+            double norm = GrandPresentationAdapter.normalizeCrashAltitude(refMultipliers[i]);
+            int ly = bottomY - (int) Math.round(norm * (gh - 1));
+            graphics.hLine(gx, gx + gw - 1, ly, i == 0 ? 0xff465764 : 0xff22333f);
+            if (drawAxisLabels && Math.abs(lastLabelY - ly) >= 10) {
+                int textY = Math.clamp(ly - 4, box.y() + 2, box.bottom() - font.lineHeight - 1);
+                graphics.drawString(font, refLabels[i], box.x() + 4, textY, RoyalePalette.TEXT_MUTED, false);
+                lastLabelY = ly;
+            }
+        }
+        // Subtle vertical telemetry divisions
+        for (int i = 1; i < 4; i++) {
+            int vx = gx + i * gw / 4;
+            graphics.vLine(vx, gy, bottomY, 0xff1e2d38);
+        }
+        // Axis borders
+        graphics.vLine(gx, gy, bottomY, 0xff4d6473);
+        graphics.hLine(gx, gx + gw - 1, bottomY, 0xff4d6473);
+
+        if (meter == null || meter.samples().isEmpty()) {
+            // Standby baseline marker
+            graphics.fill(gx + 1, bottomY - 2, gx + 4, bottomY + 1, RoyalePalette.BRIGHT_GOLD);
+            return;
+        }
+
+        // Player's confirmed manual eject altitude reference line (if ejected)
+        if (meter.target() != null) {
+            int ejectY = bottomY - (int) Math.round(meter.target() * (gh - 1));
+            for (int dx = gx + 1; dx < gx + gw - 2; dx += 6) {
+                graphics.hLine(dx, Math.min(dx + 3, gx + gw - 2), ejectY, RoyalePalette.POSITIVE);
+            }
+        }
+
+        List<Double> samples = meter.samples();
+        int count = samples.size();
+        int lineColor = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : RoyalePalette.BRIGHT_GOLD;
+        int fillColor = crashed ? 0x44c43b49 : playerSafe ? 0x443ca370 : 0x44d4a94e;
+
+        // Horizontal span grows smoothly with curve progress while keeping readable slope
+        double maxSpan = Math.min(1.0, Math.max(0.18, count / 28.0));
+        int spanPx = Math.max(2, (int) Math.round((gw - 3) * maxSpan));
+
+        int prevX = gx;
+        int prevY = bottomY - (int) Math.round(samples.getFirst() * (gh - 1));
+        for (int i = 0; i < count; i++) {
+            int px = count == 1 ? gx + 2 : gx + (int) Math.round((double) i / (count - 1) * spanPx);
+            int py = bottomY - (int) Math.round(samples.get(i) * (gh - 1));
+            if (i > 0) {
+                drawSegmentAndFill(graphics, prevX, prevY, px, py, bottomY, lineColor, fillColor);
+            }
+            prevX = px;
+            prevY = py;
+        }
+        // Glowing rocket tip beacon at confirmed curve head
+        graphics.fill(prevX - 2, prevY - 2, prevX + 3, prevY + 3, 0x55ffffff);
+        graphics.fill(prevX - 1, prevY - 1, prevX + 2, prevY + 2, lineColor);
+        graphics.fill(prevX, prevY, prevX + 1, prevY + 1, RoyalePalette.IVORY);
+    }
+
+    private static void drawSegmentAndFill(GuiGraphics graphics, int x0, int y0, int x1, int y1,
+                                           int bottomY, int lineColor, int fillColor) {
+        int steps = Math.max(1, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+        int lastCol = Integer.MIN_VALUE;
+        for (int s = 0; s <= steps; s++) {
+            int x = x0 + (x1 - x0) * s / steps;
+            int y = y0 + (y1 - y0) * s / steps;
+            if (x != lastCol && y < bottomY) {
+                graphics.fill(x, y + 1, x + 1, bottomY, fillColor);
+                lastCol = x;
+            }
+            graphics.fill(x, Math.max(y - 1, 0), x + 2, y + 1, lineColor);
         }
     }
 

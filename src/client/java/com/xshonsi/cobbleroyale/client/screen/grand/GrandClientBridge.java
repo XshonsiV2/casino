@@ -18,6 +18,7 @@ import java.util.List;
  */
 public final class GrandClientBridge {
     private static final long PENDING_TIMEOUT_MS = 4_000L;
+    private static final long CRASH_INTERP_MS = 100L;
 
     private static BlockPos activePos;
     private static String activeSessionId = "";
@@ -26,6 +27,13 @@ public final class GrandClientBridge {
     private static long pendingSinceMs = 0L;
     private static MinigameSnapshotPayload lastSnapshot;
     private static int limboPresetIndex = 2; // default 2.00
+
+    // Crash confirmed-only sub-checkpoint smoothing state (strictly <= server-confirmed altitude)
+    private static String crashRoundId = "";
+    private static int crashPrevAlt = 100;
+    private static int crashConfirmedAlt = 100;
+    private static int crashElapsedTicks = 0;
+    private static long crashUpdatedMs = 0L;
 
     private GrandClientBridge() {}
 
@@ -44,13 +52,20 @@ public final class GrandClientBridge {
             if (snapshot.revision() < lastRevision) {
                 return; // Reject stale/out-of-order snapshot
             }
-            if (pendingRevision >= 0L && snapshot.revision() >= pendingRevision) {
+            boolean telemetryOnly = isTelemetryOnlyUpdate(snapshot);
+            if (pendingRevision >= 0L && (snapshot.revision() > pendingRevision
+                    || (!telemetryOnly && snapshot.revision() >= pendingRevision))) {
                 pendingRevision = -1L;
                 pendingSinceMs = 0L;
             }
             lastRevision = snapshot.revision();
             lastSnapshot = snapshot;
-            present((GrandTableScreen) client.screen, layoutGame, snapshot, null);
+            observeCrashSnapshot(layoutGame, snapshot, System.currentTimeMillis());
+            if (telemetryOnly) {
+                presentTelemetry((GrandTableScreen) client.screen, layoutGame, snapshot);
+            } else {
+                present((GrandTableScreen) client.screen, layoutGame, snapshot, null);
+            }
         } else if (snapshot.open()) {
             activePos = snapshot.pos();
             activeSessionId = snapshot.sessionId();
@@ -58,6 +73,8 @@ public final class GrandClientBridge {
             pendingRevision = -1L;
             pendingSinceMs = 0L;
             lastSnapshot = snapshot;
+            resetCrashTelemetry();
+            observeCrashSnapshot(layoutGame, snapshot, System.currentTimeMillis());
             GrandTableScreen screen = new GrandTableScreen(layoutGame, GrandClientBridge::onScreenClosed);
             present(screen, layoutGame, snapshot, null);
             client.setScreen(screen);
@@ -86,24 +103,41 @@ public final class GrandClientBridge {
         clearSession();
     }
 
-    /** Prevents indefinite client waiting state if a server reply is rate-limited or dropped. */
+    /** Prevents indefinite client waiting state and drives smooth confirmed-only Crash curve interpolation. */
     public static void onClientTick(Minecraft client) {
-        if (pendingRevision < 0L) {
+        long nowMs = System.currentTimeMillis();
+        if (pendingRevision >= 0L && nowMs - pendingSinceMs >= PENDING_TIMEOUT_MS) {
+            pendingRevision = -1L;
+            pendingSinceMs = 0L;
+            if (client.screen instanceof GrandTableScreen screen && lastSnapshot != null) {
+                present(screen, screen.game(), lastSnapshot, null);
+            }
             return;
         }
-        if (System.currentTimeMillis() - pendingSinceMs < PENDING_TIMEOUT_MS) {
-            return;
-        }
-        pendingRevision = -1L;
-        pendingSinceMs = 0L;
-        if (client.screen instanceof GrandTableScreen screen && lastSnapshot != null) {
-            present(screen, screen.game(), lastSnapshot, null);
+        if (client.screen instanceof GrandTableScreen screen
+                && screen.game() == GrandLayout.Game.CRASH
+                && lastSnapshot != null
+                && "playing".equals(lastSnapshot.phase())
+                && crashPrevAlt < crashConfirmedAlt) {
+            presentTelemetry(screen, GrandLayout.Game.CRASH, lastSnapshot);
         }
     }
 
     private static void present(GrandTableScreen screen, GrandLayout.Game game,
                                 MinigameSnapshotPayload snapshot, Component error) {
+        screen.present(buildPresentation(screen, game, snapshot, error));
+    }
+
+    private static void presentTelemetry(GrandTableScreen screen, GrandLayout.Game game,
+                                         MinigameSnapshotPayload snapshot) {
+        screen.presentTelemetry(buildPresentation(screen, game, snapshot, null));
+    }
+
+    private static GrandPresentation buildPresentation(GrandTableScreen screen, GrandLayout.Game game,
+                                                       MinigameSnapshotPayload snapshot, Component error) {
         boolean awaiting = pendingRevision >= 0L && pendingRevision == snapshot.revision();
+        GrandPresentationAdapter.CrashTelemetry telemetry = game == GrandLayout.Game.CRASH
+                ? currentCrashTelemetry(snapshot, System.currentTimeMillis()) : null;
         GrandPresentation base = GrandPresentationAdapter.adapt(
                 game,
                 snapshot,
@@ -121,13 +155,84 @@ public final class GrandClientBridge {
                     }
                 },
                 (actionId, option) -> submitAction(screen, game, snapshot, actionId, option),
-                error
+                error,
+                telemetry
         );
-        GrandPresentation finalPresentation = awaiting
+        return awaiting
                 ? new GrandPresentation(base.connection(), base.practice(), true, base.status(),
                         base.points(), base.tiles(), base.authorizedControls(), base.meter())
                 : base;
-        screen.present(finalPresentation);
+    }
+
+    private static boolean isTelemetryOnlyUpdate(MinigameSnapshotPayload snapshot) {
+        return lastSnapshot != null
+                && snapshot.revision() == lastRevision
+                && "crash".equals(snapshot.gameId())
+                && "playing".equals(snapshot.phase())
+                && "flight_tick".equals(snapshot.publicFields().get("telemetry_event"));
+    }
+
+    private static void observeCrashSnapshot(GrandLayout.Game game, MinigameSnapshotPayload snap, long nowMs) {
+        if (game != GrandLayout.Game.CRASH) {
+            return;
+        }
+        String phase = snap.phase();
+        if (!"playing".equals(phase) && !"showing".equals(phase)) {
+            resetCrashTelemetry();
+            return;
+        }
+        int confirmed = parseIntOr(snap.publicFields().get("current_altitude_basis"), 100);
+        int elapsed = parseIntOr(snap.publicFields().get("elapsed_ticks"), 0);
+        if (!snap.roundId().equals(crashRoundId)) {
+            crashRoundId = snap.roundId();
+            crashPrevAlt = 100;
+            crashConfirmedAlt = Math.max(100, confirmed);
+            crashElapsedTicks = Math.max(0, elapsed);
+            crashUpdatedMs = nowMs;
+            return;
+        }
+        int currentDisplay = interpolatedCrashAltitude(nowMs);
+        crashPrevAlt = "showing".equals(phase) ? Math.max(100, confirmed) : Math.min(currentDisplay, Math.max(100, confirmed));
+        crashConfirmedAlt = Math.max(100, confirmed);
+        crashElapsedTicks = Math.max(crashElapsedTicks, elapsed);
+        crashUpdatedMs = nowMs;
+    }
+
+    private static int interpolatedCrashAltitude(long nowMs) {
+        if (crashConfirmedAlt <= crashPrevAlt) {
+            return crashConfirmedAlt;
+        }
+        double frac = Math.clamp((nowMs - crashUpdatedMs) / (double) CRASH_INTERP_MS, 0.0, 1.0);
+        int interp = (int) Math.round(crashPrevAlt + (crashConfirmedAlt - crashPrevAlt) * frac);
+        return Math.min(crashConfirmedAlt, Math.max(crashPrevAlt, interp));
+    }
+
+    private static GrandPresentationAdapter.CrashTelemetry currentCrashTelemetry(MinigameSnapshotPayload snap, long nowMs) {
+        if (!"playing".equals(snap.phase()) && !"showing".equals(snap.phase())) {
+            return null;
+        }
+        int displayAlt = "showing".equals(snap.phase()) ? crashConfirmedAlt : interpolatedCrashAltitude(nowMs);
+        List<Double> curve = GrandPresentationAdapter.buildConfirmedCrashCurve(crashElapsedTicks, displayAlt);
+        return new GrandPresentationAdapter.CrashTelemetry(displayAlt, curve);
+    }
+
+    private static void resetCrashTelemetry() {
+        crashRoundId = "";
+        crashPrevAlt = 100;
+        crashConfirmedAlt = 100;
+        crashElapsedTicks = 0;
+        crashUpdatedMs = 0L;
+    }
+
+    private static int parseIntOr(String raw, int fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     private static void submitAction(GrandTableScreen screen, GrandLayout.Game game,
@@ -176,5 +281,6 @@ public final class GrandClientBridge {
         pendingRevision = -1L;
         pendingSinceMs = 0L;
         lastSnapshot = null;
+        resetCrashTelemetry();
     }
 }
