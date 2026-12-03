@@ -1,14 +1,24 @@
 package com.xshonsi.cobbleroyale.gametest;
 
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.ai.AiProfile;
+import com.xshonsi.cobbleroyale.ai.PokerAgent;
+import com.xshonsi.cobbleroyale.ai.ProfilePokerAgent;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
+import com.xshonsi.cobbleroyale.mc.net.TableAction;
+import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
+import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
@@ -16,27 +26,39 @@ import org.slf4j.LoggerFactory;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
+import java.util.UUID;
 
 /**
- * Measures completed server ticks in a fixed arena without a timing assertion.
+ * Measures completed server ticks across paired idle windows, 1/10/50/100/250 table scaling,
+ * and active multi-game tables (Slots, Blackjack, Roulette, Poker vs AI, and real economy).
  */
+@SuppressWarnings("removal")
 public final class CasinoIdleBenchmark {
     private static final Logger LOGGER = LoggerFactory.getLogger("cobbleroyale-benchmark");
     private static final int WIDTH = 8;
-    private static final int BLOCK_COUNT = WIDTH * WIDTH * 2;
+    private static final int PAIRED_BLOCK_COUNT = WIDTH * WIDTH * 2;
+    private static final int MAX_SCALING_BLOCKS = 250;
     private static final int WARMUP_TICKS = 150;
     private static final int SAMPLE_TICKS = 200;
     private static final List<Boolean> IDLE_WINDOWS = List.of(false, true, true, false, false, true);
-    private static final int TIMEOUT = (WARMUP_TICKS + SAMPLE_TICKS) * IDLE_WINDOWS.size() + 20;
+    private static final int TIMEOUT = (WARMUP_TICKS + SAMPLE_TICKS) * IDLE_WINDOWS.size() + 40;
     private static final long MEBIBYTE = 1024L * 1024L;
 
-    private static final int[] SCALING_COUNTS = {1, 10, 50, 100};
+    private static final int[] SCALING_COUNTS = {1, 10, 50, 100, 250};
+    private static final int SCALING_PRE_WARMUP = 100;
     private static final int SCALING_WARMUP = 60;
     private static final int SCALING_SAMPLES = 100;
-    private static final int SCALING_TIMEOUT = (SCALING_WARMUP + SCALING_SAMPLES) * SCALING_COUNTS.length + 40;
+    private static final int SCALING_TIMEOUT = SCALING_PRE_WARMUP + (SCALING_WARMUP + SCALING_SAMPLES) * SCALING_COUNTS.length + 60;
+
+    private static final int ACTIVE_WARMUP = 40;
+    private static final int ACTIVE_SAMPLES = 160;
+    private static final int ACTIVE_TIMEOUT = ACTIVE_WARMUP + ACTIVE_SAMPLES + 120;
 
     @GameTestGenerator
     public List<TestFunction> benchmarkTests() {
@@ -47,9 +69,12 @@ public final class CasinoIdleBenchmark {
                 new TestFunction("casino_benchmark", "casinoidlebenchmark.paired_ticks",
                         FabricGameTest.EMPTY_STRUCTURE, TIMEOUT, 4, true,
                         test -> new Measurement(test).beginWindow()),
-                new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.scaling_1_10_50_100",
+                new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.scaling_1_10_50_100_250",
                         FabricGameTest.EMPTY_STRUCTURE, SCALING_TIMEOUT, 4, true,
-                        test -> new ScalingMeasurement(test).beginStep())
+                        test -> new ScalingMeasurement(test).begin()),
+                new TestFunction("casino_benchmark_active", "casinoidlebenchmark.active_multi_game",
+                        FabricGameTest.EMPTY_STRUCTURE, ACTIVE_TIMEOUT, 4, true,
+                        test -> new ActiveMeasurement(test).start())
         );
     }
 
@@ -61,16 +86,22 @@ public final class CasinoIdleBenchmark {
         private int step;
         private int sampleIndex;
         private long gcCount;
+        private long gcTime;
 
         private ScalingMeasurement(GameTestHelper test) {
             this.test = test;
             this.server = test.getLevel().getServer();
         }
 
+        private void begin() {
+            // Warm up server tick loop before measuring step 0 to avoid cold-JIT bias on tables=1.
+            test.runAfterDelay(SCALING_PRE_WARMUP, this::beginStep);
+        }
+
         private void beginStep() {
             int count = SCALING_COUNTS[step];
             GameKind[] games = GameKind.values();
-            for (int index = 0; index < BLOCK_COUNT; index++) {
+            for (int index = 0; index < MAX_SCALING_BLOCKS; index++) {
                 Block block = index < count ? CasinoBlocks.block(games[index % games.length]) : Blocks.AIR;
                 BlockPos rel = position(index);
                 test.setBlock(rel, block);
@@ -80,7 +111,8 @@ public final class CasinoIdleBenchmark {
             }
             sampleIndex = 0;
             test.runAfterDelay(SCALING_WARMUP, () -> {
-                gcCount = collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionCount).filter(n -> n >= 0).sum();
+                gcCount = totalGcCount(collectors);
+                gcTime = totalGcTime(collectors);
                 test.runAfterDelay(1, this::record);
             });
         }
@@ -91,29 +123,227 @@ public final class CasinoIdleBenchmark {
             if (sampleIndex < samples.length) {
                 test.runAfterDelay(1, this::record);
             } else {
+                double avgMs = averageMs(samples);
                 Arrays.sort(samples);
-                long deltaGc = collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionCount)
-                        .filter(n -> n >= 0).sum() - gcCount;
+                long deltaGc = totalGcCount(collectors) - gcCount;
+                long deltaGcMs = totalGcTime(collectors) - gcTime;
                 long heap = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() / MEBIBYTE;
+                double tps = effectiveTps(avgMs);
                 LOGGER.info(String.format(Locale.ROOT,
-                        "Casino scaling tables=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f heap_used_mib=%d gc=%d",
+                        "Casino scaling tables=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f heap_used_mib=%d gc=%d gc_ms=%d",
                         SCALING_COUNTS[step], samples.length,
-                        pct(50), pct(95), pct(99), pct(100), heap, deltaGc));
+                        percentile(samples, 50), percentile(samples, 95), percentile(samples, 99),
+                        percentile(samples, 100), tps, heap, deltaGc, deltaGcMs));
                 step++;
                 if (step < SCALING_COUNTS.length) {
                     beginStep();
                 } else {
-                    for (int i = 0; i < BLOCK_COUNT; i++) {
+                    for (int i = 0; i < MAX_SCALING_BLOCKS; i++) {
                         test.setBlock(position(i), Blocks.AIR);
                     }
                     test.succeed();
                 }
             }
         }
+    }
 
-        private double pct(int p) {
-            int idx = (samples.length * p + 99) / 100 - 1;
-            return samples[idx] / 1_000_000.0;
+    private static final class ActiveMeasurement {
+        private static final GameKind[] MIX = {
+                GameKind.SLOTS, GameKind.BLACKJACK, GameKind.EUROPEAN_ROULETTE, GameKind.POKER,
+                GameKind.SLOTS, GameKind.BLACKJACK, GameKind.AMERICAN_ROULETTE, GameKind.POKER,
+                GameKind.SLOTS, GameKind.BLACKJACK, GameKind.EUROPEAN_ROULETTE, GameKind.POKER
+        };
+
+        private final GameTestHelper test;
+        private final MinecraftServer server;
+        private final List<GarbageCollectorMXBean> collectors = ManagementFactory.getGarbageCollectorMXBeans();
+        private final List<CasinoBlockEntity> tables = new ArrayList<>(MIX.length);
+        private final List<ServerPlayer> players = new ArrayList<>(MIX.length);
+        private final long[] samples = new long[ACTIVE_SAMPLES];
+        private int sampleIndex;
+        private long gcCount;
+        private long gcTime;
+        private long startSnapshots;
+        private long startOpsApplied;
+        private long startCheckpoints;
+        private long actionsSubmitted;
+
+        private ActiveMeasurement(GameTestHelper test) {
+            this.test = test;
+            this.server = test.getLevel().getServer();
+        }
+
+        private void start() {
+            for (int i = 0; i < MIX.length; i++) {
+                BlockPos rel = new BlockPos(1 + (i % 4) * 3, 1, 1 + (i / 4) * 3);
+                test.setBlock(rel, CasinoBlocks.block(MIX[i]));
+                CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(rel);
+                tables.add(table);
+
+                ServerPlayer player = test.makeMockServerPlayerInLevel();
+                BlockPos abs = test.absolutePos(rel);
+                player.teleportTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 1.5);
+                CompoundTag tag = player.saveWithoutId(new CompoundTag());
+                tag.putString("CobbleDollars", BigInteger.valueOf(100_000).toString());
+                player.load(tag);
+                players.add(player);
+            }
+            server.getPlayerList().saveAll();
+
+            // Seat all players during warmup
+            test.runAfterDelay(5, () -> {
+                for (int i = 0; i < tables.size(); i++) {
+                    tables.get(i).interact(players.get(i));
+                    TableVisualSnapshot snap = tables.get(i).snapshotFor(players.get(i));
+                    if (snap != null) {
+                        tables.get(i).onAction(players.get(i),
+                                new TableAction(snap.table().pos(), snap.table().revision(), "join", "", ""));
+                    }
+                }
+            });
+
+            test.runAfterDelay(ACTIVE_WARMUP, () -> {
+                gcCount = totalGcCount(collectors);
+                gcTime = totalGcTime(collectors);
+                CasinoServer runtime = CobbleRoyale.runtime(server);
+                startSnapshots = runtime == null ? 0L : runtime.totalSnapshotsSent();
+                if (runtime != null && runtime.economy() != null) {
+                    var diag = runtime.economy().diagnostics().join();
+                    startOpsApplied = diag.operationsApplied();
+                    startCheckpoints = diag.checkpointsConfirmed();
+                }
+                test.runAfterDelay(1, this::tickSample);
+            });
+        }
+
+        private void tickSample() {
+            try {
+                // Drive realistic player actions every 4 ticks across all active tables
+                if ((sampleIndex & 3) == 0) {
+                    driveActiveTables();
+                }
+                long[] ring = server.getTickTimesNanos();
+                samples[sampleIndex++] = ring[Math.floorMod(server.getTickCount() - 1, ring.length)];
+                if (sampleIndex < samples.length) {
+                    test.runAfterDelay(1, this::tickSample);
+                } else {
+                    finish();
+                }
+            } catch (RuntimeException error) {
+                cleanup();
+                throw error;
+            }
+        }
+
+        private void driveActiveTables() {
+            for (int i = 0; i < tables.size(); i++) {
+                CasinoBlockEntity table = tables.get(i);
+                ServerPlayer player = players.get(i);
+                TableVisualSnapshot snap = table.snapshotFor(player);
+                if (snap == null) {
+                    continue;
+                }
+                var controls = snap.table().controls();
+                if (hasControl(controls, "join")) {
+                    send(table, player, snap, "join", "", "");
+                } else if (hasControl(controls, "bet")) {
+                    send(table, player, snap, "bet", "25", "");
+                } else if (snap.roulette().bettingOpen() && !hasControl(controls, "roulette_clear")) {
+                    send(table, player, snap, "roulette_bet", "25", "outside:red");
+                } else if (hasControl(controls, "stand")) {
+                    send(table, player, snap, "stand", "", "");
+                } else if (hasControl(controls, "check")) {
+                    send(table, player, snap, "check", "", "");
+                } else if (hasControl(controls, "call")) {
+                    send(table, player, snap, "call", "", "");
+                } else if (hasControl(controls, "fold")) {
+                    send(table, player, snap, "fold", "", "");
+                }
+            }
+        }
+
+        private void send(CasinoBlockEntity table, ServerPlayer player, TableVisualSnapshot snap,
+                          String action, String amount, String option) {
+            table.onAction(player, new TableAction(snap.table().pos(), snap.table().revision(), action, amount, option));
+            actionsSubmitted++;
+        }
+
+        private static boolean hasControl(List<com.xshonsi.cobbleroyale.mc.net.TableControl> controls, String id) {
+            for (var c : controls) {
+                if (c.action().equals(id)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void finish() {
+            double avgMs = averageMs(samples);
+            Arrays.sort(samples);
+            long deltaGc = totalGcCount(collectors) - gcCount;
+            long deltaGcMs = totalGcTime(collectors) - gcTime;
+            long heap = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() / MEBIBYTE;
+            CasinoServer runtime = CobbleRoyale.runtime(server);
+            long snapshotsDelta = runtime == null ? 0L : runtime.totalSnapshotsSent() - startSnapshots;
+            long opsDelta = 0L;
+            long checkpointsDelta = 0L;
+            if (runtime != null && runtime.economy() != null) {
+                var diag = runtime.economy().diagnostics().join();
+                opsDelta = diag.operationsApplied() - startOpsApplied;
+                checkpointsDelta = diag.checkpointsConfirmed() - startCheckpoints;
+            }
+            long[] aiNanos = measureAdvancedAiDecisions(40);
+            Arrays.sort(aiNanos);
+            LOGGER.info(String.format(Locale.ROOT,
+                    "Casino active tables=%d players=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f"
+                            + " heap_used_mib=%d gc=%d gc_ms=%d snapshots=%d actions=%d eco_ops=%d checkpoints=%d"
+                            + " ai_adv_p50_us=%.1f ai_adv_p95_us=%.1f",
+                    tables.size(), players.size(), samples.length,
+                    percentile(samples, 50), percentile(samples, 95), percentile(samples, 99),
+                    percentile(samples, 100), effectiveTps(avgMs), heap, deltaGc, deltaGcMs,
+                    snapshotsDelta, actionsSubmitted, opsDelta, checkpointsDelta,
+                    aiNanos[aiNanos.length / 2] / 1_000.0,
+                    aiNanos[(aiNanos.length * 95 + 99) / 100 - 1] / 1_000.0));
+            cleanup();
+            test.succeed();
+        }
+
+        private static long[] measureAdvancedAiDecisions(int count) {
+            PokerAgent agent = new ProfilePokerAgent(AiProfile.ADVANCED);
+            Random rng = new Random(2026L);
+            UUID p1 = new UUID(0, 1);
+            UUID p2 = new UUID(0, 2);
+            long[] durations = new long[count];
+            int idx = 0;
+            while (idx < count) {
+                HoldemRound round = new HoldemRound(
+                        HoldemRound.Rules.defaults(),
+                        List.of(new HoldemRound.Seat(p1, BigInteger.valueOf(500)),
+                                new HoldemRound.Seat(p2, BigInteger.valueOf(500))),
+                        idx % 2, rng::nextInt);
+                while (!round.finished() && idx < count) {
+                    UUID turn = round.currentPlayer();
+                    PokerAgent.PublicContext ctx = PokerAgent.PublicContext.fromView(round.view(turn), turn);
+                    long t0 = System.nanoTime();
+                    PokerAgent.Decision d = agent.decide(ctx, rng::nextInt);
+                    durations[idx++] = System.nanoTime() - t0;
+                    round.act(turn, d.action(), d.raiseTo());
+                }
+            }
+            return durations;
+        }
+
+        private void cleanup() {
+            for (ServerPlayer player : players) {
+                if (player.isPassenger()) {
+                    player.stopRiding();
+                }
+                server.getPlayerList().remove(player);
+            }
+            for (int i = 0; i < MIX.length; i++) {
+                BlockPos rel = new BlockPos(1 + (i % 4) * 3, 1, 1 + (i / 4) * 3);
+                test.setBlock(rel, Blocks.AIR);
+            }
         }
     }
 
@@ -133,13 +363,13 @@ public final class CasinoIdleBenchmark {
             Runtime runtime = Runtime.getRuntime();
             LOGGER.info("Casino benchmark Java {} processors={} max_heap_mib={} blocks={} warmup_ticks={} sample_ticks={}",
                     Runtime.version(), runtime.availableProcessors(), runtime.maxMemory() / MEBIBYTE,
-                    BLOCK_COUNT, WARMUP_TICKS, SAMPLE_TICKS);
+                    PAIRED_BLOCK_COUNT, WARMUP_TICKS, SAMPLE_TICKS);
         }
 
         private void beginWindow() {
             boolean idleTables = IDLE_WINDOWS.get(window);
             GameKind[] games = GameKind.values();
-            for (int index = 0; index < BLOCK_COUNT; index++) {
+            for (int index = 0; index < PAIRED_BLOCK_COUNT; index++) {
                 Block block = idleTables ? CasinoBlocks.block(games[index % games.length]) : Blocks.QUARTZ_BLOCK;
                 BlockPos relative = position(index);
                 test.setBlock(relative, block);
@@ -153,8 +383,8 @@ public final class CasinoIdleBenchmark {
 
             sampleIndex = 0;
             test.runAfterDelay(WARMUP_TICKS, () -> {
-                gcCount = gcCount();
-                gcTimeMillis = gcTimeMillis();
+                gcCount = totalGcCount(collectors);
+                gcTimeMillis = totalGcTime(collectors);
                 test.runAfterDelay(1, this::recordSample);
             });
         }
@@ -172,39 +402,52 @@ public final class CasinoIdleBenchmark {
         }
 
         private void endWindow() {
-            long windowGcCount = gcCount() - gcCount;
-            long windowGcTimeMillis = gcTimeMillis() - gcTimeMillis;
+            long windowGcCount = totalGcCount(collectors) - gcCount;
+            long windowGcTimeMillis = totalGcTime(collectors) - gcTimeMillis;
             long heap = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() / MEBIBYTE;
+            double avgMs = averageMs(samples);
             Arrays.sort(samples);
             LOGGER.info(String.format(Locale.ROOT,
-                    "Casino benchmark pair=%d scenario=%s n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f"
+                    "Casino benchmark pair=%d scenario=%s n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f"
                             + " heap_used_mib=%d jvm_gc_count=%d jvm_gc_time_ms=%d",
                     window / 2 + 1, IDLE_WINDOWS.get(window) ? "idle_tables" : "baseline",
-                    samples.length, percentile(50), percentile(95), percentile(99), percentile(100),
-                    heap, windowGcCount, windowGcTimeMillis));
+                    samples.length, percentile(samples, 50), percentile(samples, 95), percentile(samples, 99),
+                    percentile(samples, 100), effectiveTps(avgMs), heap, windowGcCount, windowGcTimeMillis));
             window++;
             if (window < IDLE_WINDOWS.size()) {
                 beginWindow();
             } else {
-                for (int index = 0; index < BLOCK_COUNT; index++) {
+                for (int index = 0; index < PAIRED_BLOCK_COUNT; index++) {
                     test.setBlock(position(index), Blocks.AIR);
                 }
                 test.succeed();
             }
         }
+    }
 
-        private double percentile(int percent) {
-            int index = (samples.length * percent + 99) / 100 - 1;
-            return samples[index] / 1_000_000.0;
-        }
+    private static double percentile(long[] sortedSamples, int percent) {
+        int index = (sortedSamples.length * percent + 99) / 100 - 1;
+        return sortedSamples[index] / 1_000_000.0;
+    }
 
-        private long gcCount() {
-            return collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionCount).filter(n -> n >= 0).sum();
+    private static double averageMs(long[] samples) {
+        long sum = 0L;
+        for (long sample : samples) {
+            sum += sample;
         }
+        return (sum / (double) samples.length) / 1_000_000.0;
+    }
 
-        private long gcTimeMillis() {
-            return collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionTime).filter(n -> n >= 0).sum();
-        }
+    private static double effectiveTps(double avgMspt) {
+        return avgMspt <= 0.0 ? 20.0 : Math.min(20.0, 1000.0 / avgMspt);
+    }
+
+    private static long totalGcCount(List<GarbageCollectorMXBean> collectors) {
+        return collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionCount).filter(n -> n >= 0).sum();
+    }
+
+    private static long totalGcTime(List<GarbageCollectorMXBean> collectors) {
+        return collectors.stream().mapToLong(GarbageCollectorMXBean::getCollectionTime).filter(n -> n >= 0).sum();
     }
 
     private static BlockPos position(int index) {
