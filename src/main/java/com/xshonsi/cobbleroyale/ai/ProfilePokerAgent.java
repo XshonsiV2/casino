@@ -62,7 +62,7 @@ public final class ProfilePokerAgent implements PokerAgent {
             BigInteger pot = context.potTotal();
             double potOdds = toCall.signum() <= 0
                     ? 0.0
-                    : toCall.doubleValue() / Math.max(1.0, pot.add(toCall).doubleValue());
+                    : safeRatio(toCall, pot.add(toCall));
             BigInteger maxRaiseTo = context.streetCommitted().add(context.stack());
             BigInteger minRaiseTo = context.minimumRaiseTo();
             boolean canRaise = legal.contains(HoldemRound.Action.RAISE)
@@ -113,8 +113,7 @@ public final class ProfilePokerAgent implements PokerAgent {
             }
             // When short-stacked (CALL unavailable), ALL_IN acts as the call option priced by stack pot odds
             if (!legal.contains(HoldemRound.Action.CALL) && legal.contains(HoldemRound.Action.ALL_IN)) {
-                double stackOdds = context.stack().doubleValue()
-                        / Math.max(1.0, pot.add(context.stack()).doubleValue());
+                double stackOdds = safeRatio(context.stack(), pot.add(context.stack()));
                 if (effective >= Math.max(profile.callMargin() * 0.75, stackOdds)) {
                     return validate(context, new Decision(HoldemRound.Action.ALL_IN, null,
                             AgentState.DEFENDING, strength, "poker.ai.reason.short_stack_all_in"));
@@ -138,16 +137,21 @@ public final class ProfilePokerAgent implements PokerAgent {
     private double evaluateStrength(PublicContext context, RngService rng, long deadline) {
         if (profile.equityRollouts() > 0 && context.privateCards().size() == 2) {
             return estimateMonteCarloEquity(context.privateCards(), context.communityCards(),
-                    profile.equityRollouts(), rng, deadline);
+                    context.activeOpponents(), profile.equityRollouts(), rng, deadline);
         }
         return heuristicScore(context.privateCards(), context.communityCards(), context.street());
+    }
+
+    static double estimateMonteCarloEquity(List<Card> hole, List<Card> board,
+                                           int rollouts, RngService rng, long deadlineNanos) {
+        return estimateMonteCarloEquity(hole, board, 1, rollouts, rng, deadlineNanos);
     }
 
     /**
      * Bounded Monte Carlo equity estimate using ONLY the agent's 2 private cards and public board.
      * Draws hypothetical opponent cards and remaining community cards from the remaining unknown cards.
      */
-    static double estimateMonteCarloEquity(List<Card> hole, List<Card> board,
+    static double estimateMonteCarloEquity(List<Card> hole, List<Card> board, int activeOpponents,
                                            int rollouts, RngService rng, long deadlineNanos) {
         List<Card> unknown = new ArrayList<>(52 - hole.size() - board.size());
         for (Card c : FULL_DECK) {
@@ -155,13 +159,14 @@ public final class ProfilePokerAgent implements PokerAgent {
                 unknown.add(c);
             }
         }
-        int neededBoard = 5 - board.size();
-        int neededCards = 2 + neededBoard;
+        int opponents = Math.max(1, Math.min(activeOpponents, 5));
+        int neededBoard = Math.max(0, 5 - board.size());
+        int neededCards = opponents * 2 + neededBoard;
         if (unknown.size() < neededCards) {
             return heuristicScore(hole, board, HoldemRound.Street.RIVER);
         }
 
-        double wins = 0.0;
+        double equitySum = 0.0;
         int completed = 0;
         List<Card> agentSeven = new ArrayList<>(7);
         List<Card> oppSeven = new ArrayList<>(7);
@@ -178,26 +183,57 @@ public final class ProfilePokerAgent implements PokerAgent {
                 unknown.set(j, tmp);
             }
             agentSeven.clear();
-            oppSeven.clear();
             agentSeven.addAll(hole);
             agentSeven.addAll(board);
-            oppSeven.add(unknown.get(0));
-            oppSeven.add(unknown.get(1));
-            oppSeven.addAll(board);
+            int boardOffset = opponents * 2;
             for (int b = 0; b < neededBoard; b++) {
-                Card runout = unknown.get(2 + b);
-                agentSeven.add(runout);
-                oppSeven.add(runout);
+                agentSeven.add(unknown.get(boardOffset + b));
             }
-            int cmp = PokerHandRank.bestOf(agentSeven).compareTo(PokerHandRank.bestOf(oppSeven));
-            if (cmp > 0) {
-                wins += 1.0;
-            } else if (cmp == 0) {
-                wins += 0.5;
+            int agentScore = PokerHandRank.bestScoreOf(agentSeven);
+
+            int bestOppScore = Integer.MIN_VALUE;
+            int tiesWithAgent = 0;
+            for (int opp = 0; opp < opponents; opp++) {
+                oppSeven.clear();
+                oppSeven.add(unknown.get(opp * 2));
+                oppSeven.add(unknown.get(opp * 2 + 1));
+                oppSeven.addAll(board);
+                for (int b = 0; b < neededBoard; b++) {
+                    oppSeven.add(unknown.get(boardOffset + b));
+                }
+                int oppScore = PokerHandRank.bestScoreOf(oppSeven);
+                if (oppScore > bestOppScore) {
+                    bestOppScore = oppScore;
+                }
+                if (oppScore == agentScore) {
+                    tiesWithAgent++;
+                }
+            }
+            if (agentScore > bestOppScore) {
+                equitySum += 1.0;
+            } else if (agentScore == bestOppScore) {
+                equitySum += 1.0 / (tiesWithAgent + 1);
             }
             completed++;
         }
-        return completed == 0 ? heuristicScore(hole, board, HoldemRound.Street.PREFLOP) : wins / completed;
+        return completed == 0 ? heuristicScore(hole, board, HoldemRound.Street.PREFLOP) : equitySum / completed;
+    }
+
+    /** Overflow-safe ratio in [0.0, 1.0] even for arbitrary-precision BigIntegers beyond Double.MAX_VALUE. */
+    static double safeRatio(BigInteger numerator, BigInteger denominator) {
+        if (numerator == null || denominator == null || numerator.signum() <= 0 || denominator.signum() <= 0) {
+            return 0.0;
+        }
+        if (numerator.compareTo(denominator) >= 0) {
+            return 1.0;
+        }
+        int shift = Math.max(0, denominator.bitLength() - 52);
+        double num = numerator.shiftRight(shift).doubleValue();
+        double den = denominator.shiftRight(shift).doubleValue();
+        if (den <= 0.0 || !Double.isFinite(num) || !Double.isFinite(den)) {
+            return 0.0;
+        }
+        return clamp01(num / den);
     }
 
     /** Heuristic hand evaluation (explicitly distinct from Monte Carlo equity). */

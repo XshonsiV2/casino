@@ -8,11 +8,16 @@ public record SlotRules(
         int pairMultiplier,
         int paylines
 ) {
+    public static final int MAX_MULTIPLIER = 100_000;
+
     public SlotRules(Map<SlotSymbol, Integer> weights, Map<SlotSymbol, Integer> tripleMultipliers, int pairMultiplier) {
         this(weights, tripleMultipliers, pairMultiplier, 5);
     }
 
     public SlotRules {
+        if (weights == null || tripleMultipliers == null) {
+            throw new IllegalArgumentException("Slot weights and multipliers are required");
+        }
         weights = Map.copyOf(weights);
         tripleMultipliers = Map.copyOf(tripleMultipliers);
         if (paylines == 0) {
@@ -27,7 +32,8 @@ public record SlotRules(
             if (weight < 0) {
                 throw new IllegalArgumentException("Invalid reel weight for " + symbol);
             }
-            if (tripleMultipliers.getOrDefault(symbol, -1) < 0) {
+            int triple = tripleMultipliers.getOrDefault(symbol, -1);
+            if (triple < 0 || triple > MAX_MULTIPLIER) {
                 throw new IllegalArgumentException("Invalid triple payout multiplier for " + symbol);
             }
             totalWeight += weight;
@@ -35,8 +41,8 @@ public record SlotRules(
         if (totalWeight <= 0 || totalWeight > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("Total reel weight must be between 1 and Integer.MAX_VALUE");
         }
-        if (pairMultiplier < 0) {
-            throw new IllegalArgumentException("Pair payout multiplier cannot be negative");
+        if (pairMultiplier < 0 || pairMultiplier > MAX_MULTIPLIER) {
+            throw new IllegalArgumentException("Pair payout multiplier must be between 0 and " + MAX_MULTIPLIER);
         }
     }
 

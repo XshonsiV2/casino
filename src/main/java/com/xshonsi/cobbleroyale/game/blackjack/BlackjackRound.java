@@ -33,8 +33,9 @@ public final class BlackjackRound {
             if (decks < 1 || decks > 8 || maxSeats < 1 || maxSeats > 7 || maxHands < 1 || maxHands > 4) {
                 throw new IllegalArgumentException("Unsupported blackjack deck count, seat limit or hand limit");
             }
-            if (blackjackProfitNumerator < 1 || blackjackProfitDenominator < 1) {
-                throw new IllegalArgumentException("Blackjack profit ratio must be positive");
+            if (blackjackProfitNumerator < 1 || blackjackProfitDenominator < 1
+                    || blackjackProfitNumerator > 1_000 || blackjackProfitDenominator > 1_000) {
+                throw new IllegalArgumentException("Blackjack profit ratio must be between 1 and 1000");
             }
         }
 
@@ -80,6 +81,7 @@ public final class BlackjackRound {
     private Deck shoe;
     private int seatIndex;
     private int handIndex;
+    private boolean finished;
     private Map<UUID, BigInteger> payouts = Map.of();
 
     public BlackjackRound(Rules rules, Map<UUID, BigInteger> wagers, RngService rng) {
@@ -122,7 +124,7 @@ public final class BlackjackRound {
     }
 
     public boolean finished() {
-        return !payouts.isEmpty();
+        return finished;
     }
 
     public UUID currentPlayer() {
@@ -247,6 +249,7 @@ public final class BlackjackRound {
             settlement.put(seat.player, gross);
         }
         payouts = Collections.unmodifiableMap(settlement);
+        finished = true;
     }
 
     private BigInteger computePayout(Hand hand, Score dealerScore) {

@@ -1,9 +1,14 @@
 package com.xshonsi.cobbleroyale.game.roulette;
 
 public record RouletteRules(boolean doubleZero, int straightMultiplier, int outsideMultiplier, int groupMultiplier) {
+    public static final int MAX_MULTIPLIER = 10_000;
+
     public RouletteRules {
-        if (straightMultiplier < 1 || outsideMultiplier < 1 || groupMultiplier < 1) {
-            throw new IllegalArgumentException("Roulette payout multipliers must be positive");
+        if (straightMultiplier < 1 || outsideMultiplier < 1 || groupMultiplier < 1
+                || straightMultiplier > MAX_MULTIPLIER
+                || outsideMultiplier > MAX_MULTIPLIER
+                || groupMultiplier > MAX_MULTIPLIER) {
+            throw new IllegalArgumentException("Roulette payout multipliers must be between 1 and " + MAX_MULTIPLIER);
         }
     }
 

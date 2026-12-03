@@ -23,7 +23,7 @@ public final class SlotGame {
     }
 
     public SlotResult spin(BigInteger wager) {
-        if (wager.signum() <= 0) {
+        if (wager == null || wager.signum() <= 0) {
             throw new IllegalArgumentException("Wager must be positive");
         }
         List<List<SlotSymbol>> grid = new ArrayList<>(3);
@@ -48,7 +48,7 @@ public final class SlotGame {
             }
             if (lineMult > 0) {
                 winners.add(line);
-                totalMultiplier += lineMult;
+                totalMultiplier = Math.addExact(totalMultiplier, lineMult);
             }
         }
         BigInteger payout = wager.multiply(BigInteger.valueOf(totalMultiplier));

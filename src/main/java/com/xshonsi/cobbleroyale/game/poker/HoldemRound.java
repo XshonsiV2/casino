@@ -315,9 +315,13 @@ public final class HoldemRound {
                 awardPot(amount, contributors);
             } else {
                 PokerHandRank best = contributors.stream().filter(rankings::containsKey)
-                    .map(rankings::get).max(PokerHandRank::compareTo).orElseThrow();
-                List<SeatState> winners = contributors.stream().filter(seat -> best.equals(rankings.get(seat))).toList();
-                awardPot(amount, winners);
+                    .map(rankings::get).max(PokerHandRank::compareTo).orElse(null);
+                if (best == null) {
+                    awardPot(amount, contributors);
+                } else {
+                    List<SeatState> winners = contributors.stream().filter(seat -> best.equals(rankings.get(seat))).toList();
+                    awardPot(amount, winners);
+                }
             }
             prior = level;
         }
