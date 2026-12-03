@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GQG",
+    " Q ",
+    "BMB"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "Q": {
+      "item": "minecraft:quartz_pillar"
+    },
+    "B": {
+      "item": "minecraft:polished_blackstone"
+    },
+    "M": {
+      "item": "minecraft:smooth_quartz"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_column",
+    "count": 2
+  }
+}

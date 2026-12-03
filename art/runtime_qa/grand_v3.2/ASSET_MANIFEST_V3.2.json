@@ -1,0 +1,807 @@
+{
+  "schema": "cobble_royale_grand_v3.2_asset_manifest",
+  "art_direction": "GRAND ROYALE — ART DÉCO INDUSTRIAL DE LUJO",
+  "stage": "v3.2_remediated",
+  "total_assets": 31,
+  "games": 17,
+  "furnishings": 14,
+  "hero_assets": 15,
+  "families": {
+    "Royal Classics": 5,
+    "Mechanical Instruments": 3,
+    "Royal Card Chambers": 6,
+    "Astral Engineering": 2,
+    "Emerald Vault": 1,
+    "Palace Furnishings": 14
+  },
+  "assets": [
+    {
+      "id": "american_roulette",
+      "name": "Liberty Wheel",
+      "block_id": "cobbleroyale:american_roulette_grand_v3",
+      "category": "game",
+      "family": "Royal Classics",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        7,
+        3,
+        2
+      ],
+      "static_parts": 42,
+      "motion_groups": [
+        "ball",
+        "rotor"
+      ],
+      "seats": 6,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/american_roulette.bbmodel",
+      "cuboids": 667,
+      "baked_quads_idle": 5019,
+      "baseline_v31_cuboids": 646,
+      "baseline_v31_quads": 4696,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "andar_bahar",
+      "name": "Twin Palaces",
+      "block_id": "cobbleroyale:andar_bahar_grand",
+      "category": "game",
+      "family": "Royal Card Chambers",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        6,
+        3,
+        2
+      ],
+      "static_parts": 36,
+      "motion_groups": [
+        "andar_deal",
+        "bahar_deal"
+      ],
+      "seats": 4,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/andar_bahar.bbmodel",
+      "cuboids": 174,
+      "baked_quads_idle": 1774,
+      "baseline_v31_cuboids": 171,
+      "baseline_v31_quads": 1778,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "blackjack",
+      "name": "Emerald Salon",
+      "block_id": "cobbleroyale:blackjack_grand",
+      "category": "game",
+      "family": "Royal Classics",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        5,
+        3,
+        2
+      ],
+      "static_parts": 30,
+      "motion_groups": [
+        "deal_card"
+      ],
+      "seats": 7,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/blackjack.bbmodel",
+      "cuboids": 244,
+      "baked_quads_idle": 2126,
+      "baseline_v31_cuboids": 225,
+      "baseline_v31_quads": 1866,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "boule",
+      "name": "Nine Crowns",
+      "block_id": "cobbleroyale:boule_grand",
+      "category": "game",
+      "family": "Mechanical Instruments",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        6,
+        5,
+        3
+      ],
+      "static_parts": 63,
+      "motion_groups": [
+        "ball",
+        "rotor"
+      ],
+      "seats": 4,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/boule.bbmodel",
+      "cuboids": 553,
+      "baked_quads_idle": 4331,
+      "baseline_v31_cuboids": 544,
+      "baseline_v31_quads": 4100,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "chuck_a_luck",
+      "name": "Golden Cage",
+      "block_id": "cobbleroyale:chuck_a_luck_grand",
+      "category": "game",
+      "family": "Mechanical Instruments",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        5,
+        3,
+        4
+      ],
+      "static_parts": 38,
+      "motion_groups": [
+        "cage",
+        "die_1",
+        "die_2",
+        "die_3"
+      ],
+      "seats": 1,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/chuck_a_luck.bbmodel",
+      "cuboids": 587,
+      "baked_quads_idle": 6096,
+      "baseline_v31_cuboids": 494,
+      "baseline_v31_quads": 4653,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "coin_flip",
+      "name": "Royal Mint",
+      "block_id": "cobbleroyale:coin_flip_grand",
+      "category": "game",
+      "family": "Mechanical Instruments",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        4,
+        3,
+        4
+      ],
+      "static_parts": 30,
+      "motion_groups": [
+        "coin"
+      ],
+      "seats": 1,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/coin_flip.bbmodel",
+      "cuboids": 407,
+      "baked_quads_idle": 3916,
+      "baseline_v31_cuboids": 287,
+      "baseline_v31_quads": 2784,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "crash",
+      "name": "Royale Launch",
+      "block_id": "cobbleroyale:crash_grand",
+      "category": "game",
+      "family": "Astral Engineering",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        7,
+        4,
+        5
+      ],
+      "static_parts": 74,
+      "motion_groups": [
+        "rocket"
+      ],
+      "seats": 1,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/crash.bbmodel",
+      "cuboids": 569,
+      "baked_quads_idle": 5938,
+      "baseline_v31_cuboids": 389,
+      "baseline_v31_quads": 4021,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "european_roulette",
+      "name": "Continental Wheel",
+      "block_id": "cobbleroyale:european_roulette_grand_v3",
+      "category": "game",
+      "family": "Royal Classics",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        7,
+        3,
+        2
+      ],
+      "static_parts": 42,
+      "motion_groups": [
+        "ball",
+        "rotor"
+      ],
+      "seats": 6,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/european_roulette.bbmodel",
+      "cuboids": 631,
+      "baked_quads_idle": 4696,
+      "baseline_v31_cuboids": 608,
+      "baseline_v31_quads": 4412,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "fan_tan",
+      "name": "Jade Chamber",
+      "block_id": "cobbleroyale:fan_tan_grand",
+      "category": "game",
+      "family": "Royal Card Chambers",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        5,
+        3,
+        2
+      ],
+      "static_parts": 30,
+      "motion_groups": [
+        "bowl_cover",
+        "counter_group_1",
+        "counter_group_2",
+        "counter_group_3",
+        "counter_group_4"
+      ],
+      "seats": 3,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/fan_tan.bbmodel",
+      "cuboids": 306,
+      "baked_quads_idle": 2185,
+      "baseline_v31_cuboids": 293,
+      "baseline_v31_quads": 2019,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "hilo",
+      "name": "Crown Duel",
+      "block_id": "cobbleroyale:hilo_grand",
+      "category": "game",
+      "family": "Royal Card Chambers",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        4,
+        3,
+        2
+      ],
+      "static_parts": 24,
+      "motion_groups": [
+        "center_card"
+      ],
+      "seats": 2,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/hilo.bbmodel",
+      "cuboids": 138,
+      "baked_quads_idle": 1394,
+      "baseline_v31_cuboids": 117,
+      "baseline_v31_quads": 1210,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "limbo",
+      "name": "Astral Observatory",
+      "block_id": "cobbleroyale:limbo_grand",
+      "category": "game",
+      "family": "Astral Engineering",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        5,
+        3,
+        4
+      ],
+      "static_parts": 48,
+      "motion_groups": [
+        "pointer"
+      ],
+      "seats": 1,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/limbo.bbmodel",
+      "cuboids": 552,
+      "baked_quads_idle": 5181,
+      "baseline_v31_cuboids": 443,
+      "baseline_v31_quads": 4029,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "mines",
+      "name": "Emerald Vault",
+      "block_id": "cobbleroyale:mines_grand",
+      "category": "game",
+      "family": "Emerald Vault",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        5,
+        5,
+        2
+      ],
+      "static_parts": 50,
+      "motion_groups": [
+        "lid_1",
+        "lid_10",
+        "lid_11",
+        "lid_12",
+        "lid_13",
+        "lid_14",
+        "lid_15",
+        "lid_16",
+        "lid_17",
+        "lid_18",
+        "lid_19",
+        "lid_2",
+        "lid_20",
+        "lid_21",
+        "lid_22",
+        "lid_23",
+        "lid_24",
+        "lid_25",
+        "lid_3",
+        "lid_4",
+        "lid_5",
+        "lid_6",
+        "lid_7",
+        "lid_8",
+        "lid_9",
+        "revealed_gem"
+      ],
+      "seats": 1,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/mines.bbmodel",
+      "cuboids": 536,
+      "baked_quads_idle": 5449,
+      "baseline_v31_cuboids": 462,
+      "baseline_v31_quads": 4438,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "omaha",
+      "name": "Imperial Table",
+      "block_id": "cobbleroyale:omaha_grand",
+      "category": "game",
+      "family": "Royal Card Chambers",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        7,
+        4,
+        2
+      ],
+      "static_parts": 42,
+      "motion_groups": [
+        "community_deal"
+      ],
+      "seats": 8,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/omaha.bbmodel",
+      "cuboids": 408,
+      "baked_quads_idle": 3538,
+      "baseline_v31_cuboids": 368,
+      "baseline_v31_quads": 3186,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "poker",
+      "name": "Crown Hold’em",
+      "block_id": "cobbleroyale:poker_grand",
+      "category": "game",
+      "family": "Royal Classics",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        7,
+        4,
+        2
+      ],
+      "static_parts": 42,
+      "motion_groups": [
+        "community_deal"
+      ],
+      "seats": 9,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/poker.bbmodel",
+      "cuboids": 309,
+      "baked_quads_idle": 2923,
+      "baseline_v31_cuboids": 277,
+      "baseline_v31_quads": 2445,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "red_dog",
+      "name": "Scarlet Hound",
+      "block_id": "cobbleroyale:red_dog_grand",
+      "category": "game",
+      "family": "Royal Card Chambers",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        5,
+        3,
+        2
+      ],
+      "static_parts": 30,
+      "motion_groups": [
+        "range_card_1",
+        "range_card_2",
+        "range_card_3"
+      ],
+      "seats": 3,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/red_dog.bbmodel",
+      "cuboids": 159,
+      "baked_quads_idle": 1639,
+      "baseline_v31_cuboids": 126,
+      "baseline_v31_quads": 1513,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_automaton_grand",
+      "name": "Royale Doorman",
+      "block_id": "cobbleroyale:royale_automaton_grand",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        2,
+        2,
+        3
+      ],
+      "static_parts": 12,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_automaton_grand.bbmodel",
+      "cuboids": 121,
+      "baked_quads_idle": 1416,
+      "baseline_v31_cuboids": 79,
+      "baseline_v31_quads": 894,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_carpet",
+      "name": "Royale Marquetry Carpet",
+      "block_id": "cobbleroyale:royale_carpet",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        3,
+        3,
+        1
+      ],
+      "static_parts": 9,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_carpet.bbmodel",
+      "cuboids": 77,
+      "baked_quads_idle": 694,
+      "baseline_v31_cuboids": 77,
+      "baseline_v31_quads": 694,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_chandelier",
+      "name": "Royale Chandelier",
+      "block_id": "cobbleroyale:royale_chandelier",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        3,
+        3,
+        3
+      ],
+      "static_parts": 19,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_chandelier.bbmodel",
+      "cuboids": 369,
+      "baked_quads_idle": 3326,
+      "baseline_v31_cuboids": 325,
+      "baseline_v31_quads": 2754,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_column",
+      "name": "Royale Column",
+      "block_id": "cobbleroyale:royale_column",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        2,
+        2,
+        5
+      ],
+      "static_parts": 20,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_column.bbmodel",
+      "cuboids": 59,
+      "baked_quads_idle": 756,
+      "baseline_v31_cuboids": 59,
+      "baseline_v31_quads": 756,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_floor_lamp",
+      "name": "Royale Standing Lamp",
+      "block_id": "cobbleroyale:royale_floor_lamp",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        1,
+        1,
+        3
+      ],
+      "static_parts": 3,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_floor_lamp.bbmodel",
+      "cuboids": 142,
+      "baked_quads_idle": 871,
+      "baseline_v31_cuboids": 142,
+      "baseline_v31_quads": 871,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_reception",
+      "name": "Royale Reception",
+      "block_id": "cobbleroyale:royale_reception",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        4,
+        2,
+        2
+      ],
+      "static_parts": 16,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_reception.bbmodel",
+      "cuboids": 152,
+      "baked_quads_idle": 1502,
+      "baseline_v31_cuboids": 116,
+      "baseline_v31_quads": 1108,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_screen",
+      "name": "Royale Lattice",
+      "block_id": "cobbleroyale:royale_screen",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        3,
+        1,
+        3
+      ],
+      "static_parts": 9,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_screen.bbmodel",
+      "cuboids": 142,
+      "baked_quads_idle": 1626,
+      "baseline_v31_cuboids": 134,
+      "baseline_v31_quads": 1506,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_settee",
+      "name": "Royale Settee",
+      "block_id": "cobbleroyale:royale_settee",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        3,
+        2,
+        2
+      ],
+      "static_parts": 11,
+      "motion_groups": [],
+      "seats": 3,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_settee.bbmodel",
+      "cuboids": 124,
+      "baked_quads_idle": 1276,
+      "baseline_v31_cuboids": 112,
+      "baseline_v31_quads": 1112,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_sign_cards",
+      "name": "Cards",
+      "block_id": "cobbleroyale:royale_sign_cards",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        2,
+        1,
+        2
+      ],
+      "static_parts": 4,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_sign_cards.bbmodel",
+      "cuboids": 34,
+      "baked_quads_idle": 336,
+      "baseline_v31_cuboids": 30,
+      "baseline_v31_quads": 288,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_sign_classic",
+      "name": "Classics",
+      "block_id": "cobbleroyale:royale_sign_classic",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        2,
+        1,
+        2
+      ],
+      "static_parts": 4,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_sign_classic.bbmodel",
+      "cuboids": 34,
+      "baked_quads_idle": 336,
+      "baseline_v31_cuboids": 30,
+      "baseline_v31_quads": 288,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_sign_mechanisms",
+      "name": "Mechanisms",
+      "block_id": "cobbleroyale:royale_sign_mechanisms",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        2,
+        1,
+        2
+      ],
+      "static_parts": 4,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_sign_mechanisms.bbmodel",
+      "cuboids": 34,
+      "baked_quads_idle": 334,
+      "baseline_v31_cuboids": 30,
+      "baseline_v31_quads": 286,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_sign_royale",
+      "name": "Royale",
+      "block_id": "cobbleroyale:royale_sign_royale",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        2,
+        1,
+        2
+      ],
+      "static_parts": 4,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_sign_royale.bbmodel",
+      "cuboids": 34,
+      "baked_quads_idle": 336,
+      "baseline_v31_cuboids": 30,
+      "baseline_v31_quads": 288,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_table_perch",
+      "name": "Royale Table Perch",
+      "block_id": "cobbleroyale:royale_table_perch",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        1,
+        1,
+        1
+      ],
+      "static_parts": 1,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_table_perch.bbmodel",
+      "cuboids": 24,
+      "baked_quads_idle": 226,
+      "baseline_v31_cuboids": 22,
+      "baseline_v31_quads": 208,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "royale_vitrine",
+      "name": "Royale Cabinet of Curiosities",
+      "block_id": "cobbleroyale:royale_vitrine",
+      "category": "furniture",
+      "family": "Palace Furnishings",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        3,
+        2,
+        2
+      ],
+      "static_parts": 12,
+      "motion_groups": [],
+      "seats": 0,
+      "render_layer": "cutout",
+      "source_bbmodel": "art/grand_v3/blockbench/royale_vitrine.bbmodel",
+      "cuboids": 235,
+      "baked_quads_idle": 2288,
+      "baseline_v31_cuboids": 172,
+      "baseline_v31_quads": 1460,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "slots",
+      "name": "Royale Three-Reel",
+      "block_id": "cobbleroyale:slots_grand",
+      "category": "game",
+      "family": "Royal Classics",
+      "priority_tier": "hero",
+      "dimensions_blocks": [
+        2,
+        2,
+        3
+      ],
+      "static_parts": 12,
+      "motion_groups": [
+        "lever",
+        "reel_1",
+        "reel_2",
+        "reel_3"
+      ],
+      "seats": 1,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/slots.bbmodel",
+      "cuboids": 183,
+      "baked_quads_idle": 1819,
+      "baseline_v31_cuboids": 135,
+      "baseline_v31_quads": 1181,
+      "status": "V3.2_UPDATED"
+    },
+    {
+      "id": "stud",
+      "name": "Sovereign Court",
+      "block_id": "cobbleroyale:stud_grand",
+      "category": "game",
+      "family": "Royal Card Chambers",
+      "priority_tier": "standard",
+      "dimensions_blocks": [
+        6,
+        3,
+        2
+      ],
+      "static_parts": 36,
+      "motion_groups": [
+        "dealer_reveal"
+      ],
+      "seats": 4,
+      "render_layer": "solid",
+      "source_bbmodel": "art/grand_v3/blockbench/stud.bbmodel",
+      "cuboids": 278,
+      "baked_quads_idle": 1779,
+      "baseline_v31_cuboids": 260,
+      "baseline_v31_quads": 1583,
+      "status": "V3.2_UPDATED"
+    }
+  ]
+}

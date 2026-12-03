@@ -1,7 +1,26 @@
 # COBBLE ROYALE GRAND V3.2 — RUNTIME QA & PRODUCTION PROGRESS
 
 - **Branch**: `fix/grand-v3.2-runtime-qa` (created from `integration/grand-v3.1` @ `2342d53`)
-- **Current Phase**: Phase C — Art Direction, Asset Briefs & Blender Studio Pipeline
+- **Current Phase**: Phase G — Live Minecraft 1.21.1 Runtime QA, Screenshots & Controlled Benchmarks
+
+---
+
+## Phases C–F — Art Direction, 3D Sculpting, Materials, Independent Art Critique, Furniture Recipes & UI/Anim Evidence (COMPLETE)
+
+### Changes Applied & Verified
+1. **Art Direction, Asset Briefs & Reference Board (Phase C)**:
+   - Authored `art/runtime_qa/grand_v3.2/01_reference_boards/ART_DIRECTION_V3.2.md`, `reference_board_v3.2.png`, and `ASSET_MANIFEST_V3.2.json` across all 6 Art Déco families and 31 assemblies.
+   - Built reproducible Blender 5.3.0 Cycles multi-angle studio pipeline (`tools/grand_v32_blender_studio.py`: 7 views including Player POV `y=1.62` + 1.8-block scale figure + neutral 3-point lighting) and exported `art/grand_v3/studio/grand-v3.2.blend`.
+2. **26 Material Textures & Full 31-Asset 3D Overhaul (Phases D–E)**:
+   - Rebuilt all 26 16×16 material textures in `tools/generate_grand_v3.py` & `grand_v3_geometry.py` (cabinet-grade walnut/ebony grain, Carrara organic marble veining, speckled porphyry, satin-brushed metals, micro-twill velvet/baize, backlit diffusers, clean museum glass, 96×32 crisp 2× enamel signage).
+   - Upgraded all 15 Hero models + remaining 16 assemblies while preserving 100% of manifest placement contracts (`797` static parts, `58` motion groups, `13` NBT building segments / `59,870` blocks, DV `3955`).
+   - Added 14 balanced, collision-free Survival crafting recipes for all Grand V3 decorative furnishings (`src/main/resources/data/cobbleroyale/recipe/royale_*.json`), verified by `GrandFurnitureRecipesTest` and `build.gradle` `verifyReleaseJar`.
+3. **Independent Art Critic Loop (Agent E — Read-Only Visual & Geometric Audit)**:
+   - Round 1 scored **7.4 / 10 (`NEEDS_POLISH`)**, identifying floating mechanisms (`coin_flip`, `chuck_a_luck`, `royale_automaton_grand` hands/tray, `royale_chandelier` collars, `limbo` globe/rings, `stud`/`andar_bahar` idle cards), exact Y=27 Z-fighting on `royale_vitrine`, protruding `1.10 vx` dealer drawer flaps on `blackjack`/`andar_bahar`/`hilo`, blank slot drums & upright cards, and 180°-inverted roulette/boule numerals from player seats.
+   - Applied every P0/P1/P2 remediation (vertical nickel mint spindle on `coin_flip`, horizontal axle trunnions + equatorial band on `chuck_a_luck`, inward gloved tray grip on `royale_automaton_grand`, zero-overlap `royale_vitrine` glazing + clear astrolabe view, solid `royale_chandelier` collars, connected `limbo` astrolabe + luminous pointer, recessed backing aprons on semicircular tables, relief Art Déco slot symbols & royal playing-card faces, 180° upright numeral UV rotation on roulettes & boule, removed 2 orphan motion JSONs).
+   - Round 2 Independent Re-Audit scored **8.6 / 10 (`PASS`)** with **0 coplanar Z-fighting across all 31 assemblies** and **0 structural floating defects** (recorded in `art/runtime_qa/grand_v3.2/INDEPENDENT_ART_CRITIQUE_V3.2.md`).
+4. **UI/UX & Animation Evidence (Phase F)**:
+   - Generated localized V3.2 UI sheets (`06_interfaces/interfaces_v3.2_{es_es,en_us}.png` and 4-state `crash_ui_states_v3.2.png`), 17-game animation poses (`05_animation/poses_v3.2.png`), 4-keyframe Blender Cycles Crash ascent sequence (`05_animation/crash_flight_sequence_v3.2.png`), before/after comparison sheets (`09_before_after/`), 31-asset collection sheet (`11_final_gallery/coleccion_v3.2.png`), and V3.2 building cuts/floorplans (`07_buildings/`).
 
 ---
 

@@ -117,7 +117,13 @@ def pose_frame(key, bone, track, scenario, variant):
     turn, offset = np.zeros(3), np.zeros(3)
     if scenario == "baseline":
         return (turn, offset) if track["neutral_preview"] else None
-    if bone.startswith("counter_group_") or bone == "revealed_gem":
+    if bone == "revealed_gem":
+        return None
+    if bone.startswith("counter_group_"):
+        if scenario == "result" and key == "fan_tan":
+            idx = int(bone.rsplit("_", 1)[1])
+            if isinstance(variant, int) and idx <= variant:
+                return np.zeros(3), sample(track["keyframes"], 1.0)
         return None
     if bone.startswith("die_") or bone in ("ball", "pointer"):
         if scenario == "idle":
@@ -131,7 +137,8 @@ def pose_frame(key, bone, track, scenario, variant):
     elif bone == "pointer":
         turn[2] = 120-120*math.log10(variant/100)
     elif bone == "rocket" and scenario == "result":
-        offset[1] = 26*(variant-100)/6000
+        clamped = max(100.0, min(6100.0, float(variant)))
+        offset[1] = 26.0 * math.log(clamped / 100.0) / math.log(61.0)
     elif bone.startswith("die_"):
         face = variant[int(bone[-1])-1]
         turn[0] = {3:90,4:-90,6:180}.get(face,0)

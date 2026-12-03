@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "CAC",
+    "QBQ"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "A": {
+      "item": "cobbleroyale:royale_automaton"
+    },
+    "Q": {
+      "item": "minecraft:smooth_quartz"
+    },
+    "B": {
+      "item": "minecraft:polished_blackstone"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_automaton_grand",
+    "count": 1
+  }
+}

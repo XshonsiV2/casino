@@ -10,19 +10,19 @@ DIRECTIONS = (
     ("up", 1, 1), ("north", 2, -1), ("south", 2, 1),
 )
 MATERIALS = {
-    "ebony": ("292127", "wood"), "walnut": ("503026", "wood"),
-    "walnut_end": ("613b29", "wood"), "amberwood": ("855436", "wood"),
-    "brass_dark": ("806040", "metal"), "brass": ("b38d54", "metal"),
-    "gold": ("ddbc78", "metal"), "nickel": ("a0a8a0", "metal"),
-    "ivory": ("e9dbb8", "porcelain"), "ash": ("a7a8a2", "stone"),
-    "marble": ("c9bfaf", "stone"), "porphyry": ("624551", "stone"),
-    "obsidian": ("222629", "stone"), "felt": ("225c4b", "cloth"),
-    "jade": ("378573", "stone"), "lake": ("204754", "cloth"),
-    "lapis": ("326982", "stone"), "burgundy": ("742c44", "cloth"),
-    "ruby": ("a23342", "stone"), "copper": ("ab6a4e", "metal"),
-    "amber": ("ffcc86", "light"), "mint": ("a7dcb9", "light"),
-    "opal": ("f3dfb6", "light"), "oxblood": ("482235", "cloth"),
-    "card_back": ("692c43", "card"), "glass": ("82aaa6", "glass"),
+    "ebony": ("1f1c23", "wood"), "walnut": ("4d2f24", "wood"),
+    "walnut_end": ("643f2d", "wood"), "amberwood": ("8a593a", "wood"),
+    "brass_dark": ("7f5e38", "metal"), "brass": ("ba9458", "metal"),
+    "gold": ("e1c17a", "metal"), "nickel": ("a4aeac", "metal"),
+    "ivory": ("e8dcb9", "porcelain"), "ash": ("a6a7a1", "stone"),
+    "marble": ("cfc7b9", "stone"), "porphyry": ("60424f", "stone"),
+    "obsidian": ("1b2128", "stone"), "felt": ("1d5645", "cloth"),
+    "jade": ("31826f", "stone"), "lake": ("1e4755", "cloth"),
+    "lapis": ("2e6580", "stone"), "burgundy": ("732c43", "cloth"),
+    "ruby": ("a43342", "stone"), "copper": ("b06c4c", "metal"),
+    "amber": ("ffd088", "light"), "mint": ("9ee2bc", "light"),
+    "opal": ("f5e4bf", "light"), "oxblood": ("4b2033", "cloth"),
+    "card_back": ("6b2941", "card"), "glass": ("8cbab6", "glass"),
 }
 
 
@@ -158,9 +158,10 @@ def desk(m, finish, cuts, *, width=None, depth=None, y=18, stations=(), trim="br
     inner = scaled_outline(w, d, 3.35, cuts)
     left, right, steps = inner
     profile(m, "Playfield/baize", (left, right, steps), y+.55, y+1, finish, solid=True)
-    for x in (w*.24, w*.46, w*.68):
-        if cuts == SEMICIRCLE:
-            panel(m, "Joinery/dealer apron", x, x+w*.16, y-9, y-4, d*.92-1, trim=trim, back=True)
+    if cuts == SEMICIRCLE:
+        m.box("Joinery/dealer backing","ebony",w*.20,y-9.3,d*.92-3.4,w*.88,y-3.8,d*.92-2.4,solid=True)
+        for x in (w*.24, w*.46, w*.68):
+            panel(m, "Joinery/dealer apron", x, x+w*.16, y-9, y-4, d*.92-2.4, trim=trim, back=True)
 
 
 def tray(m, name, x0, x1, z0, z1, y, *, mat="ebony", trim="brass", inlay="walnut"):

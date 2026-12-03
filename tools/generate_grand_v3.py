@@ -80,38 +80,101 @@ def pixel_word(draw, message, x, y, color, scale=1):
 
 def enamel(key):
     signs = {
-        "mark_sign_royale": ("ROYALE", "462436", "ddb879"),
-        "mark_sign_classic": ("CLASSICS", "153d36", "cebb87"),
-        "mark_sign_cards": ("CARDS", "54263b", "e5ac83"),
-        "mark_sign_mechanisms": ("MECHANISMS", "1e3748", "c3c6b7"),
-        "mark_marquee": ("ROYALE", "371e31", "f1cd89"),
-        "mark_higher": ("HIGH", "163e39", "c6d7a3"),
-        "mark_lower": ("LOW", "263847", "b1ccdb"),
+        "mark_sign_royale": ("ROYALE", "432134", "dfb874"),
+        "mark_sign_classic": ("CLASSICS", "153c35", "d4be88"),
+        "mark_sign_cards": ("CARDS", "53253a", "e6ae83"),
+        "mark_sign_mechanisms": ("MECHANISMS", "1c3647", "c8ccc0"),
+        "mark_marquee": ("ROYALE", "341b2e", "f3cf88"),
+        "mark_higher": ("HIGH", "153e38", "c8dca4"),
+        "mark_lower": ("LOW", "243747", "b3d0e0"),
     }
     if key not in signs:
         return None
     word, ground, rim = signs[key]
-    image = Image.new("RGB", (64, 32), rgb(ground))
+    base = rgb(ground)
+    gold_rim = rgb(rim)
+    # Use 96x32 high-legibility canvas for longer signage words so every letter renders at 2x scale
+    canvas_w = 96 if len(word) >= 8 else 64
+    image = Image.new("RGB", (canvas_w, 32), base)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((1, 2, 62, 29), outline=rgb(rim))
-    draw.rectangle((4, 4, 59, 27), outline=shade(rgb(ground), 21))
-    for x in (5, 58):
-        draw.polygon(((x, 10), (x+2, 15), (x, 21), (x-2, 15)), fill=rgb(rim))
-    scale = 2 if len(word) <= 7 else 1
-    width = (len(word)*4-1)*scale
-    pixel_word(draw, word, (64-width)//2, (32-5*scale)//2, rgb("ffedc5"), scale)
+    for y in range(32):
+        delta = 4 if 5 <= y <= 12 else -3 if y >= 24 else 0
+        if delta:
+            draw.line((2, y, canvas_w - 3, y), fill=shade(base, delta))
+    draw.rectangle((1, 2, canvas_w - 2, 29), outline=gold_rim)
+    draw.rectangle((3, 4, canvas_w - 4, 27), outline=shade(base, 20))
+    for x, y in ((2, 3), (canvas_w - 5, 3), (2, 26), (canvas_w - 5, 26)):
+        draw.rectangle((x, y, x + 2, y + 2), fill=gold_rim)
+    for x in (6, canvas_w - 7):
+        draw.polygon(((x, 11), (x + 2, 15), (x, 20), (x - 2, 15)), fill=gold_rim)
+    scale = 2
+    width = (len(word) * 4 - 1) * scale
+    px = (canvas_w - width) // 2
+    py = (32 - 5 * scale) // 2
+    pixel_word(draw, word, px + 1, py + 1, shade(base, -18), scale)
+    pixel_word(draw, word, px, py, rgb("fff0cc"), scale)
     return image
+
+
+def tile_hash(x, y, seed):
+    n = ((x & 15) * 374761393 + (y & 15) * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (n ^ (n >> 16)) & 255
 
 
 def wood_light(x, y, cut):
     if cut:
-        # Quartered end grain uses concentric growth rings and two broken ray flecks.
-        r = max(abs(2*x-15), abs(2*y-15)) + min(abs(2*x-15), abs(2*y-15))//2
-        return (0, 5, 8, -10, -6, -2)[r % 6] + (4 if x in (2, 12) and y in (3, 4, 11) else 0)
-    # Periodic cathedral grain continues across the baked tile boundary.
-    arch = (0,0,1,1,2,3,3,4,4,4,3,3,2,1,1,0)[x]
-    ring = (y + arch + (2 if 5 <= y <= 10 else 0)) % 16
-    return (1,-13,-6,3,8,4,-3,-11,-3,2,11,7,0,-5,2,4)[ring]
+        # Refined end-grain & carved joinery: warm subtle fibers, no bullseye maze.
+        grain = (0, 2, 4, 2, -1, -4, -3, 0, 3, 5, 2, -2, -5, -2, 1, 2)[(x + (y // 4)) % 16]
+        pore = -3 if tile_hash(x, y, 17) < 28 else 2 if tile_hash(x, y, 19) > 232 else 0
+        return grain + pore
+    # Fine vertical cabinet-grade walnut/ebony grain with gentle plank ribs & pores.
+    drift = (0, 0, 1, 1, 1, 0, 0, 0, -1, -1, -1, 0, 0, 1, 0, 0)[y]
+    col = (x + drift) % 16
+    fiber = (-2, -5, -1, 3, 5, 2, -2, -6, -3, 1, 4, 6, 3, -1, -4, 0)[col]
+    # Soft longitudinal satin glow + occasional fine open wood pore
+    pore = -4 if (tile_hash(x, y, 31) < 22 and y % 2 == 0) else (2 if tile_hash(x, y, 47) > 236 else 0)
+    return fiber + pore
+
+
+def stone_pixel(key, color, x, y):
+    h1 = tile_hash(x, y, 71)
+    h2 = tile_hash(x, y, 97)
+    if key == "marble":
+        # Organic meandering Carrara veins — non-repetitive, soft taupe/grey contrast
+        wiggle = (0, 1, 1, 2, 2, 1, 0, -1, -1, 0, 1, 2, 1, 0, -1, 0)[y]
+        band_a = (x + (y // 2) + wiggle) % 16
+        band_b = (x * 2 - y + (0, 0, 1, 1, 2, 1, 0, -1)[y // 2]) % 16
+        if band_a == 4 and (y not in (2, 11)):
+            return shade(color, -11)
+        if band_a in (3, 5) and h1 < 140:
+            return shade(color, -6)
+        if band_b == 9 and y in (3, 4, 5, 6, 12, 13, 14):
+            return shade(color, -8)
+        mottle = 3 if h1 > 205 else (-3 if h1 < 48 else 0)
+        return shade(color, mottle)
+    if key == "porphyry":
+        # Imperial porphyry: mottled burgundy-grey ground with pale feldspar flecks
+        if h1 > 236:
+            return (min(255, color[0] + 18), min(255, color[1] + 14), min(255, color[2] + 15))
+        if h2 < 24:
+            return shade(color, -10)
+        mottle = (3 if (x + y) % 4 == 0 and h1 > 120 else -3 if h2 < 80 else 0)
+        return shade(color, mottle)
+    if key == "obsidian":
+        # Deep polished volcanic glass with cool slate luster
+        sheen = (2, 4, 3, 1, 0, -1, -2, -1, 0, 2, 3, 1, 0, -2, -3, -1)[(x + y) % 16]
+        glint = 4 if (x, y) in ((3, 2), (4, 3), (11, 10), (12, 11)) else 0
+        c = shade(color, sheen + glint)
+        return (c[0], c[1], min(255, c[2] + (3 if sheen > 1 else 0)))
+    if key in ("jade", "lapis", "ruby"):
+        # Polished semi-precious mineral with soft internal clouding + facet glint
+        cloud = (3, 5, 4, 1, -1, -4, -5, -3, 0, 3, 6, 4, 1, -2, -4, -1)[(x + (y // 2) + (y % 3)) % 16]
+        fleck = 7 if h1 > 240 else (-5 if h2 < 22 else 0)
+        return shade(color, cloud + fleck)
+    # ash / limestone travertine
+    pitting = -6 if h1 < 22 else (4 if h2 > 228 else (-2 if (y % 4 == 0 and h1 < 120) else 1))
+    return shade(color, pitting)
 
 
 def texture(key):
@@ -119,64 +182,84 @@ def texture(key):
         plated = enamel(key)
         if plated is not None:
             return plated
-        ink = rgb("fff1ce")
+        ink = rgb("fff2d0")
         if key.startswith("mark_boule_"):
-            text=key.removeprefix("mark_boule_")
-            base=boule_pockets()[int(text)]
-            if base=="gold":
-                ink=rgb("282122")
+            text = key.removeprefix("mark_boule_")
+            base = boule_pockets()[int(text)]
+            if base == "gold":
+                ink = rgb("221c1e")
         elif key.startswith("mark_dial_"):
-            text=key.removeprefix("mark_dial_")
-            image=Image.new("RGB", (32,16), rgb("353b46"))
-            draw=ImageDraw.Draw(image)
-            draw.rectangle((1,0,30,15), outline=rgb("806040"))
-            pixel_word(draw,text,17-4*len(text),3,ink,2)
+            text = key.removeprefix("mark_dial_")
+            image = Image.new("RGB", (32, 16), rgb("202833"))
+            draw = ImageDraw.Draw(image)
+            draw.rectangle((0, 0, 31, 15), outline=rgb("7f5e38"))
+            draw.rectangle((1, 1, 30, 14), outline=rgb("ba9458"))
+            pixel_word(draw, text, 17 - 4 * len(text), 3, ink, 2)
             return image
         else:
-            text=key.removeprefix("mark_")
-            _, reds=roulette_pockets(False)
-            base="jade" if int(text)==0 else "ruby" if int(text) in reds else "obsidian"
-        im=Image.new("RGB",(16,16),rgb(MATERIALS[base][0]))
-        draw=ImageDraw.Draw(im)
-        draw.rectangle((0, 0, 15, 15), outline=shade(rgb(MATERIALS[base][0]), -15))
-        pixel_word(draw,text,(16-(4*len(text)-1)*2)//2,3,ink,2)
+            text = key.removeprefix("mark_")
+            _, reds = roulette_pockets(False)
+            base = "jade" if int(text) == 0 else "ruby" if int(text) in reds else "obsidian"
+        im = Image.new("RGB", (16, 16), rgb(MATERIALS[base][0]))
+        draw = ImageDraw.Draw(im)
+        draw.rectangle((0, 0, 15, 15), outline=shade(rgb(MATERIALS[base][0]), -14))
+        draw.rectangle((1, 1, 14, 14), outline=shade(rgb(MATERIALS[base][0]), 8))
+        pixel_word(draw, text, (16 - (4 * len(text) - 1) * 2) // 2, 3, ink, 2)
         return im
-    color,kind=MATERIALS[key]
-    color=rgb(color)
-    if kind=="glass":
-        im=Image.new("RGBA",(16,16))
-        draw=ImageDraw.Draw(im)
-        for x,y in ((4,6),(5,5),(6,4),(7,3),(10,8),(11,7),(12,6)):
-            draw.point((x,y),shade(color,28 if x<8 else 2)+(255,))
+    color, kind = MATERIALS[key]
+    color = rgb(color)
+    if kind == "glass":
+        # Clean museum vitrine glass: crisp subtle diagonal specular glints (cutout-safe, zero seam crosses)
+        im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(im)
+        glint = shade(color, 44) + (255,)
+        soft = shade(color, 18) + (255,)
+        for pt in ((3, 6), (4, 5), (5, 4), (6, 3)):
+            draw.point(pt, glint)
+        for pt in ((5, 6), (6, 5), (10, 11), (11, 10)):
+            draw.point(pt, soft)
         return im
-    im=Image.new("RGB",(16,16))
-    draw=ImageDraw.Draw(im)
-    for y,x in product(range(16),repeat=2):
-        if kind=="wood":
-            light = wood_light(x, y, key == "walnut_end")
-        elif kind=="metal":
-            light=(1,5,8,13,14,11,8,3,0,-4,-8,-9,-5,-1,0,0)[y]
-            light += 4 if (x,y) in ((2,4),(3,4),(10,6),(11,6),(14,13)) else 0
-            if key in ("copper", "brass_dark") and (x-2*y)%16 in (2,3) and y in (10,11,12):
-                draw.point((x,y), (color[0]-14, color[1]-4, color[2]+2))
-                continue
-        elif kind=="cloth":
-            # Small woven runs sit inside larger changes in nap under the light.
-            nap = (0,-2,-5,-7,-6,-3,0,3,5,7,7,5,3,2,0,0)[(x+y//4)%16]
-            light=nap + (2 if (x+2*y)%4<2 else -2)
-        elif kind=="light":
-            rim=max(abs(2*x-15),abs(2*y-15))
-            light=8 if rim<=5 else 2 if rim<=11 else -10
-        elif kind=="stone":
-            vein = (x+2*y + (0,1,2,1)[y//4])%16
-            light = -19 if vein==3 else -10 if vein in (2,4) else 5 if vein==7 else 0
+    im = Image.new("RGB", (16, 16))
+    draw = ImageDraw.Draw(im)
+    for y, x in product(range(16), repeat=2):
+        if kind == "wood":
+            draw.point((x, y), shade(color, wood_light(x, y, key == "walnut_end")))
+        elif kind == "metal":
+            # Brushed satin Art Déco metal: smooth directional sheen + fine horizontal brush strokes
+            sheen = (0, 3, 6, 8, 7, 5, 2, 0, -2, -4, -5, -4, -2, 0, 1, 1)[y]
+            brush = (2 if tile_hash(x // 2, y, 53) > 170 else -2 if tile_hash(x // 2, y, 59) < 75 else 0)
+            spec = 5 if (x, y) in ((3, 3), (4, 3), (11, 4), (12, 4)) else 0
+            if key in ("copper", "brass_dark") and tile_hash(x, y, 83) < 16 and y in (10, 11, 12, 13):
+                # Subtle oxidized patina fleck
+                draw.point((x, y), (max(0, color[0] - 16), max(0, color[1] - 3), min(255, color[2] + 6)))
+            else:
+                draw.point((x, y), shade(color, sheen + brush + spec))
+        elif kind == "cloth":
+            # Tailored casino baize / plush velvet micro-weave (eliminates harsh vertical curtains)
+            twill = 2 if (x + y) % 2 == 0 else -2
+            weave = 2 if (x % 4 == 0 and y % 4 == 1) else (-2 if (x % 4 == 2 and y % 4 == 3) else 0)
+            velvet = (0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 1, 1, 0, -1, 0)[(x + y // 2) % 16]
+            draw.point((x, y), shade(color, twill + weave + velvet))
+        elif kind == "light":
+            # Frosted backlit Art Déco opal/amber/mint diffuser with warm halo and soft frame
+            rim = max(abs(2 * x - 15), abs(2 * y - 15))
+            glow = 12 if rim <= 5 else 7 if rim <= 9 else 1 if rim <= 12 else -11
+            grain = 2 if (x + y) % 3 == 0 and rim <= 11 else 0
+            draw.point((x, y), shade(color, glow + grain))
+        elif kind == "stone":
+            draw.point((x, y), stone_pixel(key, color, x, y))
         else:
-            light=(0,2,3,1,0,-2,-4,-2)[y%8]
-        draw.point((x,y),shade(color,light))
-    if kind=="card":
-        draw.rectangle((1,1,14,14),outline=rgb("c89a4b"))
-        draw.polygon(((8,3),(12,8),(8,12),(3,8)),outline=rgb("efc875"))
-        draw.rectangle((7,7,8,8),fill=rgb("efc875"))
+            # Glazed ivory / porcelain
+            sheen = (1, 3, 4, 2, 0, -1, -3, -2)[y % 8]
+            speck = -2 if tile_hash(x, y, 109) < 20 else (2 if tile_hash(x, y, 113) > 235 else 0)
+            draw.point((x, y), shade(color, sheen + speck))
+    if kind == "card":
+        draw.rectangle((1, 1, 14, 14), outline=rgb("d5a755"))
+        draw.rectangle((2, 2, 13, 13), outline=rgb("4d1b2d"))
+        draw.polygon(((8, 3), (12, 8), (8, 12), (3, 8)), outline=rgb("f3d182"))
+        draw.rectangle((7, 7, 8, 8), fill=rgb("fff0c2"))
+        for cx, cy in ((3, 3), (12, 3), (3, 12), (12, 12)):
+            draw.point((cx, cy), rgb("f3d182"))
     return im
 
 
@@ -288,7 +371,11 @@ def export_cells(cubes):
                 if cube.material in ("amber","mint","opal"):
                     element["shade"]=False
                 clipped[cell][key]=element
-            clipped[cell][key]["faces"][face]={"uv":uv(cube,*absolute,face,cell),"texture":"#"+cube.material}
+            face_spec = {"uv":uv(cube,*absolute,face,cell),"texture":"#"+cube.material}
+            # Roulette & Boule top numerals face player seats on the North side (facing south): rotate 180° upright!
+            if face == "up" and cube.material.startswith("mark_") and not cube.material.startswith(("mark_sign_", "mark_dial_")) and cube.material not in ("mark_marquee", "mark_higher", "mark_lower"):
+                face_spec["rotation"] = 180
+            clipped[cell][key]["faces"][face] = face_spec
     return {cell:list(group.values()) for cell,group in clipped.items()}
 
 

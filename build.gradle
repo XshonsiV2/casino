@@ -227,6 +227,12 @@ tasks.register('verifyReleaseJar') {
                 requireEntry("assets/cobbleroyale/models/item/${name}.json")
                 requireEntry("data/cobbleroyale/loot_table/blocks/${name}.json")
             }
+            ['royale_automaton_grand', 'royale_carpet', 'royale_chandelier', 'royale_column',
+                'royale_floor_lamp', 'royale_reception', 'royale_screen', 'royale_settee',
+                'royale_sign_cards', 'royale_sign_classic', 'royale_sign_mechanisms', 'royale_sign_royale',
+                'royale_table_perch', 'royale_vitrine'].each { name ->
+                requireEntry("data/cobbleroyale/recipe/${name}.json")
+            }
             ['grand_royale_palace/segment_0_0', 'grand_royale_palace/segment_0_1', 'grand_royale_palace/segment_0_2',
                 'grand_royale_palace/segment_1_0', 'grand_royale_palace/segment_1_1', 'grand_royale_palace/segment_1_2',
                 'grand_royale_palace/segment_2_0', 'grand_royale_palace/segment_2_1', 'grand_royale_palace/segment_2_2',

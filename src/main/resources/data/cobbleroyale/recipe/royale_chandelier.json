@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "GLG",
+    "OLO"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "L": {
+      "item": "minecraft:ochre_froglight"
+    },
+    "O": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_chandelier",
+    "count": 1
+  }
+}
