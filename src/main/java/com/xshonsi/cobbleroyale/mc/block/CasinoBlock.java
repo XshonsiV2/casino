@@ -28,8 +28,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class CasinoBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    private static final VoxelShape MACHINE_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
-    private static final VoxelShape TABLE_SHAPE = Block.box(0, 0, 0, 16, 12, 16);
 
     private final GameKind kind;
     private final MapCodec<CasinoBlock> codec;
@@ -62,7 +60,7 @@ public final class CasinoBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return kind == GameKind.SLOTS ? MACHINE_SHAPE : TABLE_SHAPE;
+        return CasinoFurnitureShapes.compact(kind, state.getValue(FACING));
     }
 
     @Override

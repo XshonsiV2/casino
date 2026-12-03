@@ -1,24 +1,28 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "lacquer": "cobbleroyale:block/lacquer",
+    "blackjack_felt": "cobbleroyale:block/blackjack_felt",
     "brass": "cobbleroyale:block/brass",
-    "cushion": "cobbleroyale:block/cushion",
-    "lamp": "cobbleroyale:block/lamp",
-    "felt": "cobbleroyale:block/blackjack_felt",
-    "particle": "cobbleroyale:block/shell"
+    "card_back": "cobbleroyale:block/card_back",
+    "chip_tray": "cobbleroyale:block/chip_tray",
+    "ebony": "cobbleroyale:block/ebony",
+    "ivory": "cobbleroyale:block/ivory",
+    "lacquer": "cobbleroyale:block/lacquer",
+    "leather": "cobbleroyale:block/leather",
+    "particle": "cobbleroyale:block/lacquer"
   },
   "elements": [
     {
+      "name": "legs/leg_1/shoe",
       "from": [
-        3,
+        2.69,
         0,
-        3
+        3.42
       ],
       "to": [
-        13,
-        1,
-        13
+        5.31,
+        0.52,
+        5.98
       ],
       "faces": {
         "down": {
@@ -78,15 +82,136 @@
       }
     },
     {
+      "name": "legs/leg_1/taper",
       "from": [
-        4,
-        1,
-        4
+        3.17,
+        0.52,
+        3.87
       ],
       "to": [
-        12,
-        2,
-        12
+        4.83,
+        5.9,
+        5.53
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_1/shoulder",
+      "from": [
+        2.87,
+        5.9,
+        3.6
+      ],
+      "to": [
+        5.13,
+        9.8,
+        5.8
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_1/collar",
+      "from": [
+        2.73,
+        8.65,
+        3.46
+      ],
+      "to": [
+        5.27,
+        9.16,
+        5.94
       ],
       "faces": {
         "down": {
@@ -96,7 +221,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "up": {
           "uv": [
@@ -105,7 +230,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "north": {
           "uv": [
@@ -114,7 +239,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "south": {
           "uv": [
@@ -123,7 +248,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "west": {
           "uv": [
@@ -132,7 +257,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "east": {
           "uv": [
@@ -141,19 +266,878 @@
             16,
             16
           ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/shoe",
+      "from": [
+        10.69,
+        0,
+        3.42
+      ],
+      "to": [
+        13.31,
+        0.52,
+        5.98
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/taper",
+      "from": [
+        11.17,
+        0.52,
+        3.87
+      ],
+      "to": [
+        12.83,
+        5.9,
+        5.53
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
           "texture": "#lacquer"
         }
       }
     },
     {
+      "name": "legs/leg_2/shoulder",
       "from": [
-        3.5,
-        2,
-        4
+        10.87,
+        5.9,
+        3.6
       ],
       "to": [
-        5.5,
-        9.5,
+        13.13,
+        9.8,
+        5.8
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/collar",
+      "from": [
+        10.73,
+        8.65,
+        3.46
+      ],
+      "to": [
+        13.27,
+        9.16,
+        5.94
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/shoe",
+      "from": [
+        2.69,
+        0,
+        9.82
+      ],
+      "to": [
+        5.31,
+        0.52,
+        12.38
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/taper",
+      "from": [
+        3.17,
+        0.52,
+        10.27
+      ],
+      "to": [
+        4.83,
+        5.9,
+        11.93
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/shoulder",
+      "from": [
+        2.87,
+        5.9,
+        10.0
+      ],
+      "to": [
+        5.13,
+        9.8,
+        12.2
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/collar",
+      "from": [
+        2.73,
+        8.65,
+        9.86
+      ],
+      "to": [
+        5.27,
+        9.16,
+        12.34
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/shoe",
+      "from": [
+        10.69,
+        0,
+        9.82
+      ],
+      "to": [
+        13.31,
+        0.52,
+        12.38
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/taper",
+      "from": [
+        11.17,
+        0.52,
+        10.27
+      ],
+      "to": [
+        12.83,
+        5.9,
+        11.93
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/shoulder",
+      "from": [
+        10.87,
+        5.9,
+        10.0
+      ],
+      "to": [
+        13.13,
+        9.8,
+        12.2
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/collar",
+      "from": [
+        10.73,
+        8.65,
+        9.86
+      ],
+      "to": [
+        13.27,
+        9.16,
+        12.34
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/course_01",
+      "from": [
+        5,
+        9.6,
+        0.75
+      ],
+      "to": [
+        11,
+        10,
+        2.1
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/course_02",
+      "from": [
+        3.15,
+        9.6,
+        2.1
+      ],
+      "to": [
+        12.85,
+        10,
+        3.7
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/course_03",
+      "from": [
+        1.65,
+        9.6,
+        3.7
+      ],
+      "to": [
+        14.35,
+        10,
         6
       ],
       "faces": {
@@ -164,16 +1148,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "north": {
           "uv": [
@@ -182,16 +1157,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "west": {
           "uv": [
@@ -200,7 +1166,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "east": {
           "uv": [
@@ -209,20 +1175,21 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         }
       }
     },
     {
+      "name": "apron/course_04",
       "from": [
-        3.5,
-        2,
-        10
+        0.85,
+        9.6,
+        6
       ],
       "to": [
-        5.5,
-        9.5,
-        12
+        15.15,
+        10,
+        15.15
       ],
       "faces": {
         "down": {
@@ -232,16 +1199,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "north": {
           "uv": [
@@ -250,7 +1208,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "south": {
           "uv": [
@@ -259,7 +1217,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "west": {
           "uv": [
@@ -268,7 +1226,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "east": {
           "uv": [
@@ -277,55 +1235,113 @@
             16,
             16
           ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/course_01",
+      "from": [
+        5,
+        10,
+        0.75
+      ],
+      "to": [
+        11,
+        11.51,
+        2.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            1.51
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.35,
+            1.51
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.35,
+            1.51
+          ],
           "texture": "#lacquer"
         }
       }
     },
     {
+      "name": "apron/course_02",
       "from": [
-        10.5,
-        2,
-        4
+        3.15,
+        10,
+        2.1
       ],
       "to": [
-        12.5,
-        9.5,
+        12.85,
+        11.51,
+        3.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            9.7,
+            1.51
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1.51
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1.51
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "apron/course_03",
+      "from": [
+        1.65,
+        10,
+        3.7
+      ],
+      "to": [
+        14.35,
+        11.51,
         6
       ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
-        },
         "north": {
           "uv": [
             0,
             0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
+            12.7,
+            1.51
           ],
           "texture": "#lacquer"
         },
@@ -333,8 +1349,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            2.3,
+            1.51
           ],
           "texture": "#lacquer"
         },
@@ -342,49 +1358,32 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            2.3,
+            1.51
           ],
           "texture": "#lacquer"
         }
       }
     },
     {
+      "name": "apron/course_04",
       "from": [
-        10.5,
-        2,
-        10
+        0.85,
+        10,
+        6
       ],
       "to": [
-        12.5,
-        9.5,
-        12
+        15.15,
+        11.51,
+        15.15
       ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
-        },
         "north": {
           "uv": [
             0,
             0,
-            16,
-            16
+            14.3,
+            1.51
           ],
           "texture": "#lacquer"
         },
@@ -392,8 +1391,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            14.3,
+            1.51
           ],
           "texture": "#lacquer"
         },
@@ -401,8 +1400,8 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            9.15,
+            1.51
           ],
           "texture": "#lacquer"
         },
@@ -410,179 +1409,26 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            9.15,
+            1.51
           ],
           "texture": "#lacquer"
         }
       }
     },
     {
+      "name": "apron/course_01",
       "from": [
-        1.5,
-        9.5,
-        1.5
-      ],
-      "to": [
-        14.5,
-        10.2,
-        14.5
-      ],
-      "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        }
-      }
-    },
-    {
-      "from": [
-        0.75,
-        10.2,
-        2.25
-      ],
-      "to": [
-        15.25,
-        11.65,
-        13.75
-      ],
-      "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        }
-      }
-    },
-    {
-      "from": [
-        2.25,
-        10.2,
+        5,
+        11.51,
         0.75
       ],
       "to": [
-        13.75,
-        11.65,
-        15.25
+        11,
+        11.72,
+        2.1
       ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
-        },
         "north": {
           "uv": [
             0,
@@ -590,16 +1436,7 @@
             16,
             16
           ],
-          "texture": "#cushion"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cushion"
+          "texture": "#brass"
         },
         "west": {
           "uv": [
@@ -608,7 +1445,7 @@
             16,
             16
           ],
-          "texture": "#cushion"
+          "texture": "#brass"
         },
         "east": {
           "uv": [
@@ -617,40 +1454,23 @@
             16,
             16
           ],
-          "texture": "#cushion"
+          "texture": "#brass"
         }
       }
     },
     {
+      "name": "apron/course_02",
       "from": [
-        2,
-        11.65,
-        2
+        3.15,
+        11.51,
+        2.1
       ],
       "to": [
-        14,
-        12,
-        14
+        12.85,
+        11.72,
+        3.7
       ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#felt"
-        },
         "north": {
           "uv": [
             0,
@@ -658,16 +1478,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "west": {
           "uv": [
@@ -676,7 +1487,7 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         },
         "east": {
           "uv": [
@@ -685,99 +1496,329 @@
             16,
             16
           ],
-          "texture": "#lacquer"
+          "texture": "#brass"
         }
       }
     },
     {
+      "name": "apron/course_03",
       "from": [
-        4,
-        10.35,
-        0.65
+        1.65,
+        11.51,
+        3.7
       ],
       "to": [
-        12,
-        11.25,
+        14.35,
+        11.72,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/course_04",
+      "from": [
+        0.85,
+        11.51,
+        6
+      ],
+      "to": [
+        15.15,
+        11.72,
+        15.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "cloth/course_01",
+      "from": [
+        5,
+        11.72,
         0.75
       ],
+      "to": [
+        11,
+        12,
+        2.1
+      ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
-        },
         "up": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            5.0,
+            0.75,
+            11.0,
+            2.1
           ],
-          "texture": "#brass"
+          "texture": "#blackjack_felt"
         },
         "north": {
           "uv": [
             0,
             0,
-            16,
-            16
+            6,
+            0.28
           ],
-          "texture": "#brass"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#brass"
+          "texture": "#lacquer"
         },
         "west": {
           "uv": [
             0,
             0,
-            16,
-            16
+            1.35,
+            0.28
           ],
-          "texture": "#brass"
+          "texture": "#lacquer"
         },
         "east": {
           "uv": [
             0,
             0,
-            16,
-            16
+            1.35,
+            0.28
           ],
-          "texture": "#brass"
+          "texture": "#lacquer"
         }
       }
     },
     {
+      "name": "cloth/course_02",
       "from": [
-        7,
-        10.65,
-        0.55
+        3.15,
+        11.72,
+        2.1
       ],
       "to": [
-        9,
-        11.45,
-        0.65
+        12.85,
+        12,
+        3.7
       ],
       "faces": {
-        "down": {
+        "up": {
+          "uv": [
+            3.15,
+            2.1,
+            12.85,
+            3.7
+          ],
+          "texture": "#blackjack_felt"
+        },
+        "north": {
           "uv": [
             0,
             0,
-            16,
-            16
+            9.7,
+            0.28
           ],
-          "texture": "#lamp"
+          "texture": "#lacquer"
         },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.28
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.28
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "cloth/course_03",
+      "from": [
+        1.65,
+        11.72,
+        3.7
+      ],
+      "to": [
+        14.35,
+        12,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.65,
+            3.7,
+            14.35,
+            6.0
+          ],
+          "texture": "#blackjack_felt"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            12.7,
+            0.28
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.3,
+            0.28
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.3,
+            0.28
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "cloth/course_04",
+      "from": [
+        0.85,
+        11.72,
+        6
+      ],
+      "to": [
+        15.15,
+        12,
+        15.15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.85,
+            6.0,
+            15.15,
+            15.15
+          ],
+          "texture": "#blackjack_felt"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            14.3,
+            0.28
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            14.3,
+            0.28
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            9.15,
+            0.28
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            9.15,
+            0.28
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "rail/west_1",
+      "from": [
+        5,
+        12,
+        1.67
+      ],
+      "to": [
+        5.92,
+        12.48,
+        2.1
+      ],
+      "faces": {
         "up": {
           "uv": [
             0,
@@ -785,16 +1826,7 @@
             16,
             16
           ],
-          "texture": "#lamp"
-        },
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lamp"
+          "texture": "#leather"
         },
         "south": {
           "uv": [
@@ -803,7 +1835,7 @@
             16,
             16
           ],
-          "texture": "#lamp"
+          "texture": "#leather"
         },
         "west": {
           "uv": [
@@ -812,7 +1844,7 @@
             16,
             16
           ],
-          "texture": "#lamp"
+          "texture": "#leather"
         },
         "east": {
           "uv": [
@@ -821,7 +1853,640 @@
             16,
             16
           ],
-          "texture": "#lamp"
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/east_1",
+      "from": [
+        10.08,
+        12,
+        1.67
+      ],
+      "to": [
+        11,
+        12.48,
+        2.1
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/front_1",
+      "from": [
+        5,
+        12,
+        0.75
+      ],
+      "to": [
+        11,
+        12.48,
+        1.67
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/west_2",
+      "from": [
+        3.15,
+        12,
+        2.1
+      ],
+      "to": [
+        4.07,
+        12.48,
+        3.7
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/east_2",
+      "from": [
+        11.93,
+        12,
+        2.1
+      ],
+      "to": [
+        12.85,
+        12.48,
+        3.7
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/west_3",
+      "from": [
+        1.65,
+        12,
+        3.7
+      ],
+      "to": [
+        2.57,
+        12.48,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/east_3",
+      "from": [
+        13.43,
+        12,
+        3.7
+      ],
+      "to": [
+        14.35,
+        12.48,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/west_4",
+      "from": [
+        0.85,
+        12,
+        6
+      ],
+      "to": [
+        1.77,
+        12.48,
+        14.23
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/east_4",
+      "from": [
+        14.23,
+        12,
+        6
+      ],
+      "to": [
+        15.15,
+        12.48,
+        14.23
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "rail/back_4",
+      "from": [
+        0.85,
+        12,
+        14.23
+      ],
+      "to": [
+        15.15,
+        12.48,
+        15.15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "props/dealer_chip_rack",
+      "from": [
+        4.35,
+        12,
+        12.28
+      ],
+      "to": [
+        9.37,
+        12.45,
+        13.63
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#chip_tray"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            5.02,
+            0.45
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5.02,
+            0.45
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.35,
+            0.45
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.35,
+            0.45
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "props/deck",
+      "from": [
+        11.1,
+        12,
+        12.1
+      ],
+      "to": [
+        12.2,
+        12.38,
+        13.63
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#card_back"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
         }
       }
     }

@@ -39,6 +39,9 @@ recarga las reglas (incluido `settlementMode` y la activación de la economía).
 
 ## Desarrollo
 
+La [colección Art Déco](art/documentation/coleccion.md) incluye las fuentes
+editables, las capturas de Minecraft y el proceso de exportación.
+
 ```sh
 ./gradlew build
 ./gradlew runGameTest

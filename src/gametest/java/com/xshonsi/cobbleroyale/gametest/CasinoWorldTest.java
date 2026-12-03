@@ -27,6 +27,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -55,6 +57,42 @@ public final class CasinoWorldTest {
             test.assertValueEqual(table.kind(), kind, "Table game");
             test.assertValueEqual(table.visualPhase(), 0, "Initial phase");
             test.assertValueEqual(table.visualResult(), -1, "Initial result");
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void rotatesFurnitureCollisionInsideItsExistingFootprint(GameTestHelper test) {
+        BlockPos pos = test.absolutePos(new BlockPos(1, 1, 1));
+        CasinoBlock cabinet = CasinoBlocks.block(GameKind.SLOTS);
+        // The side next to the lever is asymmetric. Probe it once for each horizontal rotation.
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            Vec3 point = switch (facing) {
+                case NORTH -> new Vec3(.05, .49, .58);
+                case EAST -> new Vec3(.42, .49, .05);
+                case SOUTH -> new Vec3(.95, .49, .42);
+                case WEST -> new Vec3(.58, .49, .95);
+                default -> throw new IllegalStateException("Non-horizontal facing " + facing);
+            };
+            VoxelShape cabinetShape = cabinet.defaultBlockState().setValue(CasinoBlock.FACING, facing)
+                    .getCollisionShape(test.getLevel(), pos);
+            test.assertTrue(cabinetShape.toAabbs().stream().anyMatch(box -> box.contains(point)),
+                    "The cabinet's lever collision follows " + facing);
+            for (boolean american : new boolean[]{false, true}) {
+                for (GrandRoulettePart part : GrandRoulettePart.values()) {
+                    VoxelShape shape = CasinoBlocks.grandRoulette(american).defaultBlockState()
+                            .setValue(GrandRouletteBlock.FACING, facing).setValue(GrandRouletteBlock.PART, part)
+                            .getCollisionShape(test.getLevel(), pos);
+                    test.assertTrue(!shape.isEmpty(), "Selectable grand-roulette part " + part);
+                    var bounds = shape.bounds();
+                    test.assertTrue(bounds.minX >= 0 && bounds.maxX <= 1 && bounds.minZ >= 0 && bounds.maxZ <= 1
+                                    && bounds.minY >= 0 && bounds.maxY <= 1,
+                            "Collision inside part " + part + " facing " + facing);
+                    if (part.isStool()) {
+                        test.assertTrue(Math.abs(bounds.maxY - 8.5 / 16) < 1e-6, "Cushion height for " + part);
+                    }
+                }
+            }
         }
         test.succeed();
     }

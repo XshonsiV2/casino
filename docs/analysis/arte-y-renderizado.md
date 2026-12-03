@@ -1,5 +1,7 @@
 # Flujo de arte y renderizado
 
+> La [colección Art Déco](../../art/documentation/coleccion.md) documenta la revisión posterior de estos recursos.
+
 Las cinco estaciones ocupan un bloque. Los gabinetes llevan laca oscura, detalles de latón y acentos rojos. Las mesas de cartas usan fieltro y cuatro patas. Las ruletas usan pedestal y ruedas numeradas según su variante. El frente local está al norte y las mesas apoyan sus piezas móviles en `y = 12/16`. El icono original de 128 × 128 px usa el mismo emblema del gabinete.
 
 | Modelo | Cuboides | Caras JSON |

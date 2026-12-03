@@ -1,0 +1,495 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "american_roulette_grand_felt": "cobbleroyale:block/american_roulette_grand_felt",
+    "brass": "cobbleroyale:block/brass",
+    "cushion_wine": "cobbleroyale:block/cushion_wine",
+    "frieze": "cobbleroyale:block/frieze",
+    "lacquer": "cobbleroyale:block/lacquer",
+    "marquetry": "cobbleroyale:block/marquetry",
+    "steel": "cobbleroyale:block/steel",
+    "particle": "cobbleroyale:block/lacquer"
+  },
+  "elements": [
+    {
+      "name": "supports/pedestal_2/plinth",
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        6.3,
+        0.68,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            16.0
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "supports/pedestal_2/walnut_foot",
+      "from": [
+        0,
+        0.68,
+        8.6
+      ],
+      "to": [
+        5.7,
+        1.65,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.7,
+            0.0,
+            11.4,
+            7.4
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            5.7,
+            0.97
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            7.4,
+            0.0,
+            14.8,
+            0.97
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "supports/pedestal_2/pier",
+      "from": [
+        0,
+        1.65,
+        9.8
+      ],
+      "to": [
+        4.55,
+        8.55,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            16.0
+          ],
+          "texture": "#marquetry"
+        },
+        "east": {
+          "uv": [
+            6.2,
+            0.0,
+            12.4,
+            6.9
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "supports/pedestal_2/capital",
+      "from": [
+        0,
+        8.55,
+        9
+      ],
+      "to": [
+        5.55,
+        9.65,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            5.55,
+            7.0,
+            11.1,
+            14.0
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            5.55,
+            1.1
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            0.0,
+            14.0,
+            1.1
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "supports/recessed_stretcher",
+      "from": [
+        0,
+        2.6,
+        14.6
+      ],
+      "to": [
+        16,
+        4.2,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.4,
+            1.4,
+            10.666667,
+            2.8
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            6.4,
+            0.0,
+            10.666667,
+            1.4
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            5.333333,
+            0.0,
+            9.6,
+            1.6
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "apron/course_01",
+      "from": [
+        0,
+        9.5,
+        0
+      ],
+      "to": [
+        16,
+        10.04,
+        1.65
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            16.0
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            16.0
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/course_02",
+      "from": [
+        0,
+        9.5,
+        1.65
+      ],
+      "to": [
+        16,
+        10.04,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.4,
+            8.0,
+            9.6,
+            16.0
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            0.0,
+            9.6,
+            16.0
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "apron/bookmatched_course_1",
+      "from": [
+        0,
+        10.04,
+        0
+      ],
+      "to": [
+        16,
+        11.21,
+        1.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            16.0
+          ],
+          "texture": "#frieze"
+        }
+      }
+    },
+    {
+      "name": "apron/bookmatched_course_2",
+      "from": [
+        0,
+        10.04,
+        1.65
+      ],
+      "to": [
+        16,
+        11.21,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.4,
+            0.0,
+            9.6,
+            16.0
+          ],
+          "texture": "#frieze"
+        }
+      }
+    },
+    {
+      "name": "apron/course_01",
+      "from": [
+        0,
+        11.21,
+        0
+      ],
+      "to": [
+        16,
+        11.46,
+        1.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            0.25
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "apron/course_02",
+      "from": [
+        0,
+        11.21,
+        1.65
+      ],
+      "to": [
+        16,
+        11.46,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.4,
+            0.0,
+            9.6,
+            0.25
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "cloth/course_01",
+      "from": [
+        0,
+        11.46,
+        0
+      ],
+      "to": [
+        16,
+        12.5,
+        1.65
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.4,
+            0.0,
+            9.6,
+            0.825
+          ],
+          "texture": "#american_roulette_grand_felt"
+        },
+        "north": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            1.04
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "cloth/course_02",
+      "from": [
+        0,
+        11.46,
+        1.65
+      ],
+      "to": [
+        16,
+        12.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.4,
+            0.825,
+            9.6,
+            8.0
+          ],
+          "texture": "#american_roulette_grand_felt"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            0.0,
+            9.6,
+            1.04
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "rail/front_1",
+      "from": [
+        0,
+        12.5,
+        0
+      ],
+      "to": [
+        16,
+        12.82,
+        0.86
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            0.86
+          ],
+          "texture": "#cushion_wine"
+        },
+        "north": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            0.32
+          ],
+          "texture": "#cushion_wine"
+        },
+        "south": {
+          "uv": [
+            6.33116,
+            0.0,
+            9.66884,
+            0.32
+          ],
+          "texture": "#cushion_wine"
+        }
+      }
+    }
+  ]
+}

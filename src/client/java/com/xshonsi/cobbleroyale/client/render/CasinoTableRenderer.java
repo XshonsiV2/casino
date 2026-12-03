@@ -4,77 +4,73 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
-import com.xshonsi.cobbleroyale.ai.CasinoCharacterFsm;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
 import com.xshonsi.cobbleroyale.game.roulette.Bet;
 import com.xshonsi.cobbleroyale.game.roulette.Pocket;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteBoardGeometry;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
-import com.xshonsi.cobbleroyale.game.roulette.RouletteLayout;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlock;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
-import net.minecraft.client.Minecraft;
+import com.xshonsi.cobbleroyale.mc.block.GrandRoulettePart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity> {
-    private static final int RENDER_DISTANCE_BLOCKS = 48;
+    private static final int VIEW_DISTANCE = 48;
     private static final int LEGACY_SPIN_TICKS = 40;
-    private static final RenderType DETAILS = RenderType.entityCutoutNoCull(texture("casino_details"));
-    private static final RenderType EUROPEAN_WHEEL = RenderType.entityCutoutNoCull(texture("european_roulette_wheel"));
-    private static final RenderType AMERICAN_WHEEL = RenderType.entityCutoutNoCull(texture("american_roulette_wheel"));
+    private static final RenderType DETAILS = details("casino_details");
+    private static final RenderType EUROPEAN_WHEEL = details("european_roulette_wheel");
+    private static final RenderType AMERICAN_WHEEL = details("american_roulette_wheel");
     private static final RenderType REEL_ART = RenderType.entityCutoutNoCull(ReelAnimation.TEXTURE);
     private static final int WHITE = 0xffffffff;
-    private static final int DARK = 0xff211a26;
-    private static final int GOLD = 0xffc59456;
-    private static final int BRIGHT_GOLD = 0xffffdf7a;
-    private static final int RED_FELT = 0xffa6344a;
-    private static final int BLACK_FELT = 0xff232536;
-    private static final int GREEN_FELT = 0xff1f7554;
-    private static final int OUTSIDE_FELT = 0xff1a4e47;
+    private static final int BRASS = 0xffc49658;
+    private static final int GOLD = 0xffe7be77;
+    private static final int IVORY = 0xfff4e4c0;
     private static final Sprite SOLID = Sprite.tile(121, 57, 127, 63);
     private static final Sprite CARD = Sprite.tile(0, 16, 12, 32);
-    private static final Sprite FACE = Sprite.tile(16, 16, 32, 32);
     private static final Sprite WHEEL = new Sprite(0, 0, 1, 1);
     private static final Sprite[] SYMBOLS = new Sprite[SlotSymbol.values().length];
-    private static final RimSegment[] COMPACT_RIM = makeRim(.5F, .48F, .328F);
-    private static final RimSegment[] GRAND_RIM = makeRim(0.0F, 1.0F, .91F);
-    private static final RouletteBoardGeometry EURO_BOARD = RouletteBoardGeometry.normalized(false);
-    private static final RouletteBoardGeometry AMER_BOARD = RouletteBoardGeometry.normalized(true);
-    private static final Pocket[] POCKET_CACHE = new Pocket[38];
-    private static final int[] EURO_WHEEL_INDEX = new int[38];
-    private static final int[] AMER_WHEEL_INDEX = new int[38];
-    private static final RouletteBoardGeometry.Anchor[] EURO_STRAIGHT_ANCHORS = new RouletteBoardGeometry.Anchor[38];
-    private static final RouletteBoardGeometry.Anchor[] AMER_STRAIGHT_ANCHORS = new RouletteBoardGeometry.Anchor[38];
-    private static final double CHARACTER_WAKE_DIST_SQ = 144.0; // 12 blocks
-
+    private static final Sprite[] POCKET_LABELS = new Sprite[Pocket.DOUBLE_ZERO.number() + 1];
+    private static final Pocket[] POCKET_CACHE = new Pocket[Pocket.DOUBLE_ZERO.number() + 1];
+    private static final int[] EUROPEAN_WHEEL_INDEX = new int[POCKET_CACHE.length];
+    private static final int[] AMERICAN_WHEEL_INDEX = new int[POCKET_CACHE.length];
+    private static final RouletteBoardGeometry EUROPEAN_BOARD = RouletteBoardGeometry.normalized(false);
+    private static final RouletteBoardGeometry AMERICAN_BOARD = RouletteBoardGeometry.normalized(true);
+    private static final RouletteBoardGeometry.Anchor[] EUROPEAN_STRAIGHT_ANCHORS =
+            new RouletteBoardGeometry.Anchor[POCKET_CACHE.length];
+    private static final RouletteBoardGeometry.Anchor[] AMERICAN_STRAIGHT_ANCHORS =
+            new RouletteBoardGeometry.Anchor[POCKET_CACHE.length];
+    // Heights and UV origin match tools/casino_world_art.py and the generated block models.
+    private static final float FELT_Y = 12F / 16;
+    private static final float GRAND_FELT_Y = 12.5F / 16;
+    private static final float GRAND_BOARD_LEFT = -1.12F;
+    private static final float GRAND_BOARD_RIGHT = -3.88F;
+    private static final float GRAND_BOARD_TOP = 1.84F;
+    private static final float GRAND_BOARD_BOTTOM = .16F;
+    private static final Wheel COMPACT = new Wheel(.5F, 9.34F / 16, 5.26F / 16, 13.08F / 16, .02F, .02625F);
+    private static final Wheel GRAND = new Wheel(0, 1, .9F, 13.58F / 16, .056875F, .065625F);
     private static final int[] CHIP_FILLS = {
-            0xffeae4d5, 0xffc93b4b, 0xff3272b8, 0xff2d8b57, 0xff2e283b, 0xff7b46b8, 0xffe3a83b
+            0xffe2d1a5, 0xffbd5652, 0xff55889d, 0xff498c68, 0xff4f4a52, 0xff8d638e, 0xffd8a357
     };
     private static final int[] PLAYER_RINGS = {
             0xffffd56b, 0xff5ce1e6, 0xffff7a9a, 0xff8cff7a, 0xffc792ff, 0xffffa654, 0xffffffff, 0xff7aa8ff
     };
-    private static final String[] PIXEL_DIGITS = {
-            "111101101101111", "010110010010111", "111001111100111", "111001111001111",
-            "101101111001001", "111100111001111", "111100111101111", "111001001001001",
-            "111101111101111", "111101111001111"
-    };
-
-    private static final float GRAND_FELT_Y = 0.785F;
-    private static final float GRAND_FELT_LEFT_X = -1.12F;
-    private static final float GRAND_FELT_RIGHT_X = -3.88F;
-    private static final float GRAND_FELT_TOP_Z = 1.84F;
-    private static final float GRAND_FELT_BOTTOM_Z = 0.16F;
 
     static {
         for (int index = 0; index < SYMBOLS.length; index++) {
@@ -82,289 +78,253 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
             SYMBOLS[index] = Sprite.region(index * size, 0, (index + 1) * size, size,
                     ReelAnimation.ATLAS_WIDTH, ReelAnimation.ATLAS_HEIGHT);
         }
-        List<Pocket> euroOrder = RouletteGame.wheelOrder(false);
-        List<Pocket> amerOrder = RouletteGame.wheelOrder(true);
-        for (int n = 0; n < POCKET_CACHE.length; n++) {
-            Pocket p = new Pocket(n);
-            POCKET_CACHE[n] = p;
-            EURO_WHEEL_INDEX[n] = Math.max(0, euroOrder.indexOf(p));
-            AMER_WHEEL_INDEX[n] = Math.max(0, amerOrder.indexOf(p));
-            String straightId = Bet.straight(p).id();
-            EURO_STRAIGHT_ANCHORS[n] = EURO_BOARD.anchor(straightId);
-            AMER_STRAIGHT_ANCHORS[n] = AMER_BOARD.anchor(straightId);
+        List<Pocket> europeanOrder = RouletteGame.wheelOrder(false);
+        List<Pocket> americanOrder = RouletteGame.wheelOrder(true);
+        for (int index = 0; index < POCKET_LABELS.length; index++) {
+            int x = index % 16 * 8;
+            int y = 32 + index / 16 * 8;
+            POCKET_LABELS[index] = Sprite.tile(x, y, x + 8, y + 8);
+            Pocket pocket = new Pocket(index);
+            POCKET_CACHE[index] = pocket;
+            EUROPEAN_WHEEL_INDEX[index] = europeanOrder.indexOf(pocket);
+            AMERICAN_WHEEL_INDEX[index] = americanOrder.indexOf(pocket);
+            String straightId = Bet.straight(pocket).id();
+            EUROPEAN_STRAIGHT_ANCHORS[index] = EUROPEAN_BOARD.anchor(straightId);
+            AMERICAN_STRAIGHT_ANCHORS[index] = AMERICAN_BOARD.anchor(straightId);
         }
     }
+
+    private final Map<CasinoBlockEntity, ChipMotion> chipMotion = new WeakHashMap<>();
 
     CasinoTableRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
     public void render(CasinoBlockEntity table, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        Direction facing = table.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        float ticks = table.visualTicks() + partialTick;
         int phase = table.visualPhase();
+        GameKind kind = table.kind();
+        if ((kind == GameKind.BLACKJACK || kind == GameKind.POKER) && phase == 0) {
+            return;
+        }
+        float ticks = table.visualTicks() + partialTick;
         int result = table.visualResult();
         int duration = table.visualDuration() > 0 ? table.visualDuration() : LEGACY_SPIN_TICKS;
         float progress = ticks / duration;
         pose.pushPose();
         pose.translate(.5, 0, .5);
-        pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
+        pose.mulPose(Axis.YP.rotationDegrees(180 - table.getBlockState().getValue(CasinoBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
 
-        var camPlayer = Minecraft.getInstance().player;
-        boolean playerNearby = camPlayer != null
-                && camPlayer.distanceToSqr(table.getBlockPos().getX() + 0.5,
-                        table.getBlockPos().getY() + 0.5, table.getBlockPos().getZ() + 0.5) <= CHARACTER_WAKE_DIST_SQ;
-        float ambient = !playerNearby || table.getLevel() == null ? 0
-                : (table.getLevel().getGameTime() % 320 + partialTick) * Mth.TWO_PI / 80;
-        CasinoCharacterFsm.State charState = phase == 1 ? CasinoCharacterFsm.State.DEAL_CARDS
-                : phase == 2 ? (ticks < 18 ? CasinoCharacterFsm.State.REVEAL_CARD : CasinoCharacterFsm.State.COLLECT_CARDS)
-                : playerNearby ? CasinoCharacterFsm.State.LOOK_AT_PLAYER : CasinoCharacterFsm.State.IDLE;
-        float activity = switch (charState) {
-            case DEAL_CARDS -> easeOut(ticks / Math.min(duration, 6));
-            case REVEAL_CARD -> 0.85F;
-            case COLLECT_CARDS -> 1 - easeOut((ticks - 18) / 12);
-            case LOOK_AT_PLAYER -> 0.15F;
-            default -> 0;
-        };
-
-        GameKind kind = table.kind();
-        if (table.isGrand()) {
-            renderGrandRoulette(table, pose, buffers, light, overlay, kind == GameKind.AMERICAN_ROULETTE,
-                    phase, result, progress, activity, ambient);
-            pose.popPose();
-            return;
-        }
-
-        if (kind == GameKind.AMERICAN_ROULETTE || kind == GameKind.EUROPEAN_ROULETTE) {
-            wheel(pose, buffers, light, overlay, kind == GameKind.AMERICAN_ROULETTE, phase, result, progress,
-                    .5F, .48F, .34F, .786F);
-        }
-        Mesh details = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
         switch (kind) {
-            case SLOTS -> reelWindows(details);
-            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> roulette(details, phase, result, progress);
-            case BLACKJACK, POKER -> cards(details, kind == GameKind.POKER, phase, ticks);
-        }
-        mascot(details, kind, activity, ambient);
-        if (kind == GameKind.SLOTS) {
-            reels(new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay), phase, result, progress);
+            case SLOTS -> {
+                lever(new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay), phase, ticks);
+                reels(new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay), phase, result, progress);
+                slotLight(new Mesh(pose, buffers.getBuffer(DETAILS), LightTexture.FULL_BRIGHT, overlay),
+                        phase, result, progress);
+            }
+            case BLACKJACK, POKER -> cards(new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay),
+                    kind == GameKind.POKER, phase, ticks);
+            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> {
+                boolean american = kind == GameKind.AMERICAN_ROULETTE;
+                boolean grand = table.isGrand();
+                Mesh details = roulette(pose, buffers, light, overlay, american,
+                        grand ? GRAND : COMPACT, phase, result, progress);
+                if (grand) {
+                    double now = table.getLevel() == null ? 0 : table.getLevel().getGameTime() + (double) partialTick;
+                    grandDetails(table, details, buffers, american, phase == 2 ? result : -1, now);
+                }
+            }
         }
         pose.popPose();
     }
 
-    private static void renderGrandRoulette(CasinoBlockEntity table, PoseStack pose, MultiBufferSource buffers,
-                                            int light, int overlay, boolean american, int phase, int result,
-                                            float spinProgress, float activity, float ambient) {
-        // 1. Large 1.80-block diameter wheel centered on the left 2x2 section (x=0.0, z=1.0)
-        wheel(pose, buffers, light, overlay, american, phase, result, spinProgress,
-                0.0F, 1.0F, 0.90F, 0.845F);
+    private static void lever(Mesh mesh, int phase, float ticks) {
+        float pull = phase == 1 ? ReelAnimation.easeOut(ticks / 5) * (1 - ReelAnimation.easeOut((ticks - 5) / 8)) : 0;
+        mesh.pose.pushPose();
+        mesh.pose.translate(.065, .36, .58);
+        mesh.pose.mulPose(Axis.XP.rotationDegrees(-62 * pull));
+        mesh.box(-.021F, 0, -.021F, .021F, .24F, .021F, BRASS);
+        mesh.box(-.045F, .216F, -.048F, .045F, .289F, .048F, 0xffc7514c);
+        mesh.pose.popPose();
+    }
 
-        Mesh details = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
-
-        // 2. Differentiated EU (mahogany + brass) vs US (ebony/walnut + copper-gold) bowl rim, turret & ball
-        int rimWood = american ? 0xff3b262c : 0xff6e4234;
-        int turretMetal = american ? 0xffd98a4a : GOLD;
-        details.wheelWall(GRAND_RIM, 0.78F, 0.89F, rimWood);
-        details.box(-0.08F, 0.82F, 0.92F, 0.08F, 0.96F, 1.08F, turretMetal);
-        details.box(-0.05F, 0.96F, 0.95F, 0.05F, 1.04F, 1.05F, BRIGHT_GOLD);
-        details.box(-0.18F, 0.98F, 0.98F, 0.18F, 1.01F, 1.02F, turretMetal);
-        details.box(-0.02F, 0.98F, 0.82F, 0.02F, 1.01F, 1.18F, turretMetal);
-        if (phase == 1 || (phase == 2 && result >= 0)) {
-            float remaining = phase == 1 ? 1 - easeOut(spinProgress) : 0;
-            float radians = -5 * Mth.TWO_PI * remaining;
-            float radius = 0.65F + 0.16F * remaining;
-            float bx = Mth.sin(radians) * radius;
-            float bz = 1.0F - Mth.cos(radians) * radius;
-            details.box(bx - 0.035F, 0.85F, bz - 0.035F, bx + 0.035F, 0.92F, bz + 0.035F, 0xfffff6dc);
-        }
-
-        // 3. Detailed 3x2 felt layout on the right section (x in [-1.12, -3.88], z in [0.16, 1.84])
-        RouletteBoardGeometry geometry = american ? AMER_BOARD : EURO_BOARD;
-        drawGrandFelt(details, geometry, american);
-
-        // 4. Stacked 3D chips mapped via RouletteBoardGeometry normalized coordinates
-        drawGrandChips(details, geometry, table.rouletteChips(), phase == 2 ? result : -1);
-
-        // 5. History display frame + dealer mascot behind the felt
-        details.box(-1.52F, 0.78F, 1.87F, -0.52F, 1.72F, 1.98F, 0xff221a2d);
-        details.box(-1.55F, 1.70F, 1.85F, -0.49F, 1.76F, 2.00F, turretMetal);
-        details.box(-1.55F, 0.76F, 1.85F, -0.49F, 0.82F, 2.00F, turretMetal);
-        grandMascot(details, american, activity, ambient);
-
-        // 6. Emissive elements (fullbright winning dolly marker + emissive 12-result history board)
-        Mesh emissive = new Mesh(pose, buffers.getBuffer(DETAILS), LightTexture.FULL_BRIGHT, overlay);
-        if (phase == 2 && result >= 0 && result < POCKET_CACHE.length) {
-            RouletteBoardGeometry.Anchor winAnchor = (american ? AMER_STRAIGHT_ANCHORS : EURO_STRAIGHT_ANCHORS)[result];
-            if (winAnchor != null) {
-                float wx = grandFeltX(winAnchor.nx());
-                float wz = grandFeltZ(winAnchor.ny());
-                emissive.box(wx - 0.045F, GRAND_FELT_Y + 0.01F, wz - 0.045F,
-                        wx + 0.045F, GRAND_FELT_Y + 0.16F, wz + 0.045F, BRIGHT_GOLD);
-                emissive.box(wx - 0.06F, GRAND_FELT_Y + 0.16F, wz - 0.06F,
-                        wx + 0.06F, GRAND_FELT_Y + 0.21F, wz + 0.06F, 0xfffff8d6);
+    private static void slotLight(Mesh mesh, int phase, int result, float progress) {
+        int color = switch (phase) {
+            case 1 -> 0xff9bf4bf;
+            case 2 -> ReelAnimation.jackpot(result) ? 0xffffdf8e : GOLD;
+            default -> 0xff7b9d7f;
+        };
+        mesh.front(6.2F / 16, 13.965F / 16, 9.8F / 16, 14.09F / 16, 2.155F / 16, SOLID, color);
+        if (phase == 1) {
+            float width = 2.65F * Mth.clamp(progress, 0, 1);
+            if (width > 0) {
+                mesh.front((8 - width) / 16, 6.65F / 16, (8 + width) / 16, 6.79F / 16,
+                        2.01F / 16, SOLID, color);
             }
         }
-        drawEmissiveHistoryBoard(emissive, table.rouletteHistory());
     }
 
-    private static float grandFeltX(double nx) {
-        return Mth.lerp((float) nx, GRAND_FELT_LEFT_X, GRAND_FELT_RIGHT_X);
-    }
-
-    private static float grandFeltZ(double ny) {
-        return Mth.lerp((float) ny, GRAND_FELT_TOP_Z, GRAND_FELT_BOTTOM_Z);
-    }
-
-    private static void drawGrandFelt(Mesh details, RouletteBoardGeometry geometry, boolean american) {
-        int trimMetal = american ? 0xffd98a4a : GOLD;
-        int baseFelt = american ? 0xff162e3d : 0xff163b36;
-        int outsideBase = american ? 0xff223f54 : OUTSIDE_FELT;
-        details.top(GRAND_FELT_RIGHT_X - 0.05F, GRAND_FELT_BOTTOM_Z - 0.05F,
-                GRAND_FELT_LEFT_X + 0.05F, GRAND_FELT_TOP_Z + 0.05F, GRAND_FELT_Y - 0.004F, SOLID, trimMetal);
-        details.top(GRAND_FELT_RIGHT_X - 0.02F, GRAND_FELT_BOTTOM_Z - 0.02F,
-                GRAND_FELT_LEFT_X + 0.02F, GRAND_FELT_TOP_Z + 0.02F, GRAND_FELT_Y - 0.002F, SOLID, baseFelt);
-
-        float pad = 0.014F;
-        for (RouletteLayout.CellRect cell : geometry.layout().cells()) {
-            float xA = grandFeltX(cell.x0() / RouletteBoardGeometry.GRID_COLS);
-            float xB = grandFeltX(cell.x1() / RouletteBoardGeometry.GRID_COLS);
-            float zA = grandFeltZ(cell.y0() / RouletteBoardGeometry.GRID_ROWS);
-            float zB = grandFeltZ(cell.y1() / RouletteBoardGeometry.GRID_ROWS);
-            int color = switch (cell.pocket().color()) {
-                case RED -> RED_FELT;
-                case BLACK -> BLACK_FELT;
-                case GREEN -> GREEN_FELT;
-            };
-            details.top(Math.min(xA, xB) + pad, Math.min(zA, zB) + pad,
-                    Math.max(xA, xB) - pad, Math.max(zA, zB) - pad, GRAND_FELT_Y, SOLID, color);
-        }
-
-        for (RouletteBoardGeometry.OutsideBox box : geometry.outsideBoxes()) {
-            float xA = grandFeltX(box.x0() / RouletteBoardGeometry.GRID_COLS);
-            float xB = grandFeltX(box.x1() / RouletteBoardGeometry.GRID_COLS);
-            float zA = grandFeltZ(box.y0() / RouletteBoardGeometry.GRID_ROWS);
-            float zB = grandFeltZ(box.y1() / RouletteBoardGeometry.GRID_ROWS);
-            int color = switch (box.outside()) {
-                case RED -> RED_FELT;
-                case BLACK -> BLACK_FELT;
-                default -> outsideBase;
-            };
-            details.top(Math.min(xA, xB) + pad, Math.min(zA, zB) + pad,
-                    Math.max(xA, xB) - pad, Math.max(zA, zB) - pad, GRAND_FELT_Y, SOLID, color);
+    private static void reels(Mesh mesh, int phase, int result, float progress) {
+        float slotBottom = 7.06F / 16;
+        float slotTop = 11.36F / 16;
+        float rowHeight = (slotTop - slotBottom) / 3;
+        float face = 1.18F / 16;
+        for (int reel = 0; reel < ReelAnimation.REELS; reel++) {
+            float centerX = (4.32F + (2 - reel) * 3.64F) / 16;
+            ReelAnimation.Frame frame = ReelAnimation.frame(reel, phase, result, progress);
+            int lastRow = frame.rolling() ? 2 : 1;
+            for (int row = -1; row <= lastRow; row++) {
+                float y = .5F * (slotBottom + slotTop) + (frame.offset() - row) * rowHeight - face / 2;
+                float bottom = Math.max(y, slotBottom);
+                float top = Math.min(y + face, slotTop);
+                if (top <= bottom) {
+                    continue;
+                }
+                Sprite symbol = SYMBOLS[frame.symbol(row)];
+                float v0 = Mth.lerp((y + face - top) / face, symbol.v0(), symbol.v1());
+                float v1 = Mth.lerp((y + face - bottom) / face, symbol.v0(), symbol.v1());
+                int tint = row != 0 && !frame.rolling() ? 0xffdfdbce : WHITE;
+                mesh.front(centerX - face / 2, bottom, centerX + face / 2, top, 3.054F / 16,
+                        symbol.u0(), v0, symbol.u1(), v1, tint);
+            }
         }
     }
 
-    private static void drawGrandChips(Mesh details, RouletteBoardGeometry geometry,
-                                       List<CasinoBlockEntity.WorldChip> chips, int winningPocket) {
-        if (chips.isEmpty()) {
+    private static Mesh roulette(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
+                                 boolean american, Wheel shape, int phase, int result, float progress) {
+        int wheelSize = american ? 38 : 37;
+        int index = result >= 0 && result < POCKET_CACHE.length
+                ? (american ? AMERICAN_WHEEL_INDEX : EUROPEAN_WHEEL_INDEX)[result] : -1;
+        float eased = ReelAnimation.easeOut(progress);
+        float target = phase == 0 || index < 0 ? 0 : (360F * index / wheelSize);
+        float angle = phase == 1 ? (4 * 360F + target) * eased : target;
+        pose.pushPose();
+        pose.translate(shape.cx(), 0, shape.cz());
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        float r = shape.radius();
+        float y = shape.y();
+        Mesh surface = new Mesh(pose, buffers.getBuffer(american ? AMERICAN_WHEEL : EUROPEAN_WHEEL), light, overlay);
+        surface.top(-r, -r, r, r, y, WHEEL, WHITE);
+        Mesh mesh = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
+        float shaft = shape.shaft();
+        float cap = shape.cap();
+        mesh.box(-shaft, y, -shaft, shaft, y + shaft, shaft, BRASS);
+        mesh.box(-cap, y + shaft, -cap, cap, y + shaft + cap * .45F, cap, GOLD);
+        pose.popPose();
+
+        if (phase == 1 || (phase == 2 && index >= 0)) {
+            float remaining = phase == 1 ? 1 - eased : 0;
+            float orbit = -5 * Mth.TWO_PI * remaining;
+            float radius = r * Mth.lerp(remaining, 95F / 128, .935F);
+            float x = shape.cx() + Mth.sin(orbit) * radius;
+            float z = shape.cz() - Mth.cos(orbit) * radius;
+            float ball = r * .034F;
+            float lift = r * .034F * remaining;
+            mesh.box(x - ball, y + lift, z - ball, x + ball, y + lift + 2 * ball, z + ball, IVORY);
+        }
+        return mesh;
+    }
+
+    private static void cards(Mesh mesh, boolean poker, int phase, float ticks) {
+        if (phase == 0) {
             return;
         }
-        Pocket winner = winningPocket >= 0 && winningPocket < POCKET_CACHE.length
-                ? POCKET_CACHE[winningPocket] : null;
-        for (CasinoBlockEntity.WorldChip chip : chips) {
-            RouletteBoardGeometry.Anchor anchor = geometry.anchor(chip.betId());
-            if (anchor == null) {
+        for (int index = 0; index < (poker ? 5 : 4); index++) {
+            float t = phase == 2 ? 1 : ReelAnimation.easeOut((ticks - index * 3) / 10);
+            if (t == 0) {
                 continue;
             }
-            if (winner != null && !anchor.bet().covers(winner)) {
+            float x = poker ? .253F + index * .104F : .398F + index % 2 * .120F;
+            float z = poker ? .39F : .30F + index / 2 * .20F;
+            x = Mth.lerp(t, 11.1F / 16, x);
+            z = Mth.lerp(t, 12.1F / 16, z);
+            float y = FELT_Y + .003F + .02F * (1 - t) + Mth.sin(t * Mth.PI) * .067F + index * .001F;
+            mesh.top(x, z, x + .067F, z + .095F, y, CARD, WHITE);
+        }
+    }
+
+    private void grandDetails(CasinoBlockEntity table, Mesh details, MultiBufferSource buffers,
+                              boolean american, int winner, double time) {
+        RouletteBoardGeometry board = american ? AMERICAN_BOARD : EUROPEAN_BOARD;
+        Pocket pocket = winner >= 0 && winner <= (american ? 37 : 36) ? POCKET_CACHE[winner] : null;
+        drawChips(table, details, board, pocket, time);
+        if (pocket == null && table.rouletteHistory().isEmpty()) {
+            return;
+        }
+        Mesh emissive = new Mesh(details.pose, buffers.getBuffer(DETAILS), LightTexture.FULL_BRIGHT, details.overlay);
+        if (pocket != null) {
+            RouletteBoardGeometry.Anchor anchor =
+                    (american ? AMERICAN_STRAIGHT_ANCHORS : EUROPEAN_STRAIGHT_ANCHORS)[winner];
+            if (anchor != null) {
+                float x = boardX(anchor.nx());
+                float z = boardZ(anchor.ny());
+                emissive.box(x - .029F, GRAND_FELT_Y + .002F, z - .029F,
+                        x + .029F, GRAND_FELT_Y + .112F, z + .029F, BRASS);
+                emissive.box(x - .044F, GRAND_FELT_Y + .112F, z - .044F,
+                        x + .044F, GRAND_FELT_Y + .148F, z + .044F, IVORY);
+            }
+        }
+        history(emissive, table.rouletteHistory());
+    }
+
+    private void drawChips(CasinoBlockEntity table, Mesh mesh, RouletteBoardGeometry board, Pocket winner, double now) {
+        List<CasinoBlockEntity.WorldChip> chips = table.rouletteChips();
+        if (chips.isEmpty()) {
+            chipMotion.remove(table);
+            return;
+        }
+        ChipMotion motion = chipMotion.get(table);
+        if (motion == null || !motion.snapshot().equals(chips)) {
+            motion = ChipMotion.update(motion, chips, board, now);
+            chipMotion.put(table, motion);
+        }
+        for (PlacedChip chip : motion.placed()) {
+            if (winner != null && !chip.bet().covers(winner)) {
                 continue;
             }
-            float cx = grandFeltX(anchor.nx());
-            float cz = grandFeltZ(anchor.ny());
-            // Slight deterministic offset per player color so shared-zone chips remain visible
-            float spread = (chip.colorIndex() % 4 - 1.5F) * 0.018F;
-            cx += spread;
-            MoneyFormat.ChipStack stack = MoneyFormat.decomposeChips(chip.amount(), 6);
-            int ring = PLAYER_RINGS[Math.floorMod(chip.colorIndex(), PLAYER_RINGS.length)];
-            int visible = stack.denominations().size();
-            for (int layer = 0; layer < visible; layer++) {
-                int denomIdx = stack.denominations().get(visible - 1 - layer);
-                int fill = CHIP_FILLS[Math.max(0, Math.min(CHIP_FILLS.length - 1, denomIdx))];
-                float y0 = GRAND_FELT_Y + 0.004F + layer * 0.022F;
-                float y1 = y0 + 0.018F;
-                details.box(cx - 0.044F, y0, cz - 0.044F, cx + 0.044F, y1, cz + 0.044F, ring);
-                details.top(cx - 0.032F, cz - 0.032F, cx + 0.032F, cz + 0.032F, y1 + 0.001F, SOLID, fill);
+            float x = chip.x();
+            float z = chip.z();
+            float drop = chip.lift(now);
+            List<Integer> layers = chip.layers();
+            for (int layer = 0; layer < layers.size(); layer++) {
+                int fill = CHIP_FILLS[layers.get(layers.size() - 1 - layer)];
+                float y = GRAND_FELT_Y + .004F + drop + layer * .022F;
+                mesh.box(x - .042F, y, z - .042F, x + .042F, y + .017F, z + .042F, chip.ring());
+                mesh.top(x - .031F, z - .031F, x + .031F, z + .031F, y + .018F, SOLID, fill);
             }
         }
     }
 
-    private static void drawEmissiveHistoryBoard(Mesh emissive, List<Integer> history) {
-        float boardZ = 1.864F;
-        // 3 columns x 4 rows of bright emissive pills (up to 12 results)
-        int cols = 3;
-        int rows = 4;
-        float left = -1.46F;
-        float top = 1.66F;
-        float cellW = 0.30F;
-        float cellH = 0.20F;
-        for (int i = 0; i < Math.min(history.size(), cols * rows); i++) {
-            int num = history.get(i);
-            if (num < 0 || num > Pocket.DOUBLE_ZERO.number()) {
+    private static float boardX(double x) {
+        return Mth.lerp((float) x, GRAND_BOARD_LEFT, GRAND_BOARD_RIGHT);
+    }
+
+    private static float boardZ(double z) {
+        return Mth.lerp((float) z, GRAND_BOARD_TOP, GRAND_BOARD_BOTTOM);
+    }
+
+    private static void history(Mesh mesh, List<Integer> history) {
+        float z = 29.53F / 16;
+        for (int i = 0; i < Math.min(history.size(), 12); i++) {
+            int number = history.get(i);
+            if (number < 0 || number >= POCKET_LABELS.length) {
                 continue;
             }
-            Pocket pocket = POCKET_CACHE[num];
-            int col = i % cols;
-            int row = i / cols;
-            float x0 = left + col * cellW;
-            float x1 = x0 + cellW - 0.03F;
-            float y1 = top - row * cellH;
-            float y0 = y1 - cellH + 0.03F;
-            int bg = switch (pocket.color()) {
-                case RED -> 0xffcc3952;
-                case BLACK -> 0xff282b3e;
-                case GREEN -> 0xff259467;
+            float right = -.12F - (i % 6) * .232F;
+            float left = right - .212F;
+            float top = .974F - (i / 6) * .088F;
+            float bottom = top - .075F;
+            int color = switch (POCKET_CACHE[number].color()) {
+                case RED -> 0xff934448;
+                case BLACK -> 0xff36383b;
+                case GREEN -> 0xff377259;
             };
-            int border = i == 0 ? BRIGHT_GOLD : GOLD;
-            emissive.front(x0, y0, x1, y1, boardZ, SOLID, border);
-            emissive.front(x0 + 0.012F, y0 + 0.012F, x1 - 0.012F, y1 - 0.012F, boardZ - 0.002F, SOLID, bg);
-            drawEmissiveLabel(emissive, pocket.uiLabel(), (x0 + x1) * 0.5F, (y0 + y1) * 0.5F, boardZ - 0.005F);
+            mesh.front(left, bottom, right, top, z, SOLID, i == 0 ? GOLD : BRASS);
+            mesh.front(left + .005F, bottom + .004F, right - .005F, top - .004F, z - .0008F, SOLID, color);
+            float cx = (left + right) / 2;
+            mesh.front(cx - .039F, bottom + .001F, cx + .039F, top - .001F, z - .0016F,
+                    POCKET_LABELS[number], WHITE);
         }
-    }
-
-    private static void drawEmissiveLabel(Mesh emissive, String digits, float centerX, float centerY, float z) {
-        float px = 0.020F;
-        int len = digits.length();
-        float totalW = (len * 4 - 1) * px;
-        float startX = centerX + totalW * 0.5F;
-        float topY = centerY + 2.5F * px;
-        for (int idx = 0; idx < len; idx++) {
-            int d = digits.charAt(idx) - '0';
-            if (d < 0 || d > 9) {
-                continue;
-            }
-            String mask = PIXEL_DIGITS[d];
-            float dx = startX - idx * 4 * px;
-            for (int bit = 0; bit < 15; bit++) {
-                if (mask.charAt(bit) == '1') {
-                    int bx = bit % 3;
-                    int by = bit / 3;
-                    float x1 = dx - bx * px;
-                    float x0 = x1 - px;
-                    float y1 = topY - by * px;
-                    float y0 = y1 - px;
-                    emissive.front(x0, y0, x1, y1, z, SOLID, 0xfffff6dc);
-                }
-            }
-        }
-    }
-
-    private static void grandMascot(Mesh mesh, boolean american, float activity, float time) {
-        float base = 0.78F;
-        float centerX = -2.35F;
-        float z = 1.84F;
-        float lift = Mth.lerp(activity, Mth.sin(time) * .012F, Mth.sin(time * 4) * .03F);
-        int coat = american ? 0xff344e64 : 0xff5e3552;
-        mesh.box(centerX - .13F, base, z, centerX + .13F, base + .04F, z + .18F, GOLD);
-        mesh.box(centerX - .08F, base + .04F, z + .03F, centerX + .08F, base + .16F, z + .15F, coat);
-        float arm = base + .09F + lift;
-        mesh.box(centerX - .12F, arm, z + .03F, centerX - .08F, arm + .065F, z + .12F, coat);
-        mesh.box(centerX + .08F, arm, z + .03F, centerX + .12F, arm + .065F, z + .12F, coat);
-        float head = base + .15F + lift;
-        mesh.box(centerX - .10F, head, z + .01F, centerX + .10F, head + .19F, z + .17F, DARK);
-        mesh.front(centerX - .098F, head + .002F, centerX + .098F, head + .188F, z + .008F, FACE, WHITE);
-        mesh.box(centerX - .09F, head + .188F, z + .02F, centerX - .04F, head + .23F, z + .095F, GOLD);
-        mesh.box(centerX + .04F, head + .188F, z + .02F, centerX + .09F, head + .23F, z + .095F, GOLD);
     }
 
     @Override
@@ -374,145 +334,68 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
     @Override
     public int getViewDistance() {
-        return RENDER_DISTANCE_BLOCKS;
+        return VIEW_DISTANCE;
     }
 
-    private static void reelWindows(Mesh details) {
-        for (int reel = 0; reel < ReelAnimation.REELS; reel++) {
-            float minX = reelX(reel);
-            details.front(minX, .522F, minX + .174F, .713F, .157F, SOLID, 0xffe4caab);
+    @Override
+    public boolean shouldRender(CasinoBlockEntity table, Vec3 camera) {
+        GameKind kind = table.kind();
+        if ((kind == GameKind.BLACKJACK || kind == GameKind.POKER) && table.visualPhase() == 0) {
+            return false;
+        }
+        if (!table.isGrand()) {
+            return BlockEntityRenderer.super.shouldRender(table, camera);
+        }
+        BlockPos pos = table.getBlockPos();
+        Direction facing = table.getBlockState().getValue(CasinoBlock.FACING);
+        BlockPos opposite = pos.offset(GrandRoulettePart.FELT_B3.offset(facing));
+        AABB bounds = new AABB(Math.min(pos.getX(), opposite.getX()), pos.getY(), Math.min(pos.getZ(), opposite.getZ()),
+                Math.max(pos.getX(), opposite.getX()) + 1, pos.getY() + 1.15, Math.max(pos.getZ(), opposite.getZ()) + 1);
+        return bounds.distanceToSqr(camera) <= VIEW_DISTANCE * VIEW_DISTANCE && CasinoRenderers.visible(bounds);
+    }
+
+    private static RenderType details(String file) {
+        return RenderType.entityCutoutNoCull(CobbleRoyale.id("textures/entity/" + file + ".png"));
+    }
+
+    private record Wheel(float cx, float cz, float radius, float y, float shaft, float cap) {}
+
+    private record PlacedChip(CasinoBlockEntity.WorldChip state, Bet bet, float x, float z, int ring,
+                              List<Integer> layers, double start) {
+        float lift(double now) {
+            return .21F * (1 - ReelAnimation.easeOut((float) (now - start) / 7));
         }
     }
 
-    private static float reelX(int reel) {
-        return .224F + .185F * (ReelAnimation.REELS - 1 - reel);
-    }
-
-    private static void reels(Mesh symbols, int phase, int result, float progress) {
-        for (int reel = 0; reel < ReelAnimation.REELS; reel++) {
-            float minX = reelX(reel);
-            float maxX = minX + .174F;
-            ReelAnimation.Frame frame = ReelAnimation.frame(reel, phase, result, progress);
-            if (frame.rolling()) {
-                for (int row = -1; row <= 1; row++) {
-                    float y = .553F + (frame.offset() - row) * .15F;
-                    reelSymbol(symbols, minX, maxX, y, SYMBOLS[frame.symbol(row)]);
+    private record ChipMotion(List<CasinoBlockEntity.WorldChip> snapshot, List<PlacedChip> placed) {
+        static ChipMotion update(ChipMotion before, List<CasinoBlockEntity.WorldChip> chips,
+                                 RouletteBoardGeometry board, double now) {
+            Map<CasinoBlockEntity.WorldChip, PlacedChip> previous = new HashMap<>();
+            if (before != null) {
+                for (PlacedChip chip : before.placed()) {
+                    previous.put(chip.state(), chip);
                 }
-            } else {
-                reelSymbol(symbols, minX, maxX, .553F, SYMBOLS[frame.symbol(0)]);
             }
-        }
-    }
-
-    private static void reelSymbol(Mesh mesh, float minX, float maxX, float y, Sprite symbol) {
-        float bottom = Math.max(y, .524F);
-        float top = Math.min(y + .134F, .711F);
-        if (top > bottom) {
-            Sprite cropped = new Sprite(symbol.u0(), Mth.lerp((y + .134F - top) / .134F, symbol.v0(), symbol.v1()),
-                    symbol.u1(), Mth.lerp((y + .134F - bottom) / .134F, symbol.v0(), symbol.v1()));
-            mesh.front(minX + .02F, bottom, maxX - .02F, top, .152F, cropped, WHITE);
-        }
-    }
-
-    private static void wheel(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
-                              boolean american, int phase, int result, float spinProgress,
-                              float cx, float cz, float radius, float y) {
-        int wheelSize = american ? 38 : 37;
-        int index = phase != 0 && result >= 0 && result < POCKET_CACHE.length
-                ? (american ? AMER_WHEEL_INDEX : EURO_WHEEL_INDEX)[result] : 0;
-        float target = 360F * index / wheelSize;
-        float spin = phase == 1 ? (4 * 360F + target) * easeOut(spinProgress) : target;
-        pose.pushPose();
-        pose.translate(cx, 0, cz);
-        pose.mulPose(Axis.YP.rotationDegrees(spin));
-        Mesh wheel = new Mesh(pose, buffers.getBuffer(american ? AMERICAN_WHEEL : EUROPEAN_WHEEL), light, overlay);
-        wheel.top(-radius, -radius, radius, radius, y, WHEEL, WHITE);
-        pose.popPose();
-    }
-
-    private static void roulette(Mesh details, int phase, int result, float spinProgress) {
-        details.wheelWall(COMPACT_RIM, .75F, .786F, 0xff764b3c);
-        details.box(.478F, .768F, .458F, .522F, .821F, .502F, GOLD);
-        details.box(.486F, .821F, .466F, .514F, .838F, .494F, 0xffeac886);
-        if (phase == 1 || (phase == 2 && result >= 0)) {
-            float remaining = phase == 1 ? 1 - easeOut(spinProgress) : 0;
-            float radians = -5 * Mth.TWO_PI * remaining;
-            float radius = .25F + .054F * remaining;
-            float x = .5F + Mth.sin(radians) * radius;
-            float z = .48F - Mth.cos(radians) * radius;
-            details.box(x - .015F, .789F, z - .015F, x + .015F, .82F, z + .015F, 0xffffefd0);
-        }
-    }
-
-    private static void cards(Mesh mesh, boolean poker, int phase, float ticks) {
-        float deckX = .61F;
-        float deckZ = .72F;
-        mesh.box(deckX, .75F, deckZ, deckX + .075F, .779F, deckZ + .102F, 0xffe6c89a);
-        mesh.top(deckX, deckZ, deckX + .075F, deckZ + .102F, .781F, CARD, WHITE);
-        if (phase == 0) {
-            return;
-        }
-        int cards = poker ? 5 : 4;
-        for (int i = 0; i < cards; i++) {
-            float elapsed = phase == 2 ? 1 : Mth.clamp((ticks - i * 3) / 8, 0, 1);
-            if (elapsed == 0) {
-                continue;
+            List<PlacedChip> placed = new ArrayList<>(chips.size());
+            for (CasinoBlockEntity.WorldChip chip : chips) {
+                PlacedChip existing = previous.get(chip);
+                if (existing != null) {
+                    placed.add(existing);
+                    continue;
+                }
+                RouletteBoardGeometry.Anchor anchor = board.anchor(chip.betId());
+                if (anchor == null) {
+                    continue;
+                }
+                float spread = (chip.colorIndex() % 4 - 1.5F) * .018F;
+                int ring = PLAYER_RINGS[Math.floorMod(chip.colorIndex(), PLAYER_RINGS.length)];
+                List<Integer> layers = MoneyFormat.decomposeChips(chip.amount(), 6).denominations();
+                placed.add(new PlacedChip(chip, anchor.bet(), boardX(anchor.nx()) + spread, boardZ(anchor.ny()),
+                        ring, layers, before == null ? Double.NEGATIVE_INFINITY : now));
             }
-            float progress = 1 - (1 - elapsed) * (1 - elapsed);
-            float x = poker ? .253F + i * .104F : .395F + i % 2 * .12F;
-            float z = poker ? .39F : .28F + i / 2 * .22F;
-            x = Mth.lerp(progress, deckX, x);
-            z = Mth.lerp(progress, deckZ, z);
-            float y = .754F + Mth.sin(progress * Mth.PI) * .065F + i * .001F;
-            mesh.top(x, z, x + .075F, z + .102F, y, CARD, WHITE);
+            return new ChipMotion(chips, List.copyOf(placed));
         }
     }
-
-    private static void mascot(Mesh mesh, GameKind kind, float activity, float time) {
-        float base = kind == GameKind.SLOTS ? .908F : .753F;
-        float centerX = kind == GameKind.SLOTS ? .5F : .43F;
-        float z = .715F;
-        float lift = Mth.lerp(activity, Mth.sin(time) * .008F, Mth.sin(time * 4) * .02F);
-        int coat = switch (kind) {
-            case BLACKJACK -> 0xff904052;
-            case POKER -> 0xff326969;
-            case AMERICAN_ROULETTE -> 0xff344e64;
-            case SLOTS, EUROPEAN_ROULETTE -> 0xff5e3552;
-        };
-        mesh.box(centerX - .092F, base, z, centerX + .092F, base + .027F, z + .146F, GOLD);
-        mesh.box(centerX - .055F, base + .027F, z + .026F, centerX + .055F, base + .103F, z + .119F, coat);
-        float arm = base + .06F + lift;
-        mesh.box(centerX - .082F, arm, z + .028F, centerX - .054F, arm + .045F, z + .092F, coat);
-        mesh.box(centerX + .054F, arm, z + .028F, centerX + .082F, arm + .045F, z + .092F, coat);
-        float head = base + .098F + lift;
-        mesh.box(centerX - .07F, head, z + .01F, centerX + .07F, head + .133F, z + .135F, DARK);
-        mesh.front(centerX - .069F, head + .001F, centerX + .069F, head + .132F, z + .008F, FACE, WHITE);
-        mesh.box(centerX - .062F, head + .131F, z + .015F, centerX - .028F, head + .158F, z + .075F, GOLD);
-        mesh.box(centerX + .028F, head + .131F, z + .015F, centerX + .062F, head + .158F, z + .075F, GOLD);
-    }
-
-    private static ResourceLocation texture(String file) {
-        return CobbleRoyale.id("textures/entity/" + file + ".png");
-    }
-
-    private static float easeOut(float progress) {
-        float remaining = 1 - Mth.clamp(progress, 0, 1);
-        return 1 - remaining * remaining * remaining;
-    }
-
-    private static RimSegment[] makeRim(float cx, float cz, float radius) {
-        RimSegment[] rim = new RimSegment[32];
-        for (int segment = 0; segment < rim.length; segment++) {
-            float start = Mth.TWO_PI * segment / rim.length;
-            float end = Mth.TWO_PI * (segment + 1) / rim.length;
-            float middle = (start + end) / 2;
-            rim[segment] = new RimSegment(cx + radius * Mth.sin(start), cz - radius * Mth.cos(start),
-                    cx + radius * Mth.sin(end), cz - radius * Mth.cos(end), Mth.sin(middle), -Mth.cos(middle));
-        }
-        return rim;
-    }
-
-    private record RimSegment(float x0, float z0, float x1, float z1, float nx, float nz) {}
 
     private record Sprite(float u0, float v0, float u1, float v1) {
         static Sprite tile(int x0, int y0, int x1, int y1) {
@@ -539,10 +422,15 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         }
 
         private void front(float x0, float y0, float x1, float y1, float z, Sprite sprite, int color) {
-            vertex(x1, y0, z, sprite.u0(), sprite.v1(), 0, 0, -1, color);
-            vertex(x0, y0, z, sprite.u1(), sprite.v1(), 0, 0, -1, color);
-            vertex(x0, y1, z, sprite.u1(), sprite.v0(), 0, 0, -1, color);
-            vertex(x1, y1, z, sprite.u0(), sprite.v0(), 0, 0, -1, color);
+            front(x0, y0, x1, y1, z, sprite.u0(), sprite.v0(), sprite.u1(), sprite.v1(), color);
+        }
+
+        private void front(float x0, float y0, float x1, float y1, float z,
+                           float u0, float v0, float u1, float v1, int color) {
+            vertex(x1, y0, z, u0, v1, 0, 0, -1, color);
+            vertex(x0, y0, z, u1, v1, 0, 0, -1, color);
+            vertex(x0, y1, z, u1, v0, 0, 0, -1, color);
+            vertex(x1, y1, z, u0, v0, 0, 0, -1, color);
         }
 
         private void top(float x0, float z0, float x1, float z1, float y, Sprite sprite, int color) {
@@ -571,15 +459,6 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
             solid(x1, y0, z0, 0, -1, 0, color);
             solid(x1, y0, z1, 0, -1, 0, color);
             solid(x0, y0, z1, 0, -1, 0, color);
-        }
-
-        private void wheelWall(RimSegment[] rim, float y0, float y1, int color) {
-            for (RimSegment segment : rim) {
-                solid(segment.x0(), y0, segment.z0(), segment.nx(), 0, segment.nz(), color);
-                solid(segment.x1(), y0, segment.z1(), segment.nx(), 0, segment.nz(), color);
-                solid(segment.x1(), y1, segment.z1(), segment.nx(), 0, segment.nz(), color);
-                solid(segment.x0(), y1, segment.z0(), segment.nx(), 0, segment.nz(), color);
-            }
         }
 
         private void solid(float x, float y, float z, float nx, float ny, float nz, int color) {

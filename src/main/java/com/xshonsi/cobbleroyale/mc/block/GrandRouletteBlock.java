@@ -37,8 +37,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class GrandRouletteBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<GrandRoulettePart> PART = EnumProperty.create("part", GrandRoulettePart.class);
-    private static final VoxelShape TABLE_SHAPE = Block.box(0, 0, 0, 16, 12.5, 16);
-    private static final VoxelShape STOOL_SHAPE = Block.box(3, 0, 3, 13, 8.5, 13);
 
     private final GameKind kind;
     private final MapCodec<GrandRouletteBlock> codec;
@@ -76,7 +74,7 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(PART).isStool() ? STOOL_SHAPE : TABLE_SHAPE;
+        return CasinoFurnitureShapes.grand(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override
