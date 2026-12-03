@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from casino_world_art import ASSETS, ROOT, bounds as face_bounds, write_json
 from export_casino_blockbench import project_cube, project_textures
 from grand_v3_classics import classic_games, roulette_pockets
-from grand_v3_expansion import expansion_games
+from grand_v3_expansion import boule_pockets, expansion_games
 from grand_v3_furniture import furnishing
 from grand_v3_geometry import DIRECTIONS, FACING, MATERIALS, rotate, snap
 
@@ -22,6 +22,7 @@ ART = ROOT / "art/grand_v3"
 NS = "cobbleroyale"
 MODEL = "grand_v3"
 PIXELS = 16
+RUNTIME_MANIFESTS = ROOT / "src/main/resources/data" / NS / MODEL / "manifests"
 
 
 def catalog():
@@ -60,7 +61,10 @@ LETTERS = {
     "E":"111100110100111","H":"101101111101101","I":"111010010010111",
     "L":"100100100100111","M":"101111111101101","N":"101111111111101",
     "O":"111101101101111","R":"110101110101101","S":"111100111001111",
-    "D":"110101101101110","Y":"101101010010010",
+    "D":"110101101101110","Y":"101101010010010", "B":"110101110101110",
+    "G":"011100101101011", "T":"111010010010010", "U":"101101101101111",
+    "F":"111100110100100", "K":"101101110101101", "P":"110101110100100",
+    "W":"101101111111101",
 }
 
 
@@ -74,56 +78,100 @@ def pixel_word(draw, message, x, y, color, scale=1):
         x += 4*scale
 
 
+def enamel(key):
+    signs = {
+        "mark_sign_royale": ("ROYALE", "462436", "ddb879"),
+        "mark_sign_classic": ("CLASSICS", "153d36", "cebb87"),
+        "mark_sign_cards": ("CARDS", "54263b", "e5ac83"),
+        "mark_sign_mechanisms": ("MECHANISMS", "1e3748", "c3c6b7"),
+        "mark_marquee": ("ROYALE", "371e31", "f1cd89"),
+        "mark_higher": ("HIGH", "163e39", "c6d7a3"),
+        "mark_lower": ("LOW", "263847", "b1ccdb"),
+    }
+    if key not in signs:
+        return None
+    word, ground, rim = signs[key]
+    image = Image.new("RGB", (64, 32), rgb(ground))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((1, 2, 62, 29), outline=rgb(rim))
+    draw.rectangle((4, 4, 59, 27), outline=shade(rgb(ground), 21))
+    for x in (5, 58):
+        draw.polygon(((x, 10), (x+2, 15), (x, 21), (x-2, 15)), fill=rgb(rim))
+    scale = 2 if len(word) <= 7 else 1
+    width = (len(word)*4-1)*scale
+    pixel_word(draw, word, (64-width)//2, (32-5*scale)//2, rgb("ffedc5"), scale)
+    return image
+
+
+def wood_light(x, y, cut):
+    if cut:
+        # Quartered end grain uses concentric growth rings and two broken ray flecks.
+        r = max(abs(2*x-15), abs(2*y-15)) + min(abs(2*x-15), abs(2*y-15))//2
+        return (0, 5, 8, -10, -6, -2)[r % 6] + (4 if x in (2, 12) and y in (3, 4, 11) else 0)
+    # Periodic cathedral grain continues across the baked tile boundary.
+    arch = (0,0,1,1,2,3,3,4,4,4,3,3,2,1,1,0)[x]
+    ring = (y + arch + (2 if 5 <= y <= 10 else 0)) % 16
+    return (1,-13,-6,3,8,4,-3,-11,-3,2,11,7,0,-5,2,4)[ring]
+
+
 def texture(key):
     if key.startswith("mark_"):
+        plated = enamel(key)
+        if plated is not None:
+            return plated
         ink = rgb("fff1ce")
-        if key.startswith("mark_sign_"):
-            text = {"royale":"ROYALE","classic":"CLASSICS","cards":"CARDS","mechanisms":"MECHANISMS"}[
-                key.removeprefix("mark_sign_")]
-            im = Image.new("RGB",(64,24),rgb("204754"))
-            draw=ImageDraw.Draw(im)
-            draw.rectangle((1,1,62,22),outline=rgb("c89a4b"))
-            draw.rectangle((3,3,60,20),outline=rgb("326982"))
-            width=len(text)*4-1
-            scale=2 if width <= 28 else 1
-            pixel_word(draw,text,(64-width*scale)//2,(24-5*scale)//2,ink,scale)
-            return im
         if key.startswith("mark_boule_"):
             text=key.removeprefix("mark_boule_")
-            base=("ruby","obsidian","ruby","obsidian","gold","ruby","obsidian","ruby","obsidian")[int(text)-1]
+            base=boule_pockets()[int(text)]
             if base=="gold":
                 ink=rgb("282122")
+        elif key.startswith("mark_dial_"):
+            text=key.removeprefix("mark_dial_")
+            image=Image.new("RGB", (32,16), rgb("353b46"))
+            draw=ImageDraw.Draw(image)
+            draw.rectangle((1,0,30,15), outline=rgb("806040"))
+            pixel_word(draw,text,17-4*len(text),3,ink,2)
+            return image
         else:
             text=key.removeprefix("mark_")
             _, reds=roulette_pockets(False)
             base="jade" if int(text)==0 else "ruby" if int(text) in reds else "obsidian"
         im=Image.new("RGB",(16,16),rgb(MATERIALS[base][0]))
-        pixel_word(ImageDraw.Draw(im),text,(16-(4*len(text)-1)*2)//2,3,ink,2)
+        draw=ImageDraw.Draw(im)
+        draw.rectangle((0, 0, 15, 15), outline=shade(rgb(MATERIALS[base][0]), -15))
+        pixel_word(draw,text,(16-(4*len(text)-1)*2)//2,3,ink,2)
         return im
     color,kind=MATERIALS[key]
     color=rgb(color)
     if kind=="glass":
         im=Image.new("RGBA",(16,16))
         draw=ImageDraw.Draw(im)
-        for y in range(16):
-            for x in range(16):
-                if (x+2*y)%19 in (0,1) or (x==15 and y%4==1):
-                    draw.point((x,y),shade(color,12 if y<8 else -12)+(255,))
+        for x,y in ((4,6),(5,5),(6,4),(7,3),(10,8),(11,7),(12,6)):
+            draw.point((x,y),shade(color,28 if x<8 else 2)+(255,))
         return im
     im=Image.new("RGB",(16,16))
     draw=ImageDraw.Draw(im)
     for y,x in product(range(16),repeat=2):
-        noise=((x*29+y*41+(x*y)*11) ^ (x*3+y*5)) % 7-3
         if kind=="wood":
-            light=(((y*5+(x//4)+(y//4)*2)%8)-4)*2+noise
+            light = wood_light(x, y, key == "walnut_end")
         elif kind=="metal":
-            light=(0,2,5,8,10,10,7,1,-4,-5,-4,-3,-2,-1,2,0)[y]+noise
+            light=(1,5,8,13,14,11,8,3,0,-4,-8,-9,-5,-1,0,0)[y]
+            light += 4 if (x,y) in ((2,4),(3,4),(10,6),(11,6),(14,13)) else 0
+            if key in ("copper", "brass_dark") and (x-2*y)%16 in (2,3) and y in (10,11,12):
+                draw.point((x,y), (color[0]-14, color[1]-4, color[2]+2))
+                continue
         elif kind=="cloth":
-            light=(3 if (x+y)%2==0 else -3)+noise
+            # Small woven runs sit inside larger changes in nap under the light.
+            nap = (0,-2,-5,-7,-6,-3,0,3,5,7,7,5,3,2,0,0)[(x+y//4)%16]
+            light=nap + (2 if (x+2*y)%4<2 else -2)
         elif kind=="light":
-            light=(2*x if x<8 else 2*(15-x))+(2*y if y<8 else 2*(15-y))-16
+            rim=max(abs(2*x-15),abs(2*y-15))
+            light=8 if rim<=5 else 2 if rim<=11 else -10
+        elif kind=="stone":
+            vein = (x+2*y + (0,1,2,1)[y//4])%16
+            light = -19 if vein==3 else -10 if vein in (2,4) else 5 if vein==7 else 0
         else:
-            light=noise*2
+            light=(0,2,3,1,0,-2,-4,-2)[y%8]
         draw.point((x,y),shade(color,light))
     if kind=="card":
         draw.rectangle((1,1,14,14),outline=rgb("c89a4b"))
@@ -196,7 +244,8 @@ def uv(cube,low,high,face,cell=None,original=None):
     if cube.material.startswith("mark_") or cube.material=="card_back":
         is_front=(face=="north" or face=="south")
         is_top=(face=="down" or face=="up")
-        full=(is_front if "mark_sign" in cube.material else is_top
+        front_mark = cube.material.startswith(("mark_sign_", "mark_dial_")) or cube.material in ("mark_marquee", "mark_higher", "mark_lower")
+        full=(is_front if front_mark else is_top
               if cube.material.startswith("mark_") else
               (is_top if cube.high[1]-cube.low[1] < cube.high[2]-cube.low[2] else is_front))
         if full:
@@ -236,7 +285,7 @@ def export_cells(cubes):
             key=(cube.name,cube.material,low,high)
             if key not in clipped[cell]:
                 element={"name":cube.name,"from":low,"to":high,"faces":{}}
-                if cube.material in ("amber","mint"):
+                if cube.material in ("amber","mint","opal"):
                     element["shade"]=False
                 clipped[cell][key]=element
             clipped[cell][key]["faces"][face]={"uv":uv(cube,*absolute,face,cell),"texture":"#"+cube.material}
@@ -397,8 +446,13 @@ def studio(m):
 
 def export_model(m):
     static=[c for c in m.boxes if not c.bone]
-    solid=collisions(static)
     baked=export_cells(static)
+    manifest_path = RUNTIME_MANIFESTS / (m.key + ".json")
+    contract = json.loads(manifest_path.read_text(encoding="utf-8"))
+    cells = {tuple(p["xyz"]): p for p in contract["parts"]}
+    solid = {cell: part["collision_voxels"] for cell, part in cells.items()}
+    assert set(baked) <= cells.keys(), (m.key, "new blockstate parts", sorted(set(baked)-cells.keys()))
+    baked = {cell: baked.get(cell, []) for cell in cells}
     assert m.root in baked,(m.key,m.root)
     variants={}
     registry=f"{NS}:{m.registry}"
@@ -450,6 +504,15 @@ def export_model(m):
             "seats":rotated_seats,
             "anchors":{k:to_root(p,m.root,direction) for k,p in m.anchors.items()},
             "pivots":{k:to_root(b.pivot,m.root,direction) for k,b in m.motions.items()}}
+    established = ("block_id", "item_id", "class", "root_part", "root_xyz", "render_layer",
+                   "legacy_ids", "width_depth_height", "anchors_xyz_voxels", "seats", "rotation")
+    for field in established:
+        assert json.loads(json.dumps(manifest[field])) == contract[field], (m.key, field)
+    assert bones.keys() == contract["motion"].keys(), (m.key, "motion groups")
+    for track, previous in ((bones[name], contract["motion"][name]) for name in bones):
+        for field in ("pivot_xyz_voxels", "trigger", "binding", "channel", "neutral_preview"):
+            assert json.loads(json.dumps(track[field])) == previous[field], (m.key, field)
+    json_file(manifest_path, manifest)
     json_file(ART / "manifests" / (m.key+".json"),manifest)
     return len(parts),sum(len(e) for e in baked.values()),len(bones)
 

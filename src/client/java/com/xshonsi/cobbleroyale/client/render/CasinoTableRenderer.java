@@ -10,6 +10,7 @@ import com.xshonsi.cobbleroyale.game.roulette.Bet;
 import com.xshonsi.cobbleroyale.game.roulette.Pocket;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteBoardGeometry;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
+import com.xshonsi.cobbleroyale.game.slots.SlotGame;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlock;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
@@ -343,6 +344,9 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
     @Override
     public boolean shouldRender(CasinoBlockEntity table, Vec3 camera) {
+        if (table.isGrandClassicV3()) {
+            return GrandAssemblyRenderer.visible(table, camera, VIEW_DISTANCE);
+        }
         GameKind kind = table.kind();
         if ((kind == GameKind.BLACKJACK || kind == GameKind.POKER) && table.visualPhase() == 0) {
             return false;
@@ -356,6 +360,25 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         AABB bounds = new AABB(Math.min(pos.getX(), opposite.getX()), pos.getY(), Math.min(pos.getZ(), opposite.getZ()),
                 Math.max(pos.getX(), opposite.getX()) + 1, pos.getY() + 1.15, Math.max(pos.getZ(), opposite.getZ()) + 1);
         return bounds.distanceToSqr(camera) <= VIEW_DISTANCE * VIEW_DISTANCE && CasinoRenderers.visible(bounds);
+    }
+
+    static void drawGrandReelSymbols(int encoded, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (!SlotGame.isPackedGrid(encoded) || encoded >>> 28 != 0) {
+            return;
+        }
+        for (int cell = 0; cell < 9; cell++) {
+            if ((encoded >>> (3 * cell) & 7) >= SYMBOLS.length) return;
+        }
+        Mesh mesh = new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay);
+        // Rows and reel centres in the authored cabinet, from top to bottom and left to right from the front.
+        for (int reel = 0; reel < 3; reel++) {
+            float x = (20.7F - 5.4F * reel) / 16;
+            for (int row = 0; row < 3; row++) {
+                float y = (28.55F - 3.18F * row) / 16;
+                int symbol = SlotGame.unpackCell(encoded, reel, row);
+                mesh.front(x-.084F, y-.083F, x+.084F, y+.083F, 9.84F/16, SYMBOLS[symbol], WHITE);
+            }
+        }
     }
 
     private static RenderType details(String file) {

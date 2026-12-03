@@ -1,210 +1,512 @@
 package com.xshonsi.cobbleroyale.client.render;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.math.Axis;
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.game.roulette.Pocket;
+import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
+import com.xshonsi.cobbleroyale.game.v3.boule.BouleSector;
+import com.xshonsi.cobbleroyale.game.v3.crash.CrashRound;
+import com.xshonsi.cobbleroyale.game.v3.limbo.LimboRound;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
-import com.xshonsi.cobbleroyale.mc.block.GrandMinigameBlock;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.grand.AbstractGrandMultiblock;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblySpec;
-import com.xshonsi.cobbleroyale.mc.block.grand.GrandClassicGameBlock;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblySpec.Keyframe;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * Manifest-driven 3D BlockEntityRenderer for all 58 Codex motion groups across the 17 Grand V3 games
- * (12 V3 MinigameBlockEntity assemblies + 5 Grand Classic CasinoBlockEntity assemblies).
- * Pre-registers all 174 motion piece models via {@link ModelLoadingPlugin} and animates around exact
- * manifest rotated pivots using server-synced visualPhase/visualTicks/visualDuration/visualResult.
- */
+/** Draws rigid groups over the static chunk geometry using the public V2/V3 visual tags. */
 public final class GrandAssemblyRenderer implements BlockEntityRenderer<MinigameBlockEntity> {
+    private static final int MAX_ALTITUDE = CrashRound.altitudeBasisAtElapsed(CrashRound.MAX_CRASH_TICKS);
+    private static final int[] EUROPEAN_POCKETS = wheelIndices(false);
+    private static final int[] AMERICAN_POCKETS = wheelIndices(true);
+    private static final Map<GrandAssemblySpec, Rig> RIGS = new HashMap<>();
+    private static final Quaternionf ROTATION = new Quaternionf(); // Render thread only.
+    private static final Direction[] FACES = Direction.values();
+    private static final int VERTEX_STRIDE = DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
+    private static final int POSITION = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.POSITION) / Integer.BYTES;
+    private static final int UV = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.UV0) / Integer.BYTES;
+
     public GrandAssemblyRenderer(BlockEntityRendererProvider.Context context) {}
 
-    /** Registers all 174 motion piece models from the 31 Codex manifests so Minecraft bakes them once. */
-    public static void registerModels(ModelLoadingPlugin.Context pluginContext) {
+    public static void registerModels(ModelLoadingPlugin.Context context) {
         for (GrandAssemblySpec spec : GrandAssemblyCatalog.all()) {
-            for (GrandAssemblySpec.MotionGroupSpec group : spec.motionGroups()) {
-                for (GrandAssemblySpec.MotionPiece piece : group.pieces()) {
-                    pluginContext.addModels(piece.model());
+            for (var group : spec.motionGroups()) {
+                for (var piece : group.pieces()) {
+                    context.addModels(piece.model());
                 }
             }
         }
+    }
+
+    static void registerReload() {
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
+                new SimpleSynchronousResourceReloadListener() {
+                    @Override
+                    public ResourceLocation getFabricId() {
+                        return CobbleRoyale.id("grand_motion_meshes");
+                    }
+
+                    @Override
+                    public void onResourceManagerReload(ResourceManager manager) {
+                        // The next render reads the new baked registry after the reload has applied.
+                        RIGS.clear();
+                    }
+                });
     }
 
     @Override
     public void render(MinigameBlockEntity entity, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int light, int overlay) {
-        if (!(entity.getBlockState().getBlock() instanceof GrandMinigameBlock block)) {
-            return;
-        }
-        Direction facing = entity.getBlockState().getValue(AbstractGrandMultiblock.FACING);
-        renderAssembly(block.spec(), entity.getBlockPos(), facing,
-                entity.visualPhase(), entity.visualTicks() + partialTick, entity.visualDuration(),
-                entity.visualResult(), entity.visualAux(), pose, buffers, light, overlay);
+        renderAssembly(entity, entity.visualPhase(), entity.visualTicks() + partialTick,
+                entity.visualDuration(), entity.visualResult(), entity.visualAux(), pose, buffers, light, overlay);
     }
 
-    /** Shared entry point used by {@link CasinoTableRenderer} for the 5 Grand Classic V3 assemblies. */
-    public static void renderClassic(CasinoBlockEntity entity, float partialTick, PoseStack pose,
-                                     MultiBufferSource buffers, int light, int overlay) {
-        if (!(entity.getBlockState().getBlock() instanceof GrandClassicGameBlock block)) {
-            return;
-        }
-        Direction facing = entity.getBlockState().getValue(AbstractGrandMultiblock.FACING);
-        renderAssembly(block.spec(), entity.getBlockPos(), facing,
-                entity.visualPhase(), entity.visualTicks() + partialTick, entity.visualDuration(),
-                entity.visualResult(), 0, pose, buffers, light, overlay);
+    static void renderClassic(CasinoBlockEntity entity, float partialTick, PoseStack pose,
+                              MultiBufferSource buffers, int light, int overlay) {
+        renderAssembly(entity, entity.visualPhase(), entity.visualTicks() + partialTick,
+                entity.visualDuration(), entity.visualResult(), 0, pose, buffers, light, overlay);
     }
 
-    private static void renderAssembly(
-            GrandAssemblySpec spec,
-            BlockPos rootPos,
-            Direction facing,
-            int visualPhase,
-            float visualTicks,
-            int visualDuration,
-            int visualResult,
-            int visualAux,
-            PoseStack pose,
-            MultiBufferSource buffers,
-            int light,
-            int overlay
-    ) {
-        if (spec.motionGroups().isEmpty()) {
+    private static void renderAssembly(BlockEntity entity, int phase, float ticks, int duration, int result, int aux,
+                                       PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (!(entity.getBlockState().getBlock() instanceof AbstractGrandMultiblock block)) {
             return;
         }
-        AABB cullBox = new AABB(rootPos).inflate(spec.width(), spec.height(), spec.depth());
-        if (!CasinoRenderers.visible(cullBox)) {
-            return;
-        }
-
-        Minecraft mc = Minecraft.getInstance();
-        ModelBlockRenderer blockRenderer = mc.getBlockRenderer().getModelRenderer();
+        Rig rig = RIGS.computeIfAbsent(block.spec(), GrandAssemblyRenderer::bake);
+        Direction facing = entity.getBlockState().getValue(AbstractGrandMultiblock.FACING);
+        float progress = fraction(ticks, duration > 0 ? duration : 40);
+        float settle = fraction(ticks, duration > 0 ? Math.min(duration, 18) : 14);
+        float eased = 1.0F - (1.0F - settle) * (1.0F - settle);
+        int pocket = pocketIndex(block.spec().key(), result, aux);
         var buffer = buffers.getBuffer(RenderType.cutout());
-        float duration = visualDuration > 0 ? visualDuration : 60.0F;
-        float progress = visualPhase == 0 ? 0.0F : Mth.clamp(visualTicks / duration, 0.0F, 1.0F);
-        float yRotDeg = switch (facing) {
-            case EAST -> -90.0F;
-            case SOUTH -> 180.0F;
-            case WEST -> 90.0F;
-            default -> 0.0F;
-        };
 
-        int rootX = spec.rootPart().x();
-        int rootY = spec.rootPart().y();
-        int rootZ = spec.rootPart().z();
-
-        for (GrandAssemblySpec.MotionGroupSpec group : spec.motionGroups()) {
-            float t = evaluateGroupTime(spec.key(), group.name(), visualPhase, progress, visualResult, visualAux);
-            Vec3 pivotVoxels = group.rotatedPivotsVoxels().getOrDefault(facing, Vec3.ZERO);
-            float px = (float) (pivotVoxels.x / 16.0);
-            float py = (float) (pivotVoxels.y / 16.0);
-            float pz = (float) (pivotVoxels.z / 16.0);
-
-            float[] rot = sampleKeyframes(group.keyframes(), t);
-            float[] trans = group.translationKeyframes().isEmpty()
-                    ? new float[]{0, 0, 0} : sampleKeyframes(group.translationKeyframes(), t);
-
+        pose.pushPose();
+        pose.translate(.5, 0, .5);
+        pose.mulPose(rig.orientations.get(facing).rotation);
+        pose.translate(-.5, 0, -.5);
+        drawFaces(rig.resting, pose.last(), buffer, light, overlay);
+        for (Group group : rig.groups) {
             pose.pushPose();
-            pose.translate(px, py, pz);
-            if ("position".equals(group.channel())) {
-                pose.translate(rot[0] / 16.0F, rot[1] / 16.0F, rot[2] / 16.0F);
-            } else {
-                if (trans[0] != 0 || trans[1] != 0 || trans[2] != 0) {
-                    pose.translate(trans[0] / 16.0F, trans[1] / 16.0F, trans[2] / 16.0F);
-                }
-                if (rot[1] != 0) pose.mulPose(Axis.YP.rotationDegrees(rot[1]));
-                if (rot[0] != 0) pose.mulPose(Axis.XP.rotationDegrees(rot[0]));
-                if (rot[2] != 0) pose.mulPose(Axis.ZP.rotationDegrees(rot[2]));
-            }
-            pose.translate(-px, -py, -pz);
-
-            // Rotate assembly pieces cleanly around root block center (0.5, 0, 0.5) matching blockstate y-rotation
-            pose.translate(0.5, 0.0, 0.5);
-            pose.mulPose(Axis.YP.rotationDegrees(yRotDeg));
-            pose.translate(-0.5, 0.0, -0.5);
-
-            for (GrandAssemblySpec.MotionPiece piece : group.pieces()) {
-                BakedModel baked = mc.getModelManager().getModel(piece.model());
-                if (baked == null) {
-                    continue;
-                }
-                pose.pushPose();
-                pose.translate(piece.x() - rootX, piece.y() - rootY, piece.z() - rootZ);
-                blockRenderer.renderModel(pose.last(), buffer, null, baked, 1.0F, 1.0F, 1.0F, light, overlay);
-                pose.popPose();
+            pose.translate(group.pivotX, group.pivotY, group.pivotZ);
+            if (applyMotion(pose, group, phase, result, pocket, aux, progress, settle, eased)) {
+                pose.translate(-group.pivotX, -group.pivotY, -group.pivotZ);
+                drawFaces(group.faces, pose.last(), buffer, light, overlay);
             }
             pose.popPose();
         }
+        if ("slots".equals(block.spec().key()) && phase == 2) {
+            CasinoTableRenderer.drawGrandReelSymbols(result, pose, buffers, light, overlay);
+        }
+        pose.popPose();
     }
 
-    private static float evaluateGroupTime(String key, String bone, int phase, float progress,
-                                           int visualResult, int visualAux) {
-        if (phase == 0) {
-            return 0.0F;
-        }
-        if ("mines".equals(key) && bone.startsWith("lid_")) {
-            // Only animate lids corresponding to revealed safe tiles (never leak unrevealed mines)
-            return phase == 3 ? 1.0F : 0.0F;
-        }
-        if ("coin_flip".equals(key) && phase == 3) {
-            return visualResult == 1 ? 0.5F : 1.0F;
-        }
-        if (phase == 3) {
-            return 1.0F;
-        }
-        return progress;
-    }
-
-    private static float[] sampleKeyframes(List<GrandAssemblySpec.Keyframe> frames, float t) {
-        if (frames.isEmpty()) {
-            return new float[]{0, 0, 0};
-        }
-        if (t <= frames.getFirst().time() || frames.size() == 1) {
-            GrandAssemblySpec.Keyframe f = frames.getFirst();
-            return new float[]{f.x(), f.y(), f.z()};
-        }
-        GrandAssemblySpec.Keyframe last = frames.getLast();
-        if (t >= last.time()) {
-            return new float[]{last.x(), last.y(), last.z()};
-        }
-        for (int i = 0; i < frames.size() - 1; i++) {
-            GrandAssemblySpec.Keyframe a = frames.get(i);
-            GrandAssemblySpec.Keyframe b = frames.get(i + 1);
-            if (t >= a.time() && t <= b.time()) {
-                float span = Math.max(1e-5F, b.time() - a.time());
-                float alpha = (t - a.time()) / span;
-                return new float[]{
-                        Mth.lerp(alpha, a.x(), b.x()),
-                        Mth.lerp(alpha, a.y(), b.y()),
-                        Mth.lerp(alpha, a.z(), b.z())
-                };
+    private static void drawFaces(Face[] faces, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay) {
+        for (Face quad : faces) {
+            for (Vertex vertex : quad.vertices) {
+                buffer.addVertex(pose, vertex.x, vertex.y, vertex.z).setColor(-1)
+                        .setUv(vertex.u, vertex.v).setOverlay(overlay).setLight(light)
+                        .setNormal(pose, quad.normal.getStepX(), quad.normal.getStepY(), quad.normal.getStepZ());
             }
         }
-        return new float[]{last.x(), last.y(), last.z()};
+    }
+
+    private static boolean applyMotion(PoseStack pose, Group group, int phase, int result, int pocket,
+                                       int aux, float progress, float settle, float eased) {
+        switch (group.mode) {
+            case COVERED -> throw new IllegalStateException("Stationary group in motion pass");
+            case RELIEF -> {
+                if (phase == 3 && result >= 1 && result <= 4) {
+                    applyTrack(pose, group.keys, eased, true);
+                }
+            }
+            case REEL -> applyTrack(pose, group.keys, phase == 1 ? progress : phase == 2 ? 1 : 0, false);
+            case LEVER -> applyTrack(pose, group.keys, phase == 1 ? progress : 0, false);
+            case ROULETTE_ROTOR -> applyTrack(pose, group.keys, phase == 1 ? progress : 0, false);
+            case ROULETTE_BALL -> {
+                if (pocket < 0 || (phase != 1 && phase != 2)) return false;
+                if (phase == 1) {
+                    applyTrack(pose, group.keys, progress, false);
+                } else {
+                    landBall(pose, pocket, group.parameter, eased, 0);
+                }
+            }
+            case BOULE_ROTOR -> applyTrack(pose, group.keys, phase == 3 && pocket >= 0 ? settle : 0, false);
+            case BOULE_BALL -> {
+                if (phase != 3 || pocket < 0) return false;
+                float rotorYaw = group.drive.sampleY(settle);
+                landBall(pose, pocket, group.parameter, eased, rotorYaw);
+            }
+            case COIN -> {
+                float end = phase == 3 && (result == 0 || result == 1)
+                        ? 360 + GrandVisualPose.coinYaw(result) : 90;
+                rotate(pose, 0, Mth.lerp(eased, 90, end), 0);
+            }
+            case CAGE -> applyTrack(pose, group.keys, phase == 3 && validDice(result) ? settle : 0, false);
+            case DIE -> {
+                if (phase != 3 || !validDice(result)) return false;
+                int face = result >> group.parameter & 15;
+                applyTrack(pose, group.translation, settle, true);
+                rotate(pose, eased * (360 + GrandVisualPose.diePitch(face)), eased * 360,
+                        eased * (360 + GrandVisualPose.dieRoll(face)));
+            }
+            case POINTER -> {
+                if (phase != 3 || result < LimboRound.MIN_RESULT_BASIS || result > LimboRound.MAX_TARGET_BASIS) {
+                    return false;
+                }
+                rotate(pose, 0, 0, GrandVisualPose.limboDial(result));
+            }
+            case ROCKET -> {
+                // V3.1 publishes live confirmed flight altitude during ACTIVE (phase 2) and
+                // final confirmed altitude during SHOWING (phase 3) for both crash (aux=0) and
+                // all-ejected (aux=1), while returning cleanly to the pad on lobby or cancel.
+                if ((phase == 2 || phase == 3) && (aux == 0 || aux == 1)
+                        && result >= 100 && result <= MAX_ALTITUDE) {
+                    pose.translate(0, GrandVisualPose.altitudeTravel(result, MAX_ALTITUDE) / 16, 0);
+                }
+            }
+        }
+        return true;
+    }
+
+    private static void landBall(PoseStack pose, int pocket, int sectors, float eased, float rotorYaw) {
+        float yaw = GrandVisualPose.pocketYaw(pocket, sectors);
+        rotate(pose, 0, rotorYaw + eased * yaw, 0);
+        pose.translate(0, -1.1F * eased / 16, 2.63F * eased / 16);
+    }
+
+    private static float fraction(float ticks, int duration) {
+        return Mth.clamp(ticks / duration, 0, 1);
+    }
+
+    private static void applyTrack(PoseStack pose, Track track, float time, boolean position) {
+        if (track.frames.length == 0) {
+            return;
+        }
+        int end = track.endIndex(time);
+        Keyframe a = track.frames[Math.max(0, end-1)];
+        Keyframe b = track.frames[end];
+        float alpha = track.fraction(time, a, b);
+        float x = Mth.lerp(alpha, a.x(), b.x());
+        float y = Mth.lerp(alpha, a.y(), b.y());
+        float z = Mth.lerp(alpha, a.z(), b.z());
+        if (position) {
+            pose.translate(x/16, y/16, z/16);
+        } else {
+            rotate(pose, x, y, z);
+        }
+    }
+
+    private static void rotate(PoseStack pose, float x, float y, float z) {
+        if (y != 0) pose.mulPose(ROTATION.rotationY(y * Mth.DEG_TO_RAD));
+        if (x != 0) pose.mulPose(ROTATION.rotationX(x * Mth.DEG_TO_RAD));
+        if (z != 0) pose.mulPose(ROTATION.rotationZ(z * Mth.DEG_TO_RAD));
+    }
+
+    private static int[] wheelIndices(boolean american) {
+        int[] indices = new int[38];
+        java.util.Arrays.fill(indices, -1);
+        List<Pocket> wheel = RouletteGame.wheelOrder(american);
+        for (int index = 0; index < wheel.size(); index++) {
+            indices[wheel.get(index).number()] = index;
+        }
+        return indices;
+    }
+
+    private static int pocketIndex(String key, int result, int aux) {
+        if (result < 0 || result > 37) {
+            return -1;
+        }
+        return switch (key) {
+            case "european_roulette" -> EUROPEAN_POCKETS[result];
+            case "american_roulette" -> AMERICAN_POCKETS[result];
+            case "boule" -> aux >= 0 && aux < BouleSector.WHEEL_ORDER.size()
+                    && BouleSector.WHEEL_ORDER.get(aux).number() == result ? aux : -1;
+            default -> -1;
+        };
+    }
+
+    private static boolean validDice(int packed) {
+        return packed >= 0 && packed <= 0x666 && dieFace(packed >> 8)
+                && dieFace(packed >> 4 & 15) && dieFace(packed & 15);
+    }
+
+    private static boolean dieFace(int number) {
+        return number >= 1 && number <= 6;
+    }
+
+    private static Rig bake(GrandAssemblySpec spec) {
+        var manager = Minecraft.getInstance().getModelManager();
+        var root = spec.rootPart();
+        var groups = new ArrayList<Group>();
+        var resting = new ArrayList<Face>();
+        var bounds = new Bounds();
+        var random = RandomSource.create(42);
+        var rotor = spec.motionGroups().stream().filter(g -> g.name().equals("rotor")).findFirst();
+        var drive = new Track(rotor.map(GrandAssemblySpec.MotionGroupSpec::keyframes).orElse(List.of()));
+        for (var source : spec.motionGroups()) {
+            var mode = mode(spec.key(), source.name());
+            if (mode == null) {
+                continue;
+            }
+            Vec3 pivot = source.rotatedPivotsVoxels().get(Direction.NORTH);
+            Bounds mesh = new Bounds();
+            List<Face> faces = new ArrayList<>();
+            for (var piece : source.pieces()) {
+                bakePiece(manager, piece, piece.x()-root.x(), piece.y()-root.y(), piece.z()-root.z(),
+                        random, mesh, faces);
+            }
+            if (!faces.isEmpty()) {
+                int parameter = switch (mode) {
+                    case ROULETTE_BALL -> spec.key().equals("american_roulette") ? 38 : 37;
+                    case BOULE_BALL -> 9;
+                    case DIE -> (3 - Character.digit(source.name().charAt(4), 10)) * 4;
+                    default -> 0;
+                };
+                Group group = new Group(mode, parameter,
+                        (float) pivot.x/16, (float) pivot.y/16, (float) pivot.z/16,
+                        new Track(source.keyframes()), new Track(source.translationKeyframes()),
+                        drive, faces.toArray(Face[]::new));
+                if (mode == Mode.COVERED) {
+                    // These authored parts start at identity and remain neutral with the V3 world tags.
+                    resting.addAll(faces);
+                } else {
+                    groups.add(group);
+                }
+                addSweptBounds(group, mesh, bounds);
+            }
+        }
+        if (groups.isEmpty() && resting.isEmpty()) {
+            bounds.include(0, 0, 0);
+        }
+        return new Rig(resting.toArray(Face[]::new), groups.toArray(Group[]::new), orientations(bounds));
+    }
+
+    private static Mode mode(String key, String name) {
+        if (name.startsWith("lid_")) return Mode.COVERED;
+        if (name.startsWith("die_")) return Mode.DIE;
+        if (name.startsWith("reel_")) return Mode.REEL;
+        return switch (name) {
+            case "lever" -> Mode.LEVER;
+            case "rotor" -> key.equals("boule") ? Mode.BOULE_ROTOR : Mode.ROULETTE_ROTOR;
+            case "ball" -> key.equals("boule") ? Mode.BOULE_BALL : Mode.ROULETTE_BALL;
+            case "coin" -> Mode.COIN;
+            case "cage" -> Mode.CAGE;
+            case "bowl_cover" -> Mode.RELIEF;
+            case "pointer" -> Mode.POINTER;
+            case "rocket" -> Mode.ROCKET;
+            // Public V3 does not specify individual cell reveals, bead counts or public card deal events.
+            case "deal_card", "community_deal", "center_card", "range_card_1", "range_card_2",
+                 "range_card_3", "andar_deal", "bahar_deal", "dealer_reveal" -> Mode.COVERED;
+            default -> null;
+        };
+    }
+
+    private static void bakePiece(ModelManager manager, GrandAssemblySpec.MotionPiece piece, int x, int y, int z,
+                                  RandomSource random, Bounds bounds, List<Face> faces) {
+        var model = manager.getModel(piece.model());
+        if (model == manager.getMissingModel()) {
+            return;
+        }
+        for (Direction face : FACES) {
+            random.setSeed(42);
+            appendFaces(model.getQuads(null, face, random), x, y, z, bounds, faces);
+        }
+        random.setSeed(42);
+        appendFaces(model.getQuads(null, null, random), x, y, z, bounds, faces);
+    }
+
+    private static void appendFaces(List<BakedQuad> quads, int x, int y, int z, Bounds bounds, List<Face> faces) {
+        for (BakedQuad quad : quads) {
+            int[] packed = quad.getVertices();
+            Vertex[] vertices = new Vertex[4];
+            for (int i = 0; i < vertices.length; i++) {
+                int index = i * VERTEX_STRIDE;
+                float vx = Float.intBitsToFloat(packed[index+POSITION]) + x;
+                float vy = Float.intBitsToFloat(packed[index+POSITION+1]) + y;
+                float vz = Float.intBitsToFloat(packed[index+POSITION+2]) + z;
+                vertices[i] = new Vertex(vx, vy, vz, Float.intBitsToFloat(packed[index+UV]),
+                        Float.intBitsToFloat(packed[index+UV+1]));
+                bounds.include(vx, vy, vz);
+            }
+            faces.add(new Face(vertices, quad.getDirection()));
+        }
+    }
+
+    private static void addSweptBounds(Group group, Bounds mesh, Bounds out) {
+        float px = group.pivotX;
+        float py = group.pivotY;
+        float pz = group.pivotZ;
+        float x = Math.max(Math.abs(mesh.x0-px), Math.abs(mesh.x1-px));
+        float y = Math.max(Math.abs(mesh.y0-py), Math.abs(mesh.y1-py));
+        float z = Math.max(Math.abs(mesh.z0-pz), Math.abs(mesh.z1-pz));
+        switch (group.mode) {
+            case COIN, ROULETTE_BALL, ROULETTE_ROTOR, BOULE_ROTOR, BOULE_BALL -> {
+                float radius = Mth.sqrt(x*x+z*z);
+                float drop = group.mode == Mode.ROULETTE_BALL || group.mode == Mode.BOULE_BALL ? 1.1F/16 : 0;
+                out.include(px-radius, mesh.y0-drop, pz-radius);
+                out.include(px+radius, mesh.y1, pz+radius);
+            }
+            case REEL, LEVER, CAGE -> {
+                float radius = Mth.sqrt(y*y+z*z);
+                out.include(mesh.x0, py-radius, pz-radius);
+                out.include(mesh.x1, py+radius, pz+radius);
+            }
+            case POINTER -> {
+                float radius = Mth.sqrt(x*x+y*y);
+                out.include(px-radius, py-radius, mesh.z0);
+                out.include(px+radius, py+radius, mesh.z1);
+            }
+            case DIE -> {
+                float radius = Mth.sqrt(x*x+y*y+z*z);
+                out.include(px-radius, py-radius, pz-radius);
+                for (Keyframe frame : group.translation.frames) {
+                    out.include(px+radius, py+radius+frame.y()/16, pz+radius);
+                }
+            }
+            case RELIEF, ROCKET -> {
+                for (Keyframe frame : group.keys.frames) {
+                    out.include(mesh.x0, mesh.y0+frame.y()/16, mesh.z0);
+                    out.include(mesh.x1, mesh.y1+frame.y()/16, mesh.z1);
+                }
+            }
+            case COVERED -> {
+                out.include(mesh.x0, mesh.y0, mesh.z0);
+                out.include(mesh.x1, mesh.y1, mesh.z1);
+            }
+        }
+    }
+
+    private static Map<Direction, Orientation> orientations(Bounds bounds) {
+        Map<Direction, Orientation> orientations = new EnumMap<>(Direction.class);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            Quaternionf rotation = Axis.YP.rotationDegrees(180 - facing.toYRot());
+            Bounds turned = new Bounds();
+            for (float x : new float[]{bounds.x0, bounds.x1}) {
+                for (float z : new float[]{bounds.z0, bounds.z1}) {
+                    var corner = rotation.transform(x-.5F, 0.0F, z-.5F, new org.joml.Vector3f());
+                    turned.include(corner.x+.5F, bounds.y0, corner.z+.5F);
+                    turned.include(corner.x+.5F, bounds.y1, corner.z+.5F);
+                }
+            }
+            orientations.put(facing, new Orientation(rotation,
+                    new AABB(turned.x0, turned.y0, turned.z0, turned.x1, turned.y1, turned.z1).inflate(.015625)));
+        }
+        return orientations;
+    }
+
+    static boolean visible(BlockEntity entity, Vec3 camera, int distance) {
+        if (!(entity.getBlockState().getBlock() instanceof AbstractGrandMultiblock block)) {
+            return false;
+        }
+        Rig rig = RIGS.computeIfAbsent(block.spec(), GrandAssemblyRenderer::bake);
+        if (rig.groups.length == 0 && rig.resting.length == 0) {
+            return false;
+        }
+        Direction facing = entity.getBlockState().getValue(AbstractGrandMultiblock.FACING);
+        BlockPos pos = entity.getBlockPos();
+        AABB box = rig.orientations.get(facing).bounds.move(pos.getX(), pos.getY(), pos.getZ());
+        return box.distanceToSqr(camera) <= distance * distance && CasinoRenderers.visible(box);
+    }
+
+    @Override
+    public boolean shouldRender(MinigameBlockEntity entity, Vec3 camera) {
+        return visible(entity, camera, getViewDistance());
     }
 
     @Override
     public boolean shouldRenderOffScreen(MinigameBlockEntity entity) {
+        // The moving mesh can cross chunk boundaries, so vanilla must consider it beyond the root chunk.
         return true;
     }
 
     @Override
     public int getViewDistance() {
         return 96;
+    }
+
+    private enum Mode {
+        COVERED, RELIEF, REEL, LEVER, ROULETTE_ROTOR, ROULETTE_BALL, BOULE_ROTOR, BOULE_BALL,
+        COIN, CAGE, DIE, POINTER, ROCKET
+    }
+
+    private record Rig(Face[] resting, Group[] groups, Map<Direction, Orientation> orientations) {}
+    private record Orientation(Quaternionf rotation, AABB bounds) {}
+    private record Group(Mode mode, int parameter, float pivotX, float pivotY, float pivotZ,
+                         Track keys, Track translation, Track drive, Face[] faces) {}
+    private record Face(Vertex[] vertices, Direction normal) {}
+    private record Vertex(float x, float y, float z, float u, float v) {}
+
+    private static final class Bounds {
+        private float x0 = Float.POSITIVE_INFINITY;
+        private float y0 = Float.POSITIVE_INFINITY;
+        private float z0 = Float.POSITIVE_INFINITY;
+        private float x1 = Float.NEGATIVE_INFINITY;
+        private float y1 = Float.NEGATIVE_INFINITY;
+        private float z1 = Float.NEGATIVE_INFINITY;
+
+        void include(float x, float y, float z) {
+            x0 = Math.min(x0, x);
+            y0 = Math.min(y0, y);
+            z0 = Math.min(z0, z);
+            x1 = Math.max(x1, x);
+            y1 = Math.max(y1, y);
+            z1 = Math.max(z1, z);
+        }
+    }
+
+    private record Track(Keyframe[] frames) {
+        Track(List<Keyframe> frames) {
+            this(frames.toArray(Keyframe[]::new));
+        }
+
+        int endIndex(float time) {
+            for (int i = 0; i < frames.length; i++) {
+                if (time <= frames[i].time()) return i;
+            }
+            return frames.length-1;
+        }
+
+        float fraction(float time, Keyframe a, Keyframe b) {
+            return a == b ? 0 : Mth.clamp((time-a.time()) / (b.time()-a.time()), 0, 1);
+        }
+
+        float sampleY(float time) {
+            if (frames.length == 0) return 0;
+            int end = endIndex(time);
+            Keyframe a = frames[Math.max(0, end-1)];
+            Keyframe b = frames[end];
+            return Mth.lerp(fraction(time, a, b), a.y(), b.y());
+        }
     }
 }

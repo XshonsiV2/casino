@@ -10,15 +10,18 @@ DIRECTIONS = (
     ("up", 1, 1), ("north", 2, -1), ("south", 2, 1),
 )
 MATERIALS = {
-    "ebony": ("222027", "wood"), "walnut": ("553327", "wood"),
-    "amberwood": ("824c32", "wood"), "brass_dark": ("875922", "metal"),
-    "brass": ("c89a4b", "metal"), "gold": ("f6cf78", "metal"),
-    "ivory": ("f3e3b9", "stone"), "ash": ("a7a8a2", "stone"),
+    "ebony": ("292127", "wood"), "walnut": ("503026", "wood"),
+    "walnut_end": ("613b29", "wood"), "amberwood": ("855436", "wood"),
+    "brass_dark": ("806040", "metal"), "brass": ("b38d54", "metal"),
+    "gold": ("ddbc78", "metal"), "nickel": ("a0a8a0", "metal"),
+    "ivory": ("e9dbb8", "porcelain"), "ash": ("a7a8a2", "stone"),
+    "marble": ("c9bfaf", "stone"), "porphyry": ("624551", "stone"),
     "obsidian": ("222629", "stone"), "felt": ("225c4b", "cloth"),
     "jade": ("378573", "stone"), "lake": ("204754", "cloth"),
-    "lapis": ("326982", "stone"), "burgundy": ("68283d", "cloth"),
+    "lapis": ("326982", "stone"), "burgundy": ("742c44", "cloth"),
     "ruby": ("a23342", "stone"), "copper": ("ab6a4e", "metal"),
-    "amber": ("ffc773", "light"), "mint": ("99d8ad", "light"),
+    "amber": ("ffcc86", "light"), "mint": ("a7dcb9", "light"),
+    "opal": ("f3dfb6", "light"), "oxblood": ("482235", "cloth"),
     "card_back": ("692c43", "card"), "glass": ("82aaa6", "glass"),
 }
 
@@ -179,11 +182,13 @@ def fan(m, name, cx, y, z, width, rise, finish="brass"):
 
 def raster_disc(m, name, cx, cy, cz, outer, inner, height, mat, *, axis="y", step=1,
                 sectors=None, solid=False):
-    """Voxel bands and pockets with real relief. Merge horizontally contiguous rows."""
+    """Voxel bands and pockets with real relief. Merge adjacent runs of identical width."""
     bounds = range(floor(-outer/step), ceil(outer/step))
-    for v in bounds:
+    rectangles = []
+    active = {}
+    for v in (*bounds, bounds.stop):
         runs = []
-        for u in bounds:
+        for u in bounds if v < bounds.stop else ():
             x, r = (u+.5)*step, (v+.5)*step
             distance = x*x+r*r
             if distance > outer**2 or distance < inner**2:
@@ -196,13 +201,16 @@ def raster_disc(m, name, cx, cy, cz, outer, inner, height, mat, *, axis="y", ste
                 runs[-1] = (runs[-1][0], u+1, material)
             else:
                 runs.append((u, u+1, material))
-        for start, end, material in runs:
-            if axis == "y":
-                m.box(name, material, cx+start*step, cy, cz+v*step,
-                      cx+end*step, cy+height, cz+(v+1)*step, solid=solid)
-            else:
-                m.box(name, material, cx+start*step, cy+v*step, cz,
-                      cx+end*step, cy+(v+1)*step, cz+height, solid=solid)
+        continuations = {run: active.pop(run, v) for run in runs}
+        rectangles.extend((run, start, v) for run,start in active.items())
+        active = continuations
+    for (start, end, material), first, last in rectangles:
+        if axis == "y":
+            m.box(name, material, cx+start*step, cy, cz+first*step,
+                  cx+end*step, cy+height, cz+last*step, solid=solid)
+        else:
+            m.box(name, material, cx+start*step, cy+first*step, cz,
+                  cx+end*step, cy+last*step, cz+height, solid=solid)
 
 
 def lantern(m, name, x, y, z, width, height, finish="amber"):
@@ -222,6 +230,12 @@ def stud_line(m, name, x, y, z, count, spacing, *, finish="brass", r=.35):
     for i in range(count):
         a = x+i*spacing
         m.box(name, finish, a-r, y, z-r, a+r, y+.55, z+r)
+
+
+def terraces(m, name, x, z, sections):
+    """A stack of rectangular stone or joinery profiles, specified from the ground up."""
+    for y0,y1,half_x,half_z,material in sections:
+        m.box(name,material,x-half_x,y0,z-half_z,x+half_x,y1,z+half_z,solid=True)
 
 
 def radial_points(x, z, radius, count):

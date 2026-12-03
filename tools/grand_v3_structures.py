@@ -4,11 +4,13 @@ from argparse import ArgumentParser
 from collections import Counter, deque
 from hashlib import sha256
 from itertools import product
+from shutil import copyfile
 
-from generate_grand_v3 import ART, NS, json_file
+from generate_grand_v3 import ART, NS, ROOT, json_file
 from grand_v3_nbt import parse_state, sponge, template
 
 HERE=ART / "structures"
+ACTIVE=ROOT / "src/main/resources/data" / NS
 DATA_VERSION=3955
 SEGMENT=32
 SOURCE=HERE / "source/sofia-applied-arts.schem"
@@ -215,6 +217,19 @@ class Building:
     def path(self,x0,z0,x1,z1,y):
         self.passages.append((x0,z0,x1,z1,y))
 
+    def carpet_inlay(self, x0, z0, x1, z1, y, field):
+        """Flush stone and terracotta inlay. Leaves the full route above it clear."""
+        for x,z in product(range(x0,x1+1),range(z0,z1+1)):
+            edge=min(x-x0,x1-x,z-z0,z1-z)
+            light=(x,z) in ((x0,z0),(x0,z1),(x1,z0),(x1,z1))
+            self.set(x,y,z,LIGHT if light else BRASS if edge==0 else field)
+
+    def skylight(self, x0, z0, x1, z1, sill, cap):
+        self.fill(x0,sill,z0,x1,cap-1,z1,None)
+        self.fill(x0-1,cap,z0-1,x1+1,cap,z1+1,BRASS)
+        for x,z in product(range(x0,x1+1),range(z0,z1+1)):
+            self.set(x,cap,z,BRASS if (z-z0)%4==1 else "orange_stained_glass")
+
 
 def furnish_groups(b, placements):
     for key,label,x,y,z,facing in placements:
@@ -288,6 +303,21 @@ def palace(manifests):
     for x in (37,59):
         for z in (25,42,56,69,84):
             b.light_strip(x-2,x+2,z,19)
+    # The central crest spans two reading rooms with roof glazing around the solid suspension spine.
+    for x0,x1 in ((39,44),(52,57)):
+        b.skylight(x0,26,x1,65,20,24)
+    for x0,x1 in ((8,30),(66,88)):
+        for y,inset,finish in ((21,0,BASE),(22,1,QUARTZ),(23,3,BRASS),(24,5,DARK)):
+            b.fill(x0+inset,y,10,x1-inset,y,15-inset//2,finish)
+        for x in (x0+4,x1-4):
+            b.fill(x-1,4,8,x+1,18,8,QUARTZ)
+            b.fill(x,6,7,x,16,7,BRASS)
+            b.set(x,7,6,LIGHT)
+    b.carpet_inlay(46,26,50,45,0,VELVET)
+    for x0,z0,x1,z1,finish in ((29,21,36,23,JADE),(61,36,67,38,LAKE),
+                                (46,67,50,75,VELVET)):
+        b.carpet_inlay(x0,z0,x1,z1,0,finish)
+    b.carpet_inlay(42,60,54,62,9,"smooth_stone")
 
     games=[
         ("slots","classic/slots-west-1",8,1,18,"north"),("slots","classic/slots-west-2",13,1,18,"north"),
@@ -410,6 +440,20 @@ def medium(manifests):
         b.fill(2+inset,y,8+inset,45-inset,y,53-inset,DARK if inset%2==0 else "deepslate_tiles")
     b.light_strip(18,29,26,18)
     b.light_strip(18,29,40,18)
+    b.skylight(21,29,26,34,19,22)
+    for x0,x1 in ((4,17),(30,43)):
+        b.fill(x0,21,8,x1,21,10,BRASS)
+        b.fill(x0+1,22,9,x1-1,22,11,QUARTZ)
+    for x in (6,41):
+        b.fill(x,1,5,x,11,5,QUARTZ)
+        b.fill(x-1,11,4,x+1,11,5,BRASS)
+        b.set(x,10,4,LIGHT)
+        b.fill(x-2,0,1,x+2,0,4,"moss_block")
+        b.fill(x-1,1,2,x+1,1,3,"azalea_leaves")
+    b.carpet_inlay(22,18,25,33,0,VELVET)
+    b.carpet_inlay(17,27,20,29,0,JADE)
+    b.carpet_inlay(27,27,31,29,0,LAKE)
+    b.carpet_inlay(19,46,27,47,8,"smooth_stone")
 
     for key,label,x,y,z,facing in (
         ("slots","floor/slots-1",7,1,20,"north"),("slots","floor/slots-2",13,1,20,"north"),
@@ -520,6 +564,9 @@ def export_building(b):
         key=f"segment_{x0//SEGMENT}_{z0//SEGMENT}"
         path=output / (key+".nbt")
         template(path,(sx,h,sz),cells,DATA_VERSION)
+        active=ACTIVE / "structure/grand_v3" / b.name / path.name
+        active.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(path,active)
         files.append({"template":f"{NS}:grand_v3/{b.name}/{key}","origin":(x0,0,z0),
                       "size":(sx,h,sz),"blocks":len(cells),"sha256":digest(path)})
     inventory=Counter(item["id"] for item in b.placements)
@@ -529,6 +576,7 @@ def export_building(b):
           "routes":{"checked_walkable_cells":route_count,"passages":b.passages,"waypoints":b.waypoints},
           "import":b.source or None}
     json_file(HERE / f"{b.name}.json",meta)
+    json_file(ACTIVE / "grand_v3/structures" / f"{b.name}.json",meta)
     print(f"{b.name}: {len(b.blocks):,} blocks / {len(files)} NBT / {len(b.placements)} furnished anchors "
           f"/ {route_count:,} walkable cells")
 

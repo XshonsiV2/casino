@@ -104,7 +104,7 @@ public final class GrandClientBridge {
         );
         GrandPresentation finalPresentation = awaiting
                 ? new GrandPresentation(base.connection(), base.practice(), true, base.status(),
-                        base.points(), base.tiles(), base.controls(), base.meter())
+                        base.points(), base.tiles(), base.authorizedControls(), base.meter())
                 : base;
         screen.present(finalPresentation);
     }

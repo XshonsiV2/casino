@@ -24,6 +24,7 @@ public final class CasinoRenderers {
         BlockEntityRenderers.register(MinigameBlocks.MINIGAME_TABLE_ENTITY, GrandAssemblyRenderer::new);
         EntityRendererRegistry.register(CasinoBlocks.SEAT_ENTITY, NoopRenderer::new);
         ModelLoadingPlugin.register(GrandAssemblyRenderer::registerModels);
+        GrandAssemblyRenderer.registerReload();
         for (GrandAssemblySpec spec : GrandAssemblyCatalog.all()) {
             if (spec.isCutout() && spec.isFurniture()) {
                 var block = MinigameBlocks.furnitureBlock(spec.key());

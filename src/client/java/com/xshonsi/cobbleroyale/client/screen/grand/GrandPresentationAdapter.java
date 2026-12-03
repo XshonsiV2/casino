@@ -2,6 +2,7 @@ package com.xshonsi.cobbleroyale.client.screen.grand;
 
 import com.xshonsi.cobbleroyale.game.v3.core.CardCode;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
+import com.xshonsi.cobbleroyale.game.v3.crash.CrashRound;
 import com.xshonsi.cobbleroyale.game.v3.limbo.LimboRound;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
@@ -22,7 +23,7 @@ import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.Til
 /**
  * Pure client-side adapter projecting authoritative {@link MinigameSnapshotPayload} data into
  * Codex's {@link GrandPresentation} model for all 12 Grand V3 minigames.
- * Respects strict server privacy, tile counts ({@code <= game.tiles()}), and the 4-control bar cap.
+ * Recipient cards stay in this presentation. The view pages the server's authorized controls.
  */
 public final class GrandPresentationAdapter {
     private static final int[] LIMBO_PRESETS = {125, 150, 200, 300, 500, 1000, 2500, 5000};
@@ -53,13 +54,7 @@ public final class GrandPresentationAdapter {
         if (snap == null) {
             return GrandPresentation.awaiting();
         }
-        Map<String, String> pub = snap.publicFields();
-        Map<String, String> priv = snap.privateFields();
-        boolean seated = snap.seated();
-        String phase = snap.phase();
-
-        Component points = Component.translatable("casino.cobbleroyale.v3.points.session",
-                Integer.toString(snap.sessionPoints()));
+        Component points = ui("session_points", snap.sessionPoints());
         Component status = errorOverride != null ? errorOverride : buildStatus(snap);
         Connection conn = errorOverride != null ? Connection.ERROR : Connection.CONNECTED;
 
@@ -105,32 +100,31 @@ public final class GrandPresentationAdapter {
             case COIN_FLIP -> {
                 String landed = pub.getOrDefault("result_side", "");
                 String selected = pub.getOrDefault("selected_side", "");
-                boolean canFlip = canPlay && hasControl(snap, "flip");
                 TileState crownSt = "crown".equals(landed) ? TileState.REVEALED
                         : "crown".equals(selected) ? TileState.SELECTED : TileState.DISPLAY;
                 TileState crestSt = "crest".equals(landed) ? TileState.REVEALED
                         : "crest".equals(selected) ? TileState.SELECTED : TileState.DISPLAY;
-                Action flipCrown = canFlip ? new Action(Component.literal("Crown"), true,
+                Action flipCrown = canPlay && hasOption(snap, "flip", "crown") ? new Action(ui("heads"), true,
                         () -> submit.accept("flip", "crown")) : null;
-                Action flipCrest = canFlip ? new Action(Component.literal("Crest"), true,
+                Action flipCrest = canPlay && hasOption(snap, "flip", "crest") ? new Action(ui("tails"), true,
                         () -> submit.accept("flip", "crest")) : null;
                 yield List.of(
-                        new Tile(Component.literal("Crown"), Icon.CROWN, crownSt, flipCrown),
-                        new Tile(Component.literal("Crest"), Icon.SUN, crestSt, flipCrest)
+                        new Tile(ui("heads"), Icon.CROWN, crownSt, flipCrown),
+                        new Tile(ui("tails"), Icon.SUN, crestSt, flipCrest)
                 );
             }
             case HILO -> {
                 boolean canGuess = canPlay && hasControl(snap, "guess");
                 String curCard = snap.publicCards().isEmpty() ? "" : prettyCode(snap.publicCards().getFirst());
-                Tile higher = new Tile(Component.literal("Higher"), Icon.UP,
+                Tile higher = new Tile(ui("up"), Icon.UP,
                         canGuess ? TileState.SELECTED : TileState.DISPLAY,
-                        canGuess ? new Action(Component.literal("Higher"), true, () -> submit.accept("guess", "higher")) : null);
+                        canGuess ? new Action(ui("up"), true, () -> submit.accept("guess", "higher")) : null);
                 Tile current = curCard.isEmpty()
                         ? new Tile(Component.empty(), Icon.CARD_BACK, TileState.HIDDEN, null)
                         : new Tile(Component.literal(curCard), Icon.DIAMOND, TileState.REVEALED, null);
-                Tile lower = new Tile(Component.literal("Lower"), Icon.DOWN,
+                Tile lower = new Tile(ui("down"), Icon.DOWN,
                         canGuess ? TileState.SELECTED : TileState.DISPLAY,
-                        canGuess ? new Action(Component.literal("Lower"), true, () -> submit.accept("guess", "lower")) : null);
+                        canGuess ? new Action(ui("down"), true, () -> submit.accept("guess", "lower")) : null);
                 yield List.of(higher, current, lower);
             }
             case CHUCK_A_LUCK -> {
@@ -167,7 +161,7 @@ public final class GrandPresentationAdapter {
                             TileState.REVEALED, null);
                 } else if (pub.containsKey("spread")) {
                     boolean canDraw = canPlay && hasControl(snap, "draw_third");
-                    mid = new Tile(Component.literal("Spread " + pub.get("spread")), Icon.CARD_BACK,
+                    mid = new Tile(ui("spread", pub.get("spread")), Icon.CARD_BACK,
                             canDraw ? TileState.SELECTED : TileState.HIDDEN,
                             canDraw ? new Action(Component.translatable("casino.cobbleroyale.v3.action.draw_third"),
                                     true, () -> submit.accept("draw_third", "")) : null);
@@ -188,7 +182,7 @@ public final class GrandPresentationAdapter {
                     String sStr = Integer.toString(s);
                     TileState st = s == winner ? TileState.REVEALED
                             : s == own ? TileState.SELECTED : TileState.DISPLAY;
-                    Action act = canSelect ? new Action(Component.literal("Sector " + sStr), true,
+                    Action act = canSelect ? new Action(ui("pick", sStr), true,
                             () -> submit.accept("select_sector", sStr)) : null;
                     list.add(new Tile(Component.literal(sStr), s == winner ? Icon.CHECK : Icon.STAR, st, act));
                 }
@@ -209,14 +203,14 @@ public final class GrandPresentationAdapter {
                 String ownSide = priv.getOrDefault("own_side", "");
                 String matched = pub.getOrDefault("matched_side", "");
                 // Row 1 (5..9): Andar wing; Row 2 (10..14): Bahar wing
-                list.set(5, new Tile(Component.literal("Andar (" + pub.getOrDefault("andar_count", "0") + ")"),
+                list.set(5, new Tile(ui("side_count", ui("andar"), pub.getOrDefault("andar_count", "0")),
                         "andar".equals(matched) ? Icon.CHECK : Icon.STAR,
                         "andar".equals(matched) ? TileState.REVEALED : "andar".equals(ownSide) ? TileState.SELECTED : TileState.DISPLAY,
-                        canSelect ? new Action(Component.literal("Andar"), true, () -> submit.accept("select_side", "andar")) : null));
-                list.set(10, new Tile(Component.literal("Bahar (" + pub.getOrDefault("bahar_count", "0") + ")"),
+                        canSelect ? new Action(ui("andar"), true, () -> submit.accept("select_side", "andar")) : null));
+                list.set(10, new Tile(ui("side_count", ui("bahar"), pub.getOrDefault("bahar_count", "0")),
                         "bahar".equals(matched) ? Icon.CHECK : Icon.STAR,
                         "bahar".equals(matched) ? TileState.REVEALED : "bahar".equals(ownSide) ? TileState.SELECTED : TileState.DISPLAY,
-                        canSelect ? new Action(Component.literal("Bahar"), true, () -> submit.accept("select_side", "bahar")) : null));
+                        canSelect ? new Action(ui("bahar"), true, () -> submit.accept("select_side", "bahar")) : null));
                 // Show most recent revealed cards in slots 6..9 and 11..14
                 int aSlot = 6;
                 int bSlot = 11;
@@ -235,7 +229,6 @@ public final class GrandPresentationAdapter {
             }
             case BOULE -> {
                 List<Tile> list = new ArrayList<>(9);
-                boolean canSelect = canPlay && hasControl(snap, "select_zone");
                 String ownZone = priv.getOrDefault("own_zone", "");
                 int winner = parseIntSafe(pub.getOrDefault("winning_sector", ""), 0);
                 for (int n = 1; n <= 9; n++) {
@@ -243,7 +236,7 @@ public final class GrandPresentationAdapter {
                     TileState st = n == winner ? TileState.REVEALED
                             : zoneId.equals(ownZone) ? TileState.SELECTED : TileState.DISPLAY;
                     Icon icon = n == winner ? Icon.BALL : (n == 5 ? Icon.CROWN : Icon.STAR);
-                    Action act = canSelect ? new Action(Component.literal("#" + n), true,
+                    Action act = canPlay && hasOption(snap, "select_zone", zoneId) ? new Action(ui("pick", n), true,
                             () -> submit.accept("select_zone", zoneId)) : null;
                     list.add(new Tile(Component.literal(Integer.toString(n)), icon, st, act));
                 }
@@ -279,11 +272,11 @@ public final class GrandPresentationAdapter {
                     char c = i < mask.length() ? mask.charAt(i) : '.';
                     if (c == 'S') {
                         list.add(new Tile(Component.empty(), Icon.DIAMOND, TileState.REVEALED, null));
-                    } else if (c == 'H') {
+                    } else if (c == 'H' && MinigamePhase.SHOWING.equals(phase)) {
                         list.add(new Tile(Component.empty(), Icon.DANGER, TileState.ERROR, null));
                     } else {
                         String idxStr = Integer.toString(i);
-                        Action act = canReveal ? new Action(Component.literal("Tile " + (i + 1)), true,
+                        Action act = canReveal ? new Action(ui("open", i + 1), true,
                                 () -> submit.accept("reveal", idxStr)) : null;
                         list.add(new Tile(Component.empty(), Icon.COVER,
                                 canReveal ? TileState.DISPLAY : TileState.HIDDEN, act));
@@ -309,17 +302,17 @@ public final class GrandPresentationAdapter {
                 yield List.of(targetTile, resultTile);
             }
             case CRASH -> {
-                String altStr = pub.get("current_altitude_basis");
-                if (altStr != null && !altStr.isEmpty()) {
-                    int alt = parseIntSafe(altStr, 100);
-                    boolean crashed = "crashed".equals(pub.get("outcome"));
+                int alt = parseIntSafe(pub.get("current_altitude_basis"), -1);
+                if (validAltitude(alt)) {
+                    boolean crashed = MinigamePhase.SHOWING.equals(phase)
+                            && "crashed".equals(pub.get("outcome"));
                     yield List.of(new Tile(
                             Component.literal("x" + LimboRound.formatBasis(alt)),
                             crashed ? Icon.DANGER : Icon.ROCKET,
                             crashed ? TileState.ERROR : TileState.REVEALED,
                             null));
                 }
-                yield List.of(new Tile(Component.literal("Ready"), Icon.ROCKET, TileState.DISPLAY, null));
+                yield List.of(new Tile(ui("ready"), Icon.ROCKET, TileState.DISPLAY, null));
             }
             case OMAHA -> {
                 List<Tile> list = new ArrayList<>(10);
@@ -343,7 +336,7 @@ public final class GrandPresentationAdapter {
                 }
                 String pot = pub.getOrDefault("pot", "");
                 if (!pot.isEmpty()) {
-                    list.add(new Tile(Component.literal("Pot " + pot), Icon.CROWN, TileState.DISPLAY, null));
+                    list.add(new Tile(ui("pot_value", pot), Icon.CROWN, TileState.DISPLAY, null));
                 } else {
                     list.add(new Tile(Component.empty(), null, TileState.EMPTY, null));
                 }
@@ -355,7 +348,7 @@ public final class GrandPresentationAdapter {
     private static List<Action> buildControls(GrandLayout.Game game, MinigameSnapshotPayload snap,
                                               int limboPresetIndex, Runnable limboStepDown, Runnable limboStepUp,
                                               BiConsumer<String, String> submit) {
-        List<Action> actions = new ArrayList<>(GrandLayout.CONTROLS);
+        List<Action> actions = new ArrayList<>();
         if (!snap.seated()) {
             if (hasControl(snap, "join")) {
                 actions.add(new Action(Component.translatable("casino.cobbleroyale.action.join"), true,
@@ -364,68 +357,55 @@ public final class GrandPresentationAdapter {
             return actions;
         }
 
-        if (game == GrandLayout.Game.LIMBO && hasControl(snap, "launch")) {
-            int basis = limboBasisForPreset(limboPresetIndex);
-            actions.add(new Action(Component.literal("- Target"), true, limboStepDown));
-            actions.add(new Action(Component.literal("+ Target"), true, limboStepUp));
-            actions.add(new Action(Component.literal("Launch " + LimboRound.formatBasis(basis)), true,
-                    () -> submit.accept("launch", Integer.toString(basis))));
-            actions.add(new Action(Component.translatable("casino.cobbleroyale.action.leave"), true,
-                    () -> submit.accept("leave", "")));
-            return actions;
-        }
-
-        if (game == GrandLayout.Game.BOULE && hasControl(snap, "select_zone")) {
-            actions.add(new Action(Component.translatable("casino.cobbleroyale.bet.red"), true,
-                    () -> submit.accept("select_zone", "outside:red")));
-            actions.add(new Action(Component.translatable("casino.cobbleroyale.bet.black"), true,
-                    () -> submit.accept("select_zone", "outside:black")));
-            if (hasControl(snap, "spin_now")) {
-                actions.add(new Action(Component.translatable("casino.cobbleroyale.v3.action.spin_now"), true,
-                        () -> submit.accept("spin_now", "")));
-            } else {
-                actions.add(new Action(Component.translatable("casino.cobbleroyale.bet.even"), true,
-                        () -> submit.accept("select_zone", "outside:even")));
-            }
-            actions.add(new Action(Component.translatable("casino.cobbleroyale.action.leave"), true,
-                    () -> submit.accept("leave", "")));
-            return actions;
-        }
-
-        // Priority-ordered non-tile controls capped cleanly at GrandLayout.CONTROLS (4)
-        for (MinigameControl ctrl : snap.controls()) {
-            if (actions.size() >= GrandLayout.CONTROLS - 1) {
-                break;
-            }
-            String id = ctrl.actionId();
-            if ("leave".equals(id) || "join".equals(id)) {
+        for (MinigameControl control : snap.controls()) {
+            String id = control.actionId();
+            String hint = control.optionHint();
+            if ("join".equals(id) || isTileControl(game, id, hint)) {
                 continue;
             }
-            // Tile-bound selectors are already directly clickable on the grid
-            if (("flip".equals(id) && game == GrandLayout.Game.COIN_FLIP)
-                    || ("guess".equals(id) && game == GrandLayout.Game.HILO)
-                    || ("select_number".equals(id) && game == GrandLayout.Game.CHUCK_A_LUCK)
-                    || ("select_sector".equals(id) && game == GrandLayout.Game.FAN_TAN)
-                    || ("select_side".equals(id) && game == GrandLayout.Game.ANDAR_BAHAR)
-                    || ("reveal".equals(id) && game == GrandLayout.Game.MINES)) {
+            if (game == GrandLayout.Game.LIMBO && "launch".equals(id)) {
+                int basis = limboBasisForPreset(limboPresetIndex);
+                actions.add(new Action(ui("target_down"), limboPresetIndex > 0, limboStepDown));
+                actions.add(new Action(ui("target_up"), limboPresetIndex < limboPresetCount() - 1, limboStepUp));
+                actions.add(new Action(ui("launch_value", LimboRound.formatBasis(basis)), true,
+                        () -> submit.accept(id, Integer.toString(basis))));
                 continue;
             }
-            String optionToSend = ctrl.optionHint();
             if ("raise".equals(id)) {
-                optionToSend = snap.publicFields().getOrDefault("min_raise_to", "40");
+                String minimum = snap.publicFields().getOrDefault("min_raise_to", "");
+                if (parseIntSafe(minimum, 0) > 0) {
+                    actions.add(new Action(ui("raise_value", minimum), true, () -> submit.accept(id, minimum)));
+                }
+                continue;
             }
-            String finalOpt = optionToSend;
-            Component label = ctrl.optionHint().isEmpty() || "raise".equals(id)
-                    ? ctrl.label().component()
-                    : Component.literal(ctrl.label().component().getString() + " " + ctrl.optionHint());
-            actions.add(new Action(label, true, () -> submit.accept(id, finalOpt)));
-        }
-
-        if (actions.size() < GrandLayout.CONTROLS && hasControl(snap, "leave")) {
-            actions.add(new Action(Component.translatable("casino.cobbleroyale.action.leave"), true,
-                    () -> submit.accept("leave", "")));
+            Component label = control.label().component();
+            if ("select_zone".equals(id) && hint.startsWith("outside:")) {
+                label = ui(hint.substring("outside:".length()));
+            } else if (!hint.isEmpty()) {
+                label = ui("action_value", label, hint);
+            }
+            boolean confirm = "all_in".equals(id) || "cancel".equals(id)
+                    || ("leave".equals(id) && MinigamePhase.PLAYING.equals(snap.phase()));
+            actions.add(new Action(label, true, () -> submit.accept(id, hint), confirm));
         }
         return actions;
+    }
+
+    private static boolean isTileControl(GrandLayout.Game game, String action, String option) {
+        return switch (game) {
+            case COIN_FLIP -> "flip".equals(action);
+            case HILO -> "guess".equals(action);
+            case CHUCK_A_LUCK -> "select_number".equals(action);
+            case FAN_TAN -> "select_sector".equals(action);
+            case ANDAR_BAHAR -> "select_side".equals(action);
+            case MINES -> "reveal".equals(action);
+            case BOULE -> "select_zone".equals(action) && option.startsWith("number:");
+            case RED_DOG, STUD, LIMBO, CRASH, OMAHA -> false;
+        };
+    }
+
+    private static boolean hasOption(MinigameSnapshotPayload snap, String action, String option) {
+        return snap.controls().stream().anyMatch(c -> c.actionId().equals(action) && c.optionHint().equals(option));
     }
 
     private static Meter buildMeter(GrandLayout.Game game, MinigameSnapshotPayload snap, int limboPresetIndex) {
@@ -440,16 +420,24 @@ public final class GrandPresentationAdapter {
             return new Meter(samples, normTarget);
         }
         if (game == GrandLayout.Game.CRASH) {
-            int alt = parseIntSafe(pub.getOrDefault("current_altitude_basis", ""), 100);
-            double norm = normalizeLogScale(alt, 100, 10_000);
-            List<Double> curve = new ArrayList<>(16);
-            for (int i = 0; i <= 15; i++) {
-                double t = i / 15.0;
-                curve.add(Math.clamp(norm * t * t, 0.0, 1.0));
-            }
-            return new Meter(curve, null);
+            int altitude = parseIntSafe(pub.get("current_altitude_basis"), -1);
+            return validAltitude(altitude)
+                    ? new Meter(List.of(normalizeLogScale(altitude, 100, maxAltitude())), null)
+                    : null;
         }
         return null;
+    }
+
+    private static int maxAltitude() {
+        return CrashRound.altitudeBasisAtElapsed(CrashRound.MAX_CRASH_TICKS);
+    }
+
+    private static boolean validAltitude(int altitude) {
+        return altitude >= 100 && altitude <= maxAltitude();
+    }
+
+    private static Component ui(String key, Object... args) {
+        return Component.translatable("screen.cobbleroyale.grand." + key, args);
     }
 
     private static double normalizeLogScale(int value, int min, int max) {
