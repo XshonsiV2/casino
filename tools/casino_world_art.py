@@ -14,6 +14,15 @@ FACE_AXIS = {'down': (1, 0), 'up': (1, 1), 'north': (2, 0), 'south': (2, 1),
              'west': (0, 0), 'east': (0, 1)}
 FACING = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 CASINO = ('slots', 'blackjack', 'poker', 'european_roulette', 'american_roulette')
+DECOR = (
+    'velvet_chair',
+    'high_back_chair',
+    'dealer_stool',
+    'art_deco_lamp',
+    'casino_counter',
+    'royale_automaton',
+)
+TALL_DECOR = {'high_back_chair', 'royale_automaton'}
 TABLE_TILES = {
     'wheel_fl': (0, 0), 'wheel_fr': (1, 0), 'wheel_bl': (0, 1), 'wheel_br': (1, 1),
     'felt_f1': (2, 0), 'felt_f2': (3, 0), 'felt_f3': (4, 0),
@@ -425,9 +434,17 @@ def roulette_at_rest(model, name, grand=False):
 
 def display(name):
     grand = name.endswith('_grand')
-    gui, ground, frame, third, first = (.58, .26, .56, .28, .41) if grand else (.75, .34, .76, .35, .53)
+    if name == 'royale_automaton':
+        gui, ground, frame, third, first = (.50, .24, .50, .26, .38)
+        gui_y = -2.5
+    elif name == 'high_back_chair':
+        gui, ground, frame, third, first = (.64, .30, .66, .32, .48)
+        gui_y = -1.5
+    else:
+        gui, ground, frame, third, first = (.58, .26, .56, .28, .41) if grand else (.75, .34, .76, .35, .53)
+        gui_y = -1
     return {
-        'gui': {'rotation': [24, 146, 0], 'translation': [0, -1, 0], 'scale': [gui]*3},
+        'gui': {'rotation': [24, 146, 0], 'translation': [0, gui_y, 0], 'scale': [gui]*3},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [ground]*3},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [frame]*3},
         'thirdperson_righthand': {'rotation': [72, -142, 0], 'translation': [0, 2.1, 0], 'scale': [third]*3},
@@ -468,9 +485,20 @@ def model_set():
         seat = stool(grand.name+'_stool', name.startswith('american'))
         blocks[seat.name] = rest[seat.name] = seat
     rest['slots_ornamental'] = slot_at_rest(cabinet(ornamental=True))
-    for source in (chair('silla_terciopelo', 'cushion'), chair('silla_respaldo_alto', 'cushion_wine', tall=True),
-                   chair('asiento_crupier', 'leather', dealer=True), automaton(), *lamp_and_counter()):
+    lamp, counter = lamp_and_counter()
+    decor_sources = (
+        ('velvet_chair', chair('silla_terciopelo', 'cushion')),
+        ('high_back_chair', chair('silla_respaldo_alto', 'cushion_wine', tall=True)),
+        ('dealer_stool', chair('asiento_crupier', 'leather', dealer=True)),
+        ('art_deco_lamp', lamp),
+        ('casino_counter', counter),
+        ('royale_automaton', automaton()),
+    )
+    for block_id, source in decor_sources:
         rest[source.name] = source
+        prod = copy_assembly(source, block_id)
+        blocks[block_id] = prod
+        inventory[block_id] = prod
     return blocks, inventory, rest
 
 
@@ -488,7 +516,7 @@ def write_production_models():
         write_json(ASSETS / 'models/block' / (name+'.json'), model.document())
     for name, model in items.items():
         # Reuse the baked block whenever there are no inventory-only animated pieces.
-        if name in ('blackjack', 'poker'):
+        if name in ('blackjack', 'poker') or name in DECOR:
             content = {'parent': f'cobbleroyale:block/{name}', 'display': display(name)}
         else:
             content = model.document(display(name))

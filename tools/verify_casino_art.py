@@ -3,29 +3,43 @@
 from argparse import ArgumentParser
 from math import isclose
 import json
+import struct
 import subprocess
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
-from casino_world_art import (ASSETS, CASINO, FACING, FACES, GRAND_PAINT, ROOT, TABLE_TILES,
-                              model_set, texture_path, uv_for)
+from casino_world_art import (ASSETS, CASINO, DECOR, FACING, FACES, GRAND_PAINT, ROOT, TABLE_TILES,
+                              TALL_DECOR, model_set, texture_path, uv_for)
 
 
 def read(relative):
     return json.loads((ASSETS / relative).read_text(encoding='utf-8'))
 
 
+def verify_png(path):
+    if Image is not None:
+        with Image.open(path) as image:
+            assert image.format == 'PNG', path
+            image.verify()
+            return image.size
+    data = path.read_bytes()
+    assert data[:8] == b'\x89PNG\r\n\x1a\n' and data[12:16] == b'IHDR', path
+    return struct.unpack('>II', data[16:24])
+
+
 def verify_model(model, name, *, block):
     sizes = {}
     for key, resource in model['textures'].items():
-        with Image.open(texture_path(resource)) as image:
-            assert image.format == 'PNG', resource
-            image.verify()
-            sizes[key] = image.size
+        path = texture_path(resource)
+        assert path.is_relative_to(ASSETS), f'Production model {name} references non-asset texture {resource}'
+        sizes[key] = verify_png(path)
     faces_total = 0
     for element in model['elements']:
         low, high = element['from'], element['to']
-        minimum, maximum = (0, 16) if block else (-16, 32)
+        minimum, maximum = (0, 16) if (block and name not in TALL_DECOR) else (-16, 32)
         assert all(minimum <= a <= b <= maximum for a, b in zip(low, high, strict=True)), (name, element['name'])
         assert element['faces'].keys() <= set(FACES), name
         for direction, face in element['faces'].items():
@@ -95,7 +109,7 @@ def main():
             assert item['parent'] == f'cobbleroyale:block/{name}'
     for variant in ('european_roulette_grand', 'american_roulette_grand'):
         verify_grand(variant, blocks)
-    for name in CASINO:
+    for name in CASINO + DECOR:
         states = read(f'blockstates/{name}.json')['variants']
         assert [states[f'facing={side}'].get('y', 0) for side in FACING] == list(FACING.values())
         assert all(state['model'] == f'cobbleroyale:block/{name}' for state in states.values())
@@ -103,7 +117,7 @@ def main():
         cells = [value for name, value in counts.items() if name.startswith(key+'_table')]
         counts[key] = tuple(sum(c) for c in zip(*cells, strict=True))
     before = baseline_counts(args.baseline) if args.baseline else {}
-    output = CASINO + ('european_roulette_grand', 'american_roulette_grand', 'european_roulette_grand_stool')
+    output = CASINO + ('european_roulette_grand', 'american_roulette_grand', 'european_roulette_grand_stool') + DECOR
     print('Modelo | Cuboides anteriores / actuales | Caras anteriores / actuales')
     for key in output:
         previous = before.get(key)
@@ -112,7 +126,8 @@ def main():
         old_parts, old_faces = previous or ('—', '—')
         parts, faces = counts[key]
         print(f'{key} | {old_parts} / {parts} | {old_faces} / {faces}')
-    print(f'{len(blocks)} modelos de bloque, {len(authored_items)} inventarios, 148 estados de bloque')
+    total_states = len(CASINO + DECOR) * 4 + 2 * 64
+    print(f'{len(blocks)} modelos de bloque, {len(authored_items)} inventarios, {total_states} estados de bloque')
 
 
 if __name__ == '__main__':

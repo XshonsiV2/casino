@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobbleroyale:block/dealer_stool"
+    },
+    "facing=east": {
+      "model": "cobbleroyale:block/dealer_stool",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobbleroyale:block/dealer_stool",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobbleroyale:block/dealer_stool",
+      "y": 270
+    }
+  }
+}

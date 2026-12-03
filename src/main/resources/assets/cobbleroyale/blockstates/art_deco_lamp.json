@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobbleroyale:block/art_deco_lamp"
+    },
+    "facing=east": {
+      "model": "cobbleroyale:block/art_deco_lamp",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobbleroyale:block/art_deco_lamp",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobbleroyale:block/art_deco_lamp",
+      "y": 270
+    }
+  }
+}

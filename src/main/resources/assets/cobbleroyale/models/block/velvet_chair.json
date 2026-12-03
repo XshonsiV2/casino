@@ -1,0 +1,1386 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "brass": "cobbleroyale:block/brass",
+    "cushion": "cobbleroyale:block/cushion",
+    "lacquer": "cobbleroyale:block/lacquer",
+    "shell": "cobbleroyale:block/shell",
+    "particle": "cobbleroyale:block/cushion"
+  },
+  "elements": [
+    {
+      "name": "legs/leg_1/shoe",
+      "from": [
+        3.49,
+        0.0,
+        3.72
+      ],
+      "to": [
+        6.11,
+        0.39,
+        6.28
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_1/taper",
+      "from": [
+        3.97,
+        0.39,
+        4.17
+      ],
+      "to": [
+        5.63,
+        4.425,
+        5.83
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_1/shoulder",
+      "from": [
+        3.67,
+        4.425,
+        3.9
+      ],
+      "to": [
+        5.93,
+        7.35,
+        6.1
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_1/collar",
+      "from": [
+        3.53,
+        6.4875,
+        3.76
+      ],
+      "to": [
+        6.07,
+        6.87,
+        6.24
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/shoe",
+      "from": [
+        9.89,
+        0.0,
+        3.72
+      ],
+      "to": [
+        12.51,
+        0.39,
+        6.28
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/taper",
+      "from": [
+        10.37,
+        0.39,
+        4.17
+      ],
+      "to": [
+        12.03,
+        4.425,
+        5.83
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/shoulder",
+      "from": [
+        10.07,
+        4.425,
+        3.9
+      ],
+      "to": [
+        12.33,
+        7.35,
+        6.1
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_2/collar",
+      "from": [
+        9.93,
+        6.4875,
+        3.76
+      ],
+      "to": [
+        12.47,
+        6.87,
+        6.24
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/shoe",
+      "from": [
+        3.49,
+        0.0,
+        10.32
+      ],
+      "to": [
+        6.11,
+        0.39,
+        12.88
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/taper",
+      "from": [
+        3.97,
+        0.39,
+        10.77
+      ],
+      "to": [
+        5.63,
+        4.425,
+        12.43
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/shoulder",
+      "from": [
+        3.67,
+        4.425,
+        10.5
+      ],
+      "to": [
+        5.93,
+        7.35,
+        12.7
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_3/collar",
+      "from": [
+        3.53,
+        6.4875,
+        10.36
+      ],
+      "to": [
+        6.07,
+        6.87,
+        12.84
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/shoe",
+      "from": [
+        9.89,
+        0.0,
+        10.32
+      ],
+      "to": [
+        12.51,
+        0.39,
+        12.88
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/taper",
+      "from": [
+        10.37,
+        0.39,
+        10.77
+      ],
+      "to": [
+        12.03,
+        4.425,
+        12.43
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.66,
+            5.38
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/shoulder",
+      "from": [
+        10.07,
+        4.425,
+        10.5
+      ],
+      "to": [
+        12.33,
+        7.35,
+        12.7
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            2.2
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.26,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.9
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "legs/leg_4/collar",
+      "from": [
+        9.93,
+        6.4875,
+        10.36
+      ],
+      "to": [
+        12.47,
+        6.87,
+        12.84
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "seat/frame",
+      "from": [
+        3.15,
+        6.95,
+        3.6
+      ],
+      "to": [
+        12.85,
+        7.55,
+        13.12
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            9.7,
+            9.52
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            9.7,
+            9.52
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            9.7,
+            0.6
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            9.7,
+            0.6
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            9.52,
+            0.6
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            9.52,
+            0.6
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "seat/upholstery",
+      "from": [
+        3.4,
+        7.55,
+        3.8
+      ],
+      "to": [
+        12.6,
+        8.5,
+        12.9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            9.2,
+            9.1
+          ],
+          "texture": "#cushion"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            9.2,
+            0.95
+          ],
+          "texture": "#cushion"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            9.2,
+            0.95
+          ],
+          "texture": "#cushion"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            9.1,
+            0.95
+          ],
+          "texture": "#cushion"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            9.1,
+            0.95
+          ],
+          "texture": "#cushion"
+        }
+      }
+    },
+    {
+      "name": "back/upright_1",
+      "from": [
+        3.55,
+        7.4,
+        11.89
+      ],
+      "to": [
+        4.75,
+        15.25,
+        13.2
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.31
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            7.85
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            7.85
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.31,
+            7.85
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.31,
+            7.85
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "back/upright_2",
+      "from": [
+        11.25,
+        7.4,
+        11.89
+      ],
+      "to": [
+        12.45,
+        15.25,
+        13.2
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.31
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            7.85
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            7.85
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.31,
+            7.85
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.31,
+            7.85
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "back/upholstered_panel",
+      "from": [
+        4.75,
+        10.92,
+        11.78
+      ],
+      "to": [
+        11.25,
+        15.25,
+        13.04
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            1.26
+          ],
+          "texture": "#cushion"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            4.33
+          ],
+          "texture": "#cushion"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            4.33
+          ],
+          "texture": "#cushion"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.26,
+            4.33
+          ],
+          "texture": "#cushion"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.26,
+            4.33
+          ],
+          "texture": "#cushion"
+        }
+      }
+    },
+    {
+      "name": "back/crest",
+      "from": [
+        3.45,
+        15.25,
+        11.75
+      ],
+      "to": [
+        12.55,
+        15.7,
+        13.32
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

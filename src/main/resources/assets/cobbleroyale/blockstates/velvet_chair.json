@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobbleroyale:block/velvet_chair"
+    },
+    "facing=east": {
+      "model": "cobbleroyale:block/velvet_chair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobbleroyale:block/velvet_chair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobbleroyale:block/velvet_chair",
+      "y": 270
+    }
+  }
+}

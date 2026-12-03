@@ -1,0 +1,262 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "brass": "cobbleroyale:block/brass",
+    "ebony": "cobbleroyale:block/ebony",
+    "lacquer": "cobbleroyale:block/lacquer",
+    "marquetry": "cobbleroyale:block/marquetry",
+    "shell": "cobbleroyale:block/shell",
+    "particle": "cobbleroyale:block/shell"
+  },
+  "elements": [
+    {
+      "name": "base/toe_kick",
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        0.75,
+        14
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            14,
+            12
+          ],
+          "texture": "#ebony"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            14,
+            0.75
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            14,
+            0.75
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            12,
+            0.75
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            12,
+            0.75
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "case/walnut_panels",
+      "from": [
+        0.7,
+        0.75,
+        1.7
+      ],
+      "to": [
+        15.3,
+        11.5,
+        14.3
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            14.6,
+            12.6
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#marquetry"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            14.6,
+            10.75
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            12.6,
+            10.75
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            12.6,
+            10.75
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "case/top_fascia",
+      "from": [
+        0.52,
+        11.5,
+        1.28
+      ],
+      "to": [
+        15.48,
+        11.87,
+        14.72
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "top/polished_slab",
+      "from": [
+        0.4,
+        11.87,
+        1.16
+      ],
+      "to": [
+        15.6,
+        12.65,
+        14.84
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            15.2,
+            13.68
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            15.2,
+            13.68
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            15.2,
+            0.78
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            15.2,
+            0.78
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            13.68,
+            0.78
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            13.68,
+            0.78
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    }
+  ]
+}

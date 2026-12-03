@@ -395,7 +395,7 @@ def costume():
     for y in (18, 23, 28):
         d.point((15, y), fill=GOLD)
     d.line((22, 20, 26, 20), fill=GOLD)
-    texture(image, 'block/tailcoat', concept=True)
+    texture(image, 'block/tailcoat')
 
     image = Image.new('RGB', (32, 32), '#ab7950')
     d = ImageDraw.Draw(image)
@@ -406,7 +406,7 @@ def costume():
         d.point((x, 12), fill=IVORY)
         d.line((x-2, 22, x+1, 22), fill='#ad6b5b')
     d.line(((12, 24), (14, 25), (17, 25), (19, 24)), fill='#70503c')
-    texture(image, 'block/automaton_face', concept=True)
+    texture(image, 'block/automaton_face')
 
 
 def draw_world_textures():

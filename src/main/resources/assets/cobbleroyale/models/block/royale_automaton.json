@@ -1,0 +1,957 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "automaton_face": "cobbleroyale:block/automaton_face",
+    "brass": "cobbleroyale:block/brass",
+    "ebony": "cobbleroyale:block/ebony",
+    "ivory": "cobbleroyale:block/ivory",
+    "lacquer": "cobbleroyale:block/lacquer",
+    "steel": "cobbleroyale:block/steel",
+    "tailcoat": "cobbleroyale:block/tailcoat",
+    "particle": "cobbleroyale:block/brass"
+  },
+  "elements": [
+    {
+      "name": "pedestal/foot",
+      "from": [
+        3.5,
+        0,
+        3.5
+      ],
+      "to": [
+        12.5,
+        0.74,
+        12.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "legs/trouser_1",
+      "from": [
+        5.25,
+        0.74,
+        6.55
+      ],
+      "to": [
+        7.48,
+        9.15,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.23,
+            8.41
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.23,
+            8.41
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.95,
+            8.41
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.95,
+            8.41
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "legs/spats_1",
+      "from": [
+        5.06,
+        0.78,
+        5.99
+      ],
+      "to": [
+        7.67,
+        2.28,
+        9.64
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            3.65
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            3.65
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            1.5
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            1.5
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.65,
+            1.5
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.65,
+            1.5
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "legs/trouser_2",
+      "from": [
+        8.48,
+        0.74,
+        6.55
+      ],
+      "to": [
+        10.71,
+        9.15,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.23,
+            8.41
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.23,
+            8.41
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.95,
+            8.41
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.95,
+            8.41
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "legs/spats_2",
+      "from": [
+        8.29,
+        0.78,
+        5.99
+      ],
+      "to": [
+        10.9,
+        2.28,
+        9.64
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            3.65
+          ],
+          "texture": "#lacquer"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            3.65
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            1.5
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.61,
+            1.5
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.65,
+            1.5
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.65,
+            1.5
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "torso/dinner_jacket",
+      "from": [
+        4.85,
+        9.15,
+        6.03
+      ],
+      "to": [
+        11.15,
+        16.73,
+        10.25
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            6.3,
+            4.22
+          ],
+          "texture": "#ebony"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6.3,
+            4.22
+          ],
+          "texture": "#ebony"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tailcoat"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6.3,
+            7.58
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4.22,
+            7.58
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4.22,
+            7.58
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "head/swivel",
+      "from": [
+        7,
+        16.73,
+        7
+      ],
+      "to": [
+        9,
+        18,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            1.27
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            1.27
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            1.27
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            1.27
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "head/porcelain_mask",
+      "from": [
+        5.25,
+        18,
+        5.35
+      ],
+      "to": [
+        10.75,
+        23.48,
+        10.88
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#automaton_face"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "head/cap_brim",
+      "from": [
+        4.65,
+        23.48,
+        4.81
+      ],
+      "to": [
+        11.35,
+        23.83,
+        11.19
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            6.7,
+            6.38
+          ],
+          "texture": "#ebony"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6.7,
+            6.38
+          ],
+          "texture": "#ebony"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            6.7,
+            0.35
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6.7,
+            0.35
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            6.38,
+            0.35
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6.38,
+            0.35
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "head/cap_crown",
+      "from": [
+        5.56,
+        23.83,
+        5.61
+      ],
+      "to": [
+        10.44,
+        25.19,
+        10.39
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            4.88,
+            4.78
+          ],
+          "texture": "#lacquer"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            4.88,
+            1.36
+          ],
+          "texture": "#lacquer"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            4.88,
+            1.36
+          ],
+          "texture": "#lacquer"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4.78,
+            1.36
+          ],
+          "texture": "#lacquer"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4.78,
+            1.36
+          ],
+          "texture": "#lacquer"
+        }
+      }
+    },
+    {
+      "name": "arm_left/sleeve",
+      "from": [
+        2.9,
+        10.25,
+        6.49
+      ],
+      "to": [
+        4.85,
+        16.55,
+        9.67
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.95,
+            3.18
+          ],
+          "texture": "#ebony"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.95,
+            6.3
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.95,
+            6.3
+          ],
+          "texture": "#ebony"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.18,
+            6.3
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "arm_left/brass_cuff",
+      "from": [
+        2.9,
+        9.83,
+        6.49
+      ],
+      "to": [
+        4.85,
+        10.25,
+        9.67
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "arm_left/glove",
+      "from": [
+        3.03,
+        8.58,
+        6.69
+      ],
+      "to": [
+        4.72,
+        9.83,
+        9.42
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        }
+      }
+    },
+    {
+      "name": "arm_right/sleeve",
+      "from": [
+        11.15,
+        10.25,
+        6.49
+      ],
+      "to": [
+        13.1,
+        16.55,
+        9.67
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.95,
+            3.18
+          ],
+          "texture": "#ebony"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.95,
+            6.3
+          ],
+          "texture": "#ebony"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.95,
+            6.3
+          ],
+          "texture": "#ebony"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.18,
+            6.3
+          ],
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "name": "arm_right/brass_cuff",
+      "from": [
+        11.15,
+        9.83,
+        6.49
+      ],
+      "to": [
+        13.1,
+        10.25,
+        9.67
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "arm_right/glove",
+      "from": [
+        11.28,
+        8.58,
+        6.69
+      ],
+      "to": [
+        12.97,
+        9.83,
+        9.42
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ivory"
+        }
+      }
+    }
+  ]
+}

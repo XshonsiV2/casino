@@ -24,6 +24,8 @@ import java.util.Map;
 
 public final class CasinoBlocks {
     private static final Map<GameKind, CasinoBlock> BLOCKS = new EnumMap<>(GameKind.class);
+    private static final Map<CasinoDecorBlock.DecorKind, CasinoDecorBlock> DECOR_BLOCKS =
+            new EnumMap<>(CasinoDecorBlock.DecorKind.class);
     public static final GrandRouletteBlock EUROPEAN_ROULETTE_GRAND;
     public static final GrandRouletteBlock AMERICAN_ROULETTE_GRAND;
     public static final BlockEntityType<CasinoBlockEntity> TABLE_ENTITY;
@@ -45,6 +47,23 @@ public final class CasinoBlocks {
         entityBlocks.add(EUROPEAN_ROULETTE_GRAND);
         entityBlocks.add(AMERICAN_ROULETTE_GRAND);
 
+        for (CasinoDecorBlock.DecorKind decorKind : CasinoDecorBlock.DecorKind.values()) {
+            BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
+                    .strength(1.5F)
+                    .sound(decorKind == CasinoDecorBlock.DecorKind.ART_DECO_LAMP
+                            || decorKind == CasinoDecorBlock.DecorKind.ROYALE_AUTOMATON
+                            ? SoundType.METAL : SoundType.WOOD)
+                    .noOcclusion();
+            if (decorKind == CasinoDecorBlock.DecorKind.ART_DECO_LAMP) {
+                props = props.lightLevel(state -> 14);
+            }
+            CasinoDecorBlock decor = new CasinoDecorBlock(decorKind, props);
+            DECOR_BLOCKS.put(decorKind, Registry.register(BuiltInRegistries.BLOCK,
+                    CobbleRoyale.id(decorKind.id()), decor));
+            Registry.register(BuiltInRegistries.ITEM, CobbleRoyale.id(decorKind.id()),
+                    new BlockItem(decor, new Item.Properties()));
+        }
+
         TABLE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CobbleRoyale.id("table"),
                 FabricBlockEntityTypeBuilder.create(CasinoBlockEntity::new,
                         entityBlocks.toArray(Block[]::new)).build());
@@ -60,6 +79,7 @@ public final class CasinoBlocks {
                             BLOCKS.values().forEach(output::accept);
                             output.accept(EUROPEAN_ROULETTE_GRAND);
                             output.accept(AMERICAN_ROULETTE_GRAND);
+                            DECOR_BLOCKS.values().forEach(output::accept);
                         })
                         .build());
     }
@@ -79,6 +99,10 @@ public final class CasinoBlocks {
 
     public static CasinoBlock block(GameKind kind) {
         return BLOCKS.get(kind);
+    }
+
+    public static CasinoDecorBlock decor(CasinoDecorBlock.DecorKind kind) {
+        return DECOR_BLOCKS.get(kind);
     }
 
     public static GrandRouletteBlock grandRoulette(boolean american) {

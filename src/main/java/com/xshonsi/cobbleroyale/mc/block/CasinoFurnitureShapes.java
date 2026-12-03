@@ -45,10 +45,40 @@ final class CasinoFurnitureShapes {
             Block.box(5.45, 12.38, 4, 10.55, 13.04, 14.68),
             Block.box(7.55, 13.04, 8.9, 8.45, 13.6, 9.78));
 
+    private static final VoxelShape VELVET_CHAIR = Shapes.or(
+            Block.box(3.15, 0, 3.6, 12.85, 8.5, 13.12),
+            Block.box(3.45, 8.5, 11.75, 12.55, 15.7, 13.32));
+    private static final VoxelShape HIGH_BACK_CHAIR = Shapes.or(
+            Block.box(3.15, 0, 3.6, 12.85, 8.5, 13.12),
+            Block.box(3.45, 8.5, 11.75, 12.55, 16, 13.32));
+    private static final VoxelShape DEALER_STOOL = Shapes.or(
+            Block.box(3.15, 0, 3.6, 12.85, 8.5, 13.12),
+            Block.box(3.45, 8.5, 11.75, 12.55, 15.7, 13.32),
+            Block.box(3.55, 8.5, 4.25, 4.71, 10.9, 11.89),
+            Block.box(11.25, 8.5, 4.25, 12.41, 10.9, 11.89));
+    private static final VoxelShape ART_DECO_LAMP = Shapes.or(
+            Block.box(4.6, 0, 4.6, 11.4, 1.45, 11.4),
+            Block.box(7.06, 1.45, 7.06, 8.94, 9.3, 8.94),
+            Block.box(3.19, 9.3, 3.19, 12.81, 15.2, 12.81));
+    private static final VoxelShape CASINO_COUNTER = Shapes.or(
+            Block.box(1, 0, 2, 15, .75, 14),
+            Block.box(.7, .75, 1.7, 15.3, 11.5, 14.3),
+            Block.box(.4, 11.5, 1.16, 15.6, 12.65, 14.84));
+    private static final VoxelShape ROYALE_AUTOMATON = Shapes.or(
+            Block.box(3.5, 0, 3.5, 12.5, .74, 12.5),
+            Block.box(2.9, .74, 5.99, 13.1, 16, 10.25));
+
     private static final Map<GameKind, Map<Direction, VoxelShape>> COMPACT = Map.of(
             GameKind.SLOTS, rotated(CABINET), GameKind.BLACKJACK, rotated(BLACKJACK), GameKind.POKER, rotated(POKER),
             GameKind.EUROPEAN_ROULETTE, rotated(ROULETTE), GameKind.AMERICAN_ROULETTE, rotated(ROULETTE));
     private static final Map<GrandRoulettePart, Map<Direction, VoxelShape>> GRAND = grand();
+    private static final Map<CasinoDecorBlock.DecorKind, Map<Direction, VoxelShape>> DECOR = Map.of(
+            CasinoDecorBlock.DecorKind.VELVET_CHAIR, rotated(VELVET_CHAIR),
+            CasinoDecorBlock.DecorKind.HIGH_BACK_CHAIR, rotated(HIGH_BACK_CHAIR),
+            CasinoDecorBlock.DecorKind.DEALER_STOOL, rotated(DEALER_STOOL),
+            CasinoDecorBlock.DecorKind.ART_DECO_LAMP, rotated(ART_DECO_LAMP),
+            CasinoDecorBlock.DecorKind.CASINO_COUNTER, rotated(CASINO_COUNTER),
+            CasinoDecorBlock.DecorKind.ROYALE_AUTOMATON, rotated(ROYALE_AUTOMATON));
 
     private CasinoFurnitureShapes() {}
 
@@ -58,6 +88,10 @@ final class CasinoFurnitureShapes {
 
     static VoxelShape grand(GrandRoulettePart part, Direction facing) {
         return part.isStool() ? STOOL : GRAND.get(part).get(facing);
+    }
+
+    static VoxelShape decor(CasinoDecorBlock.DecorKind kind, Direction facing) {
+        return DECOR.get(kind).get(facing);
     }
 
     private static VoxelShape legs() {
