@@ -56,7 +56,8 @@ public final class GrandPresentationAdapter {
         }
         Component points = ui("session_points", snap.sessionPoints());
         Component status = errorOverride != null ? errorOverride : buildStatus(snap);
-        Connection conn = errorOverride != null ? Connection.ERROR : Connection.CONNECTED;
+        // Keep CONNECTED for in-session server notices so buttons remain interactive instead of locking the UI.
+        Connection conn = Connection.CONNECTED;
 
         List<Tile> tiles = buildTiles(game, snap, limboPresetIndex, submitAction);
         List<Action> controls = buildControls(game, snap, limboPresetIndex, limboStepDown, limboStepUp, submitAction);

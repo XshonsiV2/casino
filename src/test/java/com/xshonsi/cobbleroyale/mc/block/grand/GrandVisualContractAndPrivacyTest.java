@@ -9,6 +9,8 @@ import com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation;
 import com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentationAdapter;
 import com.xshonsi.cobbleroyale.game.roulette.Pocket;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
+import com.xshonsi.cobbleroyale.game.slots.SlotGame;
+import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
 import com.xshonsi.cobbleroyale.game.v3.andarbahar.AndarBaharHandler;
 import com.xshonsi.cobbleroyale.game.v3.boule.BouleHandler;
 import com.xshonsi.cobbleroyale.game.v3.chuckaluck.ChuckALuckHandler;
@@ -27,6 +29,7 @@ import com.xshonsi.cobbleroyale.game.v3.stud.StudHandler;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -353,6 +356,53 @@ final class GrandVisualContractAndPrivacyTest {
         assertEquals(0, american.indexOf(zero));
         assertEquals(19, american.indexOf(doubleZero));
         assertNotEquals(american.indexOf(zero), american.indexOf(doubleZero));
+    }
+
+    @Test
+    void slotsPackedGridRoundTripsThroughGrandVisualStateNbtWithoutClampingBit27() {
+        List<List<SlotSymbol>> grid = List.of(
+                List.of(SlotSymbol.STAR, SlotSymbol.POKE_BALL, SlotSymbol.BERRY),
+                List.of(SlotSymbol.ULTRA_BALL, SlotSymbol.STAR, SlotSymbol.GREAT_BALL),
+                List.of(SlotSymbol.BERRY, SlotSymbol.STAR, SlotSymbol.STAR)
+        );
+        int packed = SlotGame.packGrid(grid);
+        assertTrue(SlotGame.isPackedGrid(packed));
+        assertTrue(packed > 100_000_000, "Packed grid includes GRID_PACK_FLAG (1 << 27 = 134,217,728)");
+
+        GrandVisualState original = GrandVisualState.builder("slots")
+                .session(UUID.randomUUID().toString(), UUID.randomUUID().toString(), 4L, 2L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SPIN_RESULT)
+                .legacy(2, packed, 1, 60)
+                .putInt("grid_packed", packed)
+                .build();
+
+        CompoundTag tag = new CompoundTag();
+        original.writeToTag(tag);
+        GrandVisualState decoded = GrandVisualState.readFromTag(tag, "slots");
+
+        assertEquals(packed, decoded.visualResult(), "VisualResult must never clamp bit 27 of packed 3x3 slot grid");
+        assertTrue(SlotGame.isPackedGrid(decoded.visualResult()));
+        for (int reel = 0; reel < 3; reel++) {
+            for (int row = 0; row < 3; row++) {
+                assertEquals(grid.get(reel).get(row).ordinal(),
+                        SlotGame.unpackCell(decoded.visualResult(), reel, row));
+            }
+        }
+    }
+
+    @Test
+    void serverNoticeDisplaysInGrandPresentationWithoutLockingInput() {
+        MinigameSnapshotPayload snap = new MinigameSnapshotPayload(
+                BlockPos.ZERO, 3L, "coin_flip", UUID.randomUUID().toString(), "",
+                MinigamePhase.LOBBY, true, 0, 1, 1, true,
+                Map.of(), Map.of(), List.of(), List.of(), List.of(), List.of()
+        );
+        Component notice = Component.literal("Seat unavailable");
+        GrandPresentation pres = GrandPresentationAdapter.adapt(
+                GrandLayout.Game.COIN_FLIP, snap, 2, () -> {}, () -> {}, (a, o) -> {}, notice);
+        assertEquals(GrandPresentation.Connection.CONNECTED, pres.connection());
+        assertTrue(pres.acceptsInput(), "Transient server notices must never permanently lock GrandTableScreen input");
+        assertEquals(notice, pres.status());
     }
 
     private static GrandVisualState parseFixtureState(JsonObject obj) {

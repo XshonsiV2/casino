@@ -249,8 +249,11 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         long now = now();
-        if (!isEligiblePlayer(player)
-                || (viewer.lastAction != Long.MIN_VALUE && now - viewer.lastAction < ACTION_COOLDOWN_TICKS)) {
+        if (!isEligiblePlayer(player)) {
+            return;
+        }
+        if (viewer.lastAction != Long.MIN_VALUE && now - viewer.lastAction < ACTION_COOLDOWN_TICKS) {
+            sendSnapshot(player, false, true);
             return;
         }
         viewer.lastAction = now;
@@ -261,11 +264,17 @@ public final class MinigameSession implements SessionHandle {
         if ("leave".equals(action.actionId())) {
             if (seated(player)) {
                 tryReleaseSeat(id);
+            } else {
+                sendSnapshot(player, false, true);
             }
             return;
         }
         if ("join".equals(action.actionId())) {
-            join(player, -1, false);
+            if (seated(player)) {
+                sendSnapshot(player, false, true);
+            } else {
+                join(player, -1, false);
+            }
             return;
         }
         if (!seated(player)) {

@@ -220,7 +220,7 @@ public record GrandVisualState(
         int phase = Math.clamp(tag.getInt("VisualPhase"), 0, 3);
         int ticks = Math.clamp(tag.getInt("VisualTicks"), 0, MAX_VISUAL_TICKS);
         int duration = Math.clamp(tag.getInt("VisualDuration"), 0, MAX_VISUAL_DURATION);
-        int result = tag.contains("VisualResult") ? Math.clamp(tag.getInt("VisualResult"), -1, 100_000_000) : -1;
+        int result = tag.contains("VisualResult") ? Math.max(-1, tag.getInt("VisualResult")) : -1;
         int aux = Math.clamp(tag.getInt("VisualAux"), -100_000, 100_000);
 
         if (!tag.contains("VisualContractVersion") || tag.getInt("VisualContractVersion") != CONTRACT_VERSION) {

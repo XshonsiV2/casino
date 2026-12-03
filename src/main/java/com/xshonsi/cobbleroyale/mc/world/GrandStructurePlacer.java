@@ -15,8 +15,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
@@ -102,6 +104,12 @@ public final class GrandStructurePlacer {
     ) {}
 
     public record BlockSnapshot(BlockPos pos, Object stateToken, CompoundTag blockEntityTag) {}
+
+    public record EntitySnapshot(UUID uuid, CompoundTag entityTag, double x, double y, double z) {}
+
+    public record EntityRollbackSummary(int purgedSpawned, int restoredPrior, boolean complete) {
+        public static final EntityRollbackSummary EMPTY = new EntityRollbackSummary(0, 0, true);
+    }
 
     public record InspectionReport(
             boolean valid,
@@ -199,6 +207,20 @@ public final class GrandStructurePlacer {
 
         /** Restores a previously captured BlockSnapshot (block state + optional BlockEntity NBT). */
         boolean restoreSnapshot(BlockSnapshot snapshot);
+
+        /** Captures non-player entities inside bounds before Phase C mutation (Phase B). */
+        default List<EntitySnapshot> captureEntities(BlockPos min, BlockPos max) {
+            return List.of();
+        }
+
+        /**
+         * Reconciles entities in bounds after a failed placement (Phase E): discards any non-player
+         * entities newly spawned during the aborted placement and restores captured prior entities
+         * that were removed or displaced.
+         */
+        default EntityRollbackSummary rollbackEntities(BlockPos min, BlockPos max, List<EntitySnapshot> priorEntities) {
+            return EntityRollbackSummary.EMPTY;
+        }
     }
 
     public enum BlockClassification {
@@ -458,10 +480,11 @@ public final class GrandStructurePlacer {
         }
 
         List<BlockSnapshot> snapshots = new ArrayList<>();
+        List<EntitySnapshot> priorEntities = List.of();
         int segmentsPlaced = 0;
         int totalSegments = spec.segments().size();
         try {
-            // PHASE B — Preparation: snapshot every affected block + BlockEntity NBT before any mutation
+            // PHASE B — Preparation: snapshot every affected block + BlockEntity NBT + non-player entities before any mutation
             BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             for (int dx = 0; dx < spec.sizeX(); dx++) {
                 for (int dy = 0; dy < spec.sizeY(); dy++) {
@@ -471,6 +494,7 @@ public final class GrandStructurePlacer {
                     }
                 }
             }
+            priorEntities = world.captureEntities(origin, maxCorner);
             world.cancelStaleCleanups(origin, maxCorner);
 
             // PHASE C — Execution: check EVERY placeInWorld() return value and handle exceptions
@@ -482,14 +506,16 @@ public final class GrandStructurePlacer {
                 } catch (RuntimeException error) {
                     CobbleRoyale.LOGGER.error("Exception while placing segment {} of '{}' at {}",
                             seg.template(), spec.id(), segOrigin.toShortString(), error);
-                    return rollbackAndFail(world, snapshots, spec, origin, segmentsPlaced, totalSegments,
+                    return rollbackAndFail(world, snapshots, priorEntities, spec, origin, maxCorner,
+                            segmentsPlaced, totalSegments,
                             "Exception placing segment " + seg.template() + ": " + error.getMessage(),
                             startNanos, report);
                 }
                 if (!placedOk) {
                     CobbleRoyale.LOGGER.error("Segment {} of '{}' returned false from placeInWorld() at {}",
                             seg.template(), spec.id(), segOrigin.toShortString());
-                    return rollbackAndFail(world, snapshots, spec, origin, segmentsPlaced, totalSegments,
+                    return rollbackAndFail(world, snapshots, priorEntities, spec, origin, maxCorner,
+                            segmentsPlaced, totalSegments,
                             "Segment " + seg.template() + " failed placeInWorld() — placement aborted and rolled back.",
                             startNanos, report);
                 }
@@ -502,7 +528,8 @@ public final class GrandStructurePlacer {
                 if (!world.verifyAnchor(origin, anchor)) {
                     CobbleRoyale.LOGGER.error("Post-verification failed for anchor '{}' ({}) of '{}' at {}",
                             anchor.label(), anchor.assemblyKey(), spec.id(), origin.offset(anchor.rootOffset()).toShortString());
-                    return rollbackAndFail(world, snapshots, spec, origin, segmentsPlaced, totalSegments,
+                    return rollbackAndFail(world, snapshots, priorEntities, spec, origin, maxCorner,
+                            segmentsPlaced, totalSegments,
                             "Post-verification failed for anchor '" + anchor.label() + "' (" + anchor.assemblyKey()
                                     + ") — rolled back.",
                             startNanos, report);
@@ -530,13 +557,16 @@ public final class GrandStructurePlacer {
     }
 
     /**
-     * PHASE E — Recovery / Rollback: restores every captured block and BlockEntity NBT in reverse order.
+     * PHASE E — Recovery / Rollback: restores every captured block, BlockEntity NBT, and non-player entity
+     * in reverse order, and purges non-player entities newly spawned during the failed placement.
      */
     private static PlacementResult rollbackAndFail(
             PlacementWorld world,
             List<BlockSnapshot> snapshots,
+            List<EntitySnapshot> priorEntities,
             GrandStructureCatalog.StructureSpec spec,
             BlockPos origin,
+            BlockPos maxCorner,
             int segmentsPlaced,
             int totalSegments,
             String reason,
@@ -558,9 +588,22 @@ public final class GrandStructurePlacer {
                         snapshots.get(i).pos().toShortString(), error);
             }
         }
+        EntityRollbackSummary entitySummary = EntityRollbackSummary.EMPTY;
+        try {
+            entitySummary = world.rollbackEntities(origin, maxCorner, priorEntities);
+            if (!entitySummary.complete()) {
+                complete = false;
+            }
+        } catch (RuntimeException error) {
+            complete = false;
+            CobbleRoyale.LOGGER.error("Rollback error reconciling entities for '{}' at {}",
+                    spec.id(), origin.toShortString(), error);
+        }
         long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
         String statusMsg = reason + " Rollback " + (complete ? "complete" : "PARTIAL")
-                + " (" + restored + "/" + snapshots.size() + " blocks restored in " + elapsedMs + " ms).";
+                + " (" + restored + "/" + snapshots.size() + " blocks restored, "
+                + entitySummary.restoredPrior() + " prior entities restored, "
+                + entitySummary.purgedSpawned() + " spawned entities purged in " + elapsedMs + " ms).";
         CobbleRoyale.LOGGER.warn("Structure '{}' placement failed at {}: {}",
                 spec.id(), origin.toShortString(), statusMsg);
         return new PlacementResult(
@@ -788,6 +831,8 @@ public final class GrandStructurePlacer {
             BlockState previous = (BlockState) snapshot.stateToken();
             final boolean[] ok = {false};
             AbstractGrandMultiblock.runWhileClearing(() -> {
+                // Prevent newly placed containers from dropping phantom items when reverted
+                Clearable.tryClear(level.getBlockEntity(snapshot.pos()));
                 ok[0] = level.setBlock(snapshot.pos(), previous, Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
                 if (snapshot.blockEntityTag() != null) {
                     BlockEntity be = level.getBlockEntity(snapshot.pos());
@@ -798,6 +843,60 @@ public final class GrandStructurePlacer {
                 }
             });
             return ok[0];
+        }
+
+        @Override
+        public List<EntitySnapshot> captureEntities(BlockPos min, BlockPos max) {
+            AABB box = new AABB(min.getX(), min.getY(), min.getZ(),
+                    max.getX() + 1.0, max.getY() + 1.0, max.getZ() + 1.0);
+            List<Entity> existing = level.getEntities((Entity) null, box, e -> !(e instanceof Player));
+            if (existing.isEmpty()) {
+                return List.of();
+            }
+            List<EntitySnapshot> out = new ArrayList<>(existing.size());
+            for (Entity entity : existing) {
+                CompoundTag tag = new CompoundTag();
+                if (entity.saveAsPassenger(tag)) {
+                    out.add(new EntitySnapshot(entity.getUUID(), tag, entity.getX(), entity.getY(), entity.getZ()));
+                }
+            }
+            return List.copyOf(out);
+        }
+
+        @Override
+        public EntityRollbackSummary rollbackEntities(BlockPos min, BlockPos max, List<EntitySnapshot> priorEntities) {
+            AABB box = new AABB(min.getX(), min.getY(), min.getZ(),
+                    max.getX() + 1.0, max.getY() + 1.0, max.getZ() + 1.0);
+            Set<UUID> priorIds = new HashSet<>(priorEntities.size());
+            for (EntitySnapshot snap : priorEntities) {
+                priorIds.add(snap.uuid());
+            }
+            int purged = 0;
+            for (Entity current : level.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
+                if (!priorIds.contains(current.getUUID())) {
+                    current.discard();
+                    purged++;
+                }
+            }
+            int restored = 0;
+            boolean complete = true;
+            for (EntitySnapshot snap : priorEntities) {
+                Entity live = level.getEntity(snap.uuid());
+                if (live != null && live.isAlive()) {
+                    if (live.distanceToSqr(snap.x(), snap.y(), snap.z()) > 0.01) {
+                        live.setPos(snap.x(), snap.y(), snap.z());
+                    }
+                    restored++;
+                } else {
+                    Entity recreated = EntityType.loadEntityRecursive(snap.entityTag().copy(), level, e -> e);
+                    if (recreated != null && level.addFreshEntity(recreated)) {
+                        restored++;
+                    } else {
+                        complete = false;
+                    }
+                }
+            }
+            return new EntityRollbackSummary(purged, restored, complete);
         }
     }
 }

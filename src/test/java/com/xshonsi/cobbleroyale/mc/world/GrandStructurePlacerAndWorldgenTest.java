@@ -188,6 +188,29 @@ final class GrandStructurePlacerAndWorldgenTest {
     }
 
     @Test
+    void rollbackPurgesNewlySpawnedEntitiesAndRestoresDamagedPriorEntities() {
+        FakePlacementWorld world = new FakePlacementWorld();
+        BlockPos origin = new BlockPos(0, 64, 0);
+        UUID villagerId = UUID.randomUUID();
+        CompoundTag villagerTag = new CompoundTag();
+        villagerTag.putString("id", "minecraft:villager");
+        world.liveEntities.put(villagerId, new GrandStructurePlacer.EntitySnapshot(villagerId, villagerTag, 5.5, 65.0, 5.5));
+        world.protectedEntities = 1;
+        world.failSegmentAtIndex = 1; // Segment 0 succeeds (removes villager + spawns phantom drop), segment 1 fails
+
+        GrandStructurePlacer.PlacementResult res = GrandStructurePlacer.place(
+                world, origin, "salon_royale", UUID.randomUUID(), GrandStructurePlacer.DEFAULT_MAX_VOLUME, true);
+
+        assertFalse(res.success());
+        assertTrue(res.rolledBack());
+        assertTrue(res.rollbackComplete());
+        assertEquals(1, world.lastPurgedSpawnedEntities, "Phantom entities spawned during failed placement must be purged");
+        assertEquals(1, world.lastRestoredPriorEntities, "Prior entities destroyed during failed placement must be restored");
+        assertTrue(world.liveEntities.containsKey(villagerId), "Prior villager must exist again after rollback");
+        assertEquals(1, world.liveEntities.size(), "No newly spawned entities may survive rollback");
+    }
+
+    @Test
     void preflightProtectsExistingBuildsContainersEntitiesAndRequiresMatchingConfirmationToken() {
         FakePlacementWorld world = new FakePlacementWorld();
         BlockPos origin = new BlockPos(0, 64, 0);
@@ -298,8 +321,11 @@ final class GrandStructurePlacerAndWorldgenTest {
         private final Map<BlockPos, String> blocks = new HashMap<>();
         private final Map<BlockPos, GrandStructurePlacer.BlockClassification> classes = new HashMap<>();
         private final Map<BlockPos, CompoundTag> nbts = new HashMap<>();
+        final Map<UUID, GrandStructurePlacer.EntitySnapshot> liveEntities = new HashMap<>();
         final Set<Long> unloadedChunks = new HashSet<>();
         int protectedEntities = 0;
+        int lastPurgedSpawnedEntities = 0;
+        int lastRestoredPriorEntities = 0;
         int failSegmentAtIndex = -1;
         int throwSegmentAtIndex = -1;
         int failVerificationAtCall = -1;
@@ -362,8 +388,41 @@ final class GrandStructurePlacerAndWorldgenTest {
             BlockPos probe = segOrigin.offset(Math.min(2, segment.sizeX() - 1), 1, Math.min(2, segment.sizeZ() - 1));
             blocks.put(probe, "cobbleroyale:placed_" + idx);
             nbts.remove(probe);
+            if (!liveEntities.isEmpty()) {
+                // Simulate prior entity removed and a phantom dropped-item entity spawned during failed segment
+                liveEntities.clear();
+                UUID spawnedId = UUID.randomUUID();
+                CompoundTag dropTag = new CompoundTag();
+                dropTag.putString("id", "minecraft:item");
+                liveEntities.put(spawnedId, new GrandStructurePlacer.EntitySnapshot(spawnedId, dropTag, 2.5, 65.0, 2.5));
+            }
             placedSegmentsCount++;
             return true;
+        }
+        @Override public List<GrandStructurePlacer.EntitySnapshot> captureEntities(BlockPos min, BlockPos max) {
+            return List.copyOf(liveEntities.values());
+        }
+        @Override public GrandStructurePlacer.EntityRollbackSummary rollbackEntities(
+                BlockPos min, BlockPos max, List<GrandStructurePlacer.EntitySnapshot> priorEntities) {
+            Set<UUID> priorIds = new HashSet<>();
+            for (GrandStructurePlacer.EntitySnapshot e : priorEntities) {
+                priorIds.add(e.uuid());
+            }
+            int purged = 0;
+            for (UUID id : List.copyOf(liveEntities.keySet())) {
+                if (!priorIds.contains(id)) {
+                    liveEntities.remove(id);
+                    purged++;
+                }
+            }
+            int restored = 0;
+            for (GrandStructurePlacer.EntitySnapshot e : priorEntities) {
+                liveEntities.put(e.uuid(), e);
+                restored++;
+            }
+            lastPurgedSpawnedEntities = purged;
+            lastRestoredPriorEntities = restored;
+            return new GrandStructurePlacer.EntityRollbackSummary(purged, restored, true);
         }
         @Override public boolean verifyAnchor(BlockPos structureOrigin, GrandStructureCatalog.AnchorPlacement anchor) {
             verifyCalls++;

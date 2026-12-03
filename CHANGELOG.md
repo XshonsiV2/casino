@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+### Cobble Royale Grand V3.1 — Integración final y Quality Gate (`integration/grand-v3.1`)
+
+- **Integración completa de arte y perfección UI (`design/grand-v3.1-perfection`)**: 31 diseños Grand revisados, 58 rigs de movimiento, 13 plantillas NBT actualizadas (59.870 bloques, 249 anclajes amueblados, DataVersion 3955), 39 láminas WebP offline y catálogo Blender verificados con `verify_grand_v31.py` (incluyendo validación contra blockstates vanilla 1.21.1), `VerifyGrandVisualPose` y `VerifyGrandLayout` (336 configuraciones de interfaz).
+- **Correcciones del Quality Gate final**:
+  - **P0 — Preservación del bit 27 en `GrandVisualState.readFromTag()`**: eliminado el recorte superior a `100_000_000` sobre `VisualResult`, evitando la corrupción de `SlotGame.GRID_PACK_FLAG` (`1 << 27 = 134.217.728`) y garantizando la visualización exacta de los 9 símbolos confirmados en Slots y `slots_grand`.
+  - **P1 — Prevención de bloqueos de interfaz (`GrandClientBridge`, `GrandPresentationAdapter`, `MinigameSession`)**: preservación de `base.authorizedControls()` para paginación en Boule y Omaha durante espera; los avisos transitorios del servidor ya no cambian la conexión a `ERROR` ni deshabilitan los controles; verificación previa de `ClientPlayNetworking.canSend`, resincronización en cooldown/acciones redundantes y temporizador de seguridad de 4 s para impedir estados pendientes infinitos.
+  - **P1 — Rollback integral con entidades en `GrandStructurePlacer` Fase E**: captura y restauración de entidades no-jugador en la huella, purga de entidades recién generadas durante colocaciones fallidas y limpieza preventiva de contenedores (`Clearable.tryClear`) antes de revertir bloques para evitar duplicación de objetos.
+  - **Sincronía Crash en mundo 3D (`GrandAssemblyRenderer`)**: soporte de altitud confirmada en vuelo (fase `2`) y parada por eyección total (`aux = 1`) en fase `3`.
+- **Documentación de entrega y QA**: añadidos `MANUAL_QA_V3.1.md` y `docs/v3.1/GALERIA_V3.1.md`; batería JUnit ampliada a **256 pruebas** en 42 suites (0 fallos).
+
 ### Cobble Royale Grand V3.1 — Production Hardening (`engineering/grand-v3.1-hardening`)
 
 - **Contrato visual versionado V3.1 y sincronización de los 17 juegos (`V3.1_VISUAL_CONTRACT.md`)**:
