@@ -179,8 +179,8 @@ public final class SlotsTableView {
         // Physical interactive right-side pull lever
         drawLever(graphics, m, phase == 1, hoverLever && canPull, canPull, brassTrim, motion);
 
-        // Concise round result pill (win / outcome)
-        String banner = uiState.slotsBanner();
+        // Concise round result pill (win / outcome) — never show stale banner while spinning
+        String banner = phase == 1 ? "" : uiState.slotsBanner();
         if (banner != null && !banner.isEmpty() && stage.height() >= 86) {
             int bw = Math.min(stage.width() - 24, font.width(banner) + 18);
             int bx = m.centerX() - bw / 2;

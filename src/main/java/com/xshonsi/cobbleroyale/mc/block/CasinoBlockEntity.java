@@ -37,6 +37,7 @@ public final class CasinoBlockEntity extends BlockEntity {
     private List<WorldChip> rouletteChips = List.of();
     private List<Integer> rouletteHistory = List.of();
     private int[] cachedHistoryArray = new int[0];
+    private boolean practiceMode;
 
     public CasinoBlockEntity(BlockPos pos, BlockState state) {
         super(CasinoBlocks.TABLE_ENTITY, pos, state);
@@ -78,6 +79,21 @@ public final class CasinoBlockEntity extends BlockEntity {
         return rouletteHistory;
     }
 
+    public boolean practiceMode() {
+        return practiceMode;
+    }
+
+    public void setPracticeMode(boolean practiceMode) {
+        if (this.practiceMode != practiceMode) {
+            this.practiceMode = practiceMode;
+            setChanged();
+        }
+    }
+
+    public com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot snapshotFor(ServerPlayer player) {
+        return session == null ? null : session.snapshotFor(player, false);
+    }
+
     public void updateRouletteVisual(List<WorldChip> chips, List<Integer> history) {
         List<WorldChip> nextChips = List.copyOf(chips);
         List<Integer> nextHistory = List.copyOf(history);
@@ -85,9 +101,13 @@ public final class CasinoBlockEntity extends BlockEntity {
             return;
         }
         boolean chipsAdded = nextChips.size() > rouletteChips.size();
+        boolean historyChanged = !rouletteHistory.equals(nextHistory);
         rouletteChips = nextChips;
         rouletteHistory = nextHistory;
         cachedHistoryArray = toIntArray(nextHistory);
+        if (historyChanged) {
+            setChanged();
+        }
         if (level instanceof ServerLevel serverLevel) {
             BlockState state = getBlockState();
             serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
@@ -230,8 +250,20 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (practiceMode) {
+            tag.putBoolean("PracticeMode", true);
+        }
+        if (cachedHistoryArray.length > 0) {
+            tag.putIntArray("RouletteHistory", cachedHistoryArray);
+        }
+    }
+
+    @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        practiceMode = tag.getBoolean("PracticeMode");
         visualPhase = tag.getInt("VisualPhase");
         visualTicks = tag.getInt("VisualTicks");
         visualResult = tag.contains("VisualResult") ? tag.getInt("VisualResult") : -1;

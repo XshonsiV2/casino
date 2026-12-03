@@ -66,10 +66,10 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     private static final Wheel COMPACT = new Wheel(.5F, 9.34F / 16, 5.26F / 16, 13.08F / 16, .02F, .02625F);
     private static final Wheel GRAND = new Wheel(0, 1, .9F, 13.58F / 16, .056875F, .065625F);
     private static final int[] CHIP_FILLS = {
-            0xffe2d1a5, 0xffbd5652, 0xff55889d, 0xff498c68, 0xff4f4a52, 0xff8d638e, 0xffd8a357
+            0xfff1e7d3, 0xffc43045, 0xff2e6bb8, 0xff2b8c59, 0xff2a2d36, 0xff6b3e9e, 0xffe8c77a
     };
     private static final int[] PLAYER_RINGS = {
-            0xffffd56b, 0xff5ce1e6, 0xffff7a9a, 0xff8cff7a, 0xffc792ff, 0xffffa654, 0xffffffff, 0xff7aa8ff
+            0xffe8c77a, 0xff5ce1e6, 0xffff7a9a, 0xff7be882, 0xffc792ff, 0xffffa654, 0xfff1e7d3, 0xff7aa8ff
     };
 
     static {

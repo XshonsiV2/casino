@@ -75,14 +75,29 @@ public final class BlackjackTableView {
 
         // 2. Central Result Banner / Table Emblem
         UiRect banner = layout.resultBanner();
-        boolean hasResult = !uiState.blackjackBanner().isEmpty();
-        boolean win = uiState.blackjackBannerWin();
+        TableUiState.BlackjackOutcome outcome = uiState.blackjackOutcome();
+        boolean hasResult = outcome != TableUiState.BlackjackOutcome.NONE && !uiState.blackjackBanner().isEmpty();
         String bannerLabel = hasResult
                 ? uiState.blackjackBanner()
                 : Component.translatable("screen.cobbleroyale.blackjack.banner").getString();
-        int bannerBg = hasResult ? (win ? 0xFF3E2D12 : RoyalePalette.BURGUNDY_DEEP) : RoyalePalette.DARK_EMERALD;
-        int bannerBorder = hasResult ? (win ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.DANGER) : RoyalePalette.ANTIQUE_GOLD;
-        int bannerText = hasResult ? (win ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.IVORY) : RoyalePalette.ANTIQUE_GOLD;
+        int bannerBg = switch (outcome) {
+            case WIN -> 0xFF3E2D12;
+            case PUSH, RETURN -> RoyalePalette.CHARCOAL;
+            case LOSE -> RoyalePalette.BURGUNDY_DEEP;
+            case NONE -> RoyalePalette.DARK_EMERALD;
+        };
+        int bannerBorder = switch (outcome) {
+            case WIN -> RoyalePalette.BRIGHT_GOLD;
+            case PUSH, RETURN -> RoyalePalette.ANTIQUE_GOLD;
+            case LOSE -> RoyalePalette.DANGER;
+            case NONE -> RoyalePalette.ANTIQUE_GOLD;
+        };
+        int bannerText = switch (outcome) {
+            case WIN -> RoyalePalette.BRIGHT_GOLD;
+            case PUSH, RETURN -> RoyalePalette.IVORY;
+            case LOSE -> RoyalePalette.IVORY;
+            case NONE -> RoyalePalette.ANTIQUE_GOLD;
+        };
         RoyaleChrome.drawOrnateFrame(graphics, banner, bannerBg, bannerBorder, false);
         graphics.drawCenteredString(font, RoyaleChrome.fit(font, bannerLabel, banner.width() - 12),
                 banner.centerX(), banner.centerY() - font.lineHeight / 2, bannerText);

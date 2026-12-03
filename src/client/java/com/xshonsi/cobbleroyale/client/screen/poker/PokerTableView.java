@@ -178,7 +178,9 @@ public final class PokerTableView {
         int textW = Math.max(16, slot.right() - rightReserve - cursorX);
         int nameColor = folded ? RoyalePalette.TEXT_MUTED : turn ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.TEXT_PRIMARY;
         if (slot.height() >= 24) {
-            String header = seat.aiControlled() ? "[IA] " + seat.name() : seat.name();
+            String header = seat.aiControlled()
+                    ? Component.translatable("screen.cobbleroyale.poker.ai_tag").getString() + " " + seat.name()
+                    : seat.name();
             RoyaleChrome.drawFit(graphics, font, header, cursorX, slot.y() + 3, textW, nameColor, false);
             String sub = statusTag(seat);
             int subColor = allIn ? RoyalePalette.BRIGHT_GOLD : folded ? RoyalePalette.DANGER : RoyalePalette.POSITIVE;

@@ -274,7 +274,8 @@ public final class RouletteTableView {
         }
         Map<String, List<RouletteChip>> byZone = new LinkedHashMap<>();
         for (RouletteChip chip : chips) {
-            if (winner != null && !Bet.fromId(chip.betId()).covers(winner)) {
+            RouletteBoardGeometry.Anchor anchor = geometry.anchor(chip.betId());
+            if (anchor == null || (winner != null && !anchor.bet().covers(winner))) {
                 continue;
             }
             byZone.computeIfAbsent(chip.betId(), ignored -> new ArrayList<>()).add(chip);

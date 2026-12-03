@@ -33,6 +33,10 @@ public final class TableUiState {
         ACTIVE, FOLDED, ALL_IN, WAITING, DISCONNECTED, WINNER
     }
 
+    public enum BlackjackOutcome {
+        NONE, WIN, PUSH, RETURN, LOSE
+    }
+
     public record PokerSeatState(
             String name,
             String stackFormatted,
@@ -78,8 +82,7 @@ public final class TableUiState {
     private String dealerScore = "?";
     private String ownScore = "0";
     private String blackjackBanner = "";
-    private boolean blackjackBannerWin;
-    private String blackjackHandType = "";
+    private BlackjackOutcome blackjackOutcome = BlackjackOutcome.NONE;
     private int blackjackActiveHand;
     private final List<BlackjackHandState> blackjackOwnHands = new ArrayList<>();
 
@@ -94,7 +97,6 @@ public final class TableUiState {
     private String pokerOwnSummary = "";
     private String pokerDealerName = "";
     private String pokerTurnName = "";
-    private String educationalNote = "";
     private final List<String> actionHistory = new ArrayList<>();
     private final List<PokerSeatState> pokerSeats = new ArrayList<>();
     private boolean pokerPlaying;
@@ -113,6 +115,9 @@ public final class TableUiState {
 
         boolean sawBalance = false;
         boolean sawBet = false;
+        boolean sawPayout = false;
+        BigInteger roundWagerRaw = null;
+        BigInteger roundPayoutRaw = null;
         minWagerBound = BigInteger.ONE;
         maxWagerBound = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
         headerIsError = false;
@@ -131,8 +136,7 @@ public final class TableUiState {
         dealerScore = "?";
         ownScore = "0";
         blackjackBanner = "";
-        blackjackBannerWin = false;
-        blackjackHandType = "";
+        blackjackOutcome = BlackjackOutcome.NONE;
         blackjackActiveHand = 0;
         blackjackOwnHands.clear();
 
@@ -145,7 +149,6 @@ public final class TableUiState {
         pokerOwnSummary = "";
         pokerDealerName = "";
         pokerTurnName = "";
-        educationalNote = "";
         actionHistory.clear();
         pokerSeats.clear();
         pokerPlaying = false;
@@ -225,13 +228,6 @@ public final class TableUiState {
             if (key.equals("casino.cobbleroyale.poker.history_entry")) {
                 actionHistory.add(line.component().getString());
             }
-            if (key.startsWith("casino.cobbleroyale.edu.bj.tip_")
-                    || key.startsWith("casino.cobbleroyale.edu.poker.")) {
-                educationalNote = line.component().getString();
-            }
-            if (key.startsWith("casino.cobbleroyale.edu.bj.type_")) {
-                blackjackHandType = line.component().getString();
-            }
             if (key.equals("casino.cobbleroyale.blackjack.active_hand") && !line.args().isEmpty()) {
                 BigInteger parsedIdx = parseAmount(line.args().getFirst());
                 if (parsedIdx != null) {
@@ -293,30 +289,23 @@ public final class TableUiState {
                     }
                 }
                 case PAYOUT_KEY -> {
+                    sawPayout = true;
                     String raw = line.args().getFirst();
+                    roundPayoutRaw = parseAmount(raw);
                     if (!raw.equals(cachedPayoutRaw)) {
                         cachedPayoutRaw = raw;
-                        BigInteger parsed = parseAmount(raw);
-                        lastPayout = parsed != null ? MoneyFormat.compact(parsed, locale) : raw;
-                        lastPayoutExact = parsed != null ? MoneyFormat.exact(parsed, locale) : raw;
-                    }
-                    if (game == GameKind.BLACKJACK) {
-                        BigInteger parsed = parseAmount(raw);
-                        boolean won = parsed != null && parsed.signum() > 0;
-                        blackjackBannerWin = won;
-                        blackjackBanner = won
-                                ? Component.translatable("screen.cobbleroyale.blackjack.win_banner", lastPayout).getString()
-                                : Component.translatable("screen.cobbleroyale.blackjack.lose_banner").getString();
+                        lastPayout = roundPayoutRaw != null ? MoneyFormat.compact(roundPayoutRaw, locale) : raw;
+                        lastPayoutExact = roundPayoutRaw != null ? MoneyFormat.exact(roundPayoutRaw, locale) : raw;
                     }
                 }
                 case WAGER_PROPOSED_KEY, WAGER_RESERVED_KEY, WAGER_TOTAL_KEY -> {
                     sawBet = true;
                     String raw = line.args().getFirst();
+                    roundWagerRaw = parseAmount(raw);
                     if (!raw.equals(cachedBetRaw)) {
                         cachedBetRaw = raw;
-                        BigInteger parsed = parseAmount(raw);
-                        totalBet = parsed != null ? MoneyFormat.compact(parsed, locale) : raw;
-                        totalBetExact = parsed != null ? MoneyFormat.exact(parsed, locale) : raw;
+                        totalBet = roundWagerRaw != null ? MoneyFormat.compact(roundWagerRaw, locale) : raw;
+                        totalBetExact = roundWagerRaw != null ? MoneyFormat.exact(roundWagerRaw, locale) : raw;
                     }
                 }
                 case WAGER_RANGE_KEY -> {
@@ -347,6 +336,24 @@ public final class TableUiState {
             cachedBetRaw = "";
             totalBet = "0";
             totalBetExact = "0";
+        }
+
+        if (game == GameKind.BLACKJACK && sawPayout) {
+            BigInteger payoutVal = roundPayoutRaw == null ? BigInteger.ZERO : roundPayoutRaw;
+            BigInteger wagerVal = roundWagerRaw == null ? BigInteger.ZERO : roundWagerRaw;
+            if (payoutVal.signum() <= 0) {
+                blackjackOutcome = BlackjackOutcome.LOSE;
+                blackjackBanner = Component.translatable("screen.cobbleroyale.blackjack.lose_banner").getString();
+            } else if (wagerVal.signum() > 0 && payoutVal.compareTo(wagerVal) == 0) {
+                blackjackOutcome = BlackjackOutcome.PUSH;
+                blackjackBanner = Component.translatable("screen.cobbleroyale.blackjack.push_banner").getString();
+            } else if (wagerVal.signum() > 0 && payoutVal.compareTo(wagerVal) < 0) {
+                blackjackOutcome = BlackjackOutcome.RETURN;
+                blackjackBanner = Component.translatable("screen.cobbleroyale.blackjack.return_banner", lastPayout).getString();
+            } else {
+                blackjackOutcome = BlackjackOutcome.WIN;
+                blackjackBanner = Component.translatable("screen.cobbleroyale.blackjack.win_banner", lastPayout).getString();
+            }
         }
 
         // Order server-authoritative slot paytable highest multiplier first
@@ -510,8 +517,8 @@ public final class TableUiState {
     public String dealerScore() { return dealerScore; }
     public String ownScore() { return ownScore; }
     public String blackjackBanner() { return blackjackBanner; }
-    public boolean blackjackBannerWin() { return blackjackBannerWin; }
-    public String blackjackHandType() { return blackjackHandType; }
+    public BlackjackOutcome blackjackOutcome() { return blackjackOutcome; }
+    public boolean blackjackBannerWin() { return blackjackOutcome == BlackjackOutcome.WIN; }
     public int blackjackActiveHand() { return blackjackActiveHand; }
     public List<BlackjackHandState> blackjackOwnHands() { return List.copyOf(blackjackOwnHands); }
     public String pokerModeKey() { return pokerModeKey; }
@@ -526,7 +533,6 @@ public final class TableUiState {
     public String pokerDealerName() { return pokerDealerName; }
     public String pokerTurnName() { return pokerTurnName; }
     public List<PokerSeatState> pokerSeats() { return List.copyOf(pokerSeats); }
-    public String educationalNote() { return educationalNote; }
     public List<String> actionHistory() { return List.copyOf(actionHistory); }
     public boolean pokerPlaying() { return pokerPlaying; }
     public boolean practiceMode() { return practiceMode; }
