@@ -252,11 +252,6 @@ public final class SlotsTableView {
                 RoyalePalette.ANTIQUE_GOLD, alpha);
 
         int cx = box.centerX();
-        graphics.drawCenteredString(font,
-                RoyaleChrome.fit(font, Component.translatable("screen.cobbleroyale.slots.paytable_lines").getString(),
-                        box.width() - 16),
-                cx, box.y() + 20, RoyalePalette.TEXT_MUTED);
-
         List<TableUiState.SlotPaytableRow> rows = uiState.slotPaytable();
         if (rows.isEmpty()) {
             // Never fabricate SlotRules.defaults() — explicitly indicate server rules haven't synced
@@ -265,6 +260,10 @@ public final class SlotsTableView {
                             box.width() - 20),
                     cx, box.centerY(), RoyalePalette.WARNING);
         } else {
+            Component maxTriple = Component.translatable("screen.cobbleroyale.slots.paytable_lines",
+                    uiState.slotMaxTripleMultiplier());
+            graphics.drawCenteredString(font, RoyaleChrome.fit(font, maxTriple.getString(), box.width() - 16),
+                    cx, box.y() + 20, RoyalePalette.TEXT_MUTED);
             int startY = box.y() + 34;
             int rowH = Math.max(14, Math.min(22, (box.height() - 50) / rows.size()));
             int iconSize = Math.min(16, rowH - 2);
@@ -286,7 +285,8 @@ public final class SlotsTableView {
                 RoyaleChrome.drawFit(graphics, font, symName.getString(), nameX, textY,
                         Math.max(16, box.right() - payoutW - 22 - nameX), RoyalePalette.TEXT_PRIMARY, false);
                 graphics.drawString(font, payoutTxt, box.right() - payoutW - 14, textY,
-                        i == 0 ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.POSITIVE, false);
+                        row.tripleMultiplier() == uiState.slotMaxTripleMultiplier()
+                                ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.TEXT_PRIMARY, false);
             }
         }
 

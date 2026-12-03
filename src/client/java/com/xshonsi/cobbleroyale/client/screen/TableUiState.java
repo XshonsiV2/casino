@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.client.screen;
 import com.xshonsi.cobbleroyale.game.cards.Card;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
+import com.xshonsi.cobbleroyale.game.slots.SlotRules;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
 import com.xshonsi.cobbleroyale.mc.net.TableSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
@@ -78,6 +79,7 @@ public final class TableUiState {
     private String wagerRangeLabel = "1–10M";
     private String slotsBanner = "";
     private final List<SlotPaytableRow> slotPaytable = new ArrayList<>();
+    private int slotMaxTripleMultiplier;
 
     private String dealerScore = "?";
     private String ownScore = "0";
@@ -133,6 +135,7 @@ public final class TableUiState {
         wagerRangeLabel = "1–10M";
         slotsBanner = "";
         slotPaytable.clear();
+        slotMaxTripleMultiplier = 0;
         dealerScore = "?";
         ownScore = "0";
         blackjackBanner = "";
@@ -217,7 +220,8 @@ public final class TableUiState {
             if (key.equals("casino.cobbleroyale.slots.rule") && line.args().size() >= 2) {
                 SlotSymbol sym = symbolById(line.args().get(0));
                 BigInteger mult = parseAmount(line.args().get(1));
-                if (sym != null && mult != null && mult.signum() > 0) {
+                if (sym != null && mult != null && mult.signum() >= 0
+                        && mult.compareTo(BigInteger.valueOf(SlotRules.MAX_MULTIPLIER)) <= 0) {
                     serverSlotRules.put(sym, mult.intValue());
                 }
             }
@@ -356,7 +360,7 @@ public final class TableUiState {
             }
         }
 
-        // Order server-authoritative slot paytable highest multiplier first
+        // Keep the cabinet's symbol order even when the multipliers change.
         if (!serverSlotRules.isEmpty()) {
             SlotSymbol[] displayOrder = {
                     SlotSymbol.STAR, SlotSymbol.BERRY, SlotSymbol.ULTRA_BALL,
@@ -366,6 +370,7 @@ public final class TableUiState {
                 Integer mult = serverSlotRules.get(sym);
                 if (mult != null) {
                     slotPaytable.add(new SlotPaytableRow(sym, mult));
+                    slotMaxTripleMultiplier = Math.max(slotMaxTripleMultiplier, mult);
                 }
             }
         }
@@ -514,6 +519,7 @@ public final class TableUiState {
     public String wagerRangeLabel() { return wagerRangeLabel; }
     public String slotsBanner() { return slotsBanner; }
     public List<SlotPaytableRow> slotPaytable() { return List.copyOf(slotPaytable); }
+    public int slotMaxTripleMultiplier() { return slotMaxTripleMultiplier; }
     public String dealerScore() { return dealerScore; }
     public String ownScore() { return ownScore; }
     public String blackjackBanner() { return blackjackBanner; }

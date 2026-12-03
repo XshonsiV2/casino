@@ -1,0 +1,85 @@
+package com.xshonsi.cobbleroyale.client.screen.grand;
+
+import net.minecraft.network.chat.Component;
+
+import java.util.List;
+import java.util.Objects;
+
+/** Presentation data provided by the caller for the current recipient. */
+public record GrandPresentation(Connection connection, boolean practice, boolean waiting,
+                                Component status, Component points,
+                                List<Tile> tiles, List<Action> controls, Meter meter) {
+    public enum Connection { CONNECTED, WAITING, DISCONNECTED, ERROR }
+
+    /** Atlas order matches tools/generate_grand_v3_ui.py. */
+    public enum Icon {
+        LOCK, CHECK, DANGER, CROWN, SUN, UP, DOWN, DIE_ONE, DIE_TWO, DIE_THREE,
+        DIE_FOUR, DIE_FIVE, DIE_SIX, DIAMOND, COVER, STAR, ROCKET, CARD_BACK, TARGET, BALL
+    }
+
+    public enum TileState { EMPTY, HIDDEN, DISPLAY, SELECTED, REVEALED, ERROR }
+
+    public record Action(Component title, boolean enabled, Runnable submit) {
+        public Action {
+            Objects.requireNonNull(title);
+            Objects.requireNonNull(submit);
+        }
+    }
+
+    public record Tile(Component label, Icon icon, TileState state, Action action) {
+        public Tile {
+            Objects.requireNonNull(label);
+            Objects.requireNonNull(state);
+            if (state == TileState.EMPTY) {
+                label = Component.empty();
+                icon = null;
+                action = null;
+            } else if (state == TileState.HIDDEN) {
+                label = Component.translatable("screen.cobbleroyale.grand.covered");
+                icon = Icon.LOCK;
+            }
+        }
+    }
+
+    /** An authorized normalized scale or ordered samples for telemetry. */
+    public record Meter(List<Double> samples, Double target) {
+        public Meter {
+            samples = List.copyOf(samples);
+            if (samples.size() > 64 || samples.stream().anyMatch(p -> !normalized(p))
+                    || (target != null && !normalized(target))) {
+                throw new IllegalArgumentException("Grand meter values must be normalized");
+            }
+        }
+
+        private static boolean normalized(double value) {
+            return Double.isFinite(value) && value >= 0 && value <= 1;
+        }
+    }
+
+    public GrandPresentation {
+        Objects.requireNonNull(connection);
+        Objects.requireNonNull(status);
+        Objects.requireNonNull(points);
+        if (connection == Connection.DISCONNECTED) {
+            tiles = List.of();
+            controls = List.of();
+            points = Component.empty();
+            meter = null;
+        } else {
+            tiles = List.copyOf(tiles);
+            controls = List.copyOf(controls);
+        }
+        if (controls.size() > GrandLayout.CONTROLS) {
+            throw new IllegalArgumentException("Too many Grand table controls");
+        }
+    }
+
+    public static GrandPresentation awaiting() {
+        return new GrandPresentation(Connection.WAITING, false, true, Component.empty(), Component.empty(),
+                List.of(), List.of(), null);
+    }
+
+    public boolean acceptsInput() {
+        return connection == Connection.CONNECTED && !waiting;
+    }
+}
