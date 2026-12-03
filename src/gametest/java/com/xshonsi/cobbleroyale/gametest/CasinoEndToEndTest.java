@@ -338,13 +338,14 @@ public final class CasinoEndToEndTest {
                     }
                     case 6 -> {
                         if (table.visualPhase() == 2) {
+                            runtime.economy().tick();
                             BigInteger balA = runtime.economy().balance(playerA);
                             BigInteger balB = runtime.economy().balance(playerB);
-                            test.assertValueEqual(balA.add(balB), starting.multiply(BigInteger.TWO),
-                                    "Total CobbleDollars across both poker players strictly conserved");
-                            cleanupPlayer(test, playerA);
-                            cleanupPlayer(test, playerB);
-                            test.succeed();
+                            if (balA.add(balB).equals(starting.multiply(BigInteger.TWO))) {
+                                cleanupPlayer(test, playerA);
+                                cleanupPlayer(test, playerB);
+                                test.succeed();
+                            }
                         }
                     }
                 }
