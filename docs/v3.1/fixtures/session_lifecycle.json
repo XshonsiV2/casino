@@ -1,0 +1,160 @@
+{
+  "contract_version": 2,
+  "protocol_version_v3": 4,
+  "description": "Shared V3.1 session lifecycle and public/private snapshot fixtures for client adapter verification (GrandClientBridge & GrandPresentationAdapter).",
+  "scenarios": [
+    {
+      "scenario_id": "initial_lobby",
+      "game_id": "mines",
+      "session_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "round_id": "",
+      "revision": 100,
+      "open": true,
+      "phase": "lobby",
+      "seated": true,
+      "seat_count": 1,
+      "seat_capacity": 1,
+      "session_points": 0,
+      "public_fields": {
+        "grid_size": "5"
+      },
+      "private_fields": {
+        "own_points": "0",
+        "own_active": "false"
+      },
+      "public_cards": [],
+      "private_cards": [],
+      "controls": ["leave", "start_round"]
+    },
+    {
+      "scenario_id": "pending_action_client_state",
+      "game_id": "coin_flip",
+      "session_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "sent_action": {
+        "session_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "revision": 200,
+        "game_id": "coin_flip",
+        "action_id": "flip",
+        "option": "crown"
+      },
+      "expected_client_behavior": "Block duplicate actions while pendingRevision == 200 until server sends revision > 200 or matching notice"
+    },
+    {
+      "scenario_id": "active_round_mines_participant_vs_spectator",
+      "game_id": "mines",
+      "session_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "round_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "revision": 102,
+      "phase": "playing",
+      "participant_snapshot": {
+        "seated": true,
+        "public_fields": {
+          "grid_size": "5",
+          "hazard_count": "5",
+          "board_mask": "S...S....................",
+          "safe_revealed": "2",
+          "round_points": "20"
+        },
+        "private_fields": {
+          "own_points": "0",
+          "own_active": "true",
+          "own_last_revealed": "4"
+        },
+        "controls": ["leave", "reveal", "finish_round", "cancel"]
+      },
+      "spectator_snapshot": {
+        "seated": false,
+        "public_fields": {
+          "grid_size": "5",
+          "hazard_count": "5",
+          "board_mask": "S...S....................",
+          "safe_revealed": "2",
+          "round_points": "20"
+        },
+        "private_fields": {
+          "own_points": "0",
+          "own_active": "false"
+        },
+        "controls": []
+      }
+    },
+    {
+      "scenario_id": "confirmed_result_limbo",
+      "game_id": "limbo",
+      "session_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "round_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "revision": 301,
+      "phase": "showing",
+      "seated": true,
+      "public_fields": {
+        "target_basis": "200",
+        "result_basis": "345",
+        "outcome": "hit",
+        "round_points": "20"
+      },
+      "private_fields": {
+        "own_points": "20"
+      },
+      "controls": ["leave", "launch", "new_round"]
+    },
+    {
+      "scenario_id": "cancelled_round_mines",
+      "game_id": "mines",
+      "session_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "round_id": "",
+      "revision": 103,
+      "phase": "lobby",
+      "seated": true,
+      "public_fields": {
+        "grid_size": "5"
+      },
+      "private_fields": {
+        "own_points": "0",
+        "own_active": "false"
+      },
+      "expected_invariant": "Zero hazard coordinates revealed on cancel; board_mask omitted in lobby"
+    },
+    {
+      "scenario_id": "disconnect_and_reconnect_new_session",
+      "game_id": "omaha",
+      "old_session_id": "10000000-0000-4000-8000-000000000001",
+      "new_session_id": "10000000-0000-4000-8000-000000000002",
+      "stale_action_rejected": {
+        "session_id": "10000000-0000-4000-8000-000000000001",
+        "revision": 500,
+        "game_id": "omaha",
+        "action_id": "close",
+        "option": ""
+      },
+      "reconnect_snapshot": {
+        "session_id": "10000000-0000-4000-8000-000000000002",
+        "revision": 750,
+        "open": true,
+        "phase": "lobby",
+        "seated": false,
+        "session_points": 0,
+        "public_cards": [],
+        "private_cards": []
+      }
+    },
+    {
+      "scenario_id": "omaha_and_stud_privacy_separation",
+      "omaha_player_a": {
+        "public_cards": ["QS", "JD", "10C"],
+        "private_cards": ["AS", "KS", "9H", "8H"]
+      },
+      "omaha_player_b": {
+        "public_cards": ["QS", "JD", "10C"],
+        "private_cards": ["AD", "KC", "7S", "6S"]
+      },
+      "stud_player_a": {
+        "public_cards": ["AS"],
+        "private_cards": ["KH", "KD", "9C", "5S", "2H"]
+      },
+      "stud_spectator": {
+        "public_cards": ["AS"],
+        "private_cards": []
+      }
+    }
+  ]
+}

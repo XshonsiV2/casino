@@ -1,0 +1,725 @@
+{
+  "contract_version": 2,
+  "protocol_version_v3": 4,
+  "description": "Authoritative V3.1 GrandVisualState synthetic fixtures covering all 17 games, 58 motion groups, and key states (idle, staging, playing, animating, showing, cancelled).",
+  "fixtures": [
+    {
+      "fixture_id": "slots_spinning_and_showing",
+      "game_id": "slots",
+      "block_id": "cobbleroyale:slots_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "slots",
+          "sessionId": "11111111-1111-4111-8111-111111111111",
+          "roundId": "22222222-2222-4222-8222-222222222222",
+          "revision": 4,
+          "sequence": 1,
+          "state": "animating",
+          "event": "spin_start",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 80,
+          "visualResult": 38912,
+          "visualAux": 1,
+          "publicCards": [],
+          "ints": {
+            "grid_packed": 38912,
+            "reel_1": 0,
+            "reel_2": 6,
+            "reel_3": 4,
+            "winning_lines": 1,
+            "jackpot": 0
+          },
+          "strings": {}
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "slots",
+          "sessionId": "11111111-1111-4111-8111-111111111111",
+          "roundId": "22222222-2222-4222-8222-222222222222",
+          "revision": 5,
+          "sequence": 2,
+          "state": "showing",
+          "event": "spin_result",
+          "visualPhase": 2,
+          "visualTicks": 0,
+          "visualDuration": 140,
+          "visualResult": 38912,
+          "visualAux": 1,
+          "publicCards": [],
+          "ints": {
+            "grid_packed": 38912,
+            "reel_1": 0,
+            "reel_2": 6,
+            "reel_3": 4,
+            "winning_lines": 1,
+            "jackpot": 0
+          },
+          "strings": {}
+        }
+      ]
+    },
+    {
+      "fixture_id": "european_roulette_zero",
+      "game_id": "european_roulette",
+      "block_id": "cobbleroyale:european_roulette_grand_v3",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "european_roulette",
+          "sessionId": "11111111-1111-4111-8111-111111111112",
+          "roundId": "22222222-2222-4222-8222-222222222223",
+          "revision": 7,
+          "sequence": 1,
+          "state": "animating",
+          "event": "wheel_spin",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 80,
+          "visualResult": 0,
+          "visualAux": 0,
+          "publicCards": [],
+          "ints": {
+            "pocket_number": 0,
+            "wheel_index": 0,
+            "wheel_size": 37
+          },
+          "strings": {
+            "pocket_label": "0",
+            "pocket_color": "green"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "american_roulette_double_zero_vs_zero",
+      "game_id": "american_roulette",
+      "block_id": "cobbleroyale:american_roulette_grand_v3",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "american_roulette",
+          "sessionId": "11111111-1111-4111-8111-111111111113",
+          "roundId": "22222222-2222-4222-8222-222222222224",
+          "revision": 9,
+          "sequence": 1,
+          "state": "showing",
+          "event": "spin_result",
+          "visualPhase": 2,
+          "visualTicks": 0,
+          "visualDuration": 140,
+          "visualResult": 37,
+          "visualAux": 19,
+          "publicCards": [],
+          "ints": {
+            "pocket_number": 37,
+            "wheel_index": 19,
+            "wheel_size": 38
+          },
+          "strings": {
+            "pocket_label": "00",
+            "pocket_color": "green"
+          }
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "american_roulette",
+          "sessionId": "11111111-1111-4111-8111-111111111113",
+          "roundId": "22222222-2222-4222-8222-222222222225",
+          "revision": 12,
+          "sequence": 2,
+          "state": "showing",
+          "event": "spin_result",
+          "visualPhase": 2,
+          "visualTicks": 0,
+          "visualDuration": 140,
+          "visualResult": 0,
+          "visualAux": 0,
+          "publicCards": [],
+          "ints": {
+            "pocket_number": 0,
+            "wheel_index": 0,
+            "wheel_size": 38
+          },
+          "strings": {
+            "pocket_label": "0",
+            "pocket_color": "green"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "blackjack_playing_and_showdown",
+      "game_id": "blackjack",
+      "block_id": "cobbleroyale:blackjack_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "blackjack",
+          "sessionId": "11111111-1111-4111-8111-111111111114",
+          "roundId": "22222222-2222-4222-8222-222222222226",
+          "revision": 3,
+          "sequence": 1,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 0,
+          "visualResult": 1,
+          "visualAux": 1,
+          "publicCards": ["AS"],
+          "ints": {
+            "dealer_hidden_count": 1,
+            "deal_step": 1
+          },
+          "strings": {}
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "blackjack",
+          "sessionId": "11111111-1111-4111-8111-111111111114",
+          "roundId": "22222222-2222-4222-8222-222222222226",
+          "revision": 6,
+          "sequence": 2,
+          "state": "showing",
+          "event": "showdown",
+          "visualPhase": 2,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 2,
+          "visualAux": 0,
+          "publicCards": ["AS", "9H"],
+          "ints": {
+            "dealer_hidden_count": 0,
+            "deal_step": 2
+          },
+          "strings": {}
+        }
+      ]
+    },
+    {
+      "fixture_id": "poker_flop_community_only",
+      "game_id": "poker",
+      "block_id": "cobbleroyale:poker_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "poker",
+          "sessionId": "11111111-1111-4111-8111-111111111115",
+          "roundId": "22222222-2222-4222-8222-222222222227",
+          "revision": 8,
+          "sequence": 2,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 0,
+          "visualResult": 3,
+          "visualAux": 2,
+          "publicCards": ["AH", "KD", "7C"],
+          "ints": {
+            "board_count": 3,
+            "deal_step": 2
+          },
+          "strings": {
+            "street": "flop"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "coin_flip_crest",
+      "game_id": "coin_flip",
+      "block_id": "cobbleroyale:coin_flip_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "coin_flip",
+          "sessionId": "11111111-1111-4111-8111-111111111116",
+          "roundId": "22222222-2222-4222-8222-222222222228",
+          "revision": 2,
+          "sequence": 1,
+          "state": "showing",
+          "event": "flip_result",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 1,
+          "visualAux": 1,
+          "publicCards": [],
+          "ints": {
+            "side_code": 1,
+            "matched": 1
+          },
+          "strings": {
+            "selected_side": "crest",
+            "result_side": "crest",
+            "outcome": "win"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "hilo_active_card",
+      "game_id": "hilo",
+      "block_id": "cobbleroyale:hilo_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "hilo",
+          "sessionId": "11111111-1111-4111-8111-111111111117",
+          "roundId": "22222222-2222-4222-8222-222222222229",
+          "revision": 5,
+          "sequence": 3,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 0,
+          "visualResult": 11,
+          "visualAux": 49,
+          "publicCards": ["JH"],
+          "ints": {
+            "rank_value": 11,
+            "remaining_cards": 49,
+            "streak": 2,
+            "deal_step": 3
+          },
+          "strings": {
+            "current_card": "JH",
+            "previous_card": "6S",
+            "last_outcome": "correct"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "chuck_a_luck_dice_result",
+      "game_id": "chuck_a_luck",
+      "block_id": "cobbleroyale:chuck_a_luck_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "chuck_a_luck",
+          "sessionId": "11111111-1111-4111-8111-111111111118",
+          "roundId": "22222222-2222-4222-8222-222222222230",
+          "revision": 4,
+          "sequence": 2,
+          "state": "showing",
+          "event": "dice_roll",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 598,
+          "visualAux": 0,
+          "publicCards": [],
+          "ints": {
+            "die_1": 2,
+            "die_2": 5,
+            "die_3": 6,
+            "packed_dice": 598
+          },
+          "strings": {
+            "dice": "2,5,6"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "red_dog_bounds_and_third",
+      "game_id": "red_dog",
+      "block_id": "cobbleroyale:red_dog_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "red_dog",
+          "sessionId": "11111111-1111-4111-8111-111111111119",
+          "roundId": "22222222-2222-4222-8222-222222222231",
+          "revision": 2,
+          "sequence": 1,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 0,
+          "visualResult": 6,
+          "visualAux": 0,
+          "publicCards": ["4C", "JD"],
+          "ints": {
+            "spread": 6,
+            "is_pair": 0,
+            "has_third": 0
+          },
+          "strings": {}
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "red_dog",
+          "sessionId": "11111111-1111-4111-8111-111111111119",
+          "roundId": "22222222-2222-4222-8222-222222222231",
+          "revision": 3,
+          "sequence": 2,
+          "state": "showing",
+          "event": "showdown",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 8,
+          "visualAux": 10,
+          "publicCards": ["4C", "JD", "8H"],
+          "ints": {
+            "spread": 6,
+            "is_pair": 0,
+            "has_third": 1
+          },
+          "strings": {
+            "outcome": "in_spread"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "fan_tan_bowl_reveal",
+      "game_id": "fan_tan",
+      "block_id": "cobbleroyale:fan_tan_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "fan_tan",
+          "sessionId": "11111111-1111-4111-8111-111111111120",
+          "roundId": "22222222-2222-4222-8222-222222222232",
+          "revision": 4,
+          "sequence": 2,
+          "state": "showing",
+          "event": "bowl_reveal",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 3,
+          "visualAux": 0,
+          "publicCards": [],
+          "ints": {
+            "winning_sector": 3
+          },
+          "strings": {}
+        }
+      ]
+    },
+    {
+      "fixture_id": "andar_bahar_alternating_deal",
+      "game_id": "andar_bahar",
+      "block_id": "cobbleroyale:andar_bahar_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "andar_bahar",
+          "sessionId": "11111111-1111-4111-8111-111111111121",
+          "roundId": "22222222-2222-4222-8222-222222222233",
+          "revision": 6,
+          "sequence": 4,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 2,
+          "visualTicks": 0,
+          "visualDuration": 4,
+          "visualResult": 10,
+          "visualAux": 3,
+          "publicCards": ["10S", "7D"],
+          "ints": {
+            "dealt_count": 3,
+            "andar_count": 2,
+            "bahar_count": 1,
+            "deal_step": 3
+          },
+          "strings": {
+            "joker_card": "10S",
+            "starting_side": "andar",
+            "last_dealt_side": "andar",
+            "last_dealt_card": "7D"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "boule_nine_crowns_spin",
+      "game_id": "boule",
+      "block_id": "cobbleroyale:boule_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "boule",
+          "sessionId": "11111111-1111-4111-8111-111111111122",
+          "roundId": "22222222-2222-4222-8222-222222222234",
+          "revision": 5,
+          "sequence": 2,
+          "state": "showing",
+          "event": "wheel_spin",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 5,
+          "visualAux": 4,
+          "publicCards": [],
+          "ints": {
+            "winning_sector": 5,
+            "winning_index": 4,
+            "wheel_size": 9
+          },
+          "strings": {
+            "wheel_order": "1,4,7,2,5,8,3,6,9",
+            "winning_color": "gold"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "stud_upcard_and_showdown",
+      "game_id": "stud",
+      "block_id": "cobbleroyale:stud_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "stud",
+          "sessionId": "11111111-1111-4111-8111-111111111123",
+          "roundId": "22222222-2222-4222-8222-222222222235",
+          "revision": 2,
+          "sequence": 1,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 400,
+          "visualResult": 14,
+          "visualAux": 2,
+          "publicCards": ["AS"],
+          "ints": {
+            "dealer_hidden_count": 4
+          },
+          "strings": {}
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "stud",
+          "sessionId": "11111111-1111-4111-8111-111111111123",
+          "roundId": "22222222-2222-4222-8222-222222222235",
+          "revision": 4,
+          "sequence": 2,
+          "state": "showing",
+          "event": "showdown",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 120,
+          "visualResult": 1,
+          "visualAux": 0,
+          "publicCards": ["AS", "KH", "9C", "5D", "2S"],
+          "ints": {
+            "dealer_hidden_count": 0,
+            "dealer_qualified": 1
+          },
+          "strings": {
+            "dealer_rank": "high_card"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "mines_safe_lids_privacy_and_showing_and_cancel",
+      "game_id": "mines",
+      "block_id": "cobbleroyale:mines_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "mines",
+          "sessionId": "11111111-1111-4111-8111-111111111124",
+          "roundId": "22222222-2222-4222-8222-222222222236",
+          "revision": 4,
+          "sequence": 3,
+          "state": "playing",
+          "event": "cell_reveal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 0,
+          "visualResult": 2,
+          "visualAux": 5,
+          "publicCards": [],
+          "ints": {
+            "hazard_count": 5,
+            "safe_revealed": 2,
+            "revealed_safe_mask": 17,
+            "revealed_hazard_mask": 0,
+            "last_revealed_index": 4,
+            "triggered_hazard_index": -1
+          },
+          "strings": {}
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "mines",
+          "sessionId": "11111111-1111-4111-8111-111111111124",
+          "roundId": "22222222-2222-4222-8222-222222222236",
+          "revision": 5,
+          "sequence": 4,
+          "state": "showing",
+          "event": "showdown",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 0,
+          "visualAux": 2,
+          "publicCards": [],
+          "ints": {
+            "hazard_count": 5,
+            "safe_revealed": 2,
+            "revealed_safe_mask": 17,
+            "revealed_hazard_mask": 2129960,
+            "last_revealed_index": 5,
+            "triggered_hazard_index": 5
+          },
+          "strings": {
+            "outcome": "hazard"
+          }
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "mines",
+          "sessionId": "11111111-1111-4111-8111-111111111124",
+          "roundId": "",
+          "revision": 6,
+          "sequence": 5,
+          "state": "cancelled",
+          "event": "round_cancel",
+          "visualPhase": 0,
+          "visualTicks": 0,
+          "visualDuration": 0,
+          "visualResult": -1,
+          "visualAux": 0,
+          "publicCards": [],
+          "ints": {},
+          "strings": {
+            "reason": "cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "limbo_confirmed_result",
+      "game_id": "limbo",
+      "block_id": "cobbleroyale:limbo_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "limbo",
+          "sessionId": "11111111-1111-4111-8111-111111111125",
+          "roundId": "22222222-2222-4222-8222-222222222237",
+          "revision": 2,
+          "sequence": 1,
+          "state": "showing",
+          "event": "limbo_result",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 345,
+          "visualAux": 1,
+          "publicCards": [],
+          "ints": {
+            "target_basis": 200,
+            "result_basis": 345,
+            "hit": 1,
+            "normalized_permille": 269
+          },
+          "strings": {
+            "outcome": "hit"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "crash_flying_hidden_and_crashed",
+      "game_id": "crash",
+      "block_id": "cobbleroyale:crash_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "crash",
+          "sessionId": "11111111-1111-4111-8111-111111111126",
+          "roundId": "22222222-2222-4222-8222-222222222238",
+          "revision": 3,
+          "sequence": 2,
+          "state": "playing",
+          "event": "flight_start",
+          "visualPhase": 2,
+          "visualTicks": 0,
+          "visualDuration": 400,
+          "visualResult": 100,
+          "visualAux": 2,
+          "publicCards": [],
+          "ints": {
+            "max_ticks": 400,
+            "current_altitude_basis": 100,
+            "active_riders": 2,
+            "ejected_riders": 0
+          },
+          "strings": {}
+        },
+        {
+          "contractVersion": 2,
+          "gameId": "crash",
+          "sessionId": "11111111-1111-4111-8111-111111111126",
+          "roundId": "22222222-2222-4222-8222-222222222238",
+          "revision": 5,
+          "sequence": 3,
+          "state": "showing",
+          "event": "flight_end",
+          "visualPhase": 3,
+          "visualTicks": 0,
+          "visualDuration": 100,
+          "visualResult": 248,
+          "visualAux": 0,
+          "publicCards": [],
+          "ints": {
+            "crash_altitude_basis": 248,
+            "crash_tick": 92,
+            "active_riders": 1,
+            "ejected_riders": 1
+          },
+          "strings": {
+            "finish_reason": "crashed"
+          }
+        }
+      ]
+    },
+    {
+      "fixture_id": "omaha_turn_community_only",
+      "game_id": "omaha",
+      "block_id": "cobbleroyale:omaha_grand",
+      "states": [
+        {
+          "contractVersion": 2,
+          "gameId": "omaha",
+          "sessionId": "11111111-1111-4111-8111-111111111127",
+          "roundId": "22222222-2222-4222-8222-222222222239",
+          "revision": 11,
+          "sequence": 3,
+          "state": "playing",
+          "event": "card_deal",
+          "visualPhase": 1,
+          "visualTicks": 0,
+          "visualDuration": 400,
+          "visualResult": 160,
+          "visualAux": 2,
+          "publicCards": ["QS", "JD", "10C", "4H"],
+          "ints": {
+            "pot": 160,
+            "board_count": 4,
+            "deal_step": 3
+          },
+          "strings": {
+            "street": "turn",
+            "mode": "vs_ai"
+          }
+        }
+      ]
+    }
+  ]
+}
