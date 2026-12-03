@@ -217,5 +217,7 @@
   "block.cobbleroyale.dealer_stool": "Dealer’s Chair",
   "block.cobbleroyale.art_deco_lamp": "Art Deco Casino Lamp",
   "block.cobbleroyale.casino_counter": "Casino Reception Counter",
-  "block.cobbleroyale.royale_automaton": "Cobble Royale Automaton"
+  "block.cobbleroyale.royale_automaton": "Cobble Royale Automaton",
+  "casino.cobbleroyale.command.diagnostics": "Tables=%s (active=%s, stuck=%s) · Seats=%s · Viewers=%s · Economy=%s · PendingOps=%s · Committed=%s · Refunded=%s · LastError=%s",
+  "casino.cobbleroyale.command.recover": "Recovered %s stuck casino table(s)."
 }

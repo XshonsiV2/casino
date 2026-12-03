@@ -10,18 +10,43 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class CasinoServer {
+    private static final int MAX_TRACKED_SESSION_PLAYERS = 4096;
+
+    public record ServerDiagnostics(
+            int registeredTables,
+            int activeTables,
+            int stuckTables,
+            int totalViewers,
+            int totalSeated,
+            long totalSnapshotsSent,
+            CasinoEconomy.Diagnostics economy
+    ) {}
+
     private final MinecraftServer server;
     private final Path configPath;
     private final RngService rng = RngService.secure();
+    private final Set<TableSession> registeredTables = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<UUID, TableSession> watchedTables = new HashMap<>();
-    private final Map<UUID, Integer> sessionRounds = new HashMap<>();
+    private final Map<UUID, TableSession> seatedTables = new HashMap<>();
+    private final Map<UUID, Integer> sessionRounds = new LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, Integer> eldest) {
+            return size() > MAX_TRACKED_SESSION_PLAYERS;
+        }
+    };
     private CasinoConfig config;
     private CasinoEconomy economy;
     private boolean economyOpening;
@@ -120,6 +145,14 @@ public final class CasinoServer {
         }
     }
 
+    void registerTable(TableSession table) {
+        registeredTables.add(table);
+    }
+
+    void unregisterTable(TableSession table) {
+        registeredTables.remove(table);
+    }
+
     void watch(UUID player, TableSession table) {
         TableSession previous = watchedTables.put(player, table);
         if (previous != null && previous != table) {
@@ -135,11 +168,92 @@ public final class CasinoServer {
         watchedTables.remove(player, table);
     }
 
+    boolean prepareSeat(UUID player, TableSession target) {
+        TableSession previous = seatedTables.get(player);
+        if (previous != null && previous != target) {
+            if (!previous.tryReleaseSeat(player)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void recordSeat(UUID player, TableSession table) {
+        seatedTables.put(player, table);
+    }
+
+    void removeSeat(UUID player, TableSession table) {
+        seatedTables.remove(player, table);
+    }
+
     public void stopWatching(UUID player) {
         TableSession table = watchedTables.get(player);
         if (table != null) {
             table.stopWatching(player);
         }
+    }
+
+    /** Immediately detaches viewer and seat state when a player disconnects or changes dimension. */
+    public void onPlayerLeave(UUID player) {
+        stopWatching(player);
+        TableSession seated = seatedTables.get(player);
+        if (seated != null) {
+            seated.onPlayerLeave(player);
+        }
+    }
+
+    public CompletableFuture<ServerDiagnostics> diagnostics() {
+        int registered = registeredTables.size();
+        int active = 0;
+        int stuck = 0;
+        long snapshots = 0L;
+        for (TableSession session : registeredTables) {
+            TableSession.SessionDiagnostics diag = session.diagnostics();
+            if (diag.active()) {
+                active++;
+            }
+            if (diag.stuck()) {
+                stuck++;
+            }
+            snapshots += diag.snapshotsSent();
+        }
+        int viewerCount = watchedTables.size();
+        int seatedCount = seatedTables.size();
+        final int finalActive = active;
+        final int finalStuck = stuck;
+        final long finalSnapshots = snapshots;
+        if (economy == null) {
+            return CompletableFuture.completedFuture(new ServerDiagnostics(
+                    registered, finalActive, finalStuck, viewerCount, seatedCount, finalSnapshots, null));
+        }
+        return economy.diagnostics().thenApply(ecoDiag -> new ServerDiagnostics(
+                registered, finalActive, finalStuck, viewerCount, seatedCount, finalSnapshots, ecoDiag));
+    }
+
+    /**
+     * Safely recovers only tables confirmed to be stuck (e.g. funding/saving watchdog expired or
+     * active round with zero online seated players). Refunds uncommitted rounds via the journal.
+     */
+    public int recoverStuckTables() {
+        int recovered = 0;
+        for (TableSession session : new ArrayList<>(registeredTables)) {
+            if (session.recoverIfStuck()) {
+                recovered++;
+            }
+        }
+        return recovered;
+    }
+
+    public int registeredTableCount() {
+        return registeredTables.size();
+    }
+
+    public long totalSnapshotsSent() {
+        long total = 0L;
+        for (TableSession session : registeredTables) {
+            total += session.snapshotsSent();
+        }
+        return total;
     }
 
     public void reload(CommandSourceStack source) {
@@ -174,7 +288,12 @@ public final class CasinoServer {
 
     public void close() {
         closing = true;
+        for (TableSession session : List.copyOf(registeredTables)) {
+            session.close();
+        }
+        registeredTables.clear();
         watchedTables.clear();
+        seatedTables.clear();
         if (economy != null) {
             economy.close();
         }

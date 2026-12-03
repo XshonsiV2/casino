@@ -70,8 +70,8 @@ public final class CobbleRoyale implements ModInitializer {
                 runtime.onJoin(listener.player);
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> stopWatching(listener.player));
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> stopWatching(player));
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> onPlayerLeave(listener.player));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> onPlayerLeave(player));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("casino")
                     .executes(context -> {
@@ -134,18 +134,62 @@ public final class CobbleRoyale implements ModInitializer {
                                         cfg.defaultPokerAiProfile().id(),
                                         disabled), false);
                                 return Command.SINGLE_SUCCESS;
+                            }))
+                            .then(Commands.literal("diagnostics").executes(context -> {
+                                MinecraftServer server = context.getSource().getServer();
+                                CasinoServer runtime = runtime(server);
+                                if (runtime == null) {
+                                    return 0;
+                                }
+                                runtime.diagnostics().whenComplete((diag, failure) -> server.execute(() -> {
+                                    if (failure != null) {
+                                        context.getSource().sendFailure(message("economy.unavailable"));
+                                        return;
+                                    }
+                                    var eco = diag.economy();
+                                    String ecoState = eco == null ? "NONE" : eco.availability().name();
+                                    int pendingOps = eco != null && eco.journal() != null ? eco.journal().pendingOperations() : 0;
+                                    int committed = eco != null && eco.journal() != null ? eco.journal().committedRounds() : 0;
+                                    int refunded = eco != null && eco.journal() != null ? eco.journal().refundedRounds() : 0;
+                                    String lastErr = eco == null || eco.lastFailure() == null ? "-" : eco.lastFailure();
+                                    context.getSource().sendSuccess(() -> message("command.diagnostics",
+                                            Integer.toString(diag.registeredTables()),
+                                            Integer.toString(diag.activeTables()),
+                                            Integer.toString(diag.stuckTables()),
+                                            Integer.toString(diag.totalSeated()),
+                                            Integer.toString(diag.totalViewers()),
+                                            ecoState,
+                                            Integer.toString(pendingOps),
+                                            Integer.toString(committed),
+                                            Integer.toString(refunded),
+                                            lastErr), false);
+                                }));
+                                return Command.SINGLE_SUCCESS;
+                            }))
+                            .then(Commands.literal("recover").executes(context -> {
+                                CasinoServer runtime = runtime(context.getSource().getServer());
+                                if (runtime == null) {
+                                    return 0;
+                                }
+                                int recovered = runtime.recoverStuckTables();
+                                context.getSource().sendSuccess(
+                                        () -> message("command.recover", Integer.toString(recovered)), true);
+                                return Command.SINGLE_SUCCESS;
                             }))));
         });
     }
 
-    private static void stopWatching(ServerPlayer player) {
+    private static void onPlayerLeave(ServerPlayer player) {
         CasinoServer runtime = runtime(player.serverLevel().getServer());
         if (runtime != null) {
-            runtime.stopWatching(player.getUUID());
+            runtime.onPlayerLeave(player.getUUID());
         }
     }
 
     private static void onAction(ServerPlayer player, TableAction action) {
+        if (!player.isAlive() || player.isRemoved() || player.isSpectator()) {
+            return;
+        }
         var level = player.serverLevel();
         if (!level.hasChunkAt(action.pos()) || !CasinoBlockEntity.inRange(player, action.pos())) {
             return;
