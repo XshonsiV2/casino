@@ -1,0 +1,180 @@
+package com.xshonsi.cobbleroyale.game.v3.hilo;
+
+import com.xshonsi.cobbleroyale.game.v3.core.CardCode;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameHandler;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.net.TableText;
+import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3ActionLabel;
+import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3Text;
+
+/**
+ * Authoritative handler for Hi-Lo · Crown Duel.
+ * Never reveals future cards in the server deck.
+ */
+public final class HiLoHandler implements MinigameHandler {
+    private static final int RESULT_DISPLAY_TICKS = 100;
+
+    private String phase = MinigamePhase.LOBBY;
+    private UUID activePlayer;
+    private HiLoRound round;
+    private long showingUntilTick;
+
+    @Override
+    public MinigameId id() {
+        return MinigameId.HILO;
+    }
+
+    @Override
+    public String phase() {
+        return phase;
+    }
+
+    @Override
+    public boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option) {
+        return switch (actionId) {
+            case "start_round", "new_round" -> startRound(ctx, actorId);
+            case "guess" -> handleGuess(ctx, actorId, option);
+            case "finish_round" -> handleFinish(ctx, actorId);
+            default -> throw new IllegalArgumentException("Unsupported hilo action: " + actionId);
+        };
+    }
+
+    private boolean startRound(MinigameSessionContext ctx, UUID actorId) {
+        if (MinigamePhase.PLAYING.equals(phase)) {
+            throw new IllegalArgumentException("Hi-Lo round already in progress");
+        }
+        ctx.beginNewRound();
+        activePlayer = actorId;
+        round = new HiLoRound(ctx.rng());
+        phase = MinigamePhase.PLAYING;
+        showingUntilTick = 0L;
+        ctx.updateVisual(1, round.currentCard().rank().highValue(), round.remainingCards(), 0);
+        return true;
+    }
+
+    private boolean handleGuess(MinigameSessionContext ctx, UUID actorId, String option) {
+        if (!MinigamePhase.PLAYING.equals(phase) || round == null || !actorId.equals(activePlayer)) {
+            throw new IllegalArgumentException("Hi-Lo guess unavailable");
+        }
+        HiLoRound.DirectionGuess guess = HiLoRound.DirectionGuess.parse(option);
+        round.guess(guess);
+        if (round.finished()) {
+            concludeRound(ctx);
+        } else {
+            ctx.updateVisual(1, round.currentCard().rank().highValue(), round.remainingCards(), 0);
+        }
+        return true;
+    }
+
+    private boolean handleFinish(MinigameSessionContext ctx, UUID actorId) {
+        if (!MinigamePhase.PLAYING.equals(phase) || round == null || !actorId.equals(activePlayer)) {
+            throw new IllegalArgumentException("Hi-Lo finish unavailable");
+        }
+        round.finishVoluntarily();
+        concludeRound(ctx);
+        return true;
+    }
+
+    private void concludeRound(MinigameSessionContext ctx) {
+        if (round.currentPoints() > 0 && activePlayer != null) {
+            ctx.addSessionPoints(activePlayer, round.currentPoints());
+        }
+        phase = MinigamePhase.SHOWING;
+        showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
+        ctx.updateVisual(3, round.currentCard().rank().highValue(), round.currentPoints(), RESULT_DISPLAY_TICKS);
+    }
+
+    @Override
+    public boolean onTick(MinigameSessionContext ctx) {
+        if (MinigamePhase.SHOWING.equals(phase) && ctx.currentTick() >= showingUntilTick) {
+            reset(ctx);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean onPlayerLeave(MinigameSessionContext ctx, UUID playerId) {
+        if (playerId != null && playerId.equals(activePlayer)) {
+            reset(ctx);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean cancel(MinigameSessionContext ctx) {
+        if (MinigamePhase.LOBBY.equals(phase) && round == null) {
+            return false;
+        }
+        reset(ctx);
+        return true;
+    }
+
+    private void reset(MinigameSessionContext ctx) {
+        phase = MinigamePhase.LOBBY;
+        activePlayer = null;
+        round = null;
+        showingUntilTick = 0L;
+        ctx.clearRound();
+        ctx.updateVisual(0, -1, 0, 0);
+    }
+
+    @Override
+    public MinigameProjection project(MinigameSessionContext ctx, UUID viewerId) {
+        Map<String, String> pub = new LinkedHashMap<>();
+        Map<String, String> priv = new LinkedHashMap<>();
+        List<String> publicCards = new ArrayList<>();
+        List<TableText> lines = new ArrayList<>();
+        List<MinigameControl> controls = new ArrayList<>();
+
+        priv.put("own_points", Integer.toString(ctx.sessionPoints(viewerId)));
+        lines.add(v3Text("phase." + phase));
+
+        if (round != null) {
+            String curCode = CardCode.encode(round.currentCard());
+            pub.put("current_card", curCode);
+            publicCards.add(curCode);
+            if (round.previousCard() != null) {
+                pub.put("previous_card", CardCode.encode(round.previousCard()));
+            }
+            pub.put("remaining_cards", Integer.toString(round.remainingCards()));
+            pub.put("streak", Integer.toString(round.streak()));
+            pub.put("round_points", Integer.toString(round.currentPoints()));
+            if (round.lastOutcome() != null) {
+                pub.put("last_outcome", round.lastOutcome().id());
+            }
+            lines.add(v3Text("hilo.status", CardCode.pretty(round.currentCard()),
+                    Integer.toString(round.remainingCards()), Integer.toString(round.streak())));
+            if (MinigamePhase.SHOWING.equals(phase)) {
+                lines.add(v3Text("hilo.result",
+                        round.lastOutcome() == null ? "finished" : round.lastOutcome().id(),
+                        Integer.toString(round.currentPoints())));
+            }
+        }
+
+        if (MinigamePhase.LOBBY.equals(phase)) {
+            controls.add(MinigameControl.button("start_round", v3ActionLabel("start_round")));
+        } else if (MinigamePhase.PLAYING.equals(phase) && viewerId != null && viewerId.equals(activePlayer)) {
+            controls.add(MinigameControl.optionButton("guess", v3ActionLabel("guess"), "higher"));
+            controls.add(MinigameControl.optionButton("guess", v3ActionLabel("guess"), "lower"));
+            controls.add(MinigameControl.button("finish_round", v3ActionLabel("finish_round")));
+            controls.add(MinigameControl.button("cancel", v3ActionLabel("cancel")));
+        } else if (MinigamePhase.SHOWING.equals(phase)) {
+            controls.add(MinigameControl.button("new_round", v3ActionLabel("new_round")));
+        }
+
+        return new MinigameProjection(phase, pub, priv, publicCards, List.of(), lines, controls);
+    }
+}

@@ -1,0 +1,188 @@
+package com.xshonsi.cobbleroyale.game.v3.reddog;
+
+import com.xshonsi.cobbleroyale.game.v3.core.CardCode;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameHandler;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.net.TableText;
+import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3ActionLabel;
+import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3Text;
+
+/**
+ * Authoritative handler for Red Dog · Scarlet Hound.
+ * Never reveals the 3rd card before player action.
+ */
+public final class RedDogHandler implements MinigameHandler {
+    private static final int RESULT_DISPLAY_TICKS = 100;
+
+    private String phase = MinigamePhase.LOBBY;
+    private UUID activePlayer;
+    private RedDogRound round;
+    private long showingUntilTick;
+
+    @Override
+    public MinigameId id() {
+        return MinigameId.RED_DOG;
+    }
+
+    @Override
+    public String phase() {
+        return phase;
+    }
+
+    @Override
+    public boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option) {
+        return switch (actionId) {
+            case "start_round", "new_round" -> startRound(ctx, actorId);
+            case "draw_third" -> drawThird(ctx, actorId);
+            case "pass" -> passRound(ctx, actorId);
+            default -> throw new IllegalArgumentException("Unsupported red_dog action: " + actionId);
+        };
+    }
+
+    private boolean startRound(MinigameSessionContext ctx, UUID actorId) {
+        if (MinigamePhase.PLAYING.equals(phase)) {
+            throw new IllegalArgumentException("Red Dog round already active");
+        }
+        ctx.beginNewRound();
+        activePlayer = actorId;
+        round = new RedDogRound(ctx.rng());
+        if (round.finished()) {
+            // Immediate consecutive push
+            conclude(ctx);
+        } else {
+            phase = MinigamePhase.PLAYING;
+            showingUntilTick = 0L;
+            ctx.updateVisual(1, round.spread(), round.isPair() ? 1 : 0, 0);
+        }
+        return true;
+    }
+
+    private boolean drawThird(MinigameSessionContext ctx, UUID actorId) {
+        if (!MinigamePhase.PLAYING.equals(phase) || round == null || !actorId.equals(activePlayer)) {
+            throw new IllegalArgumentException("Cannot draw third card now");
+        }
+        round.drawThird();
+        conclude(ctx);
+        return true;
+    }
+
+    private boolean passRound(MinigameSessionContext ctx, UUID actorId) {
+        if (!MinigamePhase.PLAYING.equals(phase) || round == null || !actorId.equals(activePlayer)) {
+            throw new IllegalArgumentException("Cannot pass now");
+        }
+        round.pass();
+        conclude(ctx);
+        return true;
+    }
+
+    private void conclude(MinigameSessionContext ctx) {
+        if (round.roundPoints() > 0 && activePlayer != null) {
+            ctx.addSessionPoints(activePlayer, round.roundPoints());
+        }
+        phase = MinigamePhase.SHOWING;
+        showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
+        int visualCard = round.thirdCard() == null ? -1 : round.thirdCard().rank().highValue();
+        ctx.updateVisual(3, visualCard, round.roundPoints(), RESULT_DISPLAY_TICKS);
+    }
+
+    @Override
+    public boolean onTick(MinigameSessionContext ctx) {
+        if (MinigamePhase.SHOWING.equals(phase) && ctx.currentTick() >= showingUntilTick) {
+            reset(ctx);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean onPlayerLeave(MinigameSessionContext ctx, UUID playerId) {
+        if (playerId != null && playerId.equals(activePlayer)) {
+            reset(ctx);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean cancel(MinigameSessionContext ctx) {
+        if (MinigamePhase.LOBBY.equals(phase) && round == null) {
+            return false;
+        }
+        reset(ctx);
+        return true;
+    }
+
+    private void reset(MinigameSessionContext ctx) {
+        phase = MinigamePhase.LOBBY;
+        activePlayer = null;
+        round = null;
+        showingUntilTick = 0L;
+        ctx.clearRound();
+        ctx.updateVisual(0, -1, 0, 0);
+    }
+
+    @Override
+    public MinigameProjection project(MinigameSessionContext ctx, UUID viewerId) {
+        Map<String, String> pub = new LinkedHashMap<>();
+        Map<String, String> priv = new LinkedHashMap<>();
+        List<String> publicCards = new ArrayList<>();
+        List<TableText> lines = new ArrayList<>();
+        List<MinigameControl> controls = new ArrayList<>();
+
+        priv.put("own_points", Integer.toString(ctx.sessionPoints(viewerId)));
+        lines.add(v3Text("phase." + phase));
+
+        if (round != null) {
+            String low = CardCode.encode(round.lowCard());
+            String high = CardCode.encode(round.highCard());
+            pub.put("low_card", low);
+            pub.put("high_card", high);
+            pub.put("spread", Integer.toString(round.spread()));
+            pub.put("state", round.finished() ? "resolved" : (round.isPair() ? "pair_draw" : "decision"));
+            publicCards.add(low);
+            publicCards.add(high);
+            lines.add(v3Text("red_dog.bounds", CardCode.pretty(round.lowCard()),
+                    CardCode.pretty(round.highCard()), Integer.toString(round.spread())));
+            if (round.finished()) {
+                if (round.thirdCard() != null) {
+                    String third = CardCode.encode(round.thirdCard());
+                    pub.put("third_card", third);
+                    publicCards.add(third);
+                }
+                pub.put("outcome", round.outcome().id());
+                pub.put("round_points", Integer.toString(round.roundPoints()));
+                lines.add(v3Text("red_dog.result",
+                        round.thirdCard() == null ? "-" : CardCode.pretty(round.thirdCard()),
+                        round.outcome().id()));
+                if (round.roundPoints() > 0) {
+                    lines.add(v3Text("points.round", Integer.toString(round.roundPoints())));
+                }
+            }
+        }
+
+        if (MinigamePhase.LOBBY.equals(phase)) {
+            controls.add(MinigameControl.button("start_round", v3ActionLabel("start_round")));
+        } else if (MinigamePhase.PLAYING.equals(phase) && viewerId != null && viewerId.equals(activePlayer)) {
+            controls.add(MinigameControl.button("draw_third", v3ActionLabel("draw_third")));
+            if (!round.isPair()) {
+                controls.add(MinigameControl.button("pass", v3ActionLabel("pass")));
+            }
+            controls.add(MinigameControl.button("cancel", v3ActionLabel("cancel")));
+        } else if (MinigamePhase.SHOWING.equals(phase)) {
+            controls.add(MinigameControl.button("new_round", v3ActionLabel("new_round")));
+        }
+
+        return new MinigameProjection(phase, pub, priv, publicCards, List.of(), lines, controls);
+    }
+}
