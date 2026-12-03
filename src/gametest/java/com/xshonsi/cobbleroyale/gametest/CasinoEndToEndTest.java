@@ -136,9 +136,11 @@ public final class CasinoEndToEndTest {
                                         .noneMatch(l -> l.key().startsWith("casino.cobbleroyale.edu.")),
                                 "Blackjack must never emit educational lines");
                         if (table.visualPhase() == 2) {
-                            // Natural 21 already finished immediately
+                            // Player or dealer natural 21 finished immediately
                             BigInteger after = runtime.economy().balance(player);
-                            test.assertTrue(after.compareTo(starting) >= 0, "Natural 21 pays at least push");
+                            test.assertTrue(after.compareTo(starting.subtract(BigInteger.valueOf(100))) >= 0
+                                            && after.compareTo(starting.add(BigInteger.valueOf(150))) <= 0,
+                                    "Immediate natural 21 settlement within legal [-wager, +1.5x] range");
                             cleanupPlayer(test, player);
                             test.succeed();
                         } else if (hasControl(snap, "stand")) {
