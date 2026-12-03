@@ -11,6 +11,7 @@
       "com.xshonsi.cobbleroyale.gametest.CasinoSeatTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoEndToEndTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoHardeningGameTest",
+      "com.xshonsi.cobbleroyale.gametest.CasinoGrandV3GameTest",
       "com.xshonsi.cobbleroyale.service.table.TableWatchGameTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoIdleBenchmark"
     ]
