@@ -39,6 +39,7 @@ public final class CasinoEconomy implements AutoCloseable {
     private static final int POLL_INTERVAL_TICKS = 20;
     private static final int PLAYERS_PER_POLL = 32;
     private static final int MAX_CHECKPOINTS_IN_FLIGHT = 32;
+    private static final int MAX_BALANCE_BITS = 8192;
 
     public enum Availability {
         AVAILABLE,
@@ -48,6 +49,18 @@ public final class CasinoEconomy implements AutoCloseable {
         PAUSED,
         CLOSED
     }
+
+    public record Diagnostics(
+            Availability availability,
+            SettlementMode settlementMode,
+            int inFlightReservations,
+            int updatingPlayers,
+            long operationsApplied,
+            long checkpointsConfirmed,
+            long reservationsCancelled,
+            String lastFailure,
+            CasinoJournal.Diagnostics journal
+    ) {}
 
     enum RecoveryAction { IDLE, CONFIRM, CANCEL, APPLY }
 
@@ -61,10 +74,15 @@ public final class CasinoEconomy implements AutoCloseable {
     private final ExecutorService checkpointWorker;
     private final Map<UUID, Reservation> reservations = new HashMap<>();
     private final Set<UUID> updating = new HashSet<>();
+    private final Set<UUID> joinVerificationPending = new HashSet<>();
     private volatile SettlementMode settlementMode;
     private boolean polling;
     private int pollDelay;
     private int pollStart;
+    private long operationsApplied;
+    private long checkpointsConfirmed;
+    private long reservationsCancelled;
+    private volatile String lastFailureReason;
     private volatile boolean failed;
     private volatile boolean closed;
 
@@ -156,6 +174,28 @@ public final class CasinoEconomy implements AutoCloseable {
         return journal.statistics(player);
     }
 
+    public CompletableFuture<Diagnostics> diagnostics() {
+        requireServerThread();
+        Availability currentAvailability = availability();
+        SettlementMode mode = settlementMode;
+        int inFlight = reservations.size();
+        int updatingCount = updating.size();
+        long applied = operationsApplied;
+        long confirmed = checkpointsConfirmed;
+        long cancelled = reservationsCancelled;
+        String failureReason = lastFailureReason;
+        if (journal == null || closed) {
+            return CompletableFuture.completedFuture(new Diagnostics(
+                    currentAvailability, mode, inFlight, updatingCount,
+                    applied, confirmed, cancelled, failureReason, null));
+        }
+        return journal.diagnostics().handle((jDiag, err) -> new Diagnostics(
+                currentAvailability, mode, inFlight, updatingCount,
+                applied, confirmed, cancelled,
+                failureReason != null ? failureReason : (err == null ? null : underlying(err).getMessage()),
+                jDiag));
+    }
+
     public CompletableFuture<Boolean> reserve(UUID round, UUID request, ServerPlayer player, BigInteger amount) {
         requireServerThread();
         Objects.requireNonNull(round);
@@ -232,35 +272,61 @@ public final class CasinoEconomy implements AutoCloseable {
 
     public void onJoin(ServerPlayer player) {
         requireServerThread();
+        joinVerificationPending.add(player.getUUID());
         pollDelay = 0;
     }
 
     public void tick() {
         requireServerThread();
-        if (!isAvailable() || polling || updating.size() >= MAX_CHECKPOINTS_IN_FLIGHT || pollDelay-- > 0) {
+        if (!isAvailable() || polling || updating.size() >= MAX_CHECKPOINTS_IN_FLIGHT) {
+            return;
+        }
+        boolean hasWork = journal.hasPendingOperations() || !reservations.isEmpty();
+        if (!hasWork && joinVerificationPending.isEmpty()) {
+            pollDelay = 0;
+            return;
+        }
+        if (pollDelay-- > 0) {
             return;
         }
         pollDelay = POLL_INTERVAL_TICKS - 1;
         var onlinePlayers = server.getPlayerList().getPlayers();
         if (onlinePlayers.isEmpty()) {
             pollStart = 0;
+            joinVerificationPending.clear();
             return;
         }
-        int size = onlinePlayers.size();
-        int count = Math.min(Math.min(size, PLAYERS_PER_POLL), MAX_CHECKPOINTS_IN_FLIGHT - updating.size());
-        int position = pollStart % size;
-        var playerIds = new ArrayList<UUID>(count);
-        for (int i = 0; i < count; i++) {
-            playerIds.add(onlinePlayers.get(position).getUUID());
-            position = (position + 1) % size;
+        int capacity = Math.min(PLAYERS_PER_POLL, MAX_CHECKPOINTS_IN_FLIGHT - updating.size());
+        var playerIds = new ArrayList<UUID>(Math.min(onlinePlayers.size(), capacity));
+        if (!hasWork) {
+            for (var iterator = joinVerificationPending.iterator(); iterator.hasNext() && playerIds.size() < capacity;) {
+                UUID candidate = iterator.next();
+                if (server.getPlayerList().getPlayer(candidate) == null) {
+                    iterator.remove();
+                } else {
+                    playerIds.add(candidate);
+                }
+            }
+            if (playerIds.isEmpty()) {
+                return;
+            }
+        } else {
+            int size = onlinePlayers.size();
+            int count = Math.min(size, capacity);
+            int position = pollStart % size;
+            for (int i = 0; i < count; i++) {
+                playerIds.add(onlinePlayers.get(position).getUUID());
+                position = (position + 1) % size;
+            }
+            pollStart = position;
         }
-        pollStart = position;
         polling = true;
         journal.nextOperations(playerIds).whenComplete((snapshot, error) -> server.execute(() -> {
             polling = false;
             if (error != null) {
                 failUnlessBusy(error);
             } else if (isAvailable()) {
+                playerIds.forEach(joinVerificationPending::remove);
                 advance(snapshot);
             }
         }));
@@ -321,11 +387,17 @@ public final class CasinoEconomy implements AutoCloseable {
 
     private void applyOperation(ServerPlayer player, PlayerWitness witnessHolder, Operation next) {
         BigInteger before = provider.balance(player);
+        if (before.signum() < 0) {
+            throw new IllegalStateException("CobbleDollars reported a negative balance for " + player.getUUID());
+        }
         if (next.kind() == Kind.RESERVATION && before.compareTo(next.amount()) < 0) {
             cancel(next);
             return;
         }
         BigInteger after = next.kind() == Kind.RESERVATION ? before.subtract(next.amount()) : before.add(next.amount());
+        if (after.signum() < 0 || after.bitLength() > MAX_BALANCE_BITS) {
+            throw new IllegalStateException("Authorized balance mutation is outside supported bounds for " + player.getUUID());
+        }
         Witness applied = new Witness(journal.identity(), next.id(), false);
         // Vanilla saves on this thread, so it cannot capture only one of these two writes.
         witnessHolder.cobbleroyale$setWitness(new Witness(journal.identity(), next.id(), true));
@@ -334,6 +406,7 @@ public final class CasinoEconomy implements AutoCloseable {
             throw new IllegalStateException("CobbleDollars reported an unexpected balance after authorized mutation");
         }
         witnessHolder.cobbleroyale$setWitness(applied);
+        operationsApplied++;
         if (settlementMode == SettlementMode.INSTANT) {
             savePlayerCheckpoint(player);
         }
@@ -373,6 +446,7 @@ public final class CasinoEconomy implements AutoCloseable {
             if (error != null) {
                 failUnlessBusy(error);
             } else if (Boolean.TRUE.equals(confirmed)) {
+                checkpointsConfirmed++;
                 completeReservation(operation.request(), true, null);
                 pollDelay = 0;
             }
@@ -389,6 +463,7 @@ public final class CasinoEconomy implements AutoCloseable {
             if (error != null) {
                 failUnlessBusy(error);
             } else {
+                reservationsCancelled++;
                 completeReservation(operation.request(), false, null);
                 pollDelay = 0;
             }
@@ -432,6 +507,7 @@ public final class CasinoEconomy implements AutoCloseable {
             return;
         }
         failed = true;
+        lastFailureReason = error == null ? "Unknown error" : error.getClass().getSimpleName() + ": " + error.getMessage();
         LOGGER.error("Cobble Royale paused its economy because a durable settlement cannot be verified", error);
         for (UUID request : new ArrayList<>(reservations.keySet())) {
             completeReservation(request, false, error);

@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.Reader;
 import java.math.BigInteger;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -71,8 +72,14 @@ public record CasinoConfig(
         disabledGames = disabledGames == null ? List.of() : disabledGames.stream()
                 .filter(Objects::nonNull)
                 .map(s -> s.toLowerCase(Locale.ROOT).trim())
+                .filter(s -> !s.isEmpty())
                 .distinct()
                 .toList();
+        for (String gameId : disabledGames) {
+            if (!isKnownGameId(gameId)) {
+                LOGGER.warn("Unknown game id '{}' in disabledGames configuration", gameId);
+            }
+        }
         if (maxRoundsPerSession < 0 || maxRoundsPerSession > 100_000) {
             throw new IllegalArgumentException("maxRoundsPerSession must be between 0 and 100000");
         }
@@ -221,10 +228,23 @@ public record CasinoConfig(
         Path temp = Files.createTempFile(path.getParent(), "cobbleroyale-", ".json");
         try {
             Files.writeString(temp, GSON.toJson(config) + "\n");
-            Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
+            }
         } finally {
             Files.deleteIfExists(temp);
         }
+    }
+
+    private static boolean isKnownGameId(String id) {
+        for (GameKind kind : GameKind.values()) {
+            if (kind.id().equals(id)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void validateTicks(String field, int ticks) {

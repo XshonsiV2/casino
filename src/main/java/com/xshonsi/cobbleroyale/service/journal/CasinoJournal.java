@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.CRC32C;
 
 /** The journal's single worker owns both the file and the replayed index. */
@@ -76,6 +77,18 @@ public final class CasinoJournal implements AutoCloseable {
             return closedRounds.contains(round);
         }
     }
+
+    public record Diagnostics(
+            UUID identity,
+            int totalRounds,
+            int openRounds,
+            int committedRounds,
+            int refundedRounds,
+            int pendingOperations,
+            int playersWithPending,
+            int trackedPlayers,
+            String lastFailure
+    ) {}
 
     private enum Event { RESERVE, CONFIRM, CANCEL, RESULT, REFUND }
     private enum RoundStatus { OPEN, COMMITTED, REFUNDED }
@@ -133,6 +146,10 @@ public final class CasinoJournal implements AutoCloseable {
     private final Map<UUID, LinkedHashMap<Long, Operation>> pendingByPlayer = new HashMap<>();
     private final Map<UUID, Long> confirmedByPlayer = new HashMap<>();
     private final Map<UUID, PlayerStatistics> statisticsByPlayer = new HashMap<>();
+    private final AtomicInteger pendingOperationCount = new AtomicInteger();
+    private int openRoundCount;
+    private int committedRoundCount;
+    private int refundedRoundCount;
     private FileChannel channel;
     private boolean closing;
     private UUID identity;
@@ -160,6 +177,25 @@ public final class CasinoJournal implements AutoCloseable {
 
     public UUID identity() {
         return identity;
+    }
+
+    /** Wait-free check used by the server tick loop to skip idle journal polling. */
+    public boolean hasPendingOperations() {
+        return pendingOperationCount.get() > 0;
+    }
+
+    public CompletableFuture<Diagnostics> diagnostics() {
+        return submit(() -> new Diagnostics(
+                identity,
+                rounds.size(),
+                openRoundCount,
+                committedRoundCount,
+                refundedRoundCount,
+                pendingOperationCount.get(),
+                pendingByPlayer.size(),
+                statisticsByPlayer.size(),
+                failure == null ? null : failure.getMessage()
+        ));
     }
 
     public CompletableFuture<Operation> prepareReservation(UUID round, UUID request, UUID player, BigInteger amount) {
@@ -483,7 +519,12 @@ public final class CasinoJournal implements AutoCloseable {
     private void apply(Entry entry) {
         switch (entry.event()) {
             case RESERVE -> {
-                Round round = rounds.computeIfAbsent(entry.round(), ignored -> new Round());
+                Round round = rounds.get(entry.round());
+                if (round == null) {
+                    round = new Round();
+                    rounds.put(entry.round(), round);
+                    openRoundCount++;
+                }
                 round.pendingReservations++;
                 Operation operation = addOperation(entry.round(), entry.request(), entry.player(), entry.amount(), Kind.RESERVATION);
                 requests.put(entry.request(), operation.id());
@@ -494,6 +535,7 @@ public final class CasinoJournal implements AutoCloseable {
                 operations.put(operation.id(), operation.withStatus(confirm ? Status.CONFIRMED : Status.CANCELLED));
                 LinkedHashMap<Long, Operation> pending = pendingByPlayer.get(operation.player());
                 pending.remove(operation.id());
+                pendingOperationCount.decrementAndGet();
                 if (pending.isEmpty()) {
                     pendingByPlayer.remove(operation.player());
                 }
@@ -506,7 +548,11 @@ public final class CasinoJournal implements AutoCloseable {
             }
             case RESULT -> {
                 Round round = rounds.get(entry.round());
+                if (round.status == RoundStatus.OPEN) {
+                    openRoundCount--;
+                }
                 round.status = RoundStatus.COMMITTED;
+                committedRoundCount++;
                 round.resultFingerprint = fingerprint(entry.outcome(), entry.payouts());
                 round.reservations.forEach((player, stake) -> {
                     PlayerStatistics previous = statisticsByPlayer.getOrDefault(player, PlayerStatistics.EMPTY);
@@ -518,8 +564,15 @@ public final class CasinoJournal implements AutoCloseable {
                 round.reservations = Map.of();
             }
             case REFUND -> {
-                Round round = rounds.computeIfAbsent(entry.round(), ignored -> new Round());
+                Round round = rounds.get(entry.round());
+                if (round == null) {
+                    round = new Round();
+                    rounds.put(entry.round(), round);
+                } else if (round.status == RoundStatus.OPEN) {
+                    openRoundCount--;
+                }
                 round.status = RoundStatus.REFUNDED;
+                refundedRoundCount++;
                 round.reservations.forEach((player, amount) ->
                     addOperation(entry.round(), null, player, amount, Kind.CREDIT));
                 round.reservations = Map.of();
@@ -543,6 +596,7 @@ public final class CasinoJournal implements AutoCloseable {
         Operation operation = new Operation(nextOperation++, round, request, player, amount, kind, Status.PENDING);
         operations.put(operation.id(), operation);
         pendingByPlayer.computeIfAbsent(player, ignored -> new LinkedHashMap<>()).put(operation.id(), operation);
+        pendingOperationCount.incrementAndGet();
         return operation;
     }
 
