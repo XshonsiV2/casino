@@ -1,7 +1,12 @@
 package com.xshonsi.cobbleroyale.mc.block;
 
 import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblySpec;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandClassicGameBlock;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandFurnitureBlock;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,55 +21,75 @@ import net.minecraft.world.level.material.PushReaction;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Registry of all 12 Grand V3 minigame root blocks, secondary part blocks, items, and root-only BlockEntityType.
+ * Unified registry of all 31 Codex Grand V3 assemblies:
+ * - 5 monumental Grand Classic blocks (connected to CobbleDollars {@link CasinoBlockEntity})
+ * - 12 Grand V3 free-points minigame blocks (connected to {@link MinigameBlockEntity})
+ * - 14 monumental Grand Furniture blocks (0 BlockEntities, 0 tickers)
  */
 public final class MinigameBlocks {
-    private static final Map<MinigameId, GrandMinigameBlock> ROOT_BLOCKS = new EnumMap<>(MinigameId.class);
-    private static final Map<MinigameId, GrandMinigamePartBlock> PART_BLOCKS = new EnumMap<>(MinigameId.class);
+    private static final Map<GameKind, GrandClassicGameBlock> CLASSIC_GRAND_BLOCKS = new EnumMap<>(GameKind.class);
+    private static final Map<MinigameId, GrandMinigameBlock> MINIGAME_BLOCKS = new EnumMap<>(MinigameId.class);
+    private static final Map<String, GrandFurnitureBlock> FURNITURE_BLOCKS = new LinkedHashMap<>();
     public static final BlockEntityType<MinigameBlockEntity> MINIGAME_TABLE_ENTITY;
 
     static {
-        List<Block> rootEntityBlocks = new ArrayList<>();
+        // 1. Register 5 Grand Classic games (slots_grand, blackjack_grand, poker_grand, *_roulette_grand_v3)
+        for (GameKind kind : GameKind.values()) {
+            GrandAssemblySpec spec = GrandAssemblyCatalog.forClassic(kind);
+            SoundType sound = kind == GameKind.SLOTS ? SoundType.METAL : SoundType.WOOD;
+            GrandClassicGameBlock block = GrandClassicGameBlock.create(kind, spec,
+                    BlockBehaviour.Properties.of()
+                            .strength(2.5F).sound(sound).noOcclusion().pushReaction(PushReaction.BLOCK));
+            GrandClassicGameBlock registered = Registry.register(
+                    BuiltInRegistries.BLOCK, CobbleRoyale.id(spec.blockId()), block);
+            Registry.register(BuiltInRegistries.ITEM, CobbleRoyale.id(spec.blockId()),
+                    new BlockItem(registered, new Item.Properties()));
+            CLASSIC_GRAND_BLOCKS.put(kind, registered);
+        }
+
+        // 2. Register 12 Grand V3 free-points minigames
+        List<Block> minigameEntityBlocks = new ArrayList<>();
         for (MinigameId id : MinigameId.values()) {
+            GrandAssemblySpec spec = GrandAssemblyCatalog.forMinigame(id);
             SoundType sound = switch (id) {
                 case COIN_FLIP, CHUCK_A_LUCK, LIMBO, CRASH -> SoundType.METAL;
                 case MINES -> SoundType.STONE;
                 default -> SoundType.WOOD;
             };
-            BlockBehaviour.Properties rootProps = BlockBehaviour.Properties.of()
-                    .strength(2.5F)
-                    .sound(sound)
-                    .noOcclusion()
-                    .pushReaction(PushReaction.BLOCK);
-            GrandMinigameBlock root = Registry.register(
-                    BuiltInRegistries.BLOCK,
-                    CobbleRoyale.id(id.rootBlockId()),
-                    new GrandMinigameBlock(id, rootProps)
-            );
-            Registry.register(
-                    BuiltInRegistries.ITEM,
-                    CobbleRoyale.id(id.rootBlockId()),
-                    new BlockItem(root, new Item.Properties())
-            );
-            ROOT_BLOCKS.put(id, root);
-            rootEntityBlocks.add(root);
+            GrandMinigameBlock block = GrandMinigameBlock.create(id, spec,
+                    BlockBehaviour.Properties.of()
+                            .strength(2.5F).sound(sound).noOcclusion().pushReaction(PushReaction.BLOCK));
+            GrandMinigameBlock registered = Registry.register(
+                    BuiltInRegistries.BLOCK, CobbleRoyale.id(spec.blockId()), block);
+            Registry.register(BuiltInRegistries.ITEM, CobbleRoyale.id(spec.blockId()),
+                    new BlockItem(registered, new Item.Properties()));
+            MINIGAME_BLOCKS.put(id, registered);
+            minigameEntityBlocks.add(registered);
+        }
 
-            BlockBehaviour.Properties partProps = BlockBehaviour.Properties.of()
-                    .strength(2.5F)
-                    .sound(sound)
-                    .noOcclusion()
-                    .noLootTable()
-                    .pushReaction(PushReaction.BLOCK);
-            GrandMinigamePartBlock part = Registry.register(
-                    BuiltInRegistries.BLOCK,
-                    CobbleRoyale.id(id.partBlockId()),
-                    GrandMinigamePartBlock.create(id, partProps)
-            );
-            PART_BLOCKS.put(id, part);
+        // 3. Register 14 Grand V3 static furniture assemblies (ZERO BlockEntities!)
+        for (String key : GrandAssemblyCatalog.FURNITURE_KEYS) {
+            GrandAssemblySpec spec = GrandAssemblyCatalog.byKey(key);
+            SoundType sound = switch (key) {
+                case "royale_automaton_grand", "royale_chandelier", "royale_floor_lamp" -> SoundType.METAL;
+                case "royale_column" -> SoundType.STONE;
+                case "royale_carpet" -> SoundType.WOOL;
+                case "royale_vitrine" -> SoundType.GLASS;
+                default -> SoundType.WOOD;
+            };
+            GrandFurnitureBlock block = GrandFurnitureBlock.create(spec,
+                    BlockBehaviour.Properties.of()
+                            .strength(1.8F).sound(sound).noOcclusion().pushReaction(PushReaction.BLOCK));
+            GrandFurnitureBlock registered = Registry.register(
+                    BuiltInRegistries.BLOCK, CobbleRoyale.id(spec.blockId()), block);
+            Registry.register(BuiltInRegistries.ITEM, CobbleRoyale.id(spec.blockId()),
+                    new BlockItem(registered, new Item.Properties()));
+            FURNITURE_BLOCKS.put(key, registered);
         }
 
         MINIGAME_TABLE_ENTITY = Registry.register(
@@ -72,7 +97,7 @@ public final class MinigameBlocks {
                 CobbleRoyale.id("minigame_table"),
                 FabricBlockEntityTypeBuilder.create(
                         MinigameBlockEntity::new,
-                        rootEntityBlocks.toArray(Block[]::new)
+                        minigameEntityBlocks.toArray(Block[]::new)
                 ).build()
         );
     }
@@ -81,15 +106,27 @@ public final class MinigameBlocks {
 
     public static void initialize() {}
 
-    public static GrandMinigameBlock rootBlock(MinigameId id) {
-        return ROOT_BLOCKS.get(id);
+    public static GrandClassicGameBlock classicGrandBlock(GameKind kind) {
+        return CLASSIC_GRAND_BLOCKS.get(kind);
     }
 
-    public static GrandMinigamePartBlock partBlock(MinigameId id) {
-        return PART_BLOCKS.get(id);
+    public static Map<GameKind, GrandClassicGameBlock> allClassicGrandBlocks() {
+        return Collections.unmodifiableMap(CLASSIC_GRAND_BLOCKS);
+    }
+
+    public static GrandMinigameBlock rootBlock(MinigameId id) {
+        return MINIGAME_BLOCKS.get(id);
     }
 
     public static Map<MinigameId, GrandMinigameBlock> allRootBlocks() {
-        return Collections.unmodifiableMap(ROOT_BLOCKS);
+        return Collections.unmodifiableMap(MINIGAME_BLOCKS);
+    }
+
+    public static GrandFurnitureBlock furnitureBlock(String key) {
+        return FURNITURE_BLOCKS.get(key);
+    }
+
+    public static Map<String, GrandFurnitureBlock> allFurnitureBlocks() {
+        return Collections.unmodifiableMap(FURNITURE_BLOCKS);
     }
 }

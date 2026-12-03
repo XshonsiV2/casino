@@ -101,6 +101,10 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     @Override
     public void render(CasinoBlockEntity table, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        if (table.isGrandClassicV3()) {
+            GrandAssemblyRenderer.renderClassic(table, partialTick, pose, buffers, light, overlay);
+            return;
+        }
         int phase = table.visualPhase();
         GameKind kind = table.kind();
         if ((kind == GameKind.BLACKJACK || kind == GameKind.POKER) && phase == 0) {

@@ -125,8 +125,8 @@ public final class OmahaRound {
     public OmahaRound(List<UUID> players, int dealerIndex, RngService rng) {
         Objects.requireNonNull(players, "players");
         Objects.requireNonNull(rng, "rng");
-        if (players.size() < 2 || players.size() > 6) {
-            throw new IllegalArgumentException("Omaha supports 2 to 6 seats, got " + players.size());
+        if (players.size() < 2 || players.size() > 8) {
+            throw new IllegalArgumentException("Omaha supports 2 to 8 seats, got " + players.size());
         }
         Deck deck = Deck.shuffled(1, rng);
         while (!deck.isEmpty()) {
@@ -150,8 +150,8 @@ public final class OmahaRound {
 
     OmahaRound(List<UUID> players, Map<UUID, List<Card>> holeMap, List<Card> boardCards,
                int dealerIndex, int startingStack) {
-        if (players.size() < 2 || players.size() > 6) {
-            throw new IllegalArgumentException("Omaha supports 2 to 6 seats");
+        if (players.size() < 2 || players.size() > 8) {
+            throw new IllegalArgumentException("Omaha supports 2 to 8 seats");
         }
         if (boardCards.size() < 5) {
             throw new IllegalArgumentException("Deterministic Omaha requires 5 board cards");

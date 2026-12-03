@@ -199,17 +199,21 @@ def verify_assets(manifests):
 
 def verify_structures(manifests,vanilla_zip=None):
     directory=ART/"structures"
-    assert not (ROOT/"src/main/resources/data/cobbleroyale/structure/grand_v3").exists()
+    active_dir=ROOT/"src/main/resources/data/cobbleroyale/structure"
+    assert (active_dir/"grand_v3").is_dir(),"Activated structure templates must exist in data/cobbleroyale/structure/grand_v3"
     blocks_total=templates=0
     for descriptor in ("grand_royale_palace","salon_royale"):
         doc=read(directory/(descriptor+".json"))
         collection=directory/"staging/data/cobbleroyale/structure"
         w,h,d=doc["size_xyz"]
-        assert doc["data_version"]==3955 and doc["registered_in_base"] is False
+        assert doc["data_version"]==3955
         cells={}
         for piece in doc["pieces"]:
-            path=collection/(piece["template"].split(":")[1]+".nbt")
+            rel_nbt=piece["template"].split(":")[1]+".nbt"
+            path=collection/rel_nbt
+            active_path=active_dir/rel_nbt
             assert sha(path)==piece["sha256"],path
+            assert active_path.exists() and sha(active_path)==piece["sha256"],active_path
             nbt=unpack_file(path)
             assert nbt["DataVersion"]==doc["data_version"] and not nbt["entities"],path
             size=nbt["size"]

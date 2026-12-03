@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobbleroyale:boule_grand"
+          "name": "cobbleroyale:boule_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:boule_grand",
+              "properties": {
+                "part": "p_1_0_2"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

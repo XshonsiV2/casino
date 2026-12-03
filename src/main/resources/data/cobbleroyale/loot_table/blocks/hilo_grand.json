@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobbleroyale:hilo_grand"
+          "name": "cobbleroyale:hilo_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:hilo_grand",
+              "properties": {
+                "part": "p_2_0_1"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

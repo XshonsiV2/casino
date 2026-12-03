@@ -52,7 +52,8 @@ public record CasinoConfig(
         RouletteRules europeanRoulette,
         RouletteRules americanRoulette,
         BlackjackRound.Rules blackjack,
-        HoldemRound.Rules poker
+        HoldemRound.Rules poker,
+        boolean v3NaturalGenerationEnabled
 ) {
     public static final int SCHEMA = 5;
     public static final BigInteger LEGACY_DEFAULT_MAXIMUM_WAGER = BigInteger.valueOf(100_000L);
@@ -135,7 +136,7 @@ public record CasinoConfig(
                 AiProfile.BALANCED, true, 0.55F, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER,
                 DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
-                HoldemRound.Rules.defaults());
+                HoldemRound.Rules.defaults(), false);
     }
 
     public static CasinoConfig disabledDefaults() {
@@ -146,7 +147,7 @@ public record CasinoConfig(
                 base.maximumWager(), base.maximumRoundTotal(), base.reservationTicks(), base.rouletteSeats(),
                 base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(), base.actionTicks(),
                 base.animationTicks(), base.resultTicks(), base.slots(), base.europeanRoulette(),
-                base.americanRoulette(), base.blackjack(), base.poker());
+                base.americanRoulette(), base.blackjack(), base.poker(), false);
     }
 
     public static CasinoConfig load(Path path) throws IOException {

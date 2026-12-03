@@ -64,13 +64,15 @@ public enum MinigameId {
                     new SeatAnchor(4.2, 0.0, -0.8, 0.0F),
                     new SeatAnchor(5.4, 0.0, -0.8, 0.0F),
                     new SeatAnchor(6.4, 0.0, -0.8, 0.0F))),
-    OMAHA("omaha", PhaseGroup.C, 7, 4, 2, 6,
+    OMAHA("omaha", PhaseGroup.C, 7, 4, 2, 8,
             List.of(
                     new SeatAnchor(0.6, 0.0, -0.8, 0.0F),
                     new SeatAnchor(2.2, 0.0, -0.8, 0.0F),
+                    new SeatAnchor(3.5, 0.0, -0.8, 0.0F),
                     new SeatAnchor(4.8, 0.0, -0.8, 0.0F),
                     new SeatAnchor(6.4, 0.0, -0.8, 0.0F),
                     new SeatAnchor(6.4, 0.0, 2.2, 90.0F),
+                    new SeatAnchor(3.5, 0.0, 4.8, 180.0F),
                     new SeatAnchor(0.6, 0.0, 2.2, -90.0F)));
 
     public enum PhaseGroup { A, B, C }

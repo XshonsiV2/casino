@@ -28,6 +28,7 @@ public final class GrandTableScreen extends Screen {
     private static final int ATLAS_COLUMNS = 8;
 
     private final GrandLayout.Game game;
+    private final Runnable onCloseCallback;
     private final List<GrandTile> tileButtons = new ArrayList<>();
     private final List<RoyaleButton> actions = new ArrayList<>();
     private GrandPresentation presentation = GrandPresentation.awaiting();
@@ -35,8 +36,25 @@ public final class GrandTableScreen extends Screen {
     private boolean pendingInput;
 
     public GrandTableScreen(GrandLayout.Game game) {
+        this(game, null);
+    }
+
+    public GrandTableScreen(GrandLayout.Game game, Runnable onCloseCallback) {
         super(Component.translatable(TEXT + game.id()));
         this.game = game;
+        this.onCloseCallback = onCloseCallback;
+    }
+
+    public GrandLayout.Game game() {
+        return game;
+    }
+
+    @Override
+    public void onClose() {
+        if (onCloseCallback != null) {
+            onCloseCallback.run();
+        }
+        super.onClose();
     }
 
     public void present(GrandPresentation state) {

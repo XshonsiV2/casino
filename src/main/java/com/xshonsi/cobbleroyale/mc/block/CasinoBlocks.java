@@ -47,6 +47,7 @@ public final class CasinoBlocks {
         AMERICAN_ROULETTE_GRAND = registerGrand(GameKind.AMERICAN_ROULETTE, "american_roulette_grand");
         entityBlocks.add(EUROPEAN_ROULETTE_GRAND);
         entityBlocks.add(AMERICAN_ROULETTE_GRAND);
+        entityBlocks.addAll(MinigameBlocks.allClassicGrandBlocks().values());
 
         for (CasinoDecorBlock.DecorKind decorKind : CasinoDecorBlock.DecorKind.values()) {
             BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
@@ -80,8 +81,10 @@ public final class CasinoBlocks {
                             BLOCKS.values().forEach(output::accept);
                             output.accept(EUROPEAN_ROULETTE_GRAND);
                             output.accept(AMERICAN_ROULETTE_GRAND);
+                            MinigameBlocks.allClassicGrandBlocks().values().forEach(output::accept);
                             MinigameBlocks.allRootBlocks().values().forEach(output::accept);
                             DECOR_BLOCKS.values().forEach(output::accept);
+                            MinigameBlocks.allFurnitureBlocks().values().forEach(output::accept);
                         })
                         .build());
     }

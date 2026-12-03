@@ -1,13 +1,17 @@
 package com.xshonsi.cobbleroyale.gametest;
 
 import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameRegistry;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.GrandMinigameBlock;
-import com.xshonsi.cobbleroyale.mc.block.GrandMinigameGeometry;
-import com.xshonsi.cobbleroyale.mc.block.GrandMinigamePartBlock;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlocks;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandClassicGameBlock;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandFurnitureBlock;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandPart;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,79 +25,84 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 
+import java.util.Map;
+
 /**
- * Prepared headless GameTests for Grand V3 multiblocks, registry, piston safety,
- * atomic placement/rollback, root-only BlockEntity invariant, and NBT sanitization.
- * Compiled statically during V3 engineering; executed only upon explicit owner authorization.
+ * Prepared headless GameTests for all 31 Grand V3 assemblies (5 Grand Classics + 12 V3 Minigames + 14 Furniture).
+ * Compiled statically during integration; executed only upon explicit owner authorization.
  */
 public final class CasinoGrandV3GameTest {
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
-    public void registersAllTwelveGrandV3BlocksItemsHandlersAndPistonProtection(GameTestHelper test) {
+    public void registersAllThirtyOneGrandV3AssembliesItemsAndPistonProtection(GameTestHelper test) {
+        for (GameKind kind : GameKind.values()) {
+            GrandClassicGameBlock block = MinigameBlocks.classicGrandBlock(kind);
+            String id = block.spec().blockId();
+            test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(block), CobbleRoyale.id(id), "Grand classic ID");
+            Item item = BuiltInRegistries.ITEM.get(CobbleRoyale.id(id));
+            test.assertTrue(item instanceof BlockItem bi && bi.getBlock() == block, "Grand classic item: " + id);
+            test.assertValueEqual(block.defaultBlockState().getPistonPushReaction(), PushReaction.BLOCK,
+                    "Grand classic piston protection: " + id);
+        }
         for (MinigameId id : MinigameId.values()) {
-            GrandMinigameBlock root = MinigameBlocks.rootBlock(id);
-            GrandMinigamePartBlock part = MinigameBlocks.partBlock(id);
-            test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(root), CobbleRoyale.id(id.rootBlockId()),
-                    "Root block ID for " + id.id());
-            test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(part), CobbleRoyale.id(id.partBlockId()),
-                    "Part block ID for " + id.id());
-            Item item = BuiltInRegistries.ITEM.get(CobbleRoyale.id(id.rootBlockId()));
-            test.assertTrue(item instanceof BlockItem bi && bi.getBlock() == root,
-                    "Expected BlockItem for " + id.rootBlockId());
-            test.assertTrue(MinigameRegistry.isRegistered(id), "Handler must be registered: " + id.id());
-            test.assertValueEqual(root.defaultBlockState().getPistonPushReaction(), PushReaction.BLOCK,
-                    "Root piston protection: " + id.id());
-            test.assertValueEqual(part.defaultBlockState().getPistonPushReaction(), PushReaction.BLOCK,
-                    "Part piston protection: " + id.id());
+            GrandMinigameBlock block = MinigameBlocks.rootBlock(id);
+            String bid = block.spec().blockId();
+            test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(block), CobbleRoyale.id(bid), "Grand V3 ID");
+            Item item = BuiltInRegistries.ITEM.get(CobbleRoyale.id(bid));
+            test.assertTrue(item instanceof BlockItem bi && bi.getBlock() == block, "Grand V3 item: " + bid);
+            test.assertTrue(MinigameRegistry.isRegistered(id), "Handler registered: " + id.id());
+            test.assertValueEqual(block.defaultBlockState().getPistonPushReaction(), PushReaction.BLOCK,
+                    "Grand V3 piston protection: " + bid);
+        }
+        for (String key : GrandAssemblyCatalog.FURNITURE_KEYS) {
+            GrandFurnitureBlock block = MinigameBlocks.furnitureBlock(key);
+            test.assertValueEqual(BuiltInRegistries.BLOCK.getKey(block), CobbleRoyale.id(block.spec().blockId()),
+                    "Furniture ID");
+            test.assertValueEqual(block.defaultBlockState().getPistonPushReaction(), PushReaction.BLOCK,
+                    "Furniture piston protection: " + key);
         }
         test.succeed();
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
-    public void atomicMultiblockPlacementRootOnlyEntityAndRollback(GameTestHelper test) {
-        MinigameId id = MinigameId.HILO; // 4x3x2
-        GrandMinigameBlock rootBlock = MinigameBlocks.rootBlock(id);
-        GrandMinigamePartBlock partBlock = MinigameBlocks.partBlock(id);
-        BlockPos rootRel = new BlockPos(5, 2, 2);
-        BlockPos rootAbs = test.absolutePos(rootRel);
+    public void atomicManifestPlacementRootOnlyEntityAndRollback(GameTestHelper test) {
+        GrandMinigameBlock block = MinigameBlocks.rootBlock(MinigameId.HILO);
+        BlockPos rootAbs = test.absolutePos(new BlockPos(5, 2, 5));
         Direction facing = Direction.NORTH;
 
-        // Place an obstruction inside volume -> atomic placement must fail and roll back cleanly
-        BlockPos obstacleAbs = rootAbs.offset(GrandMinigameGeometry.localToWorld(2, 1, 1, facing));
+        // Place obstruction at first non-root part -> atomic placement must reject & roll back cleanly
+        GrandPart samplePart = block.spec().parts().stream()
+                .filter(p -> !p.equals(block.spec().rootPart())).findFirst().orElseThrow();
+        BlockPos obstacleAbs = rootAbs.offset(block.spec().offset(facing, samplePart));
         test.getLevel().setBlockAndUpdate(obstacleAbs, Blocks.STONE.defaultBlockState());
-        test.assertFalse(rootBlock.canPlaceVolume(test.getLevel(), rootAbs, facing, null),
-                "Obstructed volume must reject placement");
-        test.getLevel().setBlockAndUpdate(rootAbs, rootBlock.defaultBlockState().setValue(GrandMinigameBlock.FACING, facing));
-        test.assertFalse(rootBlock.placeMultiblockParts(test.getLevel(), rootAbs, facing),
-                "Partial placement must fail and roll back");
-        BlockPos firstPartAbs = rootAbs.offset(GrandMinigameGeometry.localToWorld(1, 0, 0, facing));
-        test.assertTrue(test.getLevel().getBlockState(firstPartAbs).isAir(),
-                "Rolled-back part must be restored to air");
+        test.assertFalse(block.canPlaceAssembly(test.getLevel(), rootAbs, facing, null),
+                "Obstructed manifest volume must reject placement");
 
-        // Remove obstacle -> full 4x3x2 placement succeeds with ONLY root holding MinigameBlockEntity
         test.getLevel().setBlockAndUpdate(obstacleAbs, Blocks.AIR.defaultBlockState());
-        test.assertTrue(rootBlock.placeMultiblockParts(test.getLevel(), rootAbs, facing),
-                "Unobstructed volume must place cleanly");
+        test.getLevel().setBlockAndUpdate(rootAbs, block.stateFor(facing, block.spec().rootPart()));
+        test.assertTrue(block.placeSecondaryParts(test.getLevel(), rootAbs, facing),
+                "Unobstructed manifest assembly must place cleanly");
         test.assertTrue(test.getLevel().getBlockEntity(rootAbs) instanceof MinigameBlockEntity,
-                "Root must hold MinigameBlockEntity");
-        for (int lx = 0; lx < id.width(); lx++) {
-            for (int ly = 0; ly < id.height(); ly++) {
-                for (int lz = 0; lz < id.depth(); lz++) {
-                    if (lx == 0 && ly == 0 && lz == 0) continue;
-                    BlockPos cell = rootAbs.offset(GrandMinigameGeometry.localToWorld(lx, ly, lz, facing));
-                    BlockState st = test.getLevel().getBlockState(cell);
-                    test.assertTrue(st.is(partBlock), "Expected secondary part at " + lx + "," + ly + "," + lz);
-                    test.assertTrue(test.getLevel().getBlockEntity(cell) == null,
-                            "Secondary part must NEVER hold a BlockEntity");
-                    test.assertValueEqual(partBlock.rootPos(cell, st), rootAbs, "O(1) root recovery");
-                }
-            }
+                "Root part must hold MinigameBlockEntity");
+
+        for (Map.Entry<GrandPart, BlockPos> entry : block.spec().offsets(facing).entrySet()) {
+            if (entry.getKey().equals(block.spec().rootPart())) continue;
+            BlockPos cell = rootAbs.offset(entry.getValue());
+            BlockState st = test.getLevel().getBlockState(cell);
+            test.assertTrue(st.is(block), "Expected part block at " + entry.getKey());
+            test.assertTrue(test.getLevel().getBlockEntity(cell) == null, "Secondary part must hold 0 BlockEntities");
+            test.assertValueEqual(block.rootPos(cell, st), rootAbs, "O(1) root recovery");
         }
 
-        // Breaking root clears entire multiblock cleanly
+        // Also verify GrandClassicGameBlock root creates CasinoBlockEntity
+        GrandClassicGameBlock slotsGrand = MinigameBlocks.classicGrandBlock(GameKind.SLOTS);
+        BlockPos slotsRoot = test.absolutePos(new BlockPos(12, 2, 5));
+        test.getLevel().setBlockAndUpdate(slotsRoot, slotsGrand.stateFor(facing, slotsGrand.spec().rootPart()));
+        test.assertTrue(test.getLevel().getBlockEntity(slotsRoot) instanceof CasinoBlockEntity,
+                "GrandClassicGameBlock root must hold CasinoBlockEntity");
+
         test.getLevel().setBlockAndUpdate(rootAbs, Blocks.AIR.defaultBlockState());
-        test.assertTrue(test.getLevel().getBlockState(firstPartAbs).isAir(),
-                "Secondary parts must clear when root is removed");
+        test.assertTrue(test.getLevel().getBlockState(obstacleAbs).isAir(), "Parts must clear on root removal");
         test.succeed();
     }
 

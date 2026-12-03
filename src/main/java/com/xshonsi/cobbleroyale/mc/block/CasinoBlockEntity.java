@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.mc.block;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.roulette.Bet;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandClassicGameBlock;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
@@ -50,11 +51,18 @@ public final class CasinoBlockEntity extends BlockEntity {
         if (block instanceof GrandRouletteBlock grand) {
             return grand.kind();
         }
+        if (block instanceof GrandClassicGameBlock grandClassic) {
+            return grandClassic.kind();
+        }
         return ((CasinoBlock) block).kind();
     }
 
     public boolean isGrand() {
         return getBlockState().getBlock() instanceof GrandRouletteBlock;
+    }
+
+    public boolean isGrandClassicV3() {
+        return getBlockState().getBlock() instanceof GrandClassicGameBlock;
     }
 
     public int visualPhase() {
@@ -198,6 +206,22 @@ public final class CasinoBlockEntity extends BlockEntity {
         }
         Direction facing = getBlockState().getValue(CasinoBlock.FACING);
         CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, serverLevel);
+        if (getBlockState().getBlock() instanceof GrandClassicGameBlock grandClassic) {
+            Vec3 mountPos = grandClassic.spec().seatWorldPos(worldPosition, facing, seatIndex);
+            if (mountPos != null) {
+                BlockPos headPos = BlockPos.containing(mountPos.x, mountPos.y + 1.0, mountPos.z);
+                if (!serverLevel.isLoaded(headPos)
+                        || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
+                    return null;
+                }
+                seat.setPos(mountPos.x, mountPos.y, mountPos.z);
+                if (!serverLevel.addFreshEntity(seat) || !player.startRiding(seat, true)) {
+                    seat.discard();
+                    return null;
+                }
+                return seat;
+            }
+        }
         if (isGrand()) {
             GrandRoulettePart stool = GrandRoulettePart.stoolForSeat(seatIndex);
             BlockPos stoolPos = worldPosition.offset(stool.offset(facing));

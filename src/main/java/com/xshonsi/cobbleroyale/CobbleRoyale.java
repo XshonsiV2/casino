@@ -11,7 +11,11 @@ import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNetworking;
+import com.xshonsi.cobbleroyale.mc.world.GrandStructureCatalog;
+import com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacer;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -181,8 +185,38 @@ public final class CobbleRoyale implements ModInitializer {
                                 context.getSource().sendSuccess(
                                         () -> message("command.recover", Integer.toString(recovered)), true);
                                 return Command.SINGLE_SUCCESS;
-                            }))));
+                            }))
+                            .then(Commands.literal("structure")
+                                    .then(Commands.literal("list").executes(context -> {
+                                        String ids = String.join(", ", GrandStructureCatalog.STRUCTURE_IDS);
+                                        context.getSource().sendSuccess(() -> Component.literal("Grand V3 structures: " + ids), false);
+                                        return Command.SINGLE_SUCCESS;
+                                    }))
+                                    .then(Commands.literal("place")
+                                            .then(Commands.literal("salon_royale")
+                                                    .executes(ctx -> placeGrandStructure(ctx.getSource(), "salon_royale",
+                                                            BlockPos.containing(ctx.getSource().getPosition())))
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .executes(ctx -> placeGrandStructure(ctx.getSource(), "salon_royale",
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin")))))
+                                            .then(Commands.literal("grand_royale_palace")
+                                                    .executes(ctx -> placeGrandStructure(ctx.getSource(), "grand_royale_palace",
+                                                            BlockPos.containing(ctx.getSource().getPosition())))
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .executes(ctx -> placeGrandStructure(ctx.getSource(), "grand_royale_palace",
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin")))))))));
         });
+    }
+
+    private static int placeGrandStructure(net.minecraft.commands.CommandSourceStack source,
+                                           String structureId, BlockPos origin) {
+        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.place(source.getLevel(), origin, structureId);
+        if (!result.success()) {
+            source.sendFailure(Component.literal(result.message()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(result.message()), true);
+        return Command.SINGLE_SUCCESS;
     }
 
     private static void onPlayerLeave(ServerPlayer player) {

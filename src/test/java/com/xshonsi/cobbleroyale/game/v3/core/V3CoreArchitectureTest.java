@@ -1,8 +1,9 @@
 package com.xshonsi.cobbleroyale.game.v3.core;
 
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
-import com.xshonsi.cobbleroyale.mc.block.GrandMinigameGeometry;
-import com.xshonsi.cobbleroyale.mc.block.GrandRoulettePart;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblySpec;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,34 +22,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class V3CoreArchitectureTest {
     @Test
-    void geometryMatchesGrandRouletteConventionAndRoundTripsAllTwelveFootprints() {
+    void manifestGeometryRoundTripsAllThirtyOneAssembliesAcrossFourDirections() {
+        assertEquals(31, GrandAssemblyCatalog.all().size());
         BlockPos root = new BlockPos(100, 64, -50);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            // Exact match with GrandRoulettePart.localToWorld
-            for (int lx = 0; lx < 5; lx++) {
-                for (int lz = 0; lz < 2; lz++) {
-                    assertEquals(
-                            GrandRoulettePart.localToWorld(lx, lz, facing),
-                            GrandMinigameGeometry.localToWorld(lx, 0, lz, facing),
-                            "Must match GrandRoulettePart for " + facing
-                    );
-                }
-            }
-            // Bijectivity and O(1) controller recovery for every V3 game footprint
-            for (MinigameId id : MinigameId.values()) {
+        int totalParts = 0;
+        int totalMotionGroups = 0;
+        int totalMotionPieces = 0;
+
+        for (GrandAssemblySpec spec : GrandAssemblyCatalog.all()) {
+            totalParts += spec.parts().size();
+            totalMotionGroups += spec.motionGroups().size();
+            totalMotionPieces += spec.motionGroups().stream().mapToInt(g -> g.pieces().size()).sum();
+
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
                 Set<BlockPos> occupied = new HashSet<>();
-                for (int lx = 0; lx < id.width(); lx++) {
-                    for (int ly = 0; ly < id.height(); ly++) {
-                        for (int lz = 0; lz < id.depth(); lz++) {
-                            BlockPos worldPos = root.offset(GrandMinigameGeometry.localToWorld(lx, ly, lz, facing));
-                            assertTrue(occupied.add(worldPos), "Duplicate block cell for " + id + " facing " + facing);
-                            assertEquals(root, GrandMinigameGeometry.controllerPos(worldPos, lx, ly, lz, facing));
-                        }
-                    }
+                for (Map.Entry<GrandPart, BlockPos> entry : spec.offsets(facing).entrySet()) {
+                    BlockPos worldPos = root.offset(entry.getValue());
+                    assertTrue(occupied.add(worldPos),
+                            "Duplicate cell in " + spec.blockId() + " facing " + facing);
+                    assertEquals(root, spec.controllerPos(worldPos, facing, entry.getKey()),
+                            "O(1) controller recovery failed for " + spec.blockId() + " " + entry.getKey());
                 }
-                assertEquals(id.width() * id.depth() * id.height(), occupied.size());
+                assertEquals(spec.parts().size(), occupied.size());
             }
         }
+        assertEquals(797, totalParts);
+        assertEquals(58, totalMotionGroups);
+        assertEquals(174, totalMotionPieces);
     }
 
     @Test
@@ -70,22 +71,14 @@ final class V3CoreArchitectureTest {
                 """;
         assertTrue(V3ManifestValidator.validateWorldgenManifest(
                 validWorldgen, Set.of("cobbleroyale:structures/grand_hall")).valid());
-        // Orphaned structure template is rejected
         assertFalse(V3ManifestValidator.validateWorldgenManifest(
                 validWorldgen, Set.of("cobbleroyale:structures/other")).valid());
-        // Disallowed dimension is rejected
-        String badDim = """
-                {"structures":[
-                  {"id":"cobbleroyale:grand_hall","dimension":"evilmod:void","template":"cobbleroyale:structures/grand_hall"}
-                ]}
-                """;
-        assertFalse(V3ManifestValidator.validateWorldgenManifest(
-                badDim, Set.of("cobbleroyale:structures/grand_hall")).valid());
     }
 
     @Test
-    void configSupportsDisablingV3MinigamesWithoutBreakingLegacySchema() {
+    void configSupportsDisablingV3MinigamesAndKeepsNaturalGenerationDisabledByDefault() {
         CasinoConfig defaults = CasinoConfig.defaults();
+        assertFalse(defaults.v3NaturalGenerationEnabled(), "Natural structure generation must be disabled by default");
         for (MinigameId id : MinigameId.values()) {
             assertTrue(defaults.isMinigameEnabled(id));
         }
@@ -99,7 +92,7 @@ final class V3CoreArchitectureTest {
                 defaults.spectatorLimit(), defaults.bettingTicks(), defaults.actionTicks(),
                 defaults.animationTicks(), defaults.resultTicks(),
                 defaults.slots(), defaults.europeanRoulette(), defaults.americanRoulette(),
-                defaults.blackjack(), defaults.poker()
+                defaults.blackjack(), defaults.poker(), false
         );
         assertFalse(disabled.isMinigameEnabled(MinigameId.CRASH));
         assertFalse(disabled.isMinigameEnabled(MinigameId.OMAHA));

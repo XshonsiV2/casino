@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobbleroyale:omaha_grand"
+          "name": "cobbleroyale:omaha_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:omaha_grand",
+              "properties": {
+                "part": "p_3_0_2"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

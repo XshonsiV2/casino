@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobbleroyale:andar_bahar_grand"
+          "name": "cobbleroyale:andar_bahar_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:andar_bahar_grand",
+              "properties": {
+                "part": "p_3_0_1"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobbleroyale:red_dog_grand"
+          "name": "cobbleroyale:red_dog_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:red_dog_grand",
+              "properties": {
+                "part": "p_2_0_1"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

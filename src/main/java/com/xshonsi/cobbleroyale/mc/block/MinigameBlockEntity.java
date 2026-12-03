@@ -130,9 +130,15 @@ public final class MinigameBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel serverLevel) || player.isPassenger() || player.isSpectator()) {
             return null;
         }
+        GrandMinigameBlock block = (GrandMinigameBlock) getBlockState().getBlock();
         Direction facing = getBlockState().getValue(GrandMinigameBlock.FACING);
-        MinigameId.SeatAnchor anchor = minigameId().seatAnchor(seatIndex);
-        Vec3 seatPos = GrandMinigameGeometry.seatWorldPos(worldPosition, anchor, facing);
+        Vec3 seatPos = block.spec().seatWorldPos(worldPosition, facing, seatIndex);
+        if (seatPos == null) {
+            Vec3 center = Vec3.atCenterOf(worldPosition);
+            double angle = Math.toRadians(facing.toYRot()) + Math.PI * 2 * seatIndex / Math.max(1, minigameId().maxSeats());
+            seatPos = new Vec3(center.x - Math.sin(angle) * 2.2, worldPosition.getY() + 0.02,
+                    center.z + Math.cos(angle) * 2.2);
+        }
         BlockPos headPos = BlockPos.containing(seatPos.x, seatPos.y + 1.0, seatPos.z);
         if (!serverLevel.isLoaded(headPos)
                 || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {

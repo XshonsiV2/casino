@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cobbleroyale:fan_tan_grand"
+          "name": "cobbleroyale:fan_tan_grand",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:fan_tan_grand",
+              "properties": {
+                "part": "p_2_0_1"
+              }
+            }
+          ]
         }
       ],
       "conditions": [
