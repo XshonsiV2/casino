@@ -1,6 +1,7 @@
 package com.xshonsi.cobbleroyale;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.v3.core.V3MinigameBootstrap;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
@@ -123,7 +124,7 @@ public final class CobbleRoyale implements ModInitializer {
                                 }));
                         return Command.SINGLE_SUCCESS;
                     }))
-                    .then(Commands.literal("admin").requires(source -> source.hasPermission(2))
+                    .then(Commands.literal("admin").requires(CobbleRoyale::hasAdminPermission)
                             .then(Commands.literal("reload").executes(context -> {
                                 CasinoServer runtime = runtime(context.getSource().getServer());
                                 if (runtime == null) {
@@ -195,7 +196,20 @@ public final class CobbleRoyale implements ModInitializer {
                                         context.getSource().sendSuccess(() -> Component.literal("Grand V3 structures: " + ids), false);
                                         return Command.SINGLE_SUCCESS;
                                     }))
-                                    .then(Commands.literal("place")
+                                    .then(Commands.literal("inspect")
+                                            .then(Commands.literal("salon_royale")
+                                                    .executes(ctx -> inspectGrandStructure(ctx.getSource(), "salon_royale",
+                                                            BlockPos.containing(ctx.getSource().getPosition())))
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .executes(ctx -> inspectGrandStructure(ctx.getSource(), "salon_royale",
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin")))))
+                                            .then(Commands.literal("grand_royale_palace")
+                                                    .executes(ctx -> inspectGrandStructure(ctx.getSource(), "grand_royale_palace",
+                                                            BlockPos.containing(ctx.getSource().getPosition())))
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .executes(ctx -> inspectGrandStructure(ctx.getSource(), "grand_royale_palace",
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
+                                    .then(Commands.literal("place").requires(CobbleRoyale::hasStructureAdminPermission)
                                             .then(Commands.literal("salon_royale")
                                                     .executes(ctx -> placeGrandStructure(ctx.getSource(), "salon_royale",
                                                             BlockPos.containing(ctx.getSource().getPosition())))
@@ -207,13 +221,65 @@ public final class CobbleRoyale implements ModInitializer {
                                                             BlockPos.containing(ctx.getSource().getPosition())))
                                                     .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                             .executes(ctx -> placeGrandStructure(ctx.getSource(), "grand_royale_palace",
-                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin")))))))));
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
+                                    .then(Commands.literal("confirm").requires(CobbleRoyale::hasStructureAdminPermission)
+                                            .then(Commands.argument("token", StringArgumentType.word())
+                                                    .executes(ctx -> confirmGrandStructure(ctx.getSource(),
+                                                            StringArgumentType.getString(ctx, "token"))))))));
         });
+    }
+
+    private static boolean hasAdminPermission(net.minecraft.commands.CommandSourceStack source) {
+        CasinoServer runtime = runtime(source.getServer());
+        int required = runtime == null ? CasinoConfig.DEFAULT_ADMIN_PERMISSION_LEVEL
+                : runtime.config().adminPermissionLevel();
+        return source.hasPermission(required);
+    }
+
+    private static boolean hasStructureAdminPermission(net.minecraft.commands.CommandSourceStack source) {
+        CasinoServer runtime = runtime(source.getServer());
+        int required = runtime == null ? CasinoConfig.DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL
+                : runtime.config().structureAdminPermissionLevel();
+        return source.hasPermission(required);
+    }
+
+    private static java.util.UUID actorIdOf(net.minecraft.commands.CommandSourceStack source) {
+        return source.getEntity() instanceof ServerPlayer player ? player.getUUID() : null;
+    }
+
+    private static long maxStructureVolume(net.minecraft.commands.CommandSourceStack source) {
+        CasinoServer runtime = runtime(source.getServer());
+        return runtime == null ? CasinoConfig.DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME
+                : runtime.config().maxStructurePlacementVolume();
+    }
+
+    private static int inspectGrandStructure(net.minecraft.commands.CommandSourceStack source,
+                                             String structureId, BlockPos origin) {
+        GrandStructurePlacer.InspectionReport report = GrandStructurePlacer.inspect(
+                source.getLevel(), origin, structureId, actorIdOf(source), maxStructureVolume(source));
+        if (!report.valid()) {
+            source.sendFailure(Component.literal(report.summaryText()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(report.summaryText()), false);
+        return Command.SINGLE_SUCCESS;
     }
 
     private static int placeGrandStructure(net.minecraft.commands.CommandSourceStack source,
                                            String structureId, BlockPos origin) {
-        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.place(source.getLevel(), origin, structureId);
+        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.place(
+                source.getLevel(), origin, structureId, actorIdOf(source), maxStructureVolume(source), false);
+        if (!result.success()) {
+            source.sendFailure(Component.literal(result.message()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(result.message()), true);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int confirmGrandStructure(net.minecraft.commands.CommandSourceStack source, String token) {
+        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.confirmAndPlace(
+                source.getLevel(), actorIdOf(source), token, maxStructureVolume(source));
         if (!result.success()) {
             source.sendFailure(Component.literal(result.message()));
             return 0;
