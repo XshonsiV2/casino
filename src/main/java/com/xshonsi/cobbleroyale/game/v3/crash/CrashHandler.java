@@ -1,0 +1,245 @@
+package com.xshonsi.cobbleroyale.game.v3.crash;
+
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameHandler;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.game.v3.limbo.LimboRound;
+import com.xshonsi.cobbleroyale.mc.net.TableText;
+import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3ActionLabel;
+import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3Text;
+
+/**
+ * Authoritative handler for Crash · Royale Launch (1–6 riders).
+ * Event-driven: never sends per-frame packets; broadcasts ONLY on launch, manual stop, and crash/completion.
+ */
+public final class CrashHandler implements MinigameHandler {
+    private static final int STAGING_TICKS = 160;
+    private static final int RESULT_DISPLAY_TICKS = 100;
+
+    private String phase = MinigamePhase.LOBBY;
+    private final Set<UUID> boarded = new LinkedHashSet<>();
+    private CrashRound round;
+    private long deadlineTick;
+
+    @Override
+    public MinigameId id() {
+        return MinigameId.CRASH;
+    }
+
+    @Override
+    public String phase() {
+        return phase;
+    }
+
+    @Override
+    public boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option) {
+        return switch (actionId) {
+            case "board" -> board(ctx, actorId);
+            case "launch_now" -> launchNow(ctx, actorId);
+            case "stop" -> stop(ctx, actorId);
+            case "new_round" -> {
+                if (!MinigamePhase.SHOWING.equals(phase)) {
+                    yield false;
+                }
+                reset(ctx);
+                yield true;
+            }
+            default -> throw new IllegalArgumentException("Unsupported crash action: " + actionId);
+        };
+    }
+
+    private boolean board(MinigameSessionContext ctx, UUID actorId) {
+        if (!MinigamePhase.LOBBY.equals(phase) && !MinigamePhase.STAGING.equals(phase)) {
+            throw new IllegalArgumentException("Boarding is closed during flight");
+        }
+        if (MinigamePhase.LOBBY.equals(phase)) {
+            ctx.beginNewRound();
+            round = null;
+        }
+        boarded.add(actorId);
+        if (ctx.seatedPlayers().size() <= 1 || boarded.size() >= ctx.seatedPlayers().size()) {
+            beginFlight(ctx);
+        } else {
+            phase = MinigamePhase.STAGING;
+            if (deadlineTick == 0L) {
+                deadlineTick = ctx.currentTick() + STAGING_TICKS;
+            }
+            ctx.updateVisual(1, -1, boarded.size(), STAGING_TICKS);
+        }
+        return true;
+    }
+
+    private boolean launchNow(MinigameSessionContext ctx, UUID actorId) {
+        if (!MinigamePhase.STAGING.equals(phase) || !boarded.contains(actorId)) {
+            throw new IllegalArgumentException("Cannot launch now");
+        }
+        beginFlight(ctx);
+        return true;
+    }
+
+    private void beginFlight(MinigameSessionContext ctx) {
+        boarded.retainAll(ctx.seatedPlayers());
+        if (boarded.isEmpty()) {
+            reset(ctx);
+            return;
+        }
+        round = new CrashRound(List.copyOf(boarded), ctx.currentTick(), ctx.rng());
+        boarded.clear();
+        phase = MinigamePhase.PLAYING;
+        deadlineTick = 0L;
+        // Visual phase 2 = flying; NEVER send hidden crash point!
+        ctx.updateVisual(2, 100, round.riders().size(), CrashRound.MAX_CRASH_TICKS);
+    }
+
+    private boolean stop(MinigameSessionContext ctx, UUID actorId) {
+        if (!MinigamePhase.PLAYING.equals(phase) || round == null) {
+            throw new IllegalArgumentException("No active flight to stop");
+        }
+        boolean stopped = round.manualStop(actorId, ctx.currentTick());
+        if (stopped) {
+            CrashRound.RiderState st = round.riderState(actorId);
+            if (st != null && st.roundPoints() > 0) {
+                ctx.addSessionPoints(actorId, st.roundPoints());
+            }
+        }
+        if (round.finished()) {
+            conclude(ctx);
+        }
+        return true;
+    }
+
+    private void conclude(MinigameSessionContext ctx) {
+        phase = MinigamePhase.SHOWING;
+        deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
+        int crashAlt = round.revealedCrashAltitudeBasis() == null ? 100 : round.revealedCrashAltitudeBasis();
+        ctx.updateVisual(3, crashAlt, "all_ejected".equals(round.finishReason()) ? 1 : 0, RESULT_DISPLAY_TICKS);
+    }
+
+    @Override
+    public boolean onTick(MinigameSessionContext ctx) {
+        if (MinigamePhase.STAGING.equals(phase) && ctx.currentTick() >= deadlineTick) {
+            beginFlight(ctx);
+            return true;
+        }
+        if (MinigamePhase.PLAYING.equals(phase) && round != null) {
+            if (round.tick(ctx.currentTick())) {
+                conclude(ctx);
+                return true;
+            }
+            return false; // Zero packets per tick during smooth flight!
+        }
+        if (MinigamePhase.SHOWING.equals(phase) && ctx.currentTick() >= deadlineTick) {
+            reset(ctx);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean onPlayerLeave(MinigameSessionContext ctx, UUID playerId) {
+        if (MinigamePhase.STAGING.equals(phase)) {
+            boolean removed = boarded.remove(playerId);
+            if (boarded.isEmpty()) {
+                reset(ctx);
+                return true;
+            }
+            if (!ctx.seatedPlayers().isEmpty() && boarded.size() >= ctx.seatedPlayers().size()) {
+                beginFlight(ctx);
+                return true;
+            }
+            return removed;
+        }
+        // During flight: disconnected rider does NOT auto-cashout; remains un-stopped (scores 0 on crash).
+        return false;
+    }
+
+    @Override
+    public boolean cancel(MinigameSessionContext ctx) {
+        if (MinigamePhase.LOBBY.equals(phase) && boarded.isEmpty() && round == null) {
+            return false;
+        }
+        reset(ctx);
+        return true;
+    }
+
+    private void reset(MinigameSessionContext ctx) {
+        phase = MinigamePhase.LOBBY;
+        boarded.clear();
+        round = null;
+        deadlineTick = 0L;
+        ctx.clearRound();
+        ctx.updateVisual(0, -1, 0, 0);
+    }
+
+    @Override
+    public MinigameProjection project(MinigameSessionContext ctx, UUID viewerId) {
+        Map<String, String> pub = new LinkedHashMap<>();
+        Map<String, String> priv = new LinkedHashMap<>();
+        List<TableText> lines = new ArrayList<>();
+        List<MinigameControl> controls = new ArrayList<>();
+
+        priv.put("own_points", Integer.toString(ctx.sessionPoints(viewerId)));
+        lines.add(v3Text("phase." + phase));
+
+        if (MinigamePhase.STAGING.equals(phase)) {
+            pub.put("boarded_count", Integer.toString(boarded.size()));
+            priv.put("own_boarded", Boolean.toString(boarded.contains(viewerId)));
+        } else if (round != null) {
+            long now = ctx.currentTick();
+            int curAlt = round.currentAltitudeBasis(now);
+            pub.put("start_tick", Long.toString(round.startTick()));
+            pub.put("server_tick", Long.toString(now));
+            pub.put("current_altitude_basis", Integer.toString(curAlt));
+            pub.put("max_ticks", Integer.toString(CrashRound.MAX_CRASH_TICKS));
+
+            CrashRound.RiderState own = round.riderState(viewerId);
+            priv.put("own_boarded", Boolean.toString(own != null));
+            if (own != null && own.stopped()) {
+                priv.put("own_stopped_altitude", Integer.toString(own.stoppedAltitudeBasis()));
+                priv.put("own_round_points", Integer.toString(own.roundPoints()));
+            }
+            lines.add(v3Text("crash.status", LimboRound.formatBasis(curAlt),
+                    Long.toString(Math.max(0L, now - round.startTick()))));
+
+            if (round.finished()) {
+                pub.put("crash_tick", Long.toString(round.revealedCrashTick()));
+                pub.put("crash_altitude_basis", Integer.toString(round.revealedCrashAltitudeBasis()));
+                pub.put("outcome", round.finishReason());
+                lines.add(v3Text("crash.result", LimboRound.formatBasis(round.revealedCrashAltitudeBasis())));
+                if (own != null && own.roundPoints() > 0) {
+                    lines.add(v3Text("points.round", Integer.toString(own.roundPoints())));
+                }
+            }
+        }
+
+        if (MinigamePhase.LOBBY.equals(phase) || MinigamePhase.STAGING.equals(phase)) {
+            if (!boarded.contains(viewerId)) {
+                controls.add(MinigameControl.button("board", v3ActionLabel("board")));
+            }
+            if (MinigamePhase.STAGING.equals(phase) && boarded.contains(viewerId)) {
+                controls.add(MinigameControl.button("launch_now", v3ActionLabel("launch_now")));
+            }
+        } else if (MinigamePhase.PLAYING.equals(phase) && round != null) {
+            CrashRound.RiderState own = round.riderState(viewerId);
+            if (own != null && !own.stopped()) {
+                controls.add(MinigameControl.button("stop", v3ActionLabel("stop")));
+            }
+        } else if (MinigamePhase.SHOWING.equals(phase)) {
+            controls.add(MinigameControl.button("new_round", v3ActionLabel("new_round")));
+        }
+
+        return new MinigameProjection(phase, pub, priv, List.of(), List.of(), lines, controls);
+    }
+}
