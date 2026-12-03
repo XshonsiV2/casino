@@ -2,11 +2,15 @@ package com.xshonsi.cobbleroyale;
 
 import com.mojang.brigadier.Command;
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
+import com.xshonsi.cobbleroyale.game.v3.core.V3MinigameBootstrap;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.CasinoEffects;
+import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
+import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
+import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNetworking;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -45,8 +49,10 @@ public final class CobbleRoyale implements ModInitializer {
     public void onInitialize() {
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve(ID + ".json");
         CasinoBlocks.initialize();
+        V3MinigameBootstrap.initialize();
         CasinoEffects.initialize();
         CasinoNetworking.registerServer(CobbleRoyale::onAction);
+        MinigameNetworking.registerServer(CobbleRoyale::onMinigameAction);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CasinoConfig config = readConfig(configPath);
             SERVERS.put(server, new CasinoServer(server, config, configPath));
@@ -195,6 +201,19 @@ public final class CobbleRoyale implements ModInitializer {
             return;
         }
         if (level.getBlockEntity(action.pos()) instanceof CasinoBlockEntity table) {
+            table.onAction(player, action);
+        }
+    }
+
+    private static void onMinigameAction(ServerPlayer player, MinigameActionPayload action) {
+        if (!player.isAlive() || player.isRemoved() || player.isSpectator()) {
+            return;
+        }
+        var level = player.serverLevel();
+        if (!level.hasChunkAt(action.pos()) || !MinigameBlockEntity.inRange(player, action.pos())) {
+            return;
+        }
+        if (level.getBlockEntity(action.pos()) instanceof MinigameBlockEntity table) {
             table.onAction(player, action);
         }
     }

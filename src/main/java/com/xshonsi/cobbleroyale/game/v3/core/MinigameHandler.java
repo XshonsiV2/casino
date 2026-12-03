@@ -1,0 +1,48 @@
+package com.xshonsi.cobbleroyale.game.v3.core;
+
+import java.util.UUID;
+
+/**
+ * Pluggable server-side handler for a Grand V3 free-points minigame.
+ * Composed into {@link com.xshonsi.cobbleroyale.service.table.MinigameSession} via {@link MinigameRegistry}
+ * so no monolithic switch statement is ever required.
+ */
+public interface MinigameHandler {
+    MinigameId id();
+
+    String phase();
+
+    /**
+     * Validates and applies a player action.
+     *
+     * @return {@code true} if state changed and a revision bump + snapshot broadcast is needed.
+     * @throws IllegalArgumentException if the action or option is malformed or illegal in current phase.
+     */
+    boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option);
+
+    /**
+     * Advances time-based transitions (countdowns, stepped reveals, rocket flight, AI turn delay, showing timeout).
+     * Must be zero-work in {@link MinigamePhase#LOBBY}.
+     *
+     * @return {@code true} if state changed and a revision bump + snapshot broadcast is needed.
+     */
+    boolean onTick(MinigameSessionContext ctx);
+
+    /**
+     * Handles a seated player leaving, disconnecting, or moving out of range.
+     *
+     * @return {@code true} if state changed.
+     */
+    boolean onPlayerLeave(MinigameSessionContext ctx, UUID playerId);
+
+    /**
+     * Cancels any active round cleanly without awarding points and returns to {@link MinigamePhase#LOBBY}.
+     */
+    boolean cancel(MinigameSessionContext ctx);
+
+    /**
+     * Projects authorized public and recipient-private state for {@code viewerId}.
+     * Must NEVER expose hidden cards, hazards, raw bead counts, or future crash ticks.
+     */
+    MinigameProjection project(MinigameSessionContext ctx, UUID viewerId);
+}

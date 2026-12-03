@@ -80,6 +80,7 @@ public final class CasinoBlocks {
                             BLOCKS.values().forEach(output::accept);
                             output.accept(EUROPEAN_ROULETTE_GRAND);
                             output.accept(AMERICAN_ROULETTE_GRAND);
+                            MinigameBlocks.allRootBlocks().values().forEach(output::accept);
                             DECOR_BLOCKS.values().forEach(output::accept);
                         })
                         .build());
@@ -96,7 +97,9 @@ public final class CasinoBlocks {
 
     private CasinoBlocks() {}
 
-    public static void initialize() {}
+    public static void initialize() {
+        MinigameBlocks.initialize();
+    }
 
     public static CasinoBlock block(GameKind kind) {
         return BLOCKS.get(kind);

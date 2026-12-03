@@ -9,6 +9,7 @@ import com.xshonsi.cobbleroyale.ai.AiProfile;
 import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteRules;
 import com.xshonsi.cobbleroyale.game.slots.SlotRules;
@@ -123,6 +124,10 @@ public record CasinoConfig(
 
     public boolean isGameEnabled(GameKind kind) {
         return !disabledGames.contains(kind.id());
+    }
+
+    public boolean isMinigameEnabled(MinigameId id) {
+        return !disabledGames.contains(id.id());
     }
 
     public static CasinoConfig defaults() {
@@ -244,7 +249,7 @@ public record CasinoConfig(
                 return true;
             }
         }
-        return false;
+        return MinigameId.isKnown(id);
     }
 
     private static void validateTicks(String field, int ticks) {

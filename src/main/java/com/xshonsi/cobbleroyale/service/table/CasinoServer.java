@@ -38,9 +38,9 @@ public final class CasinoServer {
     private final MinecraftServer server;
     private final Path configPath;
     private final RngService rng = RngService.secure();
-    private final Set<TableSession> registeredTables = Collections.newSetFromMap(new IdentityHashMap<>());
-    private final Map<UUID, TableSession> watchedTables = new HashMap<>();
-    private final Map<UUID, TableSession> seatedTables = new HashMap<>();
+    private final Set<SessionHandle> registeredTables = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Map<UUID, SessionHandle> watchedTables = new HashMap<>();
+    private final Map<UUID, SessionHandle> seatedTables = new HashMap<>();
     private final Map<UUID, Integer> sessionRounds = new LinkedHashMap<>(64, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<UUID, Integer> eldest) {
@@ -145,31 +145,31 @@ public final class CasinoServer {
         }
     }
 
-    void registerTable(TableSession table) {
+    void registerTable(SessionHandle table) {
         registeredTables.add(table);
     }
 
-    void unregisterTable(TableSession table) {
+    void unregisterTable(SessionHandle table) {
         registeredTables.remove(table);
     }
 
-    void watch(UUID player, TableSession table) {
-        TableSession previous = watchedTables.put(player, table);
+    void watch(UUID player, SessionHandle table) {
+        SessionHandle previous = watchedTables.put(player, table);
         if (previous != null && previous != table) {
             previous.stopWatching(player);
         }
     }
 
-    boolean isWatching(UUID player, TableSession table) {
+    boolean isWatching(UUID player, SessionHandle table) {
         return watchedTables.get(player) == table;
     }
 
-    void removeWatch(UUID player, TableSession table) {
+    void removeWatch(UUID player, SessionHandle table) {
         watchedTables.remove(player, table);
     }
 
-    boolean prepareSeat(UUID player, TableSession target) {
-        TableSession previous = seatedTables.get(player);
+    boolean prepareSeat(UUID player, SessionHandle target) {
+        SessionHandle previous = seatedTables.get(player);
         if (previous != null && previous != target) {
             if (!previous.tryReleaseSeat(player)) {
                 return false;
@@ -178,16 +178,16 @@ public final class CasinoServer {
         return true;
     }
 
-    void recordSeat(UUID player, TableSession table) {
+    void recordSeat(UUID player, SessionHandle table) {
         seatedTables.put(player, table);
     }
 
-    void removeSeat(UUID player, TableSession table) {
+    void removeSeat(UUID player, SessionHandle table) {
         seatedTables.remove(player, table);
     }
 
     public void stopWatching(UUID player) {
-        TableSession table = watchedTables.get(player);
+        SessionHandle table = watchedTables.get(player);
         if (table != null) {
             table.stopWatching(player);
         }
@@ -196,7 +196,7 @@ public final class CasinoServer {
     /** Immediately detaches viewer and seat state when a player disconnects or changes dimension. */
     public void onPlayerLeave(UUID player) {
         stopWatching(player);
-        TableSession seated = seatedTables.get(player);
+        SessionHandle seated = seatedTables.get(player);
         if (seated != null) {
             seated.onPlayerLeave(player);
         }
@@ -207,15 +207,14 @@ public final class CasinoServer {
         int active = 0;
         int stuck = 0;
         long snapshots = 0L;
-        for (TableSession session : registeredTables) {
-            TableSession.SessionDiagnostics diag = session.diagnostics();
-            if (diag.active()) {
+        for (SessionHandle session : registeredTables) {
+            if (session.isActiveForDiagnostics()) {
                 active++;
             }
-            if (diag.stuck()) {
+            if (session.isStuckForDiagnostics()) {
                 stuck++;
             }
-            snapshots += diag.snapshotsSent();
+            snapshots += session.snapshotsSent();
         }
         int viewerCount = watchedTables.size();
         int seatedCount = seatedTables.size();
@@ -236,7 +235,7 @@ public final class CasinoServer {
      */
     public int recoverStuckTables() {
         int recovered = 0;
-        for (TableSession session : new ArrayList<>(registeredTables)) {
+        for (SessionHandle session : new ArrayList<>(registeredTables)) {
             if (session.recoverIfStuck()) {
                 recovered++;
             }
@@ -250,7 +249,7 @@ public final class CasinoServer {
 
     public long totalSnapshotsSent() {
         long total = 0L;
-        for (TableSession session : registeredTables) {
+        for (SessionHandle session : registeredTables) {
             total += session.snapshotsSent();
         }
         return total;
@@ -288,7 +287,7 @@ public final class CasinoServer {
 
     public void close() {
         closing = true;
-        for (TableSession session : List.copyOf(registeredTables)) {
+        for (SessionHandle session : List.copyOf(registeredTables)) {
             session.close();
         }
         registeredTables.clear();

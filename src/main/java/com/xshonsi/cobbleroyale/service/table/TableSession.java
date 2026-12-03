@@ -46,7 +46,7 @@ import static com.xshonsi.cobbleroyale.service.table.TableSnapshotBuilder.TEXT_P
 import static com.xshonsi.cobbleroyale.service.table.TableSnapshotBuilder.control;
 import static com.xshonsi.cobbleroyale.service.table.TableSnapshotBuilder.text;
 
-public final class TableSession {
+public final class TableSession implements SessionHandle {
     enum Phase { LOBBY, BETTING, FUNDING, PLAYING, SAVING, ANIMATING, SHOWING }
     private enum PokerMode { VS_AI, HEADS_UP_1V1, OPEN_TABLE }
     private record Occupant(int index, CasinoSeat mount) {}
@@ -339,12 +339,14 @@ public final class TableSession {
         }
     }
 
-    void stopWatching(UUID player) {
+    @Override
+    public void stopWatching(UUID player) {
         viewers.remove(player);
         runtime.removeWatch(player, this);
     }
 
-    void onPlayerLeave(UUID playerId) {
+    @Override
+    public void onPlayerLeave(UUID playerId) {
         if (closed) {
             return;
         }
@@ -358,7 +360,8 @@ public final class TableSession {
         }
     }
 
-    boolean tryReleaseSeat(UUID playerId) {
+    @Override
+    public boolean tryReleaseSeat(UUID playerId) {
         if (!seats.containsKey(playerId)) {
             return true;
         }
@@ -404,8 +407,19 @@ public final class TableSession {
         );
     }
 
-    long snapshotsSent() {
+    @Override
+    public long snapshotsSent() {
         return snapshotsSent;
+    }
+
+    @Override
+    public boolean isActiveForDiagnostics() {
+        return phase != Phase.LOBBY || !seats.isEmpty() || !viewers.isEmpty() || pending;
+    }
+
+    @Override
+    public boolean isStuckForDiagnostics() {
+        return isStuck();
     }
 
     private boolean isStuck() {
@@ -422,7 +436,8 @@ public final class TableSession {
         return false;
     }
 
-    boolean recoverIfStuck() {
+    @Override
+    public boolean recoverIfStuck() {
         if (!isStuck()) {
             return false;
         }
