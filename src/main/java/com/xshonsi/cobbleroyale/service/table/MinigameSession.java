@@ -103,10 +103,20 @@ public final class MinigameSession implements SessionHandle {
 
         @Override
         public List<UUID> seatedPlayers() {
-            return seats.entrySet().stream()
-                    .sorted(Comparator.comparingInt(e -> e.getValue().seatIndex()))
-                    .map(Map.Entry::getKey)
-                    .toList();
+            int size = seats.size();
+            if (size == 0) {
+                return List.of();
+            }
+            if (size == 1) {
+                return List.of(seats.keySet().iterator().next());
+            }
+            List<Map.Entry<UUID, Occupant>> entries = new ArrayList<>(seats.entrySet());
+            entries.sort(Comparator.comparingInt(e -> e.getValue().seatIndex()));
+            List<UUID> ordered = new ArrayList<>(size);
+            for (Map.Entry<UUID, Occupant> e : entries) {
+                ordered.add(e.getKey());
+            }
+            return ordered;
         }
 
         @Override
@@ -343,7 +353,13 @@ public final class MinigameSession implements SessionHandle {
             }
         }
         for (int candidate : order) {
-            boolean taken = seats.values().stream().anyMatch(occ -> occ.seatIndex() == candidate);
+            boolean taken = false;
+            for (Occupant occ : seats.values()) {
+                if (occ.seatIndex() == candidate) {
+                    taken = true;
+                    break;
+                }
+            }
             if (taken) {
                 continue;
             }

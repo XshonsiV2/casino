@@ -174,6 +174,18 @@ public final class CasinoEconomy implements AutoCloseable {
         return journal.statistics(player);
     }
 
+    public CompletableFuture<CasinoJournal.CompactionResult> compactJournal() {
+        requireServerThread();
+        if (journal == null || closed || !isAvailable()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Casino journal is unavailable"));
+        }
+        if (!reservations.isEmpty() || !updating.isEmpty()) {
+            return CompletableFuture.completedFuture(new CasinoJournal.CompactionResult(
+                    false, "Cannot compact while reservations or checkpoints are in flight", 0L, 0L));
+        }
+        return journal.compactIfSafe();
+    }
+
     public CompletableFuture<Diagnostics> diagnostics() {
         requireServerThread();
         Availability currentAvailability = availability();

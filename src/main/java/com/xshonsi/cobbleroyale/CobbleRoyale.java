@@ -190,6 +190,27 @@ public final class CobbleRoyale implements ModInitializer {
                                         () -> message("command.recover", Integer.toString(recovered)), true);
                                 return Command.SINGLE_SUCCESS;
                             }))
+                            .then(Commands.literal("compact").executes(context -> {
+                                MinecraftServer server = context.getSource().getServer();
+                                CasinoServer runtime = runtime(server);
+                                if (runtime == null || runtime.economy() == null) {
+                                    context.getSource().sendFailure(message("economy.unavailable"));
+                                    return 0;
+                                }
+                                runtime.economy().compactJournal().whenComplete((res, failure) -> server.execute(() -> {
+                                    if (failure != null) {
+                                        context.getSource().sendFailure(Component.literal("Journal compaction failed: " + failure.getMessage()));
+                                    } else if (!res.compacted()) {
+                                        context.getSource().sendFailure(Component.literal("Journal compaction skipped: " + res.reason()));
+                                    } else {
+                                        LOGGER.info("Admin compacted casino journal: {} -> {} bytes",
+                                                res.bytesBefore(), res.bytesAfter());
+                                        context.getSource().sendSuccess(() -> Component.literal(
+                                                "Compacted casino journal (" + res.bytesBefore() + " -> " + res.bytesAfter() + " bytes)"), true);
+                                    }
+                                }));
+                                return Command.SINGLE_SUCCESS;
+                            }))
                             .then(Commands.literal("structure")
                                     .then(Commands.literal("list").executes(context -> {
                                         String ids = String.join(", ", GrandStructureCatalog.STRUCTURE_IDS);
