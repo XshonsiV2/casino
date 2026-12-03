@@ -1,10 +1,24 @@
 package com.xshonsi.cobbleroyale.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.xshonsi.cobbleroyale.ai.RouletteSimulator;
+import com.xshonsi.cobbleroyale.client.render.chips.ChipRenderer;
+import com.xshonsi.cobbleroyale.client.render.textures.RoyaleIcons;
+import com.xshonsi.cobbleroyale.client.screen.blackjack.BlackjackTableView;
+import com.xshonsi.cobbleroyale.client.screen.poker.PokerTableView;
+import com.xshonsi.cobbleroyale.client.screen.roulette.RouletteTableView;
+import com.xshonsi.cobbleroyale.client.screen.slots.SlotsTableView;
+import com.xshonsi.cobbleroyale.client.ui.animation.UiMotion;
+import com.xshonsi.cobbleroyale.client.ui.components.ControlVisualState;
+import com.xshonsi.cobbleroyale.client.ui.components.RoyaleButton;
+import com.xshonsi.cobbleroyale.client.ui.components.RoyaleChrome;
+import com.xshonsi.cobbleroyale.client.ui.layout.BlackjackTableLayout;
+import com.xshonsi.cobbleroyale.client.ui.layout.LayoutCache;
+import com.xshonsi.cobbleroyale.client.ui.layout.PokerOvalLayout;
+import com.xshonsi.cobbleroyale.client.ui.layout.UiRect;
+import com.xshonsi.cobbleroyale.client.ui.theme.GameTheme;
+import com.xshonsi.cobbleroyale.client.ui.theme.RoyalePalette;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
-import com.xshonsi.cobbleroyale.game.common.RngService;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteBoardGeometry;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.net.ControlInput;
@@ -13,7 +27,6 @@ import com.xshonsi.cobbleroyale.mc.net.TableControl;
 import com.xshonsi.cobbleroyale.mc.net.TableSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -33,17 +46,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Slim screen coordinator built on the Cobble Royale Design System:
- * - {@link TableUiState}: parsed server state and readouts
- * - {@link TableClientBridge}: packet dispatch and acknowledgment timeouts
- * - {@link CasinoUiComponents}: reusable headers, meters, badges, coins, and modals
- * - {@link RouletteStageRenderer} / {@link ReferenceStageRenderer}: per-game stages
+ * Modular, event-invalidated client screen coordinator for all 5 Cobble Royale tables:
+ * - {@link GameTheme} / {@link RoyalePalette}: Master brand + 5 per-game chromatic identities.
+ * - {@link UiMotion}: FPS-independent wall-clock animations and Reduced Motion support.
+ * - {@link LayoutCache}: Cached geometry invalidated only on resize or structural changes.
+ * - {@link RoyaleButton} / {@link RoyaleChrome} / {@link RoyaleIcons}: Stateful pixel-art UI kit.
+ * - {@link SlotsTableView} / {@link BlackjackTableView} / {@link PokerTableView} / {@link RouletteTableView}.
  */
 public final class CasinoTableScreen extends Screen {
     private static final String TEXT_PREFIX = "screen.cobbleroyale.";
-    private static final int TEXT = TableStage.TEXT;
-    private static final int GOLD = TableStage.GOLD;
-    private static final int MUTED_TEXT = TableStage.MUTED_TEXT;
     private static final int NOTICE_TICKS = 100;
 
     private static final Component WAGER_LABEL = text("wager");
@@ -60,21 +71,23 @@ public final class CasinoTableScreen extends Screen {
     private static final Component TAB_BOARD = text("roulette.tab_board");
     private static final Component TAB_WHEEL = text("roulette.tab_wheel");
 
-    private static final int AMBER_BUTTON = 0xffd17c22;
-    private static final int BLUE_BUTTON = 0xff2d66a8;
-    private static final int RED_BUTTON = 0xff943c4d;
-    private static final int GREEN_BUTTON = 0xff2b7d55;
-    private static final int TEAL_BUTTON = 0xff276e75;
-
-    private final TableStage.Theme theme;
+    private final GameTheme theme;
     private final TableUiState uiState = new TableUiState();
     private final TableClientBridge bridge = new TableClientBridge();
+    private final UiMotion motion = new UiMotion();
+
+    // Event-invalidated layout caches (zero per-frame recalculation)
+    private final LayoutCache<ReferenceScreenLayout> refLayoutCache = new LayoutCache<>();
+    private final LayoutCache<RouletteScreenLayout> rouletteLayoutCache = new LayoutCache<>();
+    private final LayoutCache<SlotsTableView.CabinetMetrics> slotsMetricsCache = new LayoutCache<>();
+    private final LayoutCache<BlackjackTableLayout> blackjackLayoutCache = new LayoutCache<>();
+    private final LayoutCache<PokerOvalLayout> pokerLayoutCache = new LayoutCache<>();
 
     private TableSnapshot snapshot;
     private TableVisualSnapshot.Cards cards;
     private TableVisualSnapshot.RouletteState rouletteState;
 
-    // Roulette layout & widgets
+    // Roulette controls & cached board geometry
     private RouletteScreenLayout rouletteLayout;
     private RouletteBoardGeometry rouletteGeometry;
     private RouletteBoardGeometry.Anchor focusedAnchor;
@@ -84,14 +97,11 @@ public final class CasinoTableScreen extends Screen {
     private final Map<String, Button> rouletteActionButtons = new HashMap<>();
     private Button tabBoardButton;
     private Button tabWheelButton;
-    private boolean showRouletteStats;
-    private RouletteSimulator.Report rouletteSimReport;
 
-    // Reference layout & widgets (Slots, Blackjack, Poker)
+    // Reference screen controls (Slots, Blackjack, Poker)
     private ReferenceScreenLayout refLayout;
-    private ReferenceStageRenderer.SlotCabinetMetrics slotMetrics;
-    private boolean showInfoModal;
-    private boolean reducedMotion;
+    private SlotsTableView.CabinetMetrics slotMetrics;
+    private boolean showPaytable;
     private final Map<String, Button> blackjackButtons = new HashMap<>();
     private final Map<String, Button> pokerModeButtons = new HashMap<>();
     private Button pokerAiButton;
@@ -101,7 +111,7 @@ public final class CasinoTableScreen extends Screen {
     // Shared header / wager / footer widgets
     private Button seatButton;
     private Button practiceButton;
-    private Button infoButton;
+    private Button paytableButton;
     private EditBox wager;
     private Button wagerMinus;
     private Button wagerPlus;
@@ -110,26 +120,25 @@ public final class CasinoTableScreen extends Screen {
 
     private String savedWager = "10";
     private String savedRaise = "";
+    private String cachedCompactWagerInput = "";
+    private String lastFormattedWagerRaw = "";
     private TableText notice;
     private int noticeTicks;
     private boolean raiseInput;
     private String displayedTitle = "";
     private int headerStatusRight;
 
-    private TableStage.Area balanceMeter;
-    private TableStage.Area totalBetMeter;
-    private TableStage.Area payoutMeter;
-    private int left;
-    private int top;
-    private int panelWidth;
-    private int panelHeight;
+    private UiRect panelArea = UiRect.EMPTY;
+    private UiRect balanceMeter = UiRect.EMPTY;
+    private UiRect totalBetMeter = UiRect.EMPTY;
+    private UiRect payoutMeter = UiRect.EMPTY;
 
     public CasinoTableScreen(TableVisualSnapshot snapshot) {
         super(Component.translatable("block.cobbleroyale." + snapshot.table().game()));
         this.snapshot = snapshot.table();
-        cards = snapshot.cards();
-        rouletteState = snapshot.roulette();
-        theme = TableStage.Theme.forGame(this.snapshot.game());
+        this.cards = snapshot.cards();
+        this.rouletteState = snapshot.roulette();
+        this.theme = GameTheme.forGame(this.snapshot.game());
     }
 
     public boolean matches(TableSnapshot incoming) {
@@ -160,6 +169,8 @@ public final class CasinoTableScreen extends Screen {
         cards = update.cards();
         rouletteState = update.roulette();
         bridge.acknowledge(incoming);
+        motion.observeCards(cards.shared().size(), cards.own().size(), cards.hiddenDealerCard());
+
         if (controlsChanged) {
             init();
         } else {
@@ -171,22 +182,31 @@ public final class CasinoTableScreen extends Screen {
     }
 
     private void refreshUiState() {
-        String selfName = minecraft != null && minecraft.player != null ? minecraft.player.getGameProfile().getName() : "";
+        String selfName = minecraft != null && minecraft.player != null
+                ? minecraft.player.getGameProfile().getName() : "";
         uiState.update(snapshot, theme.game, uiLocale(), selfName);
     }
 
     @Override
     protected void repositionElements() {
+        refLayoutCache.invalidate();
+        rouletteLayoutCache.invalidate();
+        slotsMetricsCache.invalidate();
+        blackjackLayoutCache.invalidate();
+        pokerLayoutCache.invalidate();
         init();
     }
 
     @Override
     protected void init() {
         var focusedWidget = getFocused();
-        String focusedId = widgetsById.entrySet().stream()
-                .filter(entry -> entry.getValue() == focusedWidget)
-                .map(Map.Entry::getKey)
-                .findFirst().orElse("");
+        String focusedId = "";
+        for (Map.Entry<String, AbstractWidget> entry : widgetsById.entrySet()) {
+            if (entry.getValue() == focusedWidget) {
+                focusedId = entry.getKey();
+                break;
+            }
+        }
         int wagerCursor = wager == null ? -1 : wager.getCursorPosition();
         boolean wasRaiseInput = raiseInput;
 
@@ -206,11 +226,11 @@ public final class CasinoTableScreen extends Screen {
         spin = null;
         seatButton = null;
         practiceButton = null;
-        infoButton = null;
+        paytableButton = null;
         pokerAiButton = null;
         tabBoardButton = null;
         tabWheelButton = null;
-        totalBetMeter = null;
+        totalBetMeter = UiRect.EMPTY;
         rouletteLayout = null;
         rouletteGeometry = null;
         refLayout = null;
@@ -218,19 +238,19 @@ public final class CasinoTableScreen extends Screen {
 
         refreshUiState();
 
-        if (theme.roulette()) {
+        if (theme.isRoulette()) {
             initRoulette(focusedId, wagerCursor);
             return;
         }
         initReferenceScreen(focusedId, wagerCursor, wasRaiseInput);
     }
 
-    private void initHeaderControls(TableStage.Area header, int btnH, Component infoLabel, Runnable onInfo) {
+    private void initHeaderControls(UiRect header, int btnH, boolean includePaytable) {
         int cursorRight = header.right();
 
-        int closeW = Math.max(40, font.width(text("close")) + 10);
-        Button close = new TableButton(cursorRight - closeW, header.y(), closeW, btnH,
-                text("close"), ignored -> onClose(), RED_BUTTON);
+        int closeW = Math.max(44, font.width(text("close")) + 20);
+        Button close = new RoyaleButton(cursorRight - closeW, header.y(), closeW, btnH,
+                text("close"), ignored -> onClose(), RoyalePalette.DANGER_BG, RoyaleIcons.CLOSE, motion);
         registerWidget("close", close);
         cursorRight = close.getX() - 4;
 
@@ -241,62 +261,61 @@ public final class CasinoTableScreen extends Screen {
         if (seatCtrl != null) {
             TableControl resolved = seatCtrl;
             Component label = resolved.label().component();
-            int seatW = Math.min(90, Math.max(48, font.width(label) + 10));
-            int color = resolved.action().equals("leave") ? RED_BUTTON : GREEN_BUTTON;
-            seatButton = new TableButton(cursorRight - seatW, header.y(), seatW, btnH,
-                    label, ignored -> send(resolved), color);
-            setLabelTooltip(seatButton, label);
-            registerWidget("action." + resolved.action(), seatButton);
+            boolean leaving = resolved.action().equals("leave");
+            int seatW = Math.min(96, Math.max(52, font.width(label) + 20));
+            Button btn = new RoyaleButton(cursorRight - seatW, header.y(), seatW, btnH, label,
+                    ignored -> send(resolved),
+                    leaving ? RoyalePalette.DANGER_BG : RoyalePalette.POSITIVE_BG,
+                    RoyaleIcons.SEAT, motion)
+                    .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
+            setLabelTooltip(btn, label);
+            seatButton = registerWidget("action." + resolved.action(), btn);
             cursorRight = seatButton.getX() - 4;
         }
 
         TableControl practiceCtrl = findControl("practice_toggle");
         if (practiceCtrl != null) {
             Component pLabel = text(uiState.practiceMode() ? "practice.on" : "practice.off");
-            int pw = Math.min(74, Math.max(46, font.width(pLabel) + 10));
-            practiceButton = new TableButton(cursorRight - pw, header.y(), pw, btnH,
-                    pLabel, ignored -> send(practiceCtrl), uiState.practiceMode() ? TEAL_BUTTON : 0xff524a66);
-            practiceButton.setTooltip(Tooltip.create(text("practice.tooltip")));
-            registerWidget("action.practice_toggle", practiceButton);
+            int pw = Math.min(76, Math.max(46, font.width(pLabel) + 12));
+            RoyaleButton btn = new RoyaleButton(cursorRight - pw, header.y(), pw, btnH, pLabel,
+                    ignored -> send(practiceCtrl),
+                    uiState.practiceMode() ? RoyalePalette.INFO_BG : RoyalePalette.CHARCOAL,
+                    null, motion)
+                    .withStateOverride(() -> uiState.practiceMode() ? ControlVisualState.SELECTED : null);
+            btn.setTooltip(Tooltip.create(text("practice.tooltip")));
+            practiceButton = registerWidget("action.practice_toggle", btn);
             cursorRight = practiceButton.getX() - 4;
         }
 
-        if (infoLabel != null && onInfo != null) {
-            int iw = Math.min(68, Math.max(40, font.width(infoLabel) + 10));
-            infoButton = new TableButton(cursorRight - iw, header.y(), iw, btnH,
-                    infoLabel, ignored -> onInfo.run(), BLUE_BUTTON);
-            setLabelTooltip(infoButton, infoLabel);
-            registerWidget("info_modal", infoButton);
-            cursorRight = infoButton.getX() - 4;
+        if (includePaytable) {
+            Component lbl = text(showPaytable ? "slots.back" : "slots.paytable");
+            int iw = Math.min(76, Math.max(46, font.width(lbl) + 20));
+            RoyaleButton btn = new RoyaleButton(cursorRight - iw, header.y(), iw, btnH, lbl,
+                    ignored -> { showPaytable = !showPaytable; init(); },
+                    RoyalePalette.CHARCOAL,
+                    showPaytable ? RoyaleIcons.BACK : RoyaleIcons.INFO, motion)
+                    .withStateOverride(() -> showPaytable ? ControlVisualState.SELECTED : null);
+            setLabelTooltip(btn, lbl);
+            paytableButton = registerWidget("slots_paytable", btn);
+            cursorRight = paytableButton.getX() - 4;
         }
 
         headerStatusRight = cursorRight - 2;
-        displayedTitle = font.substrByWidth(title, Math.max(24, cursorRight - header.x() - 26)).getString();
+        displayedTitle = font.substrByWidth(title, Math.max(24, cursorRight - header.x() - 28)).getString();
     }
 
     private void initReferenceScreen(String focusedId, int wagerCursor, boolean wasRaiseInput) {
-        refLayout = ReferenceScreenLayout.fit(width, height, theme.game);
-        TableStage.Area panel = refLayout.panel();
-        left = panel.x();
-        top = panel.y();
-        panelWidth = panel.width();
-        panelHeight = panel.height();
+        refLayout = refLayoutCache.get(width, height, theme.game, 0,
+                () -> ReferenceScreenLayout.fit(width, height, theme.game));
+        panelArea = toRect(refLayout.panel());
         raiseInput = theme.game == GameKind.POKER && findControl("raise") != null;
 
-        TableStage.Area header = refLayout.header();
+        UiRect header = toRect(refLayout.header());
         int btnH = Math.min(header.height(), refLayout.buttonHeight());
-        Component infoLbl = switch (theme.game) {
-            case SLOTS -> text(showInfoModal ? "slots.back" : "slots.paytable");
-            case BLACKJACK -> text(showInfoModal ? "slots.back" : "blackjack.guide");
-            default -> null;
-        };
-        initHeaderControls(header, btnH, infoLbl, infoLbl == null ? null : () -> {
-            showInfoModal = !showInfoModal;
-            init();
-        });
+        initHeaderControls(header, btnH, theme.game == GameKind.SLOTS);
 
-        // Top Bar: Poker mode & AI profile selectors + wager ladder
-        TableStage.Area topBar = refLayout.topBar();
+        // Top Bar: Poker mode + AI profile pills & wager input stepper
+        UiRect topBar = toRect(refLayout.topBar());
         int barBtnH = Math.min(topBar.height() - 2, refLayout.buttonHeight());
         int barY = topBar.y() + (topBar.height() - barBtnH) / 2;
         int leftEdge = topBar.x() + 4;
@@ -306,22 +325,24 @@ public final class CasinoTableScreen extends Screen {
             int modeGap = 2;
             TableControl aiCtrl = findControl("poker_ai_cycle");
             int pillCount = aiCtrl != null ? 4 : 3;
-            int maxBudget = Math.min(250, topBar.width() * 52 / 100);
+            int maxBudget = Math.min(254, topBar.width() * 52 / 100);
             int pillW = Math.max(30, (maxBudget - (pillCount - 1) * modeGap) / pillCount);
             for (String modeId : modeIds) {
                 TableControl ctrl = findControl(modeId);
                 if (ctrl == null) continue;
                 Component lbl = ctrl.label().component();
-                Button btn = new TableButton(leftEdge, barY, pillW, barBtnH, lbl,
-                        ignored -> send(ctrl), BLUE_BUTTON);
+                String idRef = modeId;
+                RoyaleButton btn = new RoyaleButton(leftEdge, barY, pillW, barBtnH, lbl,
+                        ignored -> send(ctrl), RoyalePalette.INFO_BG, null, motion)
+                        .withStateOverride(() -> isPokerModeSelected(idRef) ? ControlVisualState.SELECTED : null);
                 setLabelTooltip(btn, lbl);
                 pokerModeButtons.put(modeId, registerWidget("action." + modeId, btn));
                 leftEdge += pillW + modeGap;
             }
             if (aiCtrl != null) {
                 Component aiLbl = Component.translatable(uiState.pokerAiProfileKey());
-                pokerAiButton = new TableButton(leftEdge, barY, Math.max(pillW, 44), barBtnH, aiLbl,
-                        ignored -> send(aiCtrl), TEAL_BUTTON);
+                pokerAiButton = new RoyaleButton(leftEdge, barY, Math.max(pillW, 46), barBtnH, aiLbl,
+                        ignored -> send(aiCtrl), RoyalePalette.BRONZE_DARK, null, motion);
                 pokerAiButton.setTooltip(Tooltip.create(text("poker.ai_cycle_tip")));
                 registerWidget("action.poker_ai_cycle", pokerAiButton);
                 leftEdge += pokerAiButton.getWidth() + modeGap;
@@ -329,7 +350,7 @@ public final class CasinoTableScreen extends Screen {
             leftEdge += 4;
         }
 
-        int stepW = refLayout.compact() ? 15 : 18;
+        int stepW = refLayout.compact() ? 16 : 19;
         int labelW = font.width(wagerLabel()) + 6;
         int availBarW = topBar.right() - leftEdge - 4;
         int fieldW = Math.max(44, Math.min(106, availBarW - labelW - 2 * stepW - 60));
@@ -339,13 +360,13 @@ public final class CasinoTableScreen extends Screen {
                 : topBar.x() + Math.max(4, (topBar.width() - totalControlW - 56) / 2);
 
         int minusX = startX + labelW;
-        wagerMinus = new TableButton(minusX, barY, stepW, barBtnH,
-                Component.literal("−"), ignored -> stepWager(-1), theme.button);
+        wagerMinus = new RoyaleButton(minusX, barY, stepW, barBtnH,
+                Component.literal("−"), ignored -> stepWager(-1), theme.buttonFill, null, motion);
         wagerMinus.setTooltip(Tooltip.create(WAGER_DECREASE));
         registerWidget("wager_minus", wagerMinus);
 
         wager = new EditBox(font, minusX + stepW + 2, barY, fieldW, barBtnH, wagerLabel());
-        wager.setTextColor(TEXT);
+        wager.setTextColor(RoyalePalette.TEXT_PRIMARY);
         wager.setMaxLength(TableAction.MAX_AMOUNT_LENGTH);
         wager.setFilter(TableUiState::digitsOnly);
         wager.setValue(raiseInput ? savedRaise : savedWager);
@@ -359,44 +380,49 @@ public final class CasinoTableScreen extends Screen {
         });
         registerWidget("wager", wager);
 
-        wagerPlus = new TableButton(wager.getRight() + 2, barY, stepW, barBtnH,
-                Component.literal("+"), ignored -> stepWager(1), theme.button);
+        wagerPlus = new RoyaleButton(wager.getRight() + 2, barY, stepW, barBtnH,
+                Component.literal("+"), ignored -> stepWager(1), theme.buttonFill, null, motion);
         wagerPlus.setTooltip(Tooltip.create(WAGER_INCREASE));
         registerWidget("wager_plus", wagerPlus);
 
-        // Footer & Game-specific controls
-        TableStage.Area footer = refLayout.footer();
+        // Footer & Game-specific action controls
+        UiRect footer = toRect(refLayout.footer());
         int fg = refLayout.gap();
 
         if (theme.game == GameKind.SLOTS) {
-            slotMetrics = ReferenceStageRenderer.computeSlotMetrics(refLayout.stage());
-            int spinW = Math.max(76, Math.min(130, footer.width() / 3));
+            UiRect stageRect = toRect(refLayout.stage());
+            slotMetrics = slotsMetricsCache.get(stageRect.width(), stageRect.height(), GameKind.SLOTS, 0,
+                    () -> SlotsTableView.computeMetrics(stageRect));
+            int spinW = Math.max(82, Math.min(136, footer.width() / 3));
             int meterW = (footer.width() - spinW - 2 * fg) / 2;
-            balanceMeter = new TableStage.Area(footer.x(), footer.y(), meterW, footer.height());
-            payoutMeter = new TableStage.Area(balanceMeter.right() + fg + spinW + fg, footer.y(),
+            balanceMeter = new UiRect(footer.x(), footer.y(), meterW, footer.height());
+            payoutMeter = new UiRect(balanceMeter.right() + fg + spinW + fg, footer.y(),
                     footer.right() - (balanceMeter.right() + fg + spinW + fg), footer.height());
 
             boolean joinNeeded = findControl("bet") == null && findControl("join") != null;
             Component spinLabel = joinNeeded ? findControl("join").label().component() : text("spin");
-            spin = new TableButton(balanceMeter.right() + fg, footer.y(), spinW, footer.height(),
+            spin = new RoyaleButton(balanceMeter.right() + fg, footer.y(), spinW, footer.height(),
                     spinLabel, ignored -> {
                         if (findControl("bet") == null && findControl("join") != null) {
                             send(findControl("join"));
                         } else {
                             triggerSlotSpin();
                         }
-                    }, joinNeeded ? GREEN_BUTTON : AMBER_BUTTON);
+                    },
+                    joinNeeded ? RoyalePalette.POSITIVE_BG : RoyalePalette.ACTION_PRIMARY,
+                    joinNeeded ? RoyaleIcons.SEAT : RoyaleIcons.WAGER, motion)
+                    .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
             setLabelTooltip(spin, spinLabel);
             registerWidget("action.bet", spin);
         } else if (theme.game == GameKind.BLACKJACK) {
             int meterW = (footer.width() - fg) / 2;
-            balanceMeter = new TableStage.Area(footer.x(), footer.y(), meterW, footer.height());
-            payoutMeter = new TableStage.Area(balanceMeter.right() + fg, footer.y(),
+            balanceMeter = new UiRect(footer.x(), footer.y(), meterW, footer.height());
+            payoutMeter = new UiRect(balanceMeter.right() + fg, footer.y(),
                     footer.right() - (balanceMeter.right() + fg), footer.height());
 
-            TableStage.Area col = refLayout.actionBox();
-            boolean showSplit = findControl("split") != null;
-            List<String> bjIds = showSplit
+            UiRect col = toRect(refLayout.actionBox());
+            // Keep all 4 core Blackjack action slots in stable positions; add Split when legal
+            List<String> bjIds = findControl("split") != null
                     ? List.of("play_or_deal", "hit", "stand", "double", "split")
                     : List.of("play_or_deal", "hit", "stand", "double");
             int btnGap = col.height() >= 100 ? 4 : 2;
@@ -407,25 +433,27 @@ public final class CasinoTableScreen extends Screen {
             for (String id : bjIds) {
                 Component lbl = blackjackButtonLabel(id);
                 int color = switch (id) {
-                    case "play_or_deal" -> findControl("bet") == null && findControl("join") != null ? GREEN_BUTTON : AMBER_BUTTON;
-                    case "hit" -> GREEN_BUTTON;
-                    case "stand" -> RED_BUTTON;
-                    case "double" -> 0xffb36c28;
-                    default -> BLUE_BUTTON;
+                    case "play_or_deal" -> findControl("bet") == null && findControl("join") != null
+                            ? RoyalePalette.POSITIVE_BG : RoyalePalette.ACTION_PRIMARY;
+                    case "hit" -> RoyalePalette.POSITIVE_BG;
+                    case "stand" -> RoyalePalette.DANGER_BG;
+                    case "double" -> 0xFF9C6120;
+                    default -> RoyalePalette.INFO_BG;
                 };
-                Button btn = new TableButton(col.x(), y, col.width(), eachH, lbl,
-                        ignored -> triggerBlackjackAction(id), color);
+                Button btn = new RoyaleButton(col.x(), y, col.width(), eachH, lbl,
+                        ignored -> triggerBlackjackAction(id), color, null, motion)
+                        .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
                 setLabelTooltip(btn, lbl);
                 blackjackButtons.put(id, registerWidget("bj." + id, btn));
                 y += eachH + btnGap;
             }
         } else {
             int meterW = (footer.width() - fg) / 2;
-            balanceMeter = new TableStage.Area(footer.x(), footer.y(), meterW, footer.height());
-            payoutMeter = new TableStage.Area(balanceMeter.right() + fg, footer.y(),
+            balanceMeter = new UiRect(footer.x(), footer.y(), meterW, footer.height());
+            payoutMeter = new UiRect(balanceMeter.right() + fg, footer.y(),
                     footer.right() - (balanceMeter.right() + fg), footer.height());
 
-            TableStage.Area bar = refLayout.actionBox();
+            UiRect bar = toRect(refLayout.actionBox());
             for (TableControl ctrl : snapshot.controls()) {
                 String a = ctrl.action();
                 if (a.equals("leave") || a.equals("join") || a.equals("practice_toggle")
@@ -447,8 +475,9 @@ public final class CasinoTableScreen extends Screen {
                     TableControl ctrl = pokerActionControls.get(i);
                     Component lbl = pokerActionLabel(ctrl);
                     int x = bar.x() + i * (eachW + actGap);
-                    Button btn = new TableButton(x, actY, eachW, actH, lbl,
-                            ignored -> send(ctrl), actionColor(ctrl));
+                    Button btn = new RoyaleButton(x, actY, eachW, actH, lbl,
+                            ignored -> send(ctrl), actionColor(ctrl), null, motion)
+                            .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
                     setLabelTooltip(btn, lbl);
                     pokerActionButtons.add(registerWidget("action." + ctrl.action(), btn));
                 }
@@ -460,43 +489,35 @@ public final class CasinoTableScreen extends Screen {
     }
 
     private void initRoulette(String focusedId, int wagerCursor) {
-        rouletteLayout = RouletteScreenLayout.fit(width, height);
-        rouletteGeometry = rouletteLayout.boardGeometry(isAmericanRoulette());
+        rouletteLayout = rouletteLayoutCache.get(width, height, theme.game, 0,
+                () -> RouletteScreenLayout.fit(width, height));
+        rouletteGeometry = rouletteLayout.boardGeometry(theme.isAmericanRoulette());
         if (focusedAnchor != null) {
             focusedAnchor = rouletteGeometry.anchor(focusedAnchor.bet().id());
         }
-        TableStage.Area panel = rouletteLayout.panel();
-        left = panel.x();
-        top = panel.y();
-        panelWidth = panel.width();
-        panelHeight = panel.height();
+        panelArea = toRect(rouletteLayout.panel());
         raiseInput = false;
 
-        TableStage.Area header = rouletteLayout.header();
+        UiRect header = toRect(rouletteLayout.header());
         int btnH = Math.min(header.height(), rouletteLayout.buttonHeight());
-        Component statsLbl = text(showRouletteStats ? "slots.back" : "roulette.stats_btn");
-        initHeaderControls(header, btnH, statsLbl, () -> {
-            showRouletteStats = !showRouletteStats;
-            if (showRouletteStats) {
-                rouletteSimReport = RouletteSimulator.simulate(isAmericanRoulette(), 1_000, RngService.secure());
-            }
-            init();
-        });
+        initHeaderControls(header, btnH, false);
 
         if (rouletteLayout.tabbed()) {
-            TableStage.Area stage = rouletteLayout.stage();
+            UiRect stage = toRect(rouletteLayout.stage());
             int tabH = rouletteLayout.panel().height() < 170 ? 14 : 16;
             int tabW = Math.min(84, (stage.width() - 12) / 2);
             int tabX = stage.x() + (stage.width() - tabW * 2 - 4) / 2;
-            tabBoardButton = new TableButton(tabX, stage.y() + 1, tabW, tabH, TAB_BOARD,
-                    ignored -> { rouletteWheelTab = false; refreshActions(); }, theme.button);
-            tabWheelButton = new TableButton(tabX + tabW + 4, stage.y() + 1, tabW, tabH, TAB_WHEEL,
-                    ignored -> { rouletteWheelTab = true; refreshActions(); }, theme.button);
+            tabBoardButton = new RoyaleButton(tabX, stage.y() + 1, tabW, tabH, TAB_BOARD,
+                    ignored -> { rouletteWheelTab = false; refreshActions(); }, theme.buttonFill, null, motion)
+                    .withStateOverride(() -> !rouletteWheelTab ? ControlVisualState.SELECTED : null);
+            tabWheelButton = new RoyaleButton(tabX + tabW + 4, stage.y() + 1, tabW, tabH, TAB_WHEEL,
+                    ignored -> { rouletteWheelTab = true; refreshActions(); }, theme.buttonFill, null, motion)
+                    .withStateOverride(() -> rouletteWheelTab ? ControlVisualState.SELECTED : null);
             registerWidget("tab_board", tabBoardButton);
             registerWidget("tab_wheel", tabWheelButton);
         }
 
-        TableStage.Area bar = rouletteLayout.controlBar();
+        UiRect bar = toRect(rouletteLayout.controlBar());
         int rowH = rouletteLayout.buttonHeight();
         boolean twoRows = rouletteLayout.twoRowControls();
         int chipRowY = bar.y();
@@ -505,7 +526,7 @@ public final class CasinoTableScreen extends Screen {
 
         int chipGap = 2;
         int chipCount = MoneyFormat.CHIP_DENOMINATIONS.size();
-        int stepW = 14;
+        int stepW = 15;
         int wagerBoxW = twoRows ? Math.min(66, Math.max(44, bar.width() - chipCount * 22 - 2 * stepW - 22)) : 56;
         int chipsBudget = twoRows
                 ? bar.width() - (2 * stepW + wagerBoxW + 8)
@@ -515,11 +536,13 @@ public final class CasinoTableScreen extends Screen {
         int cursorX = bar.x();
         for (int index = 0; index < chipCount; index++) {
             int chipIdx = index;
-            String label = RouletteStageRenderer.chipLabel(index, locale);
-            int fill = RouletteStageRenderer.CHIP_FILLS[index];
-            Button chipBtn = new TableButton(cursorX, chipRowY, chipW, rowH,
-                    Component.literal(label), ignored -> selectChip(chipIdx), fill);
             BigInteger denom = MoneyFormat.CHIP_DENOMINATIONS.get(index);
+            String label = MoneyFormat.compact(denom, locale);
+            int fill = ChipRenderer.CHIP_COLORS[index];
+            int textCol = index == 0 || index == 6 ? RoyalePalette.OBSIDIAN : RoyalePalette.TEXT_PRIMARY;
+            RoyaleButton chipBtn = new RoyaleButton(cursorX, chipRowY, chipW, rowH,
+                    Component.literal(label), ignored -> selectChip(chipIdx), fill, textCol, null, motion)
+                    .withStateOverride(() -> selectedChipIndex == chipIdx ? ControlVisualState.SELECTED : null);
             chipBtn.setTooltip(Tooltip.create(Component.literal(
                     MoneyFormat.exact(denom, locale) + " " + CURRENCY_LABEL.getString() + " [" + (index + 1) + "]")));
             chipButtons.add(registerWidget("chip_" + index, chipBtn));
@@ -527,15 +550,15 @@ public final class CasinoTableScreen extends Screen {
         }
 
         cursorX += 2;
-        wagerMinus = new TableButton(cursorX, chipRowY, stepW, rowH,
-                Component.literal("−"), ignored -> stepWager(-1), theme.button);
+        wagerMinus = new RoyaleButton(cursorX, chipRowY, stepW, rowH,
+                Component.literal("−"), ignored -> stepWager(-1), theme.buttonFill, null, motion);
         wagerMinus.setTooltip(Tooltip.create(WAGER_DECREASE));
         registerWidget("wager_minus", wagerMinus);
         cursorX += stepW + 1;
 
         int actualWagerW = twoRows ? Math.max(36, bar.right() - stepW - 1 - cursorX) : wagerBoxW;
         wager = new EditBox(font, cursorX, chipRowY, actualWagerW, rowH, wagerLabel());
-        wager.setTextColor(TEXT);
+        wager.setTextColor(RoyalePalette.TEXT_PRIMARY);
         wager.setMaxLength(TableAction.MAX_AMOUNT_LENGTH);
         wager.setFilter(TableUiState::digitsOnly);
         if (savedWager.isEmpty()) {
@@ -553,8 +576,8 @@ public final class CasinoTableScreen extends Screen {
         registerWidget("wager", wager);
         cursorX += actualWagerW + 1;
 
-        wagerPlus = new TableButton(cursorX, chipRowY, stepW, rowH,
-                Component.literal("+"), ignored -> stepWager(1), theme.button);
+        wagerPlus = new RoyaleButton(cursorX, chipRowY, stepW, rowH,
+                Component.literal("+"), ignored -> stepWager(1), theme.buttonFill, null, motion);
         wagerPlus.setTooltip(Tooltip.create(WAGER_INCREASE));
         registerWidget("wager_plus", wagerPlus);
 
@@ -567,25 +590,32 @@ public final class CasinoTableScreen extends Screen {
             String actionId = rouletteActions[index];
             int bx = actionStartX + index * (actionW + actionGap);
             Component label = Component.translatable("casino.cobbleroyale.action." + actionId);
-            int color = actionId.equals("roulette_clear") ? RED_BUTTON
-                    : actionId.equals("roulette_double") ? AMBER_BUTTON : theme.button;
-            Button btn = new TableButton(bx, actionRowY, actionW, rowH, label,
-                    ignored -> sendDirectAction(actionId, "", ""), color);
+            int color = actionId.equals("roulette_clear") ? RoyalePalette.DANGER_BG
+                    : actionId.equals("roulette_double") ? RoyalePalette.ACTION_PRIMARY : theme.buttonFill;
+            Button btn = new RoyaleButton(bx, actionRowY, actionW, rowH, label,
+                    ignored -> sendDirectAction(actionId, "", ""), color, null, motion)
+                    .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
             setLabelTooltip(btn, label);
             rouletteActionButtons.put(actionId, registerWidget("action." + actionId, btn));
         }
 
-        TableStage.Area footer = rouletteLayout.footer();
+        UiRect footer = toRect(rouletteLayout.footer());
         int fg = rouletteLayout.gap();
         int meterW = (footer.width() - 2 * fg) / 3;
-        balanceMeter = new TableStage.Area(footer.x(), footer.y(), meterW, footer.height());
-        totalBetMeter = new TableStage.Area(balanceMeter.right() + fg, footer.y(), meterW, footer.height());
-        payoutMeter = new TableStage.Area(totalBetMeter.right() + fg, footer.y(),
+        balanceMeter = new UiRect(footer.x(), footer.y(), meterW, footer.height());
+        totalBetMeter = new UiRect(balanceMeter.right() + fg, footer.y(), meterW, footer.height());
+        payoutMeter = new UiRect(totalBetMeter.right() + fg, footer.y(),
                 footer.right() - (totalBetMeter.right() + fg), footer.height());
 
         syncChipSelectionFromWager();
         refreshActions();
         restoreFocus(focusedId);
+    }
+
+    private boolean isPokerModeSelected(String modeId) {
+        return (modeId.equals("poker_mode_ai") && uiState.pokerModeKey().endsWith(".vs_ai"))
+                || (modeId.equals("poker_mode_1v1") && uiState.pokerModeKey().endsWith(".heads_up_1v1"))
+                || (modeId.equals("poker_mode_open") && uiState.pokerModeKey().endsWith(".open_table"));
     }
 
     private Component blackjackButtonLabel(String id) {
@@ -610,7 +640,8 @@ public final class CasinoTableScreen extends Screen {
     private void triggerSlotSpin() {
         TableControl bet = findControl("bet");
         if (bet == null) return;
-        showInfoModal = false;
+        showPaytable = false;
+        motion.triggerLeverPull();
         send(bet);
     }
 
@@ -620,7 +651,6 @@ public final class CasinoTableScreen extends Screen {
                 : id;
         TableControl ctrl = findControl(actual);
         if (ctrl != null) {
-            showInfoModal = false;
             send(ctrl);
         }
     }
@@ -633,7 +663,7 @@ public final class CasinoTableScreen extends Screen {
     }
 
     private void selectChip(int index) {
-        selectedChipIndex = Math.max(0, Math.min(MoneyFormat.CHIP_DENOMINATIONS.size() - 1, index));
+        selectedChipIndex = Math.clamp(index, 0, MoneyFormat.CHIP_DENOMINATIONS.size() - 1);
         BigInteger amount = MoneyFormat.CHIP_DENOMINATIONS.get(selectedChipIndex);
         if (wager != null) wager.setValue(amount.toString());
         else savedWager = amount.toString();
@@ -649,11 +679,11 @@ public final class CasinoTableScreen extends Screen {
 
     private int actionColor(TableControl control) {
         return switch (control.action()) {
-            case "leave", "fold" -> RED_BUTTON;
-            case "bet", "deal_now", "all_in" -> AMBER_BUTTON;
-            case "join", "hit", "call", "check" -> GREEN_BUTTON;
-            case "raise" -> BLUE_BUTTON;
-            default -> TableChrome.mix(theme.rim, 0, 3);
+            case "leave", "fold" -> RoyalePalette.DANGER_BG;
+            case "bet", "deal_now", "all_in" -> RoyalePalette.ACTION_PRIMARY;
+            case "join", "hit", "call", "check" -> RoyalePalette.POSITIVE_BG;
+            case "raise" -> RoyalePalette.INFO_BG;
+            default -> theme.buttonFill;
         };
     }
 
@@ -685,101 +715,125 @@ public final class CasinoTableScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0x88101324);
-        TableChrome.panel(graphics, new TableStage.Area(left, top, panelWidth, panelHeight), theme.caseColor, theme.rim);
+        motion.beginFrame(System.nanoTime());
+        motion.updateModal(showPaytable);
+
+        graphics.fill(0, 0, width, height, RoyalePalette.SCRIM);
+        RoyaleChrome.drawOrnateFrame(graphics, panelArea, theme.outerCase, theme.frameTrim, true);
 
         var entity = minecraft.level == null ? null : minecraft.level.getBlockEntity(snapshot.pos());
         CasinoBlockEntity table = entity instanceof CasinoBlockEntity casino && casino.kind() == theme.game ? casino : null;
-        boolean animate = !reducedMotion && minecraft.options.screenEffectScale().get() > 0;
-        TableStage.Motion motion = TableStage.Motion.at(table, partialTick, animate);
+        boolean animate = !motion.isReducedMotion() && minecraft.options.screenEffectScale().get() > 0;
+        TableStage.Motion stageMotion = TableStage.Motion.at(table, partialTick, animate);
 
-        if (theme.roulette()) {
-            renderRouletteBackground(graphics, motion, mouseX, mouseY);
+        if (theme.isRoulette()) {
+            renderRouletteBackground(graphics, stageMotion, mouseX, mouseY);
             return;
         }
-        renderReferenceBackground(graphics, motion, mouseX, mouseY);
+        renderReferenceBackground(graphics, stageMotion, mouseX, mouseY);
     }
 
-    private void renderReferenceBackground(GuiGraphics graphics, TableStage.Motion motion, int mouseX, int mouseY) {
+    private void renderReferenceBackground(GuiGraphics graphics, TableStage.Motion stageMotion, int mouseX, int mouseY) {
         Component activeNotice = activeNotice();
         String statusText = activeNotice != null ? activeNotice.getString() : uiState.headerStatusLine();
-        CasinoUiComponents.drawHeader(graphics, font, theme, refLayout.header(),
-                displayedTitle, statusText, activeNotice != null, headerStatusRight);
+        boolean connected = minecraft.getConnection() != null;
+        RoyaleChrome.drawHeader(graphics, font, theme, toRect(refLayout.header()),
+                displayedTitle, statusText, activeNotice != null || uiState.headerIsError(),
+                bridge.isPending(), connected, headerStatusRight, motion);
 
-        TableStage.Area topBar = refLayout.topBar();
-        TableChrome.panel(graphics, topBar, TableChrome.mix(theme.caseColor, theme.rim, 3), theme.rim);
+        UiRect topBar = toRect(refLayout.topBar());
+        RoyaleChrome.drawOrnateFrame(graphics, topBar, theme.barSurface, theme.secondaryTrim, false);
         if (wagerMinus != null && wager != null) {
             Component lbl = wagerLabel();
             int lx = wagerMinus.getX() - font.width(lbl) - 4;
             int ly = wager.getY() + (wager.getHeight() - font.lineHeight) / 2;
-            if (lx >= topBar.x() + 2) {
-                graphics.drawString(font, lbl, lx, ly, TEXT, true);
+            if (lx >= topBar.x() + 3) {
+                graphics.drawString(font, lbl, lx, ly, RoyalePalette.TEXT_MUTED, false);
             }
             if (wagerPlus != null) {
-                int rx = wagerPlus.getRight() + 6;
-                CasinoUiComponents.drawCoinBadge(graphics, font, rx, wager.getY() + wager.getHeight() / 2,
-                        topBar.right() - rx - 4, formatCompactWagerInput());
+                String compactInput = cachedCompactWagerInput();
+                int rx = wagerPlus.getRight() + 5;
+                int avail = topBar.right() - rx - 4;
+                if (!compactInput.isEmpty() && avail >= 22) {
+                    RoyaleIcons.CHIP.draw(graphics, rx, wager.getY() + (wager.getHeight() - 10) / 2, 10);
+                    RoyaleChrome.drawFit(graphics, font, compactInput, rx + 12,
+                            wager.getY() + (wager.getHeight() - font.lineHeight) / 2,
+                            avail - 12, RoyalePalette.BRIGHT_GOLD, false);
+                }
             }
         }
 
+        UiRect stageRect = toRect(refLayout.stage());
         switch (theme.game) {
             case SLOTS -> {
-                boolean hoverLever = spin != null && spin.active && slotMetrics != null
-                        && !showInfoModal && slotMetrics.lever().contains(mouseX, mouseY);
-                ReferenceStageRenderer.drawSlotsStage(graphics, font, theme, refLayout.stage(), slotMetrics,
-                        motion, hoverLever, showInfoModal, uiState.wagerRangeLabel(), uiState.slotsBanner());
+                boolean canPull = spin != null && spin.active && !showPaytable;
+                boolean hoverLever = canPull && slotMetrics != null && slotMetrics.leverHitbox().contains(mouseX, mouseY);
+                SlotsTableView.render(graphics, font, theme, stageRect, slotMetrics,
+                        stageMotion.phase(), stageMotion.result(), stageMotion.progress(),
+                        hoverLever, canPull, showPaytable, uiState, motion);
             }
-            case BLACKJACK -> ReferenceStageRenderer.drawBlackjackStage(graphics, font, theme, refLayout, cards,
-                    uiState.dealerScore(), uiState.ownScore(), uiState.totalBet(), uiState.seatsSummary(),
-                    uiState.blackjackBanner(), uiState.blackjackBannerWin(),
-                    uiState.blackjackHandType(), uiState.educationalNote(), showInfoModal);
-            case POKER -> ReferenceStageRenderer.drawPokerStage(graphics, font, theme, refLayout, cards,
-                    uiState.pokerOpponentSummary(), uiState.pokerAiLastMove(), uiState.pokerPotInfo(),
-                    uiState.pokerOwnSummary(), uiState.pokerPlaying(), uiState.pokerDealerName(),
-                    uiState.educationalNote(), uiState.pokerModeKey().endsWith(".vs_ai"));
+            case BLACKJACK -> {
+                int splitCount = Math.max(1, uiState.blackjackOwnHands().size());
+                UiRect actionRect = toRect(refLayout.actionBox());
+                BlackjackTableLayout bjLayout = blackjackLayoutCache.get(
+                        stageRect.width(), stageRect.height(), GameKind.BLACKJACK, splitCount,
+                        () -> BlackjackTableLayout.fit(stageRect, actionRect, splitCount));
+                BlackjackTableView.render(graphics, font, theme, stageRect, bjLayout, cards, uiState, motion);
+            }
+            case POKER -> {
+                int oppCount = Math.max(1, (int) uiState.pokerSeats().stream().filter(s -> !s.localPlayer()).count());
+                PokerOvalLayout pokerLayout = pokerLayoutCache.get(
+                        stageRect.width(), stageRect.height(), GameKind.POKER, oppCount,
+                        () -> PokerOvalLayout.fit(stageRect, oppCount));
+                PokerTableView.render(graphics, font, theme, stageRect, pokerLayout, cards, uiState, motion);
+            }
             default -> { }
         }
 
         String shownBalance = uiState.practiceMode() ? text("practice.virtual").getString() : uiState.balance();
-        CasinoUiComponents.drawMeter(graphics, font, theme, balanceMeter, BALANCE_LABEL, shownBalance, 0xffa2f0ac);
-        CasinoUiComponents.drawMeter(graphics, font, theme, payoutMeter, PAYOUT_LABEL, uiState.lastPayout(), GOLD);
+        RoyaleChrome.drawCurrencyMeter(graphics, font, theme, balanceMeter,
+                RoyaleIcons.BALANCE, BALANCE_LABEL, shownBalance, RoyalePalette.POSITIVE);
+        RoyaleChrome.drawCurrencyMeter(graphics, font, theme, payoutMeter,
+                RoyaleIcons.PAYOUT, PAYOUT_LABEL, uiState.lastPayout(), RoyalePalette.BRIGHT_GOLD);
     }
 
-    private void renderRouletteBackground(GuiGraphics graphics, TableStage.Motion motion, int mouseX, int mouseY) {
+    private void renderRouletteBackground(GuiGraphics graphics, TableStage.Motion stageMotion, int mouseX, int mouseY) {
         Component activeNotice = activeNotice();
         String statusText = activeNotice != null ? activeNotice.getString() : uiState.headerStatusLine();
-        CasinoUiComponents.drawHeader(graphics, font, theme, rouletteLayout.header(),
-                displayedTitle, statusText, activeNotice != null, headerStatusRight);
+        boolean connected = minecraft.getConnection() != null;
+        RoyaleChrome.drawHeader(graphics, font, theme, toRect(rouletteLayout.header()),
+                displayedTitle, statusText, activeNotice != null || uiState.headerIsError(),
+                bridge.isPending(), connected, headerStatusRight, motion);
 
-        RouletteStageRenderer.drawHistory(graphics, font, rouletteLayout.historyBar(), rouletteState.history(), theme);
+        RouletteTableView.drawHistory(graphics, font, toRect(rouletteLayout.historyBar()),
+                rouletteState.history(), theme);
 
-        RouletteBoardGeometry.Anchor hovered = !showRouletteStats && (!rouletteLayout.tabbed() || !rouletteWheelTab)
-                && motion.phase() != 1 ? rouletteGeometry.hitTest(mouseX, mouseY) : null;
+        RouletteBoardGeometry.Anchor hovered = (!rouletteLayout.tabbed() || !rouletteWheelTab)
+                && stageMotion.phase() != 1 ? rouletteGeometry.hitTest(mouseX, mouseY) : null;
         RouletteBoardGeometry.Anchor activeAnchor = hovered != null ? hovered : focusedAnchor;
-        RouletteStageRenderer.drawStage(graphics, font, theme, rouletteLayout, rouletteGeometry, motion,
+        RouletteTableView.renderStage(graphics, font, theme, rouletteLayout, rouletteGeometry,
+                stageMotion.phase(), stageMotion.result(), stageMotion.progress(),
                 rouletteState, activeAnchor, rouletteWheelTab, rouletteState.bettingOpen());
-        if (showRouletteStats) {
-            RouletteStageRenderer.drawStatsOverlay(graphics, font, rouletteLayout.stage(), rouletteSimReport);
-        }
 
         String shownBalance = uiState.practiceMode() ? text("practice.virtual").getString() : uiState.balance();
-        CasinoUiComponents.drawMeter(graphics, font, theme, balanceMeter, BALANCE_LABEL, shownBalance, 0xffa2f0ac);
-        if (totalBetMeter != null) {
-            CasinoUiComponents.drawMeter(graphics, font, theme, totalBetMeter, TOTAL_BET_LABEL, uiState.totalBet(), 0xff8ad8ff);
-        }
-        CasinoUiComponents.drawMeter(graphics, font, theme, payoutMeter, PAYOUT_LABEL, uiState.lastPayout(), GOLD);
+        RoyaleChrome.drawCurrencyMeter(graphics, font, theme, balanceMeter,
+                RoyaleIcons.BALANCE, BALANCE_LABEL, shownBalance, RoyalePalette.POSITIVE);
+        RoyaleChrome.drawCurrencyMeter(graphics, font, theme, totalBetMeter,
+                RoyaleIcons.WAGER, TOTAL_BET_LABEL, uiState.totalBet(), RoyalePalette.INFO_ACCENT);
+        RoyaleChrome.drawCurrencyMeter(graphics, font, theme, payoutMeter,
+                RoyaleIcons.PAYOUT, PAYOUT_LABEL, uiState.lastPayout(), RoyalePalette.BRIGHT_GOLD);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (balanceMeter != null && balanceMeter.contains(mouseX, mouseY) && !uiState.balanceExact().isEmpty()) {
+        if (balanceMeter.contains(mouseX, mouseY) && !uiState.balanceExact().isEmpty()) {
             graphics.renderTooltip(font, Component.literal(uiState.balanceExact() + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
-        } else if (totalBetMeter != null && totalBetMeter.contains(mouseX, mouseY) && !uiState.totalBetExact().isEmpty()) {
+        } else if (totalBetMeter.contains(mouseX, mouseY) && !uiState.totalBetExact().isEmpty()) {
             graphics.renderTooltip(font, Component.literal(uiState.totalBetExact() + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
-        } else if (payoutMeter != null && payoutMeter.contains(mouseX, mouseY) && !uiState.lastPayoutExact().isEmpty()) {
+        } else if (payoutMeter.contains(mouseX, mouseY) && !uiState.lastPayoutExact().isEmpty()) {
             graphics.renderTooltip(font, Component.literal(uiState.lastPayoutExact() + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
-        } else if (theme.roulette() && !showRouletteStats && rouletteGeometry != null && (!rouletteLayout.tabbed() || !rouletteWheelTab)) {
+        } else if (theme.isRoulette() && rouletteGeometry != null && (!rouletteLayout.tabbed() || !rouletteWheelTab)) {
             var entity = minecraft.level == null ? null : minecraft.level.getBlockEntity(snapshot.pos());
             CasinoBlockEntity table = entity instanceof CasinoBlockEntity casino && casino.kind() == theme.game ? casino : null;
             boolean spinning = table != null && table.visualPhase() == 1;
@@ -787,7 +841,7 @@ public final class CasinoTableScreen extends Screen {
                 RouletteBoardGeometry.Anchor hovered = rouletteGeometry.hitTest(mouseX, mouseY);
                 if (hovered != null) {
                     List<Component> tip = new ArrayList<>(2);
-                    tip.add(RouletteStageRenderer.describeBet(hovered.bet(), isAmericanRoulette()));
+                    tip.add(RouletteTableView.describeBet(hovered.bet(), theme.isAmericanRoulette()));
                     BigInteger ownOnZone = ownAmountOnZone(hovered.bet().id());
                     if (ownOnZone.signum() > 0) {
                         tip.add(Component.translatable("screen.cobbleroyale.roulette.zone_stake",
@@ -810,7 +864,7 @@ public final class CasinoTableScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && spin != null && spin.active && slotMetrics != null
-                && !showInfoModal && slotMetrics.lever().contains(mouseX, mouseY)) {
+                && !showPaytable && slotMetrics.leverHitbox().contains(mouseX, mouseY)) {
             spin.playDownSound(minecraft.getSoundManager());
             spin.onPress();
             return true;
@@ -818,7 +872,7 @@ public final class CasinoTableScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (button == 0 && theme.roulette() && !showRouletteStats && rouletteGeometry != null
+        if (button == 0 && theme.isRoulette() && rouletteGeometry != null
                 && (!rouletteLayout.tabbed() || !rouletteWheelTab)
                 && rouletteState.bettingOpen() && !bridge.isPending()) {
             RouletteBoardGeometry.Anchor anchor = rouletteGeometry.hitTest(mouseX, mouseY);
@@ -844,11 +898,12 @@ public final class CasinoTableScreen extends Screen {
         boolean typingWager = wager != null && wager.isFocused();
         if (!typingWager) {
             if (key == InputConstants.KEY_M) {
-                reducedMotion = !reducedMotion;
-                showNotice(new TableText(TEXT_PREFIX + (reducedMotion ? "reduced_motion.on" : "reduced_motion.off")));
+                boolean next = !motion.isReducedMotion();
+                motion.setReducedMotion(next);
+                showNotice(new TableText(TEXT_PREFIX + (next ? "reduced_motion.on" : "reduced_motion.off")));
                 return true;
             }
-            if (theme.roulette()) {
+            if (theme.isRoulette()) {
                 if (key >= InputConstants.KEY_1 && key <= InputConstants.KEY_7) {
                     selectChip(key - InputConstants.KEY_1);
                     return true;
@@ -857,7 +912,7 @@ public final class CasinoTableScreen extends Screen {
                     sendDirectAction("roulette_undo", "", "");
                     return true;
                 }
-                if (rouletteGeometry != null && !showRouletteStats && (!rouletteLayout.tabbed() || !rouletteWheelTab)) {
+                if (rouletteGeometry != null && (!rouletteLayout.tabbed() || !rouletteWheelTab)) {
                     int dx = key == InputConstants.KEY_LEFT ? -1 : key == InputConstants.KEY_RIGHT ? 1 : 0;
                     int dy = key == InputConstants.KEY_UP ? -1 : key == InputConstants.KEY_DOWN ? 1 : 0;
                     if (dx != 0 || dy != 0) {
@@ -877,8 +932,8 @@ public final class CasinoTableScreen extends Screen {
                     spin.onPress();
                     return true;
                 }
-                if (key == InputConstants.KEY_P && infoButton != null) {
-                    infoButton.onPress();
+                if (key == InputConstants.KEY_P && paytableButton != null) {
+                    paytableButton.onPress();
                     return true;
                 }
             } else if (theme.game == GameKind.BLACKJACK) {
@@ -921,10 +976,16 @@ public final class CasinoTableScreen extends Screen {
         return MoneyFormat.localeForMinecraftCode(langCode);
     }
 
-    private String formatCompactWagerInput() {
+    private String cachedCompactWagerInput() {
         if (wager == null) return "";
-        BigInteger parsed = TableUiState.parseAmount(wager.getValue());
-        return parsed == null || parsed.signum() <= 0 ? "" : MoneyFormat.compact(parsed, uiLocale());
+        String raw = wager.getValue();
+        if (!raw.equals(lastFormattedWagerRaw)) {
+            lastFormattedWagerRaw = raw;
+            BigInteger parsed = TableUiState.parseAmount(raw);
+            cachedCompactWagerInput = parsed == null || parsed.signum() <= 0
+                    ? "" : MoneyFormat.compact(parsed, uiLocale());
+        }
+        return cachedCompactWagerInput;
     }
 
     private void stepWager(int direction) {
@@ -955,16 +1016,16 @@ public final class CasinoTableScreen extends Screen {
             }
         }
 
-        boolean wagerEditable = theme.roulette()
+        boolean wagerEditable = theme.isRoulette()
                 ? rouletteState.bettingOpen() && !pending
                 : !pending && (findControl("bet") != null || findControl("raise") != null);
         if (wagerMinus != null) wagerMinus.active = wagerEditable;
         if (wagerPlus != null) wagerPlus.active = wagerEditable;
-        if (wager != null && !theme.roulette()) wager.setEditable(wagerEditable);
+        if (wager != null && !theme.isRoulette()) wager.setEditable(wagerEditable);
         if (seatButton != null) seatButton.active = !pending;
         if (practiceButton != null) practiceButton.active = !pending;
 
-        boolean rouletteCanBet = theme.roulette() && rouletteState.bettingOpen() && !pending;
+        boolean rouletteCanBet = theme.isRoulette() && rouletteState.bettingOpen() && !pending;
         for (Button chip : chipButtons) chip.active = rouletteCanBet;
         for (Map.Entry<String, Button> entry : rouletteActionButtons.entrySet()) {
             entry.getValue().active = !pending && findControl(entry.getKey()) != null;
@@ -1006,10 +1067,6 @@ public final class CasinoTableScreen extends Screen {
         }
     }
 
-    private boolean isAmericanRoulette() {
-        return theme == TableStage.Theme.AMERICAN;
-    }
-
     private void send(TableControl control) {
         String wagerValue = control.input() == ControlInput.NONE ? "" : wager.getValue();
         sendDirectAction(control.action(), wagerValue, "");
@@ -1034,9 +1091,9 @@ public final class CasinoTableScreen extends Screen {
     @Override
     protected void updateNarrationState(NarrationElementOutput narration) {
         super.updateNarrationState(narration);
-        if (theme.roulette() && focusedAnchor != null) {
+        if (theme.isRoulette() && focusedAnchor != null) {
             narration.add(NarratedElementType.TITLE,
-                    RouletteStageRenderer.describeBet(focusedAnchor.bet(), isAmericanRoulette()));
+                    RouletteTableView.describeBet(focusedAnchor.bet(), theme.isAmericanRoulette()));
         }
         Component message = activeNotice();
         if (message != null) {
@@ -1053,40 +1110,11 @@ public final class CasinoTableScreen extends Screen {
         return raiseInput ? RAISE_LABEL : WAGER_LABEL;
     }
 
-    private static Component text(String key) {
-        return Component.translatable(TEXT_PREFIX + key);
+    private static UiRect toRect(TableStage.Area area) {
+        return new UiRect(area.x(), area.y(), area.width(), area.height());
     }
 
-    private final class TableButton extends Button {
-        private final int body;
-
-        private TableButton(int x, int y, int width, int height, Component label, OnPress action, int body) {
-            super(x, y, width, height, label, action, DEFAULT_NARRATION);
-            this.body = body;
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            boolean selected = false;
-            if (theme.roulette()) {
-                int idx = chipButtons.indexOf(this);
-                selected = idx >= 0 && idx == selectedChipIndex;
-            } else if (theme.game == GameKind.POKER) {
-                for (Map.Entry<String, Button> entry : pokerModeButtons.entrySet()) {
-                    if (entry.getValue() == this) {
-                        selected = (entry.getKey().equals("poker_mode_ai") && uiState.pokerModeKey().endsWith(".vs_ai"))
-                                || (entry.getKey().equals("poker_mode_1v1") && uiState.pokerModeKey().endsWith(".heads_up_1v1"))
-                                || (entry.getKey().equals("poker_mode_open") && uiState.pokerModeKey().endsWith(".open_table"));
-                        break;
-                    }
-                }
-            }
-            boolean focused = (active && isHoveredOrFocused()) || selected;
-            int face = !active ? 0xff444052 : focused ? TableChrome.mix(body, 0xffffff, 1) : body;
-            TableChrome.button(graphics, new TableStage.Area(getX(), getY(), getWidth(), getHeight()), face, focused);
-            Font buttonFont = CasinoTableScreen.this.font;
-            int textColor = !active ? MUTED_TEXT : (body == RouletteStageRenderer.CHIP_FILLS[0] ? 0xff191a2b : TEXT);
-            renderString(graphics, buttonFont, textColor);
-        }
+    private static Component text(String key) {
+        return Component.translatable(TEXT_PREFIX + key);
     }
 }

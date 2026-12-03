@@ -1202,6 +1202,16 @@ public final class TableSession {
         if (kind == GameKind.POKER) {
             lines.add(text("poker.mode." + pokerMode.name().toLowerCase(Locale.ROOT)));
             lines.add(text("poker.ai_profile." + pokerAiProfile.id()));
+            CasinoConfig activeCfg = rules == null ? runtime.config() : rules;
+            lines.add(text("poker.blinds", activeCfg.poker().smallBlind().toString(),
+                    activeCfg.poker().bigBlind().toString()));
+        } else if (kind == GameKind.SLOTS) {
+            CasinoConfig activeCfg = rules == null ? runtime.config() : rules;
+            var slotRules = activeCfg.slots();
+            for (SlotSymbol sym : SlotSymbol.values()) {
+                int mult = slotRules.tripleMultipliers().getOrDefault(sym, 0);
+                lines.add(text("slots.rule", sym.id(), Integer.toString(mult)));
+            }
         }
         boolean rouletteBettingOpen = false;
         boolean canPlayHere = runtime.config().isGameEnabled(kind) && (practice || runtime.canWager());
@@ -1295,6 +1305,10 @@ public final class TableSession {
                         ? (active.total() - 10) + "/" + active.total()
                         : Integer.toString(active.total());
                 lines.add(text("blackjack.own_score", scoreLabel));
+                if (participant.hands().size() > 1) {
+                    lines.add(text("blackjack.active_hand", Integer.toString(idx),
+                            Integer.toString(participant.hands().size())));
+                }
                 Card dealerUp = view.dealerCards().isEmpty() ? null : view.dealerCards().getFirst();
                 BlackjackTutor.Tip tip = BlackjackTutor.evaluate(active, dealerUp, view.actions());
                 lines.add(new TableText(tip.handTypeKey()));

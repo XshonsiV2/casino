@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 import java.util.stream.IntStream;
 
-final class TableStage {
+public final class TableStage {
     static final int GOLD = 0xffffd18b;
     static final int TEXT = 0xffffefce;
     static final int MUTED_TEXT = 0xffc3bcae;
@@ -73,16 +73,16 @@ final class TableStage {
         }
     }
 
-    record Area(int x, int y, int width, int height) {
-        int right() {
+    public record Area(int x, int y, int width, int height) {
+        public int right() {
             return x + width;
         }
 
-        int bottom() {
+        public int bottom() {
             return y + height;
         }
 
-        boolean contains(double mouseX, double mouseY) {
+        public boolean contains(double mouseX, double mouseY) {
             return mouseX >= x && mouseX < right() && mouseY >= y && mouseY < bottom();
         }
     }

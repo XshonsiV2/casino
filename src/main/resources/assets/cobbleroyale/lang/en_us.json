@@ -229,5 +229,16 @@
   "casino.cobbleroyale.edu.poker.hand_complete": "Hand complete · Winner: %s.",
   "subtitles.cobbleroyale.ui_click": "Casino button clicks",
   "subtitles.cobbleroyale.chip_place": "Casino chip placed",
-  "subtitles.cobbleroyale.card_flip": "Card revealed"
+  "subtitles.cobbleroyale.card_flip": "Card revealed",
+  "casino.cobbleroyale.slots.rule": "%s: ×%s",
+  "casino.cobbleroyale.blackjack.active_hand": "Hand %s/%s",
+  "casino.cobbleroyale.poker.blinds": "Blinds %s/%s",
+  "screen.cobbleroyale.pot": "Pot",
+  "screen.cobbleroyale.blinds": "Blinds",
+  "screen.cobbleroyale.spectator": "Spectator",
+  "screen.cobbleroyale.slots.rule_unavailable": "Waiting for server paytable rules…",
+  "screen.cobbleroyale.poker.your_turn": "Your turn",
+  "screen.cobbleroyale.poker.status.folded": "Folded",
+  "screen.cobbleroyale.poker.status.all_in": "All-in",
+  "screen.cobbleroyale.poker.status.winner": "Winner"
 }
