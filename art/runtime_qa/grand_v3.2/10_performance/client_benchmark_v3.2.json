@@ -1,0 +1,50 @@
+[
+  {
+    "scene": "01_empty_flat_world",
+    "frames_sampled": 3681,
+    "avg_fps": 1445.9,
+    "avg_frame_ms": 0.69,
+    "p50_frame_ms": 0.61,
+    "p95_frame_ms": 1.0,
+    "p99_frame_ms": 2.73,
+    "jvm_heap_used_mb": 1679,
+    "jvm_heap_max_mb": 4096,
+    "loaded_casino_block_entities": 0
+  },
+  {
+    "scene": "02_31_models_showcase_gallery",
+    "frames_sampled": 660,
+    "avg_fps": 268.6,
+    "avg_frame_ms": 3.72,
+    "p50_frame_ms": 3.59,
+    "p95_frame_ms": 5.61,
+    "p99_frame_ms": 6.56,
+    "jvm_heap_used_mb": 1905,
+    "jvm_heap_max_mb": 4096,
+    "loaded_casino_block_entities": 21
+  },
+  {
+    "scene": "03_salon_royale_nbt_building",
+    "frames_sampled": 1363,
+    "avg_fps": 557.9,
+    "avg_frame_ms": 1.79,
+    "p50_frame_ms": 1.59,
+    "p95_frame_ms": 3.08,
+    "p99_frame_ms": 4.32,
+    "jvm_heap_used_mb": 1640,
+    "jvm_heap_max_mb": 4096,
+    "loaded_casino_block_entities": 30
+  },
+  {
+    "scene": "04_grand_royale_palace_96x96",
+    "frames_sampled": 987,
+    "avg_fps": 404.5,
+    "avg_frame_ms": 2.47,
+    "p50_frame_ms": 2.2,
+    "p95_frame_ms": 4.54,
+    "p99_frame_ms": 5.83,
+    "jvm_heap_used_mb": 2453,
+    "jvm_heap_max_mb": 4096,
+    "loaded_casino_block_entities": 35
+  }
+]

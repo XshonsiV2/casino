@@ -1,0 +1,714 @@
+
+> Configure project :
+Fabric Loom: 1.13.6
+
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin NO-SOURCE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileClientKotlin NO-SOURCE
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestKotlin NO-SOURCE
+> Task :compileGametestJava UP-TO-DATE
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateRemapClasspath UP-TO-DATE
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :processGametestResources UP-TO-DATE
+> Task :gametestClasses UP-TO-DATE
+
+> Task :runGameTest
+[17:20:35] [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: /home/xshonsi/.gemini/antigravity/scratch/casino/build/classes/kotlin/gametest, /home/xshonsi/.gemini/antigravity/scratch/casino/build/classes/kotlin/main, /home/xshonsi/.gemini/antigravity/scratch/casino/build/classes/kotlin/client, /home/xshonsi/.gemini/antigravity/scratch/casino/build/resources/client - the game may not load properly!
+[17:20:35] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.1 with Fabric Loader 0.20.1
+[17:20:35] [main/INFO] (FabricLoader) Loading 48 mods:
+	- cobbledollars 2.0.0+Beta-5.1+1.21.1
+	- cobblemon 1.8.4+1.21.1
+	- cobbleroyale 0.1.0-alpha
+	- cobbleroyale-gametest 1.0.0
+	- fabric-api 0.116.18+1.21.1
+	- fabric-api-base 0.4.42+6573ed8c19
+	- fabric-api-lookup-api-v1 1.6.72+7b3d111d19
+	- fabric-biome-api-v1 13.0.31+d527f9fd19
+	- fabric-block-api-v1 1.1.0+0bc3503219
+	- fabric-block-view-api-v2 1.0.11+ebb2264e19
+	- fabric-command-api-v1 1.2.49+f71b366f19
+	- fabric-command-api-v2 2.2.28+6ced4dd919
+	- fabric-commands-v0 0.2.66+df3654b319
+	- fabric-content-registries-v0 8.0.19+b559734419
+	- fabric-convention-tags-v1 2.1.7+7f945d5b19
+	- fabric-convention-tags-v2 2.12.0+c3656daa19
+	- fabric-crash-report-info-v1 0.2.29+0af3f5a719
+	- fabric-data-attachment-api-v1 1.4.7+5b36e0f719
+	- fabric-data-generation-api-v1 20.3.1+7439032a19
+	- fabric-dimensions-v1 4.0.1+65213ef819
+	- fabric-entity-events-v1 1.8.0+2b27e0a419
+	- fabric-events-interaction-v0 0.7.14+ba9dae0619
+	- fabric-game-rule-api-v1 1.0.53+6ced4dd919
+	- fabric-gametest-api-v1 2.0.5+6fc22b9919
+	- fabric-item-api-v1 11.3.0+467044f319
+	- fabric-item-group-api-v1 4.1.7+def88e3a19
+	- fabric-language-kotlin 1.13.6+kotlin.2.2.20
+	- fabric-lifecycle-events-v1 2.6.0+0865547519
+	- fabric-loot-api-v2 3.0.15+3f89f5a519
+	- fabric-loot-api-v3 1.0.3+3f89f5a519
+	- fabric-message-api-v1 6.0.14+8aaf3aca19
+	- fabric-networking-api-v1 4.3.1+d30f6a7919
+	- fabric-object-builder-api-v1 15.2.1+40875a9319
+	- fabric-particles-v1 4.0.2+6573ed8c19
+	- fabric-recipe-api-v1 5.0.16+2475392c19
+	- fabric-registry-sync-v0 5.3.2+e3eddc2119
+	- fabric-rendering-data-attachment-v1 0.3.49+73761d2e19
+	- fabric-rendering-fluids-v1 3.1.6+1daea21519
+	- fabric-resource-conditions-api-v1 4.4.0+7439032a19
+	- fabric-resource-loader-v0 1.3.1+5b5275af19
+	- fabric-screen-handler-api-v1 1.3.91+b559734419
+	- fabric-tag-api-v1 1.3.0+1eb36c0719
+	- fabric-transfer-api-v1 5.4.5+9eaf054019
+	- fabric-transitive-access-wideners-v1 6.2.0+45b9699719
+	- fabricloader 0.20.1
+	- java 21
+	- minecraft 1.21.1
+	- mixinextras 0.5.5
+[17:20:35] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/xshonsi/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[17:20:35] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[17:20:35] [main/WARN] (FabricLoader/Mixin) Error loading class: juuxel/adorn/block/variant/BlockVariantSets (java.lang.ClassNotFoundException: juuxel/adorn/block/variant/BlockVariantSets)
+[17:20:35] [main/WARN] (FabricLoader/Mixin) @Mixin target juuxel.adorn.block.variant.BlockVariantSets was not found mixins.cobblemon-common.json:invoker.AdornRegisterInvoker from mod cobblemon
+[17:20:35] [main/WARN] (FabricLoader/Mixin) Error loading class: net/minecraft/client/sounds/SoundEngine (java.lang.RuntimeException: Cannot load class net.minecraft.client.sounds.SoundEngine in environment type SERVER)
+[17:20:35] [main/WARN] (FabricLoader/Mixin) @Mixin target net.minecraft.client.sounds.SoundEngine was not found mixins.cobblemon-fabric.json:FabricSoundEngineMixin from mod cobblemon
+[17:20:35] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[17:20:40] [main/INFO] (Cobblemon) Booting LaxPermissionValidator, permissions will be checked using Minecrafts permission level system, see https://minecraft.wiki/w/Permission_level
+[17:20:40] [main/INFO] (Cobblemon) Launching Cobblemon 1.8.4 
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:pokemon
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:empty_pokeball
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:boat
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:chest_boat
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:poke_bobber
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:generic_bedrock
+[17:20:41] [main/ERROR] (Minecraft) No data fixer registered for cobblemon:npc
+[17:20:42] [main/INFO] (Cobblemon) Starting the Best Spawner...
+[17:20:42] [main/INFO] (Cobblemon) Loaded 7 spawning condition types.
+[17:20:42] [main/INFO] (Cobblemon) Loaded 6 spawnable position types.
+[17:20:42] [main/INFO] (Cobblemon) Loaded 4 spawn detail types.
+[17:20:42] [Cobblemon Showdown/INFO] (Cobblemon) Starting showdown service...
+[17:20:43] [Cobblemon Showdown/INFO] (Cobblemon) Showdown has been started!
+[17:20:43] [main/INFO] (Cobblemon) Note: Cobblemon data registries are only loaded once per server instance as Pokémon species are not safe to reload.
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:molang registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:species_features registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:global_species_features registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:species_feature_assignments registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:action_effects registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:moves registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:moveset_builders registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:abilities registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:behaviours registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:marks registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:species registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:species_additions registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:pokeballs registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:properties_tab_completion registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:party_pools registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:party_compositions registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:spawn_detail_presets registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:spawn_rules registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:mechanics registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:bag_items registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:held_items registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:dialogues registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:natural_materials registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:fossils registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:npc_preset registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:npc registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:dex_entries registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:dex_entry_additions registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:dexes registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:dex_additions registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:cosmetic_items registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:callbacks registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:unlockable_pc_box_wallpapers registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:starters registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:spawn_pool_world registry
+[17:20:43] [main/INFO] (Cobblemon) Registered the cobblemon:pokerods registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:berries registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:habitat_pools registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:seasonings registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:pokemon_interactions registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:spawn_bait_effects registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:ride_settings registry
+[17:20:44] [main/INFO] (Cobblemon) Registered the cobblemon:technical_machines registry
+[17:20:44] [main/ERROR] (Minecraft) No data fixer registered for cobbledollars:cobble_merchant
+[17:20:45] [main/ERROR] (Minecraft) Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?]
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?]
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?]
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?]
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?]
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?]
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?]
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?]
+	at knot/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:62) [minecraft-common-6a04650013-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:141) [minecraft-common-6a04650013-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) [minecraft-common-6a04650013-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at knot/net.minecraft.server.Main.main(Main.java:114) [minecraft-common-6a04650013-1.21.1-loom.mappings.1_21_1.layered+hash.2198-v2.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
+[17:20:45] [main/WARN] (Minecraft) Failed to load eula.txt
+[17:20:45] [main/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:20:45] [main/INFO] (FabricGameTestHelper) Starting test server
+[17:20:46] [main/INFO] (Minecraft) Loaded 2107 recipes
+[17:20:46] [main/INFO] (Minecraft) Loaded 2211 advancements
+[17:20:46] [main/INFO] (Cobblemon) Loaded 11 server scripts and 1 client scripts
+[17:20:48] [main/INFO] (Cobblemon) Loaded 936 moves
+[17:20:48] [main/INFO] (Cobblemon) Loaded 314 abilities
+[17:20:48] [main/INFO] (Cobblemon) Loaded 49 entity behaviours
+[17:20:48] [main/INFO] (Cobblemon) Loaded 168 marks
+[17:20:49] [main/INFO] (Cobblemon) Finished additions
+[17:20:49] [cobblemon Datafixer Bootstrap/INFO] (Minecraft) 6 Datafixer optimizations took 37 milliseconds
+[17:20:49] [main/INFO] (Cobblemon) Loaded 1025 Pokémon species
+[17:20:49] [main/INFO] (Cobblemon) Loaded 0 party compositions.
+[17:20:49] [main/INFO] (Cobblemon) Loaded 22 spawn detail presets.
+[17:20:50] [main/INFO] (Cobblemon) Starting dummy Showdown battle to force it to pre-load data.
+[17:20:50] [main/INFO] (Cobblemon) Imported 266 held item IDs from showdown
+[17:20:50] [main/INFO] (Cobblemon) Loaded 15 fossils
+[17:20:50] [main/INFO] (Cobblemon) Loaded 8 callbacks and 0 client callbacks
+[17:20:51] [main/INFO] (Cobblemon) Loaded 70 berries
+[17:20:51] [main/INFO] (Cobblemon) Loaded 167 Pokémon interaction sets
+[17:20:53] [main/INFO] (BiomeModificationImpl) Applied 985 biome modifications to 64 of 64 new biomes in 17.11 ms
+[17:20:53] [Server thread/INFO] (CobbleDollars) Loading default shop config...
+[17:20:53] [Server thread/INFO] (CobbleDollars) Creating default shop config...
+[17:20:53] [Server thread/INFO] (CobbleDollars) Default shop config created!
+[17:20:53] [Server thread/INFO] (CobbleDollars) Loading bank config...
+[17:20:53] [Server thread/INFO] (CobbleDollars) Creating bank config...
+[17:20:53] [Server thread/INFO] (CobbleDollars) Bank config created!
+[17:20:53] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
+[17:20:53] [Worker-Main-5/INFO] (Minecraft) Preparing spawn area: 2%
+[17:20:54] [Server thread/INFO] (Minecraft) Time elapsed: 193 ms
+[17:20:54] [Server thread/INFO] (Minecraft) Started game test server
+[17:20:54] [Server thread/INFO] (Cobblemon) Optimizing spawn pools...
+[17:20:54] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[17:20:54] [Cobble Royale journal/INFO] (CasinoEconomy) Cobble Royale economy enabled with CobbleDollars (settlementMode=INSTANT)
+[17:20:54] [Server thread/INFO] (Minecraft) 33 tests are now running at position 9214548, -59, -12079537!
+[17:20:54] [Server thread/INFO] (Minecraft) Running test batch 'harden_diagnostics:0' (1 tests)...
+[17:20:54] [Server thread/INFO] (Minecraft) [                                 ]
+[17:20:54] [Server thread/INFO] (Minecraft) [                                 ]
+[17:20:54] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 1 at (0.5, -60.0, -7.5)
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 9bef794a-8310-4e7c-84b5-c446c5e911a4 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File pokedex for 9bef794a-8310-4e7c-84b5-c446c5e911a4 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 9bef794a-8310-4e7c-84b5-c446c5e911a4 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:55] [Server thread/INFO] (Minecraft) Running test batch 'e2e_poker_mp:0' (1 tests)...
+[17:20:55] [Server thread/INFO] (Minecraft) [+                                ]
+[17:20:55] [Server thread/INFO] (Minecraft) [+                                ]
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 2 at (0.5, -60.0, -4.5)
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 373397ee-acb7-4827-b8e6-04af125ea915 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File pokedex for 373397ee-acb7-4827-b8e6-04af125ea915 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 373397ee-acb7-4827-b8e6-04af125ea915 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 3 at (-5.5, -60.0, -5.5)
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 2cca2df2-ed08-4f9d-8308-3336919f37c9 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File pokedex for 2cca2df2-ed08-4f9d-8308-3336919f37c9 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 2cca2df2-ed08-4f9d-8308-3336919f37c9 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:55] [Server thread/INFO] (Minecraft) [+_                               ]
+[17:20:55] [Server thread/INFO] (Minecraft) [+_                               ]
+[17:20:55] [Server thread/INFO] (Minecraft) Running test batch 'harden_rate_limit:0' (1 tests)...
+[17:20:55] [Server thread/INFO] (Minecraft) [++                               ]
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 6 at (9.5, -60.0, -9.5)
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 9ffe3fd3-e065-47ce-b17d-137bdab68716 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File pokedex for 9ffe3fd3-e065-47ce-b17d-137bdab68716 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 9ffe3fd3-e065-47ce-b17d-137bdab68716 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:55] [Server thread/INFO] (Minecraft) Running test batch 'v32_crash_live:0' (1 tests)...
+[17:20:55] [Server thread/INFO] (Minecraft) [+++                              ]
+[17:20:55] [Server thread/INFO] (Minecraft) [+++                              ]
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 8 at (-7.5, -60.0, -2.5)
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 62357e2a-ba6a-4633-9d8a-0a095ab06842 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File pokedex for 62357e2a-ba6a-4633-9d8a-0a095ab06842 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 62357e2a-ba6a-4633-9d8a-0a095ab06842 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:55] [Server thread/INFO] (Minecraft) Running test batch 'e2e_blackjack:0' (1 tests)...
+[17:20:55] [Server thread/INFO] (Minecraft) [++++                             ]
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 9 at (-5.5, -60.0, 7.5)
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File tm_moves for b90edb5a-fdcb-4b18-800c-1dcb1da604a7 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File pokedex for b90edb5a-fdcb-4b18-800c-1dcb1da604a7 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for b90edb5a-fdcb-4b18-800c-1dcb1da604a7 is corrupt or missing. Data is lost
+[17:20:55] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:55] [Server thread/INFO] (Minecraft) [++++_                            ]
+[17:20:55] [Server thread/INFO] (Minecraft) Running test batch 'defaultBatch:0' (14 tests)...
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++                            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++                            ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 11 at (-6.5, -60.0, 3.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 2d3e6ff7-9026-4b6c-b1b8-28a9f1392e57 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for 2d3e6ff7-9026-4b6c-b1b8-28a9f1392e57 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 2d3e6ff7-9026-4b6c-b1b8-28a9f1392e57 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++  +                       ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 13 at (1.5, -60.0, -7.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 9384e0fa-d135-433b-b445-b025019306f3 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for 9384e0fa-d135-433b-b445-b025019306f3 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 9384e0fa-d135-433b-b445-b025019306f3 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 15 at (-1.5, -60.0, 5.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for d612689e-7edf-4be7-86f8-6c535e42bd28 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for d612689e-7edf-4be7-86f8-6c535e42bd28 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for d612689e-7edf-4be7-86f8-6c535e42bd28 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 17 at (10.5, -60.0, -7.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for e6cd3dc5-3488-4bc2-80eb-a8a47011f7b9 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for e6cd3dc5-3488-4bc2-80eb-a8a47011f7b9 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for e6cd3dc5-3488-4bc2-80eb-a8a47011f7b9 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 19 at (8.5, -60.0, -7.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 3dbeb75d-033c-4395-9889-b5e7ba68bd99 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for 3dbeb75d-033c-4395-9889-b5e7ba68bd99 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 3dbeb75d-033c-4395-9889-b5e7ba68bd99 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) Running test batch 'e2e_destroy:0' (1 tests)...
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++              ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 21 at (9.5, -60.0, 0.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 9f524bbd-66cc-43c5-b650-323302de6ab9 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for 9f524bbd-66cc-43c5-b650-323302de6ab9 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 9f524bbd-66cc-43c5-b650-323302de6ab9 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) Running test batch 'e2e_euro_roulette:0' (1 tests)...
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++             ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 23 at (-0.5, -60.0, 8.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for c7263d43-786c-4807-8745-adfaa472b711 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for c7263d43-786c-4807-8745-adfaa472b711 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for c7263d43-786c-4807-8745-adfaa472b711 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_            ]
+[17:20:56] [Server thread/INFO] (Minecraft) Running test batch 'harden_leave_betting:0' (1 tests)...
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++            ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 25 at (9.5, -60.0, -2.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for f3ba33d4-6350-41df-b0b2-c1c749d9dbc2 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for f3ba33d4-6350-41df-b0b2-c1c749d9dbc2 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for f3ba33d4-6350-41df-b0b2-c1c749d9dbc2 is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++_           ]
+[17:20:56] [Server thread/INFO] (Minecraft) Running test batch 'e2e_practice_reload:0' (1 tests)...
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++           ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 27 at (6.5, -60.0, 10.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 23014c7d-1864-4a0e-98bb-7f386ea2b6bc is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for 23014c7d-1864-4a0e-98bb-7f386ea2b6bc is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 23014c7d-1864-4a0e-98bb-7f386ea2b6bc is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++_          ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++_          ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++_          ]
+[17:20:56] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++_          ]
+[17:20:56] [Server thread/INFO] (Minecraft) Running test batch 'e2e_amer_roulette:0' (1 tests)...
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++          ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 29 at (-2.5, -60.0, 3.5)
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File tm_moves for eadabdc4-53d2-488e-b940-7d33758d70da is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File pokedex for eadabdc4-53d2-488e-b940-7d33758d70da is corrupt or missing. Data is lost
+[17:20:56] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for eadabdc4-53d2-488e-b940-7d33758d70da is corrupt or missing. Data is lost
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:56] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++_         ]
+[17:20:57] [Server thread/INFO] (Minecraft) Running test batch 'casino_benchmark:0' (1 tests)...
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++         ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++         ]
+[17:20:57] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark Java 21.0.13.1+2 processors=12 max_heap_mib=6980 blocks=128 warmup_ticks=150 sample_ticks=200
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark pair=1 scenario=baseline n=200 p50_ms=0.0843 p95_ms=0.1273 p99_ms=0.1774 max_ms=1.1941 tps=20.00 heap_used_mib=1361 jvm_gc_count=0 jvm_gc_time_ms=0
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark pair=1 scenario=idle_tables n=200 p50_ms=0.0903 p95_ms=0.1106 p99_ms=0.1251 max_ms=0.1955 tps=20.00 heap_used_mib=1369 jvm_gc_count=0 jvm_gc_time_ms=0
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:57] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark pair=2 scenario=idle_tables n=200 p50_ms=0.0894 p95_ms=0.1213 p99_ms=0.1414 max_ms=0.1646 tps=20.00 heap_used_mib=1373 jvm_gc_count=0 jvm_gc_time_ms=0
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark pair=2 scenario=baseline n=200 p50_ms=0.0779 p95_ms=0.1076 p99_ms=0.1149 max_ms=0.4131 tps=20.00 heap_used_mib=1381 jvm_gc_count=0 jvm_gc_time_ms=0
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark pair=3 scenario=baseline n=200 p50_ms=0.0779 p95_ms=0.1011 p99_ms=0.1497 max_ms=0.3270 tps=20.00 heap_used_mib=1385 jvm_gc_count=0 jvm_gc_time_ms=0
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_        ]
+[17:20:58] [Server thread/INFO] (cobbleroyale-benchmark) Casino benchmark pair=3 scenario=idle_tables n=200 p50_ms=0.0846 p95_ms=0.0961 p99_ms=0.1102 max_ms=0.1352 tps=20.00 heap_used_mib=1393 jvm_gc_count=0 jvm_gc_time_ms=0
+[17:20:58] [Server thread/INFO] (Minecraft) Running test batch 'casino_benchmark_active:0' (1 tests)...
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++        ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++        ]
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 45 at (-6.5, -60.0, 1.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 35462cdf-4ef9-4284-bf19-5ace2346c1af is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 35462cdf-4ef9-4284-bf19-5ace2346c1af is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 35462cdf-4ef9-4284-bf19-5ace2346c1af is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 46 at (3.5, -60.0, -1.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for adbebe2a-72fb-42f3-ae57-b44b648bb155 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for adbebe2a-72fb-42f3-ae57-b44b648bb155 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for adbebe2a-72fb-42f3-ae57-b44b648bb155 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 47 at (-8.5, -60.0, 9.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for b43531bc-10a3-488d-9933-cbedfee59b8f is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for b43531bc-10a3-488d-9933-cbedfee59b8f is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for b43531bc-10a3-488d-9933-cbedfee59b8f is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 48 at (6.5, -60.0, 8.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for dfe0f0c0-a267-4516-88ac-43d4a5bafdce is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for dfe0f0c0-a267-4516-88ac-43d4a5bafdce is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for dfe0f0c0-a267-4516-88ac-43d4a5bafdce is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 49 at (-1.5, -60.0, 2.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 3509cbcd-333d-4bf3-a561-bb35857b82ed is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 3509cbcd-333d-4bf3-a561-bb35857b82ed is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 3509cbcd-333d-4bf3-a561-bb35857b82ed is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 50 at (8.5, -60.0, 4.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 41c54d8e-b67d-4219-85f7-84fa1aaaf9b3 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 41c54d8e-b67d-4219-85f7-84fa1aaaf9b3 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 41c54d8e-b67d-4219-85f7-84fa1aaaf9b3 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 51 at (6.5, -60.0, 7.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 68a3dede-f237-4580-9688-23ef4140a1b7 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 68a3dede-f237-4580-9688-23ef4140a1b7 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 68a3dede-f237-4580-9688-23ef4140a1b7 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 52 at (0.5, -60.0, 9.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for cc0b1bd8-ec64-48e3-867d-2f3f8c5be890 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for cc0b1bd8-ec64-48e3-867d-2f3f8c5be890 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for cc0b1bd8-ec64-48e3-867d-2f3f8c5be890 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 53 at (-0.5, -60.0, -6.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 448c4d4d-7e68-4198-a023-5a81cc34ae7c is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 448c4d4d-7e68-4198-a023-5a81cc34ae7c is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 448c4d4d-7e68-4198-a023-5a81cc34ae7c is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 54 at (-6.5, -60.0, -8.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 49425843-4b90-4105-b287-14741c36a4e2 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 49425843-4b90-4105-b287-14741c36a4e2 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 49425843-4b90-4105-b287-14741c36a4e2 is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 55 at (4.5, -60.0, 8.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 4270ffec-e495-4a93-9b55-0568bc2d60ec is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 4270ffec-e495-4a93-9b55-0568bc2d60ec is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 4270ffec-e495-4a93-9b55-0568bc2d60ec is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 56 at (-1.5, -60.0, -5.5)
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 55b8f821-b061-4142-bf2e-c30d3b901bec is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File pokedex for 55b8f821-b061-4142-bf2e-c30d3b901bec is corrupt or missing. Data is lost
+[17:20:58] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 55b8f821-b061-4142-bf2e-c30d3b901bec is corrupt or missing. Data is lost
+[17:20:58] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_       ]
+[17:20:58] [Server thread/INFO] (cobbleroyale-benchmark) Casino active tables=12 players=12 n=160 p50_ms=0.7742 p95_ms=2.8448 p99_ms=32.4423 max_ms=42.2643 tps=20.00 heap_used_mib=771 gc=1 gc_ms=31 snapshots=82 actions=67 eco_ops=10 checkpoints=10 ai_adv_p50_us=180.2 ai_adv_p95_us=475.0
+[17:20:58] [Server thread/INFO] (Minecraft) Running test batch 'casino_benchmark_scaling:0' (1 tests)...
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++       ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:58] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (cobbleroyale-benchmark) Casino scaling tables=1 n=100 p50_ms=0.4601 p95_ms=0.7412 p99_ms=0.9383 max_ms=1.1294 tps=20.00 heap_used_mib=811 gc=0 gc_ms=0
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (cobbleroyale-benchmark) Casino scaling tables=10 n=100 p50_ms=0.3990 p95_ms=0.6350 p99_ms=1.7906 max_ms=1.8366 tps=20.00 heap_used_mib=819 gc=0 gc_ms=0
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (cobbleroyale-benchmark) Casino scaling tables=50 n=100 p50_ms=0.3383 p95_ms=0.4363 p99_ms=0.6311 max_ms=0.6638 tps=20.00 heap_used_mib=827 gc=0 gc_ms=0
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (cobbleroyale-benchmark) Casino scaling tables=100 n=100 p50_ms=0.1538 p95_ms=0.1776 p99_ms=0.1979 max_ms=0.3960 tps=20.00 heap_used_mib=827 gc=0 gc_ms=0
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_      ]
+[17:20:59] [Server thread/INFO] (cobbleroyale-benchmark) Casino scaling tables=250 n=100 p50_ms=0.0971 p95_ms=0.1189 p99_ms=0.1266 max_ms=0.1334 tps=20.00 heap_used_mib=831 gc=0 gc_ms=0
+[17:20:59] [Server thread/INFO] (Minecraft) Running test batch 'e2e_insufficient:0' (1 tests)...
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++      ]
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 133 at (8.5, -60.0, -0.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for a4fb4384-cd96-4d9c-a9fa-028bc0ced3c9 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for a4fb4384-cd96-4d9c-a9fa-028bc0ced3c9 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for a4fb4384-cd96-4d9c-a9fa-028bc0ced3c9 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++_     ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++_     ]
+[17:20:59] [Server thread/INFO] (Minecraft) Running test batch 'instant_settlement:0' (1 tests)...
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++     ]
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 135 at (-6.5, -60.0, 0.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 7b43c9be-02de-411c-9186-5541262e38c0 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for 7b43c9be-02de-411c-9186-5541262e38c0 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 7b43c9be-02de-411c-9186-5541262e38c0 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++_    ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++_    ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++_    ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++_    ]
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++_    ]
+[17:20:59] [Server thread/INFO] (Minecraft) Running test batch 'harden_disconnect_poker:0' (1 tests)...
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++    ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++    ]
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 142 at (-7.5, -60.0, 5.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 10ca3839-cbeb-4fd6-80d9-ed71b655ade6 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for 10ca3839-cbeb-4fd6-80d9-ed71b655ade6 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 10ca3839-cbeb-4fd6-80d9-ed71b655ade6 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 143 at (8.5, -60.0, 3.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for fde2fd2d-7549-4636-b33b-d63b2013b5a2 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for fde2fd2d-7549-4636-b33b-d63b2013b5a2 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for fde2fd2d-7549-4636-b33b-d63b2013b5a2 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++_   ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++_   ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++_   ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++_   ]
+[17:20:59] [Server thread/INFO] (Minecraft) Running test batch 'strict_settlement:0' (1 tests)...
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++++   ]
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 152 at (-9.5, -60.0, -2.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 6e153473-a238-4cc6-b064-77a0041850d7 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for 6e153473-a238-4cc6-b064-77a0041850d7 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 6e153473-a238-4cc6-b064-77a0041850d7 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++++_  ]
+[17:20:59] [Server thread/INFO] (Minecraft) Running test batch 'e2e_slots:0' (1 tests)...
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++  ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++  ]
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 154 at (4.5, -60.0, -1.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 51da082a-124c-4b78-95e9-42a7bc013519 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for 51da082a-124c-4b78-95e9-42a7bc013519 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 51da082a-124c-4b78-95e9-42a7bc013519 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++_ ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++_ ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++_ ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++_ ]
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++_ ]
+[17:20:59] [Server thread/INFO] (Minecraft) Running test batch 'harden_double_seat:0' (1 tests)...
+[17:20:59] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++++++++ ]
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player[embedded] logged in with entity id 169 at (4.5, -60.0, 7.5)
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File tm_moves for 8304f732-680d-43a0-a072-ad19ef478e39 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File pokedex for 8304f732-680d-43a0-a072-ad19ef478e39 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/ERROR] (Cobblemon) .old File cobblemonplayerdata for 8304f732-680d-43a0-a072-ad19ef478e39 is corrupt or missing. Data is lost
+[17:20:59] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[17:20:59] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++++++++++]
+[17:21:00] [Server thread/INFO] (Minecraft) ========= 33 GAME TESTS COMPLETE IN 5.840 s ======================
+[17:21:00] [Server thread/INFO] (Minecraft) All 33 required tests passed :)
+[17:21:00] [Server thread/INFO] (Minecraft) ====================================================
+[17:21:00] [Server thread/INFO] (Minecraft) Stopping server
+[17:21:00] [Server thread/INFO] (Minecraft) Saving players
+[17:21:00] [Server thread/INFO] (Minecraft) Saving worlds
+[17:21:00] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[17:21:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[17:21:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[17:21:04] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:21:04] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:21:04] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:21:04] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[17:21:04] [Server thread/INFO] (Minecraft) Game test server shutting down
+
+BUILD SUCCESSFUL in 31s
+9 actionable tasks: 2 executed, 7 up-to-date

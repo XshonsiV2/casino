@@ -1,7 +1,24 @@
 # COBBLE ROYALE GRAND V3.2 — RUNTIME QA & PRODUCTION PROGRESS
 
 - **Branch**: `fix/grand-v3.2-runtime-qa` (created from `integration/grand-v3.1` @ `2342d53`)
-- **Current Phase**: Phase G — Live Minecraft 1.21.1 Runtime QA, Screenshots & Controlled Benchmarks
+- **Current Phase**: **ALL PHASES A–I COMPLETE — VERIFIED & PACKAGED FOR RELEASE**
+
+---
+
+## Phases G–I — Live Minecraft 1.21.1 QA, Benchmarks, Release Package & Docs (COMPLETE)
+
+1. **Live Minecraft 1.21.1 Runtime QA (`-PenableQaClient=true runQaClient`, OpenGL GPU, 60 mods)**:
+   - Loaded Minecraft `1.21.1`, Fabric `0.20.1`, Cobblemon `1.8.4`, CobbleDollars `2.0.0+Beta-5.1`, Cobble Royale `0.1.0-alpha` on AMD Radeon (`radeonsi`, `1280×720`).
+   - Caught and fixed real runtime resource warning `royale_table_perch#part=unused` (added `part=unused` mapping to generator & `royale_table_perch.json`), achieving **0 warnings and 0 errors** from `cobbleroyale` in `latest.log`.
+   - Caught and polished Crash dynamic auto-scaling Y-axis (`1x / 1.5x / 2x / 3x / 5x / 10x / 20x / 60x`), removed subtle curve tip plateau during interpolation, and locked hero multiplier / curve tip / footer readout 1:1 (`x1.55` == `Flight altitude: 1.55 · Tick: 12`).
+   - Captured & visually verified all **15 live in-game screenshots** in `art/runtime_qa/grand_v3.2/08_ingame/` (gallery day/night, heroes, 4 facings N/E/S/W, inventory/hotbar/hand, live Crash ascent + live manual eject + live mid-air 3D rocket at `14.80x`, live Slots Grand CobbleDollars `5K` balance, and live placement + interiors of `salon_royale` in `344 ms` and `grand_royale_palace` in `281 ms`).
+2. **Controlled Performance Benchmarks & Sodium/Iris Audit (`10_performance/PERFORMANCE_BENCHMARK_V3.2.md`)**:
+   - **Client GPU**: `1,445.9 FPS` empty baseline; `268.6 FPS` (`p95 = 5.61 ms`) all 35 Grand V3.2 assemblies in one frustum; `557.9 FPS` (`p95 = 3.08 ms`) `salon_royale`; `404.5 FPS` (`p95 = 4.54 ms`) `grand_royale_palace`.
+   - **Headless Dedicated Server (`-PcasinoBenchmark=true runGameTest`, 33/33 PASS)**: `< 0.01 ms/tick` idle delta for 128 tables (`0` GC); `p50 = 0.7742 ms`, `p95 = 2.8448 ms` for 12 active tables + 12 players (`20.00 TPS`); `p50 = 0.0971 ms`, `p95 = 0.1189 ms` at 250 tables (`20.00 TPS`, `0` GC).
+   - **Sodium / Iris**: Render pipeline static/runtime audit `PASS`; live execution with external Sodium/Iris JARs documented honestly as `NOT RUN`.
+3. **Final Verification Suite, Docs & Release Package**:
+   - `verify_casino_art.py` PASS · `verify_grand_v3.py` PASS · `VerifyGrandVisualPose` PASS · `VerifyGrandLayout` PASS · **261/261 JUnit PASS** (44 suites) · **30/30 GameTests PASS** · `verifyReleaseJar` PASS (`SHA-256 1766e983573e53f887d2067891193ecf0bc4b3a03fe1b8b4af82c94002014392`, zero `qa/`/`gametest/`/`.blend`/`.bbmodel` leaks).
+   - Authored `RUNTIME_QA_REPORT.md`, `GALERIA_V3.2.md`, `MANUAL_QA_V3.2.md`, `INSTALACION.md`, updated `CHANGELOG.md`, and assembled complete release package at `~/Descargas/Cobble-Royale-Grand-V3.2/`.
 
 ---
 

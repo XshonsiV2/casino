@@ -1,0 +1,30 @@
+{
+  "minecraft_version": "1.21.1",
+  "renderer": "OpenGL / Fabric Client (Live GPU)",
+  "assemblies_placed": 35,
+  "crash_ui_opened": true,
+  "crash_live_ascent_confirmed": true,
+  "crash_live_max_altitude_basis": 152,
+  "crash_manual_eject_clicked": true,
+  "classic_slots_cobbledollars_ui_opened": true,
+  "cobbledollars_live_balance_verified": 5000,
+  "salon_royale_placed": true,
+  "grand_royale_palace_placed": true,
+  "screenshots_captured": [
+    "01_gallery_day_overview.png",
+    "02_gallery_night_lighting.png",
+    "03_hero_crash_pad_day.png",
+    "04_hero_classics_slots_doorman_vitrine.png",
+    "05_hero_tables_holdem_omaha_roulettes.png",
+    "06_four_facings_verification.png",
+    "07_inventory_hotbar_hand.png",
+    "08_crash_ui_live_ascent.png",
+    "09_crash_ui_live_ejected.png",
+    "10_crash_3d_rocket_live_flight.png",
+    "11_classic_slots_cobbledollars_ui.png",
+    "12_salon_royale_exterior_day.png",
+    "13_salon_royale_interior_night.png",
+    "14_grand_palace_exterior_day.png",
+    "15_grand_palace_interior_hall.png"
+  ]
+}

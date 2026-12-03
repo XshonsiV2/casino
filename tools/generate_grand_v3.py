@@ -552,6 +552,8 @@ def export_model(m):
         json_file(target / (part+".json"),doc(elements))
         for direction,y in FACING.items():
             variants[f"facing={direction},part={part}"]={"model":model,**({"y":y} if y else {})}
+            if len(baked)==1:
+                variants[f"facing={direction},part=unused"]={"model":model,**({"y":y} if y else {})}
         light=any(e.get("shade") is False and e["to"][1]-e["from"][1]>=1 for e in elements)
         parts.append({"part":part,"xyz":cell,"role":"root" if cell==m.root else "part",
                       "model":model,"collision_voxels":solid.get(cell,[]),"light_hint":11 if light else 0})

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "cobbleroyale-qa",
+  "version": "1.0.0",
+  "name": "Cobble Royale V3.2 Live QA Harness (Dev-Only)",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.xshonsi.cobbleroyale.qa.CobbleRoyaleQaClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "cobbleroyale": "*"
+  }
+}

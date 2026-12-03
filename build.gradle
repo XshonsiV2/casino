@@ -73,6 +73,35 @@ loom {
     }
 }
 
+if (providers.gradleProperty('enableQaClient').isPresent()) {
+    sourceSets {
+        qa {
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output +
+                    sourceSets.client.compileClasspath + sourceSets.client.output
+            runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output +
+                    sourceSets.client.runtimeClasspath + sourceSets.client.output
+        }
+    }
+    loom {
+        mods {
+            "cobbleroyale-qa" {
+                sourceSet sourceSets.qa
+            }
+        }
+        runs {
+            qaClient {
+                client()
+                ideConfigGenerated false
+                runDir 'run/qa_client'
+                source sourceSets.qa
+                property 'cobbleroyale.qa.out', file('art/runtime_qa/grand_v3.2/08_ingame').absolutePath
+                property 'cobbleroyale.qa.perf', file('art/runtime_qa/grand_v3.2/10_performance').absolutePath
+                vmArg '-Xmx4G'
+            }
+        }
+    }
+}
+
 dependencies {
     testImplementation sourceSets.client.output
 }

@@ -2,6 +2,30 @@
 
 ## Sin publicar
 
+### Cobble Royale Grand V3.2 — Runtime QA, Correcciones en Vivo y Dirección Artística (`fix/grand-v3.2-runtime-qa`)
+
+- **Crash — telemetría en vivo, gráfico autoescalable y cohete 3D (`CrashHandler`, `MinigameSession`, `GrandPresentationAdapter`, `GrandTableScreen`, `GrandAssemblyRenderer`)**:
+  - Emisión confirmada de telemetría a 10 Hz (`GrandVisualState.EVENT_FLIGHT_TICK`) durante el vuelo sin incrementar `revision` (evitando rechazos por carrera al pulsar `Eject`/`Stop`) y sin filtrar nunca `crash_tick`.
+  - Gráfico logarítmico con autoescala vertical dinámica (`1x`, `1.5x`, `2x`, `3x`, `5x`, `10x`, `20x`, `60x`), curva suave sincronizada 1:1 entre insignia, punta y pie (`Flight altitude`), área sombreada y línea verde punteada al confirmar eyección manual.
+  - Elevación logarítmica completa del cohete 3D sobre la torre y retracción umbilical verificadas en vivo en Minecraft 1.21.1.
+- **CobbleDollars y claridad económica (`TableSession`, `CasinoTableScreen`, `GrandTableScreen`, `lang/*.json`)**:
+  - Refresco deduplicado de saldo CobbleDollars cada 20 ticks en `LOBBY` + refresco inmediato tras liquidar premios en los 5 juegos clásicos.
+  - Etiquetas explícitas `Saldo · CD` / `Balance · CD` en los 5 juegos clásicos y cápsula dorada `Puntos gratis` / `Free points` con tooltip explicativo en los 12 minijuegos Grand V3, preservando el aislamiento estricto de `V3_CONTRACT.md`.
+- **Animaciones 3D, renderizador y estabilidad en tiempo de ejecución**:
+  - Reescritura completa de `GrandAssemblyRenderer` cubriendo los **17 juegos y 58 grupos animados** (`Mines` con 25 tapas + gemas respetando privacidad de minas, `Limbo`, `Fan-Tan`, `Chuck-a-Luck`, `Coin Flip`, 7 mesas de cartas y ruletas) con `Sheets.cutoutBlockSheet()` y caché de `BakedModel`.
+  - Corrección del fallo base de GameTest `corruptNbtBoundsAreSanitizedOnLoad` acotando `visualPhase` a `[0..2]` en `CasinoBlockEntity`.
+  - Eliminación de la advertencia real de arranque `royale_table_perch#part=unused` añadiendo variantes explícitas `part=unused` en el generador y en `royale_table_perch.json` (**0 advertencias y 0 errores** de `cobbleroyale` en `latest.log`).
+  - Etiqueta abreviada `Comunitarias` / `Community` en `Omaha` evitando recortes en pantallas compactas.
+- **Reconstrucción artística 3D, materiales y auditoría independiente (`INDEPENDENT_ART_CRITIQUE_V3.2.md`)**:
+  - Renovación de las 26 texturas 16×16 y los 4 carteles esmaltados 96×32 bajo la dirección *Grand Royale — Art Déco Industrial de Lujo* en 6 familias visuales.
+  - Esculpido y refinamiento de los **31 montajes Grand** (`797` piezas estáticas, `58` grupos animados, `175` piezas móviles, `88.499` quads) resolviendo los 15 defectos geométricos/UV de Ronda 1 (entre ellos Z-fighting en `royale_vitrine`, contacto mano-bandeja en `royale_automaton_grand`, husillo en `coin_flip`, eje con muñones en `chuck_a_luck`, collares en `royale_chandelier`, numerales derechos en ruletas/boule y eliminación de 2 JSON huérfanos en `limbo_grand`). Crítica independiente Ronda 2: **`8.6/10` (`PASS`)**, `0` Z-fighting, `0` flotaciones.
+  - Añadidas **14 recetas de crafteo en Supervivencia** para los 14 muebles decorativos Grand V3 (`data/cobbleroyale/recipe/royale_*.json`), validadas por `GrandFurnitureRecipesTest` y `verifyReleaseJar`.
+- **Verificación real en vivo en Minecraft 1.21.1, benchmarks y documentación**:
+  - Ejecución en vivo en Minecraft `1.21.1` con Fabric `0.20.1`, Cobblemon `1.8.4` y CobbleDollars `2.0.0+Beta-5.1` (`15` capturas reales verificadas, colocación en vivo de `salon_royale` en `344 ms` y `grand_royale_palace` en `281 ms`).
+  - Benchmarks controlados: Cliente GPU `268.6 FPS` (35 montajes juntos) / `404.5 FPS` (`grand_royale_palace`); Servidor dedicado `20.00 TPS` constantes hasta `250` mesas (`p95 = 0.1189 ms`, `0` GC).
+  - Batería completa aprobada: **261/261 JUnit** (`44` suites), **30/30 GameTests** (`33/33` con benchmarks), `VerifyGrandVisualPose`, `VerifyGrandLayout`, `verify_casino_art.py`, `verify_grand_v3.py` y `verifyReleaseJar`.
+  - Añadidos `RUNTIME_QA_REPORT.md`, `GALERIA_V3.2.md`, `MANUAL_QA_V3.2.md` e `INSTALACION.md`.
+
 ### Cobble Royale Grand V3.1 — Integración final y Quality Gate (`integration/grand-v3.1`)
 
 - **Integración completa de arte y perfección UI (`design/grand-v3.1-perfection`)**: 31 diseños Grand revisados, 58 rigs de movimiento, 13 plantillas NBT actualizadas (59.870 bloques, 249 anclajes amueblados, DataVersion 3955), 39 láminas WebP offline y catálogo Blender verificados con `verify_grand_v31.py` (incluyendo validación contra blockstates vanilla 1.21.1), `VerifyGrandVisualPose` y `VerifyGrandLayout` (336 configuraciones de interfaz).

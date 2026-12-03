@@ -1,0 +1,5 @@
+scene,frames_sampled,avg_fps,avg_frame_ms,p50_frame_ms,p95_frame_ms,p99_frame_ms,jvm_heap_used_mb,jvm_heap_max_mb,loaded_casino_block_entities
+01_empty_flat_world,3681,1445.9,0.69,0.61,1.0,2.73,1679,4096,0
+02_31_models_showcase_gallery,660,268.6,3.72,3.59,5.61,6.56,1905,4096,21
+03_salon_royale_nbt_building,1363,557.9,1.79,1.59,3.08,4.32,1640,4096,30
+04_grand_royale_palace_96x96,987,404.5,2.47,2.2,4.54,5.83,2453,4096,35

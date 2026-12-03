@@ -48,7 +48,7 @@ final class V3CoreArchitectureTest {
         }
         assertEquals(797, totalParts);
         assertEquals(58, totalMotionGroups);
-        assertEquals(174, totalMotionPieces);
+        assertEquals(175, totalMotionPieces);
     }
 
     @Test

@@ -76,7 +76,7 @@ public final class GrandPresentationAdapter {
             return GrandPresentation.awaiting();
         }
         Component points = ui("session_points", snap.sessionPoints());
-        Component status = errorOverride != null ? errorOverride : buildStatus(snap);
+        Component status = errorOverride != null ? errorOverride : buildStatus(game, snap, crashTelemetry);
         // Keep CONNECTED for in-session server notices so buttons remain interactive instead of locking the UI.
         Connection conn = Connection.CONNECTED;
 
@@ -95,7 +95,17 @@ public final class GrandPresentationAdapter {
         return LIMBO_PRESETS.length;
     }
 
-    private static Component buildStatus(MinigameSnapshotPayload snap) {
+    private static Component buildStatus(GrandLayout.Game game, MinigameSnapshotPayload snap,
+                                         CrashTelemetry crashTelemetry) {
+        if (game == GrandLayout.Game.CRASH && MinigamePhase.PLAYING.equals(snap.phase())) {
+            int confirmedAlt = parseIntSafe(snap.publicFields().get("current_altitude_basis"), -1);
+            int displayAlt = resolveCrashDisplayAlt(confirmedAlt, crashTelemetry);
+            if (validAltitude(displayAlt)) {
+                String tick = snap.publicFields().getOrDefault("elapsed_ticks", "0");
+                return Component.translatable("casino.cobbleroyale.v3.crash.status",
+                        LimboRound.formatBasis(displayAlt), tick);
+            }
+        }
         if (!snap.lines().isEmpty()) {
             return snap.lines().getLast().component();
         }
@@ -480,7 +490,8 @@ public final class GrandPresentationAdapter {
         if (ticks <= 0 && clampedAlt <= 100) {
             return List.of(0.0);
         }
-        int effectiveTicks = ticks > 0 ? ticks : estimateElapsedTicksForAltitude(clampedAlt);
+        int altTicks = Math.max(1, estimateElapsedTicksForAltitude(clampedAlt));
+        int effectiveTicks = ticks > 0 ? Math.min(ticks, altTicks) : altTicks;
         int points = Math.clamp(Math.max(2, effectiveTicks / 2 + 1), 2, MAX_CRASH_CURVE_POINTS);
         List<Double> out = new ArrayList<>(points);
         for (int i = 0; i < points; i++) {

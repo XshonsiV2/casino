@@ -256,15 +256,15 @@ public final class GrandTableScreen extends Screen {
             int badgeW = font.width(badge) + 8;
             if (badgeW <= header.width() / 2) {
                 int bx = header.right() - badgeW;
-                int by = header.y() + 1;
+                int by = header.y() + 2;
                 RoyaleChrome.drawPill(graphics, font, bx, by, badge,
                         0xff1a3f38, RoyalePalette.ANTIQUE_GOLD, RoyalePalette.BRIGHT_GOLD);
-                modeBadgeRect = new UiRect(bx, by, badgeW, font.lineHeight + 3);
+                modeBadgeRect = new UiRect(bx, by, badgeW, font.lineHeight + 2);
                 titleMaxWidth = Math.max(24, bx - header.x() - 6);
             }
         }
         RoyaleChrome.drawFit(graphics, font, getTitle().getString(), header.x(), header.y() + 2,
-                titleMaxWidth, RoyalePalette.TEXT_PRIMARY, false);
+                titleMaxWidth, RoyalePalette.IVORY, false);
     }
 
     private void drawCaptions(GuiGraphics graphics) {
@@ -356,16 +356,34 @@ public final class GrandTableScreen extends Screen {
         int gh = Math.max(6, box.height() - padT - padB);
         int bottomY = gy + gh - 1;
 
-        // Horizontal log-scale reference gridlines: 1x, 2x, 5x, 15x, 60x
-        int[] refMultipliers = {100, 200, 500, 1500, 6000};
-        String[] refLabels = {"1x", "2x", "5x", "15x", "60x"};
+        // Dynamic auto-scaling Y-axis so early flights (1x..5x) fill ~75% of chart height
+        // and high flights (10x..60x) zoom out smoothly in real time.
+        double peakNorm = 0.0;
+        if (meter != null) {
+            for (double s : meter.samples()) {
+                if (s > peakNorm) peakNorm = s;
+            }
+            if (meter.target() != null && meter.target() > peakNorm) {
+                peakNorm = meter.target();
+            }
+        }
+        double minWindowNorm = GrandPresentationAdapter.normalizeCrashAltitude(260);
+        double scaleNorm = Math.min(1.0, Math.max(minWindowNorm, peakNorm * 1.28));
+
+        // Horizontal log-scale reference gridlines filtered dynamically to current zoom window
+        int[] refMultipliers = {100, 150, 200, 300, 500, 1000, 2000, 6000};
+        String[] refLabels = {"1x", "1.5x", "2x", "3x", "5x", "10x", "20x", "60x"};
         boolean drawAxisLabels = padL >= 24 && gh >= 36;
         int lastLabelY = Integer.MAX_VALUE;
         for (int i = 0; i < refMultipliers.length; i++) {
             double norm = GrandPresentationAdapter.normalizeCrashAltitude(refMultipliers[i]);
-            int ly = bottomY - (int) Math.round(norm * (gh - 1));
+            if (i > 0 && norm > scaleNorm * 0.98) {
+                continue;
+            }
+            double scaled = Math.min(1.0, norm / scaleNorm);
+            int ly = bottomY - (int) Math.round(scaled * (gh - 1));
             graphics.hLine(gx, gx + gw - 1, ly, i == 0 ? 0xff465764 : 0xff22333f);
-            if (drawAxisLabels && Math.abs(lastLabelY - ly) >= 10) {
+            if (drawAxisLabels && Math.abs(lastLabelY - ly) >= 11) {
                 int textY = Math.clamp(ly - 4, box.y() + 2, box.bottom() - font.lineHeight - 1);
                 graphics.drawString(font, refLabels[i], box.x() + 4, textY, RoyalePalette.TEXT_MUTED, false);
                 lastLabelY = ly;
@@ -388,7 +406,8 @@ public final class GrandTableScreen extends Screen {
 
         // Player's confirmed manual eject altitude reference line (if ejected)
         if (meter.target() != null) {
-            int ejectY = bottomY - (int) Math.round(meter.target() * (gh - 1));
+            double scaledTarget = Math.min(1.0, meter.target() / scaleNorm);
+            int ejectY = bottomY - (int) Math.round(scaledTarget * (gh - 1));
             for (int dx = gx + 1; dx < gx + gw - 2; dx += 6) {
                 graphics.hLine(dx, Math.min(dx + 3, gx + gw - 2), ejectY, RoyalePalette.POSITIVE);
             }
@@ -400,14 +419,14 @@ public final class GrandTableScreen extends Screen {
         int fillColor = crashed ? 0x44c43b49 : playerSafe ? 0x443ca370 : 0x44d4a94e;
 
         // Horizontal span grows smoothly with curve progress while keeping readable slope
-        double maxSpan = Math.min(1.0, Math.max(0.18, count / 28.0));
+        double maxSpan = Math.min(1.0, Math.max(0.24, count / 22.0));
         int spanPx = Math.max(2, (int) Math.round((gw - 3) * maxSpan));
 
         int prevX = gx;
-        int prevY = bottomY - (int) Math.round(samples.getFirst() * (gh - 1));
+        int prevY = bottomY - (int) Math.round(Math.min(1.0, samples.getFirst() / scaleNorm) * (gh - 1));
         for (int i = 0; i < count; i++) {
             int px = count == 1 ? gx + 2 : gx + (int) Math.round((double) i / (count - 1) * spanPx);
-            int py = bottomY - (int) Math.round(samples.get(i) * (gh - 1));
+            int py = bottomY - (int) Math.round(Math.min(1.0, samples.get(i) / scaleNorm) * (gh - 1));
             if (i > 0) {
                 drawSegmentAndFill(graphics, prevX, prevY, px, py, bottomY, lineColor, fillColor);
             }

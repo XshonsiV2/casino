@@ -143,7 +143,8 @@ def verify_assets(manifests):
         assert bbox(cells)==[[0,0,0],[width-1,height-1,depth-1]],name
         registry=m["block_id"].split(":")[1]
         states=read(ASSETS/"blockstates"/(registry+".json"))["variants"]
-        assert len(states)==4*len(parts),name
+        expected_part_states=len(parts)+1 if len(parts)==1 else len(parts)
+        assert len(states)==4*expected_part_states,name
         quads+=model(ASSETS/"models/item"/(registry+".json"))
         assert set(m["rotation"])==ROTATIONS.keys()
         for facing,angle in ROTATIONS.items():
