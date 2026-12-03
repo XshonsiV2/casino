@@ -1,8 +1,11 @@
 package com.xshonsi.cobbleroyale.gametest;
 
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.config.SettlementMode;
 import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness.Witness;
+import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -27,7 +30,22 @@ public final class CasinoReservationTest {
     private static final BigInteger WAGER = BigInteger.valueOf(15);
     private static final BigInteger PAYOUT = BigInteger.valueOf(30);
 
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = ASSERTION_DEADLINE + 20)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "instant_settlement", timeoutTicks = ASSERTION_DEADLINE + 20)
+    public void settlesWagerAndPayoutImmediatelyInInstantMode(GameTestHelper test) {
+        MinecraftServer server = test.getLevel().getServer();
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        CompoundTag original = player.saveWithoutId(new CompoundTag());
+
+        CompoundTag fixture = original.copy();
+        fixture.putString("CobbleDollars", STARTING_BALANCE.toString());
+        player.load(fixture);
+        server.getPlayerList().saveAll();
+
+        InstantReservationScenario scenario = new InstantReservationScenario(test, player, original);
+        test.onEachTick(scenario::advance);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "strict_settlement", timeoutTicks = ASSERTION_DEADLINE + 20)
     public void settlesWagerAndPayoutThroughVanillaCheckpoints(GameTestHelper test) {
         MinecraftServer server = test.getLevel().getServer();
         ServerPlayer player = test.makeMockServerPlayerInLevel();
@@ -38,40 +56,42 @@ public final class CasinoReservationTest {
         player.load(fixture);
         server.getPlayerList().saveAll();
 
-        ReservationScenario scenario = new ReservationScenario(test, player, original);
+        StrictReservationScenario scenario = new StrictReservationScenario(test, player, original);
         test.onEachTick(scenario::advance);
     }
 
-    private static final class ReservationScenario {
+    private static final class StrictReservationScenario {
         private final GameTestHelper test;
         private final MinecraftServer server;
         private final ServerPlayer player;
         private final CompoundTag original;
         private final UUID round = UUID.randomUUID();
-        private final CompletableFuture<CasinoEconomy> opening;
         private final Path playerFile;
+        private SettlementMode previousMode;
         private CompletableFuture<Boolean> reservation;
         private Witness savedDebit;
         private CompletableFuture<Void> committedResult;
 
-        private ReservationScenario(GameTestHelper test, ServerPlayer player, CompoundTag original) {
+        private StrictReservationScenario(GameTestHelper test, ServerPlayer player, CompoundTag original) {
             this.test = test;
             this.server = test.getLevel().getServer();
             this.player = player;
             this.original = original;
-            this.opening = CasinoEconomy.open(server, true);
             this.playerFile = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.getUUID() + ".dat");
         }
 
         private void advance() {
             try {
                 test.assertTrue(test.getTick() < ASSERTION_DEADLINE, "Casino did not settle its wager and payout");
-                if (!opening.isDone()) {
+                CasinoServer runtime = CobbleRoyale.runtime(server);
+                if (runtime == null || runtime.economy() == null) {
                     return;
                 }
-                CasinoEconomy economy = opening.join();
+                CasinoEconomy economy = runtime.economy();
                 if (reservation == null) {
-                    test.assertTrue(economy.isAvailable(), "Test economy opened");
+                    test.assertTrue(runtime.canWager(), "Default server runtime enabled CobbleDollars wagering");
+                    previousMode = economy.settlementMode();
+                    economy.setSettlementMode(SettlementMode.STRICT);
                     reservation = economy.reserve(round, UUID.randomUUID(), player, WAGER);
                 }
 
@@ -107,10 +127,10 @@ public final class CasinoReservationTest {
             test.assertFalse(witness.ambiguous(), "Provider debit and live witness agree");
             BigInteger expectedBalance = STARTING_BALANCE.subtract(WAGER);
             test.assertValueEqual(economy.balance(player), expectedBalance, "Live provider debit");
-            assertCheckpoint(STARTING_BALANCE, Witness.NONE);
+            assertCheckpoint(test, playerFile, STARTING_BALANCE, Witness.NONE);
 
             server.getPlayerList().saveAll();
-            assertCheckpoint(expectedBalance, witness);
+            assertCheckpoint(test, playerFile, expectedBalance, witness);
         }
 
         private void checkpointPayout(CasinoEconomy economy, Witness witness) {
@@ -118,10 +138,10 @@ public final class CasinoReservationTest {
             BigInteger afterPayout = afterDebit.add(PAYOUT);
             test.assertFalse(witness.ambiguous(), "Provider payout and live witness agree");
             test.assertValueEqual(economy.balance(player), afterPayout, "Live provider payout");
-            assertCheckpoint(afterDebit, savedDebit);
+            assertCheckpoint(test, playerFile, afterDebit, savedDebit);
 
             server.getPlayerList().saveAll();
-            assertCheckpoint(afterPayout, witness);
+            assertCheckpoint(test, playerFile, afterPayout, witness);
 
             ServerPlayer reloaded = new ServerPlayer(server, test.getLevel(), player.getGameProfile(), player.clientInformation());
             test.assertTrue(server.getPlayerList().load(reloaded).isPresent(), "Vanilla reloaded the winning player");
@@ -129,24 +149,108 @@ public final class CasinoReservationTest {
             test.assertValueEqual(PlayerWitness.class.cast(reloaded).cobbleroyale$getWitness(), witness, "Reloaded payout witness");
         }
 
-        private void assertCheckpoint(BigInteger amount, Witness witness) {
-            CompoundTag checkpoint = readFile();
-            test.assertValueEqual(checkpoint.getString("CobbleDollars"), amount.toString(), "Vanilla-saved balance");
-            test.assertValueEqual(Witness.read(checkpoint), witness, "Vanilla-saved operation witness");
+        private void finish() {
+            CasinoServer runtime = CobbleRoyale.runtime(server);
+            if (runtime != null && runtime.economy() != null && previousMode != null) {
+                runtime.economy().setSettlementMode(previousMode);
+            }
+            player.load(original);
+            server.getPlayerList().remove(player);
+        }
+    }
+
+    private static final class InstantReservationScenario {
+        private final GameTestHelper test;
+        private final MinecraftServer server;
+        private final ServerPlayer player;
+        private final CompoundTag original;
+        private final UUID firstRound = UUID.randomUUID();
+        private final UUID secondRound = UUID.randomUUID();
+        private final Path playerFile;
+        private CompletableFuture<Boolean> firstReservation;
+        private CompletableFuture<Void> committedResult;
+        private Witness payoutWitness;
+        private CompletableFuture<Boolean> secondReservation;
+
+        private InstantReservationScenario(GameTestHelper test, ServerPlayer player, CompoundTag original) {
+            this.test = test;
+            this.server = test.getLevel().getServer();
+            this.player = player;
+            this.original = original;
+            this.playerFile = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.getUUID() + ".dat");
         }
 
-        private CompoundTag readFile() {
+        private void advance() {
             try {
-                return NbtIo.readCompressed(playerFile, NbtAccounter.unlimitedHeap());
-            } catch (IOException failure) {
-                throw new UncheckedIOException(failure);
+                test.assertTrue(test.getTick() < ASSERTION_DEADLINE, "Instant settlement did not complete in time");
+                CasinoServer runtime = CobbleRoyale.runtime(server);
+                if (runtime == null || runtime.economy() == null) {
+                    return;
+                }
+                CasinoEconomy economy = runtime.economy();
+                if (firstReservation == null) {
+                    test.assertTrue(runtime.canWager(), "Default server runtime enabled CobbleDollars wagering");
+                    test.assertValueEqual(economy.settlementMode(), SettlementMode.INSTANT, "Default settlement mode");
+                    firstReservation = economy.reserve(firstRound, UUID.randomUUID(), player, WAGER);
+                }
+
+                economy.tick();
+                Witness witness = PlayerWitness.class.cast(player).cobbleroyale$getWitness();
+
+                if (firstReservation.isDone() && committedResult == null) {
+                    test.assertTrue(firstReservation.join(), "Instant reservation confirmed without saveAll()");
+                    BigInteger afterDebit = STARTING_BALANCE.subtract(WAGER);
+                    test.assertValueEqual(economy.balance(player), afterDebit, "Live instant debit");
+                    assertCheckpoint(test, playerFile, afterDebit, witness);
+                    committedResult = economy.commitResult(firstRound, "fixture:instant_win", Map.of(player.getUUID(), PAYOUT));
+                }
+
+                if (committedResult != null && committedResult.isDone() && secondReservation == null) {
+                    committedResult.join();
+                    BigInteger afterPayout = STARTING_BALANCE.subtract(WAGER).add(PAYOUT);
+                    if (economy.balance(player).equals(afterPayout)) {
+                        payoutWitness = witness;
+                        assertCheckpoint(test, playerFile, afterPayout, payoutWitness);
+                        ServerPlayer reloaded = new ServerPlayer(server, test.getLevel(), player.getGameProfile(), player.clientInformation());
+                        test.assertTrue(server.getPlayerList().load(reloaded).isPresent(), "Vanilla reloaded instant winner");
+                        test.assertValueEqual(economy.balance(reloaded), afterPayout, "Reloaded instant payout");
+                        test.assertValueEqual(PlayerWitness.class.cast(reloaded).cobbleroyale$getWitness(), payoutWitness, "Reloaded instant witness");
+                        secondReservation = economy.reserve(secondRound, UUID.randomUUID(), player, WAGER);
+                    }
+                }
+
+                if (secondReservation != null && secondReservation.isDone()) {
+                    test.assertTrue(secondReservation.join(), "Second consecutive round confirmed immediately");
+                    BigInteger afterSecondDebit = STARTING_BALANCE.subtract(WAGER).add(PAYOUT).subtract(WAGER);
+                    test.assertValueEqual(economy.balance(player), afterSecondDebit, "Live second debit");
+                    assertCheckpoint(test, playerFile, afterSecondDebit, witness);
+                    economy.refund(secondRound).join();
+                    finish();
+                    test.succeed();
+                }
+            } catch (RuntimeException failure) {
+                finish();
+                throw failure;
             }
         }
 
         private void finish() {
-            opening.thenAccept(CasinoEconomy::close);
             player.load(original);
             server.getPlayerList().remove(player);
+        }
+    }
+
+    private static void assertCheckpoint(GameTestHelper test, Path playerFile, BigInteger amount, Witness witness) {
+        CompoundTag checkpoint = readFile(playerFile);
+        test.assertValueEqual(checkpoint.getString("CobbleDollars"), amount.toString(), "Vanilla-saved balance");
+        test.assertValueEqual(Witness.read(checkpoint), witness, "Vanilla-saved operation witness");
+    }
+
+    private static CompoundTag readFile(Path playerFile) {
+        try {
+            return NbtIo.readCompressed(playerFile, NbtAccounter.unlimitedHeap());
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
         }
     }
 }

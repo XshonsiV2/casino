@@ -24,6 +24,7 @@ import java.util.Objects;
 public record CasinoConfig(
         int schemaVersion,
         boolean economyEnabled,
+        SettlementMode settlementMode,
         BigInteger minimumWager,
         BigInteger maximumWager,
         BigInteger maximumRoundTotal,
@@ -41,10 +42,11 @@ public record CasinoConfig(
         BlackjackRound.Rules blackjack,
         HoldemRound.Rules poker
 ) {
-    public static final int SCHEMA = 2;
+    public static final int SCHEMA = 3;
     public static final BigInteger LEGACY_DEFAULT_MAXIMUM_WAGER = BigInteger.valueOf(100_000L);
     public static final BigInteger DEFAULT_MAXIMUM_WAGER = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
     public static final int DEFAULT_BETTING_TICKS = 600;
+    public static final SettlementMode DEFAULT_SETTLEMENT_MODE = SettlementMode.INSTANT;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("cobbleroyale");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -52,6 +54,9 @@ public record CasinoConfig(
     public CasinoConfig {
         if (schemaVersion != SCHEMA) {
             throw new IllegalArgumentException("Unsupported schemaVersion " + schemaVersion);
+        }
+        if (settlementMode == null) {
+            settlementMode = DEFAULT_SETTLEMENT_MODE;
         }
         Objects.requireNonNull(minimumWager, "minimumWager");
         Objects.requireNonNull(maximumWager, "maximumWager");
@@ -86,10 +91,19 @@ public record CasinoConfig(
     }
 
     public static CasinoConfig defaults() {
-        return new CasinoConfig(SCHEMA, false, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER, DEFAULT_MAXIMUM_WAGER,
-                6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
+        return new CasinoConfig(SCHEMA, true, DEFAULT_SETTLEMENT_MODE, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER,
+                DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
                 HoldemRound.Rules.defaults());
+    }
+
+    public static CasinoConfig disabledDefaults() {
+        CasinoConfig base = defaults();
+        return new CasinoConfig(base.schemaVersion(), false, base.settlementMode(), base.minimumWager(),
+                base.maximumWager(), base.maximumRoundTotal(), base.reservationTicks(), base.rouletteSeats(),
+                base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(), base.actionTicks(),
+                base.animationTicks(), base.resultTicks(), base.slots(), base.europeanRoulette(),
+                base.americanRoulette(), base.blackjack(), base.poker());
     }
 
     public static CasinoConfig load(Path path) throws IOException {
@@ -105,33 +119,44 @@ public record CasinoConfig(
         }
         JsonElement schema = object.get("schemaVersion");
         int version = schema == null ? 0 : schema.getAsInt();
-        if (version == 0 || version == 1) {
+        if (version == 0 || version == 1 || version == 2) {
             JsonObject migrated = GSON.toJsonTree(defaults()).getAsJsonObject();
             object.entrySet().forEach(entry -> migrated.add(entry.getKey(), entry.getValue()));
 
-            BigInteger effectiveMax = DEFAULT_MAXIMUM_WAGER;
-            JsonElement savedMax = object.get("maximumWager");
-            if (savedMax != null && !savedMax.isJsonNull()) {
-                BigInteger parsedMax = savedMax.getAsBigInteger();
-                if (parsedMax.equals(LEGACY_DEFAULT_MAXIMUM_WAGER)) {
-                    migrated.addProperty("maximumWager", DEFAULT_MAXIMUM_WAGER);
+            if (version <= 1) {
+                BigInteger effectiveMax = DEFAULT_MAXIMUM_WAGER;
+                JsonElement savedMax = object.get("maximumWager");
+                if (savedMax != null && !savedMax.isJsonNull()) {
+                    BigInteger parsedMax = savedMax.getAsBigInteger();
+                    if (parsedMax.equals(LEGACY_DEFAULT_MAXIMUM_WAGER)) {
+                        migrated.addProperty("maximumWager", DEFAULT_MAXIMUM_WAGER);
+                    } else {
+                        effectiveMax = parsedMax;
+                        LOGGER.info("Cobble Royale config migration (v{} -> v{}): preserving customized maximumWager={}",
+                                version, SCHEMA, parsedMax);
+                    }
                 } else {
-                    effectiveMax = parsedMax;
-                    LOGGER.info("Cobble Royale config migration (v{} -> v{}): preserving customized maximumWager={}",
-                            version, SCHEMA, parsedMax);
+                    migrated.addProperty("maximumWager", DEFAULT_MAXIMUM_WAGER);
                 }
-            } else {
-                migrated.addProperty("maximumWager", DEFAULT_MAXIMUM_WAGER);
+
+                JsonElement savedRoundTotal = object.get("maximumRoundTotal");
+                if (savedRoundTotal == null || savedRoundTotal.isJsonNull()) {
+                    migrated.addProperty("maximumRoundTotal", effectiveMax);
+                }
             }
 
-            JsonElement savedRoundTotal = object.get("maximumRoundTotal");
-            if (savedRoundTotal == null || savedRoundTotal.isJsonNull()) {
-                migrated.addProperty("maximumRoundTotal", effectiveMax);
+            JsonElement savedMode = object.get("settlementMode");
+            if (savedMode == null || savedMode.isJsonNull()) {
+                migrated.addProperty("settlementMode", DEFAULT_SETTLEMENT_MODE.name());
             }
             migrated.addProperty("schemaVersion", SCHEMA);
             CasinoConfig config = GSON.fromJson(migrated, CasinoConfig.class);
             write(path, config);
             return config;
+        }
+        JsonElement savedMode = object.get("settlementMode");
+        if (savedMode != null && !savedMode.isJsonNull()) {
+            SettlementMode.valueOf(savedMode.getAsString());
         }
         return GSON.fromJson(object, CasinoConfig.class);
     }

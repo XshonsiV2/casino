@@ -342,7 +342,7 @@ public final class TableSession {
             return;
         }
         if (!runtime.canWager()) {
-            fail(player, "economy.unavailable");
+            fail(player, runtime.unavailableReasonKey());
             return;
         }
         int seatIndex = seats.get(id).index();
@@ -406,7 +406,7 @@ public final class TableSession {
             return;
         }
         if (!runtime.canWager()) {
-            fail(player, "economy.unavailable");
+            fail(player, runtime.unavailableReasonKey());
             return;
         }
         if (newRoundTotal.compareTo(runtime.economy().balance(player)) > 0) {
@@ -502,7 +502,7 @@ public final class TableSession {
         }
         CasinoConfig current = rules == null ? runtime.config() : rules;
         if (!runtime.canWager()) {
-            fail(player, "economy.unavailable");
+            fail(player, runtime.unavailableReasonKey());
             return;
         }
         RouletteGame game = roulette(current);
@@ -570,7 +570,7 @@ public final class TableSession {
         }
         CasinoConfig current = rules == null ? runtime.config() : rules;
         if (!runtime.canWager()) {
-            fail(player, "economy.unavailable");
+            fail(player, runtime.unavailableReasonKey());
             return;
         }
         BigInteger minimum = current.minimumWager();
@@ -958,7 +958,7 @@ public final class TableSession {
             lines.add(text("balance", balance.length() > 30
                     ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance));
         } else {
-            lines.add(text("economy.unavailable"));
+            lines.add(text(runtime.unavailableReasonKey()));
         }
         if (stakes.containsKey(id)) {
             String key = switch (phase) {

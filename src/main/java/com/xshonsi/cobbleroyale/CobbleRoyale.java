@@ -82,7 +82,8 @@ public final class CobbleRoyale implements ModInitializer {
                         ServerPlayer player = context.getSource().getPlayerOrException();
                         CasinoServer runtime = runtime(context.getSource().getServer());
                         if (runtime == null || !runtime.canWager()) {
-                            context.getSource().sendFailure(message("economy.unavailable"));
+                            context.getSource().sendFailure(message(
+                                    runtime == null ? "economy.unavailable" : runtime.unavailableReasonKey()));
                             return 0;
                         }
                         context.getSource().sendSuccess(
@@ -143,7 +144,7 @@ public final class CobbleRoyale implements ModInitializer {
             return CasinoConfig.load(path);
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Cannot load casino configuration at {}. Using defaults with the economy disabled.", path, e);
-            return CasinoConfig.defaults();
+            return CasinoConfig.disabledDefaults();
         }
     }
 

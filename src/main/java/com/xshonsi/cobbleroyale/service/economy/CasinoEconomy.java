@@ -1,6 +1,9 @@
 package com.xshonsi.cobbleroyale.service.economy;
 
 import com.mojang.logging.LogUtils;
+import com.xshonsi.cobbleroyale.config.SettlementMode;
+import com.xshonsi.cobbleroyale.mc.mixin.MinecraftServerSaveMixin;
+import com.xshonsi.cobbleroyale.mc.mixin.PlayerListSaveMixin;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness.Witness;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal.Account;
@@ -37,6 +40,15 @@ public final class CasinoEconomy implements AutoCloseable {
     private static final int PLAYERS_PER_POLL = 32;
     private static final int MAX_CHECKPOINTS_IN_FLIGHT = 32;
 
+    public enum Availability {
+        AVAILABLE,
+        DISABLED,
+        PROVIDER_UNAVAILABLE,
+        STORAGE_FAILED,
+        PAUSED,
+        CLOSED
+    }
+
     enum RecoveryAction { IDLE, CONFIRM, CANCEL, APPLY }
 
     private record Reservation(UUID round, UUID player, BigInteger amount, CompletableFuture<Boolean> result) {}
@@ -45,36 +57,48 @@ public final class CasinoEconomy implements AutoCloseable {
     private final Path playerData;
     private final CobbleDollarsAdapter provider;
     private final CasinoJournal journal;
+    private final Availability initialAvailability;
     private final ExecutorService checkpointWorker;
     private final Map<UUID, Reservation> reservations = new HashMap<>();
     private final Set<UUID> updating = new HashSet<>();
+    private volatile SettlementMode settlementMode;
     private boolean polling;
     private int pollDelay;
     private int pollStart;
     private volatile boolean failed;
     private volatile boolean closed;
 
-    private CasinoEconomy(MinecraftServer server, Path playerData, CobbleDollarsAdapter provider, CasinoJournal journal) {
+    private CasinoEconomy(MinecraftServer server, Path playerData, CobbleDollarsAdapter provider, CasinoJournal journal,
+                          SettlementMode settlementMode, Availability initialAvailability) {
         this.server = server;
         this.playerData = playerData;
         this.provider = provider;
         this.journal = journal;
+        this.settlementMode = Objects.requireNonNull(settlementMode, "settlementMode");
+        this.initialAvailability = Objects.requireNonNull(initialAvailability, "initialAvailability");
         this.checkpointWorker = journal == null ? null : Executors.newSingleThreadExecutor(task ->
             Thread.ofPlatform().name("Cobble Royale player checkpoints").unstarted(task));
     }
 
     public static CompletableFuture<CasinoEconomy> open(MinecraftServer server, boolean enabled) {
+        return open(server, enabled, SettlementMode.INSTANT);
+    }
+
+    public static CompletableFuture<CasinoEconomy> open(MinecraftServer server, boolean enabled, SettlementMode settlementMode) {
+        SettlementMode mode = Objects.requireNonNull(settlementMode, "settlementMode");
         Path playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
-        CasinoEconomy unavailable = new CasinoEconomy(server, playerData, null, null);
         if (!enabled) {
-            return CompletableFuture.completedFuture(unavailable);
+            LOGGER.info("Cobble Royale economy is disabled in config/cobbleroyale.json (set economyEnabled=true to enable wagers).");
+            return CompletableFuture.completedFuture(
+                new CasinoEconomy(server, playerData, null, null, mode, Availability.DISABLED));
         }
         CobbleDollarsAdapter adapter;
         try {
             adapter = CobbleDollarsAdapter.link(server);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             LOGGER.error("Cobble Royale cannot enable CobbleDollars operations", error);
-            return CompletableFuture.completedFuture(unavailable);
+            return CompletableFuture.completedFuture(
+                new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_UNAVAILABLE));
         }
         Path journalFile = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("cobbleroyale-economy.journal");
         return CompletableFuture.runAsync(() -> {
@@ -84,15 +108,36 @@ public final class CasinoEconomy implements AutoCloseable {
                 throw new UncheckedIOException(error);
             }
         }).thenCompose(ignored -> CasinoJournal.open(journalFile))
-            .thenApply(journal -> new CasinoEconomy(server, playerData, adapter, journal))
+            .thenApply(journal -> {
+                LOGGER.info("Cobble Royale economy enabled with CobbleDollars (settlementMode={})", mode);
+                return new CasinoEconomy(server, playerData, adapter, journal, mode, Availability.AVAILABLE);
+            })
             .exceptionally(error -> {
                 LOGGER.error("Cobble Royale cannot verify its journal or player checkpoint directory", error);
-                return unavailable;
+                return new CasinoEconomy(server, playerData, null, null, mode, Availability.STORAGE_FAILED);
             });
     }
 
     public boolean isAvailable() {
         return provider != null && !failed && !closed;
+    }
+
+    public Availability availability() {
+        if (closed) {
+            return Availability.CLOSED;
+        }
+        if (failed) {
+            return Availability.PAUSED;
+        }
+        return provider != null ? Availability.AVAILABLE : initialAvailability;
+    }
+
+    public SettlementMode settlementMode() {
+        return settlementMode;
+    }
+
+    public void setSettlementMode(SettlementMode settlementMode) {
+        this.settlementMode = Objects.requireNonNull(settlementMode, "settlementMode");
     }
 
     public BigInteger balance(ServerPlayer player) {
@@ -159,6 +204,8 @@ public final class CasinoEconomy implements AutoCloseable {
         return journal.commitResult(round, encodedOutcome, payouts).whenComplete((ignored, error) -> {
             if (error != null) {
                 server.execute(() -> reportJournalFailure(error));
+            } else {
+                server.execute(() -> pollDelay = 0);
             }
         });
     }
@@ -287,7 +334,24 @@ public final class CasinoEconomy implements AutoCloseable {
             throw new IllegalStateException("CobbleDollars reported an unexpected balance after authorized mutation");
         }
         witnessHolder.cobbleroyale$setWitness(applied);
+        if (settlementMode == SettlementMode.INSTANT) {
+            savePlayerCheckpoint(player);
+        }
         confirmAfterCheckpoint(next, applied);
+    }
+
+    private void savePlayerCheckpoint(ServerPlayer player) {
+        ((PlayerListSaveMixin) server.getPlayerList()).cobbleroyale$savePlayer(player);
+        if (server.isSingleplayerOwner(player.getGameProfile())) {
+            var singleplayerData = server.getPlayerList().getSingleplayerData();
+            if (singleplayerData != null) {
+                ((MinecraftServerSaveMixin) server).cobbleroyale$storageSource().saveDataTag(
+                    server.registryAccess(),
+                    server.getWorldData(),
+                    singleplayerData
+                );
+            }
+        }
     }
 
     private void confirmAfterCheckpoint(Operation operation, Witness witness) {

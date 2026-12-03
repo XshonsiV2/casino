@@ -12,23 +12,26 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CasinoConfigTest {
     @TempDir
     Path temporaryDirectory;
 
     @Test
-    void createsAndReloadsSafeDefaults() throws IOException {
+    void createsAndReloadsPlayableDefaults() throws IOException {
         Path configFile = temporaryDirectory.resolve("config/cobbleroyale.json");
         CasinoConfig created = CasinoConfig.load(configFile);
 
         assertEquals(CasinoConfig.defaults(), created);
-        assertEquals(2, created.schemaVersion());
+        assertEquals(3, created.schemaVersion());
+        assertTrue(created.economyEnabled());
+        assertEquals(SettlementMode.INSTANT, created.settlementMode());
         assertEquals(BigInteger.valueOf(10_000_000), created.maximumWager());
         assertEquals(BigInteger.valueOf(10_000_000), created.maximumRoundTotal());
         assertEquals(600, created.bettingTicks());
         assertEquals(created, CasinoConfig.load(configFile));
-        assertFalse(created.economyEnabled());
+        assertFalse(CasinoConfig.disabledDefaults().economyEnabled());
     }
 
     @Test
@@ -38,7 +41,9 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(2, migrated.schemaVersion());
+        assertEquals(3, migrated.schemaVersion());
+        assertTrue(migrated.economyEnabled());
+        assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(12), migrated.minimumWager());
         assertEquals(CasinoConfig.defaults().maximumWager(), migrated.maximumWager());
         assertEquals(CasinoConfig.defaults().maximumRoundTotal(), migrated.maximumRoundTotal());
@@ -60,7 +65,9 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(2, migrated.schemaVersion());
+        assertEquals(3, migrated.schemaVersion());
+        assertTrue(migrated.economyEnabled());
+        assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
         assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumRoundTotal());
         assertEquals(400, migrated.bettingTicks());
@@ -82,11 +89,52 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(2, migrated.schemaVersion());
+        assertEquals(3, migrated.schemaVersion());
+        assertFalse(migrated.economyEnabled());
+        assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(250_000), migrated.maximumWager());
         assertEquals(BigInteger.valueOf(250_000), migrated.maximumRoundTotal());
         assertEquals(300, migrated.bettingTicks());
         assertEquals(migrated, CasinoConfig.load(configFile));
+    }
+
+    @Test
+    void migratesSchemaTwoToSchemaThreeAddingInstantSettlement() throws IOException {
+        Path configFile = temporaryDirectory.resolve("cobbleroyale.json");
+        Files.writeString(configFile, """
+                {
+                  "schemaVersion": 2,
+                  "economyEnabled": false,
+                  "minimumWager": 5,
+                  "maximumWager": 10000000,
+                  "maximumRoundTotal": 10000000,
+                  "bettingTicks": 600
+                }
+                """);
+
+        CasinoConfig migrated = CasinoConfig.load(configFile);
+
+        assertEquals(3, migrated.schemaVersion());
+        assertFalse(migrated.economyEnabled());
+        assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
+        assertEquals(BigInteger.valueOf(5), migrated.minimumWager());
+        assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
+        assertEquals(migrated, CasinoConfig.load(configFile));
+    }
+
+    @Test
+    void supportsStrictSettlementModeAndRejectsUnknownMode() throws IOException {
+        Path configFile = temporaryDirectory.resolve("cobbleroyale.json");
+        CasinoConfig.load(configFile);
+        var strict = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        strict.addProperty("settlementMode", "STRICT");
+        Files.writeString(configFile, strict.toString());
+
+        assertEquals(SettlementMode.STRICT, CasinoConfig.load(configFile).settlementMode());
+
+        strict.addProperty("settlementMode", "UNKNOWN_MODE");
+        Files.writeString(configFile, strict.toString());
+        assertThrows(IllegalArgumentException.class, () -> CasinoConfig.load(configFile));
     }
 
     @Test

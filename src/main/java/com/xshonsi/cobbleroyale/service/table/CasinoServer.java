@@ -19,11 +19,11 @@ import java.util.concurrent.CompletionException;
 public final class CasinoServer {
     private final MinecraftServer server;
     private final Path configPath;
-    private final boolean economyRequested;
     private final RngService rng = RngService.secure();
     private final Map<UUID, TableSession> watchedTables = new HashMap<>();
     private CasinoConfig config;
     private CasinoEconomy economy;
+    private boolean economyOpening;
     private boolean closing;
     private boolean reloading;
 
@@ -31,9 +31,17 @@ public final class CasinoServer {
         this.server = server;
         this.config = config;
         this.configPath = configPath;
-        economyRequested = config.economyEnabled();
-        CasinoEconomy.open(server, economyRequested).whenComplete((opened, failure) ->
+        openEconomy(config);
+    }
+
+    private void openEconomy(CasinoConfig target) {
+        if (economyOpening || closing) {
+            return;
+        }
+        economyOpening = true;
+        CasinoEconomy.open(server, target.economyEnabled(), target.settlementMode()).whenComplete((opened, failure) ->
                 server.execute(() -> {
+                    economyOpening = false;
                     if (failure != null) {
                         CobbleRoyale.LOGGER.error("Casino economy failed to start", failure);
                         return;
@@ -42,7 +50,12 @@ public final class CasinoServer {
                         opened.close();
                         return;
                     }
+                    CasinoEconomy previous = economy;
                     economy = opened;
+                    economy.setSettlementMode(config.settlementMode());
+                    if (previous != null && previous != opened) {
+                        previous.close();
+                    }
                     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                         onJoin(player);
                     }
@@ -63,6 +76,21 @@ public final class CasinoServer {
 
     public boolean canWager() {
         return !closing && config.economyEnabled() && economy != null && economy.isAvailable();
+    }
+
+    public String unavailableReasonKey() {
+        if (!config.economyEnabled()) {
+            return "economy.disabled";
+        }
+        if (economy == null || economyOpening) {
+            return "economy.starting";
+        }
+        return switch (economy.availability()) {
+            case DISABLED -> "economy.disabled";
+            case PROVIDER_UNAVAILABLE -> "economy.provider_missing";
+            case STORAGE_FAILED, PAUSED -> "economy.storage_failed";
+            case AVAILABLE, CLOSED -> "economy.unavailable";
+        };
     }
 
     public void tick() {
@@ -119,10 +147,13 @@ public final class CasinoServer {
                 return;
             }
             config = loaded;
-            source.sendSuccess(() -> CobbleRoyale.message("command.reload_success"), false);
-            if (economyRequested != loaded.economyEnabled()) {
-                source.sendSuccess(() -> CobbleRoyale.message("command.reload_restart"), false);
+            if (economy != null) {
+                economy.setSettlementMode(loaded.settlementMode());
             }
+            if (loaded.economyEnabled() && (economy == null || !economy.isAvailable())) {
+                openEconomy(loaded);
+            }
+            source.sendSuccess(() -> CobbleRoyale.message("command.reload_success"), false);
         }));
     }
 

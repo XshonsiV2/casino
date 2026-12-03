@@ -855,7 +855,11 @@ public final class CasinoTableScreen extends Screen {
                     || line.key().equals("casino.cobbleroyale.round.seconds")
                     || line.key().equals("casino.cobbleroyale.result.roulette")
                     || line.key().equals("casino.cobbleroyale.wager.pending")
-                    || line.key().equals("casino.cobbleroyale.economy.unavailable")) {
+                    || line.key().equals("casino.cobbleroyale.economy.unavailable")
+                    || line.key().equals("casino.cobbleroyale.economy.disabled")
+                    || line.key().equals("casino.cobbleroyale.economy.starting")
+                    || line.key().equals("casino.cobbleroyale.economy.provider_missing")
+                    || line.key().equals("casino.cobbleroyale.economy.storage_failed")) {
                 statusBits.add(line.component().getString());
             }
             if (line.args().isEmpty()) {

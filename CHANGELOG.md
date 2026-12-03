@@ -2,6 +2,26 @@
 
 ## Sin publicar
 
+### Liquidación instantánea y primer uso (`ADR-007`)
+
+- `CasinoConfig` sube el esquema a la versión `3`, activa `economyEnabled` por
+  defecto (`true`) para instalaciones nuevas y añade `settlementMode`
+  (`INSTANT` por defecto, `STRICT` como modo estricto heredado).
+- Migración automática de esquemas `0`, `1` y `2` a `3`: añade
+  `settlementMode: "INSTANT"` sin sobrescribir el valor explícito de
+  `economyEnabled` de instalaciones existentes.
+- En modo `INSTANT`, `CasinoEconomy` ejecuta el guardado individual nativo del
+  jugador (y actualiza el tag de jugador de `level.dat` cuando se hospeda en
+  un jugador) antes de verificar y sincronizar el checkpoint con
+  `PlayerCheckpoint.isDurable` y confirmar en `CasinoJournal`, reduciendo la
+  espera de confirmación de hasta ~5,7 minutos a ~1–2 ticks sin romper las
+  invariantes del journal.
+- `/casino admin reload` actualiza `settlementMode` en caliente y puede abrir
+  la economía al pasar `economyEnabled` a `true` sin reiniciar.
+- Mensajes de diagnóstico claros y localizados (`en_us`, `es_es`, `es_mx`)
+  cuando la economía está desactivada en configuración, arrancando, sin
+  CobbleDollars compatible o con fallo de almacenamiento/journal.
+
 ### Límite de apuesta de 10.000.000 y formato monetario
 
 - `CasinoConfig` sube el esquema de configuración a la versión `2`, aumenta
