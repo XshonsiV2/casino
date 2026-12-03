@@ -5,11 +5,22 @@ import java.util.Map;
 public record SlotRules(
         Map<SlotSymbol, Integer> weights,
         Map<SlotSymbol, Integer> tripleMultipliers,
-        int pairMultiplier
+        int pairMultiplier,
+        int paylines
 ) {
+    public SlotRules(Map<SlotSymbol, Integer> weights, Map<SlotSymbol, Integer> tripleMultipliers, int pairMultiplier) {
+        this(weights, tripleMultipliers, pairMultiplier, 5);
+    }
+
     public SlotRules {
         weights = Map.copyOf(weights);
         tripleMultipliers = Map.copyOf(tripleMultipliers);
+        if (paylines == 0) {
+            paylines = 5;
+        }
+        if (paylines != 1 && paylines != 5) {
+            throw new IllegalArgumentException("Slot paylines must be 1 or 5");
+        }
         long totalWeight = 0;
         for (SlotSymbol symbol : SlotSymbol.values()) {
             int weight = weights.getOrDefault(symbol, -1);
@@ -29,7 +40,35 @@ public record SlotRules(
         }
     }
 
+    /**
+     * 5-payline defaults across a 3x3 grid.
+     * Analytical return per line:
+     *   2*(0.35^3) + 3*(0.26^3) + 4*(0.18^3) + 6*(0.16^3) + 40*(0.05^3) = 0.191382.
+     * Across 5 paylines: 5 * 0.191382 = 0.956910 (95.691% RTP, 4.309% house edge).
+     */
     public static SlotRules defaults() {
+        return new SlotRules(
+                Map.of(
+                        SlotSymbol.POKE_BALL, 35,
+                        SlotSymbol.GREAT_BALL, 26,
+                        SlotSymbol.ULTRA_BALL, 18,
+                        SlotSymbol.BERRY, 16,
+                        SlotSymbol.STAR, 5
+                ),
+                Map.of(
+                        SlotSymbol.POKE_BALL, 2,
+                        SlotSymbol.GREAT_BALL, 3,
+                        SlotSymbol.ULTRA_BALL, 4,
+                        SlotSymbol.BERRY, 6,
+                        SlotSymbol.STAR, 40
+                ),
+                0,
+                5
+        );
+    }
+
+    /** Legacy single-line defaults (used only for config migration detection). */
+    public static SlotRules legacySingleLineDefaults() {
         return new SlotRules(
                 Map.of(
                         SlotSymbol.POKE_BALL, 38,
@@ -45,6 +84,7 @@ public record SlotRules(
                         SlotSymbol.BERRY, 14,
                         SlotSymbol.STAR, 50
                 ),
+                1,
                 1
         );
     }

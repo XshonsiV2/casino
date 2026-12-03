@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.client.screen;
 
+import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteBoardGeometry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -93,6 +94,41 @@ final class TablePanelLayoutTest {
         RouletteScreenLayout fhdScale3 = RouletteScreenLayout.fit(640, 360);
         assertFalse(fhdScale3.tabbed());
         assertTrue(fhdScale3.wheelDiameter() >= 150);
+    }
+
+    @ParameterizedTest(name = "Reference GUI {0}×{1} ({2})")
+    @MethodSource("rouletteGuiScales")
+    void referenceLayoutFitsSlotsBlackjackAndPokerWithoutOverlap(int width, int height, String label) {
+        for (GameKind kind : new GameKind[]{GameKind.SLOTS, GameKind.BLACKJACK, GameKind.POKER}) {
+            ReferenceScreenLayout layout = ReferenceScreenLayout.fit(width, height, kind);
+            assertAll(
+                    () -> assertTrue(layout.panel().x() >= 0 && layout.panel().right() <= width,
+                            kind + " panel within width at " + label),
+                    () -> assertTrue(layout.panel().y() >= 0 && layout.panel().bottom() <= height,
+                            kind + " panel within height at " + label),
+                    () -> assertTrue(layout.header().bottom() <= layout.topBar().y(),
+                            kind + " header above topBar at " + label),
+                    () -> assertTrue(layout.topBar().bottom() <= layout.stage().y(),
+                            kind + " topBar above stage at " + label),
+                    () -> assertTrue(layout.stage().bottom() <= layout.footer().y(),
+                            kind + " stage above footer at " + label),
+                    () -> assertTrue(layout.footer().bottom() <= layout.panel().bottom(),
+                            kind + " footer inside panel at " + label)
+            );
+            if (kind == GameKind.POKER) {
+                assertTrue(layout.stage().bottom() <= layout.actionBox().y(),
+                        "Poker stage above action row at " + label);
+                assertTrue(layout.actionBox().bottom() <= layout.footer().y(),
+                        "Poker action row above footer at " + label);
+            } else if (kind == GameKind.BLACKJACK) {
+                assertTrue(layout.actionBox().x() >= layout.stage().x()
+                                && layout.actionBox().right() <= layout.stage().right(),
+                        "Blackjack actions inside stage X at " + label);
+                assertTrue(layout.actionBox().y() >= layout.stage().y()
+                                && layout.actionBox().bottom() <= layout.stage().bottom(),
+                        "Blackjack actions inside stage Y at " + label);
+            }
+        }
     }
 
     @Test

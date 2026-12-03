@@ -126,12 +126,8 @@ final class RouletteStageRenderer {
             return;
         }
 
-        // Stacked mode: Board below, Wheel above (with smooth zoom to center when spinning!)
-        drawBoard(graphics, font, geometry, state, spinning ? null : activeAnchor, winner, bettingOpen);
-
+        // Stacked mode: clear the board while spinning so the zoomed wheel owns the stage cleanly.
         if (spinning) {
-            // Dim board behind zooming wheel
-            graphics.fill(stage.x() + 3, stage.y() + 3, stage.right() - 3, stage.bottom() - 3, 0xa80e1222);
             float zoom = ReelAnimation.easeOut(Math.min(1.0F, motion.progress() * 5.0F));
             int baseCx = layout.wheelBox().x() + layout.wheelBox().width() / 2;
             int baseCy = layout.wheelBox().y() + layout.wheelBox().height() / 2;
@@ -143,11 +139,13 @@ final class RouletteStageRenderer {
             int cy = Math.round(Mth.lerp(zoom, baseCy, targetCy));
             int diam = Math.round(Mth.lerp(zoom, layout.wheelDiameter(), targetDiam));
             drawWheel(graphics, font, cx, cy, diam, american, motion);
-        } else {
-            int cx = layout.wheelBox().x() + layout.wheelBox().width() / 2;
-            int cy = layout.wheelBox().y() + layout.wheelBox().height() / 2;
-            drawWheel(graphics, font, cx, cy, layout.wheelDiameter(), american, motion);
+            return;
         }
+
+        drawBoard(graphics, font, geometry, state, activeAnchor, winner, bettingOpen);
+        int cx = layout.wheelBox().x() + layout.wheelBox().width() / 2;
+        int cy = layout.wheelBox().y() + layout.wheelBox().height() / 2;
+        drawWheel(graphics, font, cx, cy, layout.wheelDiameter(), american, motion);
     }
 
     private static void drawWheel(GuiGraphics graphics, Font font, int centerX, int centerY,

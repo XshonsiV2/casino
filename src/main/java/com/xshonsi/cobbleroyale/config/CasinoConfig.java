@@ -42,7 +42,7 @@ public record CasinoConfig(
         BlackjackRound.Rules blackjack,
         HoldemRound.Rules poker
 ) {
-    public static final int SCHEMA = 3;
+    public static final int SCHEMA = 4;
     public static final BigInteger LEGACY_DEFAULT_MAXIMUM_WAGER = BigInteger.valueOf(100_000L);
     public static final BigInteger DEFAULT_MAXIMUM_WAGER = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
     public static final int DEFAULT_BETTING_TICKS = 600;
@@ -119,7 +119,7 @@ public record CasinoConfig(
         }
         JsonElement schema = object.get("schemaVersion");
         int version = schema == null ? 0 : schema.getAsInt();
-        if (version == 0 || version == 1 || version == 2) {
+        if (version == 0 || version == 1 || version == 2 || version == 3) {
             JsonObject migrated = GSON.toJsonTree(defaults()).getAsJsonObject();
             object.entrySet().forEach(entry -> migrated.add(entry.getKey(), entry.getValue()));
 
@@ -149,6 +149,26 @@ public record CasinoConfig(
             if (savedMode == null || savedMode.isJsonNull()) {
                 migrated.addProperty("settlementMode", DEFAULT_SETTLEMENT_MODE.name());
             }
+
+            if (version <= 3) {
+                JsonElement savedSlots = object.get("slots");
+                if (savedSlots != null && savedSlots.isJsonObject()) {
+                    JsonObject slotsObj = savedSlots.getAsJsonObject();
+                    if (!slotsObj.has("paylines")) {
+                        SlotRules parsedLegacy = GSON.fromJson(slotsObj, SlotRules.class);
+                        SlotRules oldDefault = SlotRules.legacySingleLineDefaults();
+                        if (parsedLegacy.weights().equals(oldDefault.weights())
+                                && parsedLegacy.tripleMultipliers().equals(oldDefault.tripleMultipliers())
+                                && parsedLegacy.pairMultiplier() == oldDefault.pairMultiplier()) {
+                            migrated.add("slots", GSON.toJsonTree(SlotRules.defaults()));
+                        } else {
+                            slotsObj.addProperty("paylines", 1);
+                            migrated.add("slots", slotsObj);
+                        }
+                    }
+                }
+            }
+
             migrated.addProperty("schemaVersion", SCHEMA);
             CasinoConfig config = GSON.fromJson(migrated, CasinoConfig.class);
             write(path, config);

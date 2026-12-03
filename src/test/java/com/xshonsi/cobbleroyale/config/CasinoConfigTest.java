@@ -24,9 +24,10 @@ class CasinoConfigTest {
         CasinoConfig created = CasinoConfig.load(configFile);
 
         assertEquals(CasinoConfig.defaults(), created);
-        assertEquals(3, created.schemaVersion());
+        assertEquals(4, created.schemaVersion());
         assertTrue(created.economyEnabled());
         assertEquals(SettlementMode.INSTANT, created.settlementMode());
+        assertEquals(5, created.slots().paylines());
         assertEquals(BigInteger.valueOf(10_000_000), created.maximumWager());
         assertEquals(BigInteger.valueOf(10_000_000), created.maximumRoundTotal());
         assertEquals(600, created.bettingTicks());
@@ -41,7 +42,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(3, migrated.schemaVersion());
+        assertEquals(4, migrated.schemaVersion());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(12), migrated.minimumWager());
@@ -65,7 +66,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(3, migrated.schemaVersion());
+        assertEquals(4, migrated.schemaVersion());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
@@ -89,7 +90,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(3, migrated.schemaVersion());
+        assertEquals(4, migrated.schemaVersion());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(250_000), migrated.maximumWager());
@@ -114,7 +115,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(3, migrated.schemaVersion());
+        assertEquals(4, migrated.schemaVersion());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(5), migrated.minimumWager());

@@ -56,10 +56,10 @@ final class MaxWagerIntegrationTest {
         BigInteger roulettePayout = roulette.payout(Bet.straight(new Pocket(17)), MAX, new Pocket(17));
         assertEquals(BigInteger.valueOf(360_000_000L), roulettePayout);
 
-        // Slots triple STAR: 50 * 10,000,000 = 500,000,000
+        // Slots 5-line full STAR screen: 5 * 40 * 10,000,000 = 2,000,000,000
         SlotGame slots = new SlotGame(bound -> bound - 1, SlotRules.defaults());
         BigInteger slotPayout = slots.spin(MAX).payout();
-        assertEquals(BigInteger.valueOf(500_000_000L), slotPayout);
+        assertEquals(BigInteger.valueOf(2_000_000_000L), slotPayout);
 
         // Blackjack natural 3:2 on 10,000,000 = 25,000,000
         UUID p1 = UUID.randomUUID();

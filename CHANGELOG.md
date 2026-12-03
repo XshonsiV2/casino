@@ -2,6 +2,31 @@
 
 ## Sin publicar
 
+### Correcciones F1–F4, interfaz de referencia, slots 5 líneas y póker con IA (`ADR-008`)
+
+- **Ruleta en pantalla completa (F1)**: al girar, el tablero se despeja por
+  completo para que la rueda ampliada gire limpia en el centro del tapete sin
+  solaparse con los números del paño.
+- **Tragamonedas 3×3 de 5 líneas (F3)**: nuevo motor `SlotPayline` con 5 líneas
+  activas (central `1`, superior/inferior `2` y diagonales `3`), `RTP` exacto
+  del `95,691 %` (pagos `×2` a `×40` por línea, hasta `×200`), esquema de
+  configuración `v4` con migración desde reglas antiguas de 1 línea, gabinete a
+  ancho completo con rieles `3-2-1-2-3` iluminados, haces de línea ganadora,
+  tabla de pagos desplegable (`Pagos`) y botón central grande **Girar**.
+- **Blackjack completo e instantáneo (F2, F3)**: reparto inmediato al jugar en
+  solitario (o al apostar todos los asientos, con botón `Repartir ya` en
+  multijugador), sin ocultamiento de cartas al terminar la mano; nueva interfaz
+  de tapete verde con pila de fichas, `Mano del crupier` y `Tu mano` con totales
+  en vivo y 4+ huecos de carta, mazo, banner central `BLACKJACK` y columna fija
+  de acciones (`Jugar`, `Pedir`, `Plantarse`, `Doblar`, `Dividir`).
+- **Póker Texas Hold'em con IA y modo 1v1 (F4)**: nuevo motor puro `HoldemAi`
+  (`CobbleBot`) con selector de modo en lobby (`vs IA` por defecto para jugar
+  solo al instante, `1v1` para duelos de 2 jugadores humanos y `Mesa` para
+  2–9 jugadores), filtrando el asiento virtual de IA antes del journal para
+  mantener íntegras las invariantes económicas.
+- Auto-asiento automático al hacer clic derecho sobre una mesa libre para
+  empezar a jugar en un solo clic.
+
 ### Liquidación instantánea y primer uso (`ADR-007`)
 
 - `CasinoConfig` sube el esquema a la versión `3`, activa `economyEnabled` por
