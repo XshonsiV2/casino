@@ -86,6 +86,60 @@ class BlackjackRoundTest {
             .allMatch(hand -> hand.cards().size() == 2 && hand.total() == 21 && !hand.natural()));
     }
 
+    @Test
+    void dealerNaturalBeatsNonNaturalAndRejectsIllegalActionsWithoutMutation() {
+        BlackjackRound round = new BlackjackRound(rules(false), Map.of(ALICE, BigInteger.valueOf(50)),
+            draws("9C", "AC", "8D", "KD"));
+        assertTrue(round.finished());
+        assertEquals(BigInteger.ZERO, round.payouts().get(ALICE));
+        assertThrows(IllegalArgumentException.class, () -> round.act(ALICE, STAND));
+
+        BlackjackRound.Rules noDas = new BlackjackRound.Rules(1, 7, false, 3, 2, true, 2, false, true);
+        BlackjackRound active = new BlackjackRound(noDas, Map.of(ALICE, BigInteger.TEN),
+            draws("8C", "5C", "8D", "9D", "2S", "3S", "8H", "8S"));
+        active.act(ALICE, SPLIT);
+        assertFalse(active.actions(ALICE).contains(DOUBLE), "Double after split disabled");
+        assertThrows(IllegalArgumentException.class, () -> active.act(ALICE, DOUBLE));
+        assertThrows(IllegalArgumentException.class, () -> active.act(BOB, STAND));
+        assertEquals(ALICE, active.currentPlayer(), "Rejected actions must not mutate active turn");
+        assertEquals(2, active.view(ALICE).players().getFirst().hands().size());
+    }
+
+    @Test
+    void singleDeckShoeReshufflesTransparentlyAcrossSevenSeatsWithSplits() {
+        Map<UUID, BigInteger> wagers = new LinkedHashMap<>();
+        for (int i = 1; i <= 7; i++) {
+            wagers.put(new UUID(0, i), BigInteger.TEN);
+        }
+        java.util.Random rng = new java.util.Random(4242L);
+        BlackjackRound round = new BlackjackRound(rules(true), wagers, rng::nextInt);
+        int safety = 0;
+        while (!round.finished() && ++safety < 200) {
+            UUID current = round.currentPlayer();
+            var legal = round.actions(current);
+            if (legal.contains(SPLIT)) {
+                round.act(current, SPLIT);
+            } else if (legal.contains(BlackjackRound.Action.HIT)
+                    && round.view(current).players().stream().filter(p -> p.player().equals(current)).findFirst().orElseThrow()
+                    .hands().get(round.view(current).players().stream().filter(p -> p.player().equals(current)).findFirst().orElseThrow().activeHand())
+                    .total() < 16) {
+                round.act(current, BlackjackRound.Action.HIT);
+            } else {
+                round.act(current, STAND);
+            }
+        }
+        assertTrue(round.finished());
+        assertEquals(7, round.payouts().size());
+        assertTrue(round.payouts().values().stream().allMatch(v -> v.signum() >= 0));
+    }
+
+    @Test
+    void enforcesRuleBoundsOnProfitRatioAndHandCounts() {
+        assertThrows(IllegalArgumentException.class, () -> new BlackjackRound.Rules(6, 7, false, 0, 2, true, 4, true, true));
+        assertThrows(IllegalArgumentException.class, () -> new BlackjackRound.Rules(6, 7, false, 1001, 2, true, 4, true, true));
+        assertThrows(IllegalArgumentException.class, () -> new BlackjackRound.Rules(6, 7, false, 3, 2, true, 5, true, true));
+    }
+
     private static BlackjackRound.Rules rules(boolean hitSoftSeventeen) {
         return new BlackjackRound.Rules(1, 7, hitSoftSeventeen, 3, 2, true, 4, true, true);
     }

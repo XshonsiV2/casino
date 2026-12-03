@@ -174,6 +174,24 @@ class RouletteGameTest {
         assertThrows(IllegalArgumentException.class,
                 () -> european.payout(Bet.fromId("outside:red"), BigInteger.ZERO, new Pocket(1)));
         assertThrows(IllegalArgumentException.class, () -> new RouletteRules(false, 0, 2, 3));
+        assertThrows(IllegalArgumentException.class, () -> new RouletteRules(false, RouletteRules.MAX_MULTIPLIER + 1, 2, 3));
+    }
+
+    @Test
+    void verifiesAuthenticPocketColorDistributionForBothWheels() {
+        long euroRed = RouletteGame.wheelOrder(false).stream().filter(p -> p.color() == Pocket.Color.RED).count();
+        long euroBlack = RouletteGame.wheelOrder(false).stream().filter(p -> p.color() == Pocket.Color.BLACK).count();
+        long euroGreen = RouletteGame.wheelOrder(false).stream().filter(p -> p.color() == Pocket.Color.GREEN).count();
+        assertEquals(18L, euroRed);
+        assertEquals(18L, euroBlack);
+        assertEquals(1L, euroGreen);
+
+        long amerRed = RouletteGame.wheelOrder(true).stream().filter(p -> p.color() == Pocket.Color.RED).count();
+        long amerBlack = RouletteGame.wheelOrder(true).stream().filter(p -> p.color() == Pocket.Color.BLACK).count();
+        long amerGreen = RouletteGame.wheelOrder(true).stream().filter(p -> p.color() == Pocket.Color.GREEN).count();
+        assertEquals(18L, amerRed);
+        assertEquals(18L, amerBlack);
+        assertEquals(2L, amerGreen);
     }
 
     @Test

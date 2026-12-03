@@ -111,6 +111,14 @@ class SlotGameTest {
                 () -> new SlotRules(defaults.weights(), defaults.tripleMultipliers(), -1, 5));
         assertThrows(IllegalArgumentException.class,
                 () -> new SlotRules(defaults.weights(), defaults.tripleMultipliers(), 0, 3));
+
+        Map<SlotSymbol, Integer> overflowMults = new EnumMap<>(defaults.tripleMultipliers());
+        overflowMults.put(SlotSymbol.STAR, SlotRules.MAX_MULTIPLIER + 1);
+        assertThrows(IllegalArgumentException.class, () -> new SlotRules(defaults.weights(), overflowMults, 0, 5));
+        assertThrows(IllegalArgumentException.class,
+                () -> new SlotRules(defaults.weights(), defaults.tripleMultipliers(), SlotRules.MAX_MULTIPLIER + 1, 5));
+        assertThrows(IllegalArgumentException.class, () -> new SlotRules(null, defaults.tripleMultipliers(), 0, 5));
+        assertThrows(IllegalArgumentException.class, () -> new SlotGame(b -> 0, defaults).spin(null));
     }
 
     private static SlotResult spin(SlotRules rules, BigInteger wager, int... tickets) {

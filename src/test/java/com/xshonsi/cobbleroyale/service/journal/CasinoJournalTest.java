@@ -135,4 +135,42 @@ final class CasinoJournalTest {
         Files.write(path, corrupt);
         assertThrows(CompletionException.class, () -> CasinoJournal.open(path).join());
     }
+
+    @Test
+    void tracksPendingOperationsAndDiagnosticsAndRejectsIllegalPayouts() {
+        Path path = directory.resolve("diag.journal");
+        UUID round = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        UUID outsider = UUID.randomUUID();
+
+        CasinoJournal journal = CasinoJournal.open(path).join();
+        try {
+            assertEquals(false, journal.hasPendingOperations());
+            Operation debit = journal.prepareReservation(round, UUID.randomUUID(), player, STAKE).join();
+            assertTrue(journal.hasPendingOperations());
+            journal.confirm(debit.id()).join();
+            assertEquals(false, journal.hasPendingOperations());
+
+            // Non-staker payout and negative payout must be rejected
+            assertThrows(CompletionException.class,
+                    () -> journal.commitResult(round, "bad-recipient", Map.of(outsider, BigInteger.TEN)).join());
+            assertThrows(IllegalArgumentException.class,
+                    () -> journal.commitResult(round, "neg", Map.of(player, BigInteger.valueOf(-5))).join());
+
+            journal.commitResult(round, "ok", Map.of(player, STAKE)).join();
+            assertTrue(journal.hasPendingOperations());
+            var diag = journal.diagnostics().join();
+            assertEquals(1, diag.totalRounds());
+            assertEquals(0, diag.openRounds());
+            assertEquals(1, diag.committedRounds());
+            assertEquals(0, diag.refundedRounds());
+            assertEquals(1, diag.pendingOperations());
+
+            Operation credit = journal.nextOperations(List.of(player)).join().accounts().get(player).pending().getFirst();
+            journal.confirm(credit.id()).join();
+            assertEquals(false, journal.hasPendingOperations());
+        } finally {
+            journal.closeAsync().join();
+        }
+    }
 }

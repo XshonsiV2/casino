@@ -104,6 +104,24 @@ final class AiArchitectureTest {
         assertEquals(HoldemRound.Action.ALL_IN, decision.action());
     }
 
+    @Test
+    void safeRatioAndMultiwayEquityHandleExtremePotsAndMultipleOpponents() {
+        BigInteger gigantic = BigInteger.TEN.pow(500);
+        double ratio = ProfilePokerAgent.safeRatio(gigantic, gigantic.multiply(BigInteger.valueOf(4)));
+        assertTrue(Double.isFinite(ratio) && Math.abs(ratio - 0.25) < 1e-6,
+                "safeRatio must remain accurate beyond Double.MAX_VALUE: " + ratio);
+        assertEquals(0.0, ProfilePokerAgent.safeRatio(BigInteger.ZERO, gigantic));
+        assertEquals(1.0, ProfilePokerAgent.safeRatio(gigantic.multiply(BigInteger.TWO), gigantic));
+
+        List<Card> pocketAces = List.of(new Card(Card.Rank.ACE, Card.Suit.SPADES), new Card(Card.Rank.ACE, Card.Suit.HEARTS));
+        double headsUpEq = ProfilePokerAgent.estimateMonteCarloEquity(
+                pocketAces, List.of(), 1, 200, new Random(123)::nextInt, Long.MAX_VALUE);
+        double fiveWayEq = ProfilePokerAgent.estimateMonteCarloEquity(
+                pocketAces, List.of(), 5, 200, new Random(123)::nextInt, Long.MAX_VALUE);
+        assertTrue(headsUpEq > fiveWayEq, "AA equity vs 1 opponent (" + headsUpEq + ") must exceed 5-way (" + fiveWayEq + ")");
+        assertTrue(fiveWayEq > 0.30 && headsUpEq > 0.70);
+    }
+
     private static List<HoldemRound.Action> simulateHands(PokerAgent agent, UUID p1, UUID p2,
                                                           BigInteger buyIn, int hands, long seed) {
         Random random = new Random(seed);

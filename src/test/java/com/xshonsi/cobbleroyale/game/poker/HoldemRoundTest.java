@@ -124,6 +124,35 @@ class HoldemRoundTest {
         }
     }
 
+    @Test
+    void enforcesOutOfTurnRejectionAndNeverLeaksFoldedHoleCardsAtShowdown() {
+        HoldemRound round = new HoldemRound(HoldemRound.Rules.defaults(),
+                List.of(seat(ALICE, 100), seat(BOB, 100), seat(CASEY, 100)), 0,
+                draws("AS", "KH", "2C", "AD", "KD", "7D", "3C", "9S", "TC", "JC", "4H", "5S", "6D", "8C"));
+        assertEquals(ALICE, round.currentPlayer());
+        assertThrows(IllegalArgumentException.class, () -> round.act(BOB, CALL, null));
+        assertThrows(IllegalArgumentException.class, () -> round.act(CASEY, HoldemRound.Action.FOLD, null));
+        assertEquals(ALICE, round.currentPlayer());
+
+        // Spectator and opponents cannot see private hole cards before showdown
+        assertTrue(round.view(null).seats().stream().allMatch(s -> s.cards().isEmpty()));
+        assertEquals(2, round.view(ALICE).seats().get(0).cards().size());
+        assertTrue(round.view(ALICE).seats().get(1).cards().isEmpty());
+        assertTrue(round.view(ALICE).seats().get(2).cards().isEmpty());
+
+        // Alice goes all-in, Bob calls all-in, Casey folds -> showdown reveals Alice & Bob only, never Casey
+        round.act(ALICE, ALL_IN, null);
+        round.act(BOB, CALL, null);
+        round.act(CASEY, HoldemRound.Action.FOLD, null);
+        assertTrue(round.finished());
+        HoldemRound.View spectatorShowdown = round.view(null);
+        assertEquals(2, spectatorShowdown.seats().get(0).cards().size());
+        assertEquals(2, spectatorShowdown.seats().get(1).cards().size());
+        assertTrue(spectatorShowdown.seats().get(2).cards().isEmpty(), "Folded player hole cards must stay private");
+        BigInteger total = round.payouts().values().stream().reduce(BigInteger.ZERO, BigInteger::add);
+        assertEquals(amount(300), total);
+    }
+
     private static HoldemRound.Seat seat(UUID player, long stack) {
         return new HoldemRound.Seat(player, amount(stack));
     }
