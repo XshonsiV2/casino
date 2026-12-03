@@ -1,7 +1,6 @@
 package com.xshonsi.cobbleroyale.config;
 
 import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
-import com.xshonsi.cobbleroyale.game.cards.Card;
 import com.xshonsi.cobbleroyale.game.cards.ScriptedDeck;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.game.roulette.Bet;

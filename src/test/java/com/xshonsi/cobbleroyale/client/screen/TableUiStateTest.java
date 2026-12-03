@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class TableUiStateTest {
@@ -40,5 +41,44 @@ final class TableUiStateTest {
         assertEquals(BigInteger.valueOf(10_000_000L), state.maxWagerBound());
         assertEquals("10 + ?", state.dealerScore());
         assertEquals("7/17", state.ownScore());
+    }
+
+    @Test
+    void classifiesBlackjackWinPushPartialReturnAndLossAccurately() {
+        TableUiState state = new TableUiState();
+
+        // Win: bet 100, payout 250 (natural blackjack 3:2)
+        state.update(bjResultSnapshot("100", "250"), GameKind.BLACKJACK, Locale.US, "Steve");
+        assertEquals(TableUiState.BlackjackOutcome.WIN, state.blackjackOutcome());
+        assertTrue(state.blackjackBannerWin());
+
+        // Push (tie): bet 100, payout 100
+        state.update(bjResultSnapshot("100", "100"), GameKind.BLACKJACK, Locale.US, "Steve");
+        assertEquals(TableUiState.BlackjackOutcome.PUSH, state.blackjackOutcome());
+        assertFalse(state.blackjackBannerWin());
+
+        // Split partial return: bet 200 across 2 hands, payout 100
+        state.update(bjResultSnapshot("200", "100"), GameKind.BLACKJACK, Locale.US, "Steve");
+        assertEquals(TableUiState.BlackjackOutcome.RETURN, state.blackjackOutcome());
+        assertFalse(state.blackjackBannerWin());
+
+        // Loss: bet 100, payout 0
+        state.update(bjResultSnapshot("100", "0"), GameKind.BLACKJACK, Locale.US, "Steve");
+        assertEquals(TableUiState.BlackjackOutcome.LOSE, state.blackjackOutcome());
+        assertFalse(state.blackjackBannerWin());
+    }
+
+    private static TableSnapshot bjResultSnapshot(String wager, String payout) {
+        return new TableSnapshot(
+                BlockPos.ZERO,
+                99L,
+                "blackjack",
+                false,
+                List.of(
+                        new TableText("casino.cobbleroyale.wager.total", wager),
+                        new TableText("casino.cobbleroyale.result.payout", payout)
+                ),
+                List.of()
+        );
     }
 }

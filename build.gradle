@@ -201,12 +201,16 @@ tasks.register('verifyReleaseJar') {
             mixins.mixins.each { requireEntry(mixins.package.replace('.', '/') + '/' + it + '.class') }
             ['en_us', 'es_es', 'es_mx'].each { requireEntry("assets/cobbleroyale/lang/${it}.json") }
             ['slots', 'blackjack', 'european_roulette', 'american_roulette', 'poker',
-                'european_roulette_grand', 'american_roulette_grand'].each { name ->
+                'european_roulette_grand', 'american_roulette_grand',
+                'velvet_chair', 'high_back_chair', 'dealer_stool',
+                'art_deco_lamp', 'casino_counter', 'royale_automaton'].each { name ->
                 requireEntry("assets/cobbleroyale/blockstates/${name}.json")
+                requireEntry("data/cobbleroyale/loot_table/blocks/${name}.json")
                 requireEntry("data/cobbleroyale/recipe/${name}.json")
             }
             ['cards', 'marquee', 'slot_symbols', 'felt_slots', 'felt_blackjack', 'felt_poker',
-                'felt_european_roulette', 'felt_american_roulette'].each { name ->
+                'felt_european_roulette', 'felt_american_roulette',
+                'ui_icons', 'ui_chips', 'ai_avatars'].each { name ->
                 requireEntry("assets/cobbleroyale/textures/gui/${name}.png")
             }
             requireEntry('assets/cobbleroyale/sounds.json')

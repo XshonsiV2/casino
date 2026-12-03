@@ -3,7 +3,6 @@ package com.xshonsi.cobbleroyale.game.poker;
 import static com.xshonsi.cobbleroyale.game.cards.ScriptedDeck.draws;
 import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.ALL_IN;
 import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.CALL;
-import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.CHECK;
 import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.RAISE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

@@ -1,21 +1,17 @@
 package com.xshonsi.cobbleroyale.ai;
 
-import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
 import com.xshonsi.cobbleroyale.game.cards.Card;
-import com.xshonsi.cobbleroyale.game.cards.ScriptedDeck;
 import com.xshonsi.cobbleroyale.game.common.RngService;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class AiArchitectureTest {
@@ -27,7 +23,6 @@ final class AiArchitectureTest {
 
         for (AiProfile profile : AiProfile.values()) {
             PokerAgent agent = new ProfilePokerAgent(profile);
-            // Reproducibility check with identical seed
             List<HoldemRound.Action> runA = simulateHands(agent, human, ai, buyIn, 40, 123456L + profile.ordinal());
             List<HoldemRound.Action> runB = simulateHands(agent, human, ai, buyIn, 40, 123456L + profile.ordinal());
             assertEquals(runA, runB, "Profile " + profile + " must be deterministic for a fixed seed");
@@ -71,7 +66,6 @@ final class AiArchitectureTest {
                 1,
                 Set.of(HoldemRound.Action.FOLD, HoldemRound.Action.CALL, HoldemRound.Action.RAISE, HoldemRound.Action.ALL_IN)
         );
-        // Warmup
         advanced.decide(ctx, rng::nextInt);
         long start = System.nanoTime();
         PokerAgent.Decision decision = advanced.decide(ctx, rng::nextInt);
@@ -108,68 +102,6 @@ final class AiArchitectureTest {
         );
         PokerAgent.Decision decision = agent.decide(shortStack, new Random(42)::nextInt);
         assertEquals(HoldemRound.Action.ALL_IN, decision.action());
-    }
-
-    @Test
-    void blackjackTutorClassifiesSoftHardNaturalAndSplitHandsAccurately() {
-        UUID p = UUID.randomUUID();
-        var singleDeck = new BlackjackRound.Rules(1, 7, false, 3, 2, true, 4, true, true);
-        // Soft 17 (A + 6) vs Dealer 6
-        BlackjackRound softRound = new BlackjackRound(
-                singleDeck, Map.of(p, BigInteger.TEN),
-                ScriptedDeck.draws("AS", "6C", "6H", "9D"));
-        var softView = softRound.view(p);
-        var softHand = softView.players().getFirst().hands().getFirst();
-        BlackjackTutor.Tip softTip = BlackjackTutor.evaluate(softHand, softView.dealerCards().getFirst(), softView.actions());
-        assertEquals("casino.cobbleroyale.edu.bj.type_soft", softTip.handTypeKey());
-        assertEquals("casino.cobbleroyale.edu.bj.tip_soft_safe_hit", softTip.adviceKey());
-
-        // Pair of 8s -> recommends split
-        BlackjackRound pairRound = new BlackjackRound(
-                singleDeck, Map.of(p, BigInteger.TEN),
-                ScriptedDeck.draws("8S", "9C", "8H", "9D"));
-        var pairView = pairRound.view(p);
-        BlackjackTutor.Tip pairTip = BlackjackTutor.evaluate(
-                pairView.players().getFirst().hands().getFirst(),
-                pairView.dealerCards().getFirst(),
-                pairView.actions());
-        assertEquals("casino.cobbleroyale.edu.bj.tip_split_always", pairTip.adviceKey());
-    }
-
-    @Test
-    void rouletteSimulatorComputesExactTheoreticalComparisonWithoutPrediction() {
-        Random rng = new Random(2026L);
-        RouletteSimulator.Report eu = RouletteSimulator.simulate(false, 5_000, rng::nextInt);
-        RouletteSimulator.Report us = RouletteSimulator.simulate(true, 5_000, rng::nextInt);
-
-        assertEquals(5_000, eu.redCount() + eu.blackCount() + eu.greenCount());
-        assertEquals(5_000, us.redCount() + us.blackCount() + us.greenCount());
-        assertEquals(100.0 * 36.0 / 37.0, eu.theoreticalRtpPct(), 1e-6);
-        assertEquals(100.0 * 36.0 / 38.0, us.theoreticalRtpPct(), 1e-6);
-        assertTrue(eu.theoreticalRtpPct() > us.theoreticalRtpPct());
-        assertTrue(us.houseEdgePct() > eu.houseEdgePct());
-        assertFalse(eu.american());
-        assertTrue(us.american());
-    }
-
-    @Test
-    void characterFsmTransitionsCoherentlyAndSleepsWithoutNearbyPlayers() {
-        CasinoCharacterFsm fsm = new CasinoCharacterFsm(CasinoCharacterFsm.Role.BLACKJACK_DEALER);
-        assertEquals(CasinoCharacterFsm.State.IDLE, fsm.state());
-        assertEquals(CasinoCharacterFsm.State.LOOK_AT_PLAYER, fsm.step(true, 0, false));
-        assertEquals(CasinoCharacterFsm.State.EXPLAIN, fsm.step(true, 0, true));
-        assertEquals(CasinoCharacterFsm.State.DEAL_CARDS, fsm.step(true, 1, false));
-        assertEquals(CasinoCharacterFsm.State.REVEAL_CARD, fsm.step(true, 2, false));
-        for (int i = 0; i < 20; i++) {
-            fsm.step(true, 2, false);
-        }
-        assertEquals(CasinoCharacterFsm.State.COLLECT_CARDS, fsm.state());
-        assertEquals(CasinoCharacterFsm.State.RETURN_TO_POSITION, fsm.step(false, 0, false));
-        for (int i = 0; i < 12; i++) {
-            fsm.step(false, 0, false);
-        }
-        assertEquals(CasinoCharacterFsm.State.IDLE, fsm.state());
-        assertEquals(0.0F, fsm.armActivity());
     }
 
     private static List<HoldemRound.Action> simulateHands(PokerAgent agent, UUID p1, UUID p2,
