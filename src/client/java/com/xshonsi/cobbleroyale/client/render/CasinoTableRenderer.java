@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.ai.CasinoCharacterFsm;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
 import com.xshonsi.cobbleroyale.game.roulette.Bet;
@@ -13,6 +14,7 @@ import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteLayout;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -49,6 +51,12 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     private static final RimSegment[] GRAND_RIM = makeRim(0.0F, 1.0F, .91F);
     private static final RouletteBoardGeometry EURO_BOARD = RouletteBoardGeometry.normalized(false);
     private static final RouletteBoardGeometry AMER_BOARD = RouletteBoardGeometry.normalized(true);
+    private static final Pocket[] POCKET_CACHE = new Pocket[38];
+    private static final int[] EURO_WHEEL_INDEX = new int[38];
+    private static final int[] AMER_WHEEL_INDEX = new int[38];
+    private static final RouletteBoardGeometry.Anchor[] EURO_STRAIGHT_ANCHORS = new RouletteBoardGeometry.Anchor[38];
+    private static final RouletteBoardGeometry.Anchor[] AMER_STRAIGHT_ANCHORS = new RouletteBoardGeometry.Anchor[38];
+    private static final double CHARACTER_WAKE_DIST_SQ = 144.0; // 12 blocks
 
     private static final int[] CHIP_FILLS = {
             0xffeae4d5, 0xffc93b4b, 0xff3272b8, 0xff2d8b57, 0xff2e283b, 0xff7b46b8, 0xffe3a83b
@@ -74,6 +82,17 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
             SYMBOLS[index] = Sprite.region(index * size, 0, (index + 1) * size, size,
                     ReelAnimation.ATLAS_WIDTH, ReelAnimation.ATLAS_HEIGHT);
         }
+        List<Pocket> euroOrder = RouletteGame.wheelOrder(false);
+        List<Pocket> amerOrder = RouletteGame.wheelOrder(true);
+        for (int n = 0; n < POCKET_CACHE.length; n++) {
+            Pocket p = new Pocket(n);
+            POCKET_CACHE[n] = p;
+            EURO_WHEEL_INDEX[n] = Math.max(0, euroOrder.indexOf(p));
+            AMER_WHEEL_INDEX[n] = Math.max(0, amerOrder.indexOf(p));
+            String straightId = Bet.straight(p).id();
+            EURO_STRAIGHT_ANCHORS[n] = EURO_BOARD.anchor(straightId);
+            AMER_STRAIGHT_ANCHORS[n] = AMER_BOARD.anchor(straightId);
+        }
     }
 
     CasinoTableRenderer(BlockEntityRendererProvider.Context context) {}
@@ -92,11 +111,20 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
         pose.translate(-.5, 0, -.5);
 
-        float ambient = table.getLevel() == null ? 0
+        var camPlayer = Minecraft.getInstance().player;
+        boolean playerNearby = camPlayer != null
+                && camPlayer.distanceToSqr(table.getBlockPos().getX() + 0.5,
+                        table.getBlockPos().getY() + 0.5, table.getBlockPos().getZ() + 0.5) <= CHARACTER_WAKE_DIST_SQ;
+        float ambient = !playerNearby || table.getLevel() == null ? 0
                 : (table.getLevel().getGameTime() % 320 + partialTick) * Mth.TWO_PI / 80;
-        float activity = switch (phase) {
-            case 1 -> easeOut(ticks / Math.min(duration, 6));
-            case 2 -> 1 - easeOut(ticks / 6);
+        CasinoCharacterFsm.State charState = phase == 1 ? CasinoCharacterFsm.State.DEAL_CARDS
+                : phase == 2 ? (ticks < 18 ? CasinoCharacterFsm.State.REVEAL_CARD : CasinoCharacterFsm.State.COLLECT_CARDS)
+                : playerNearby ? CasinoCharacterFsm.State.LOOK_AT_PLAYER : CasinoCharacterFsm.State.IDLE;
+        float activity = switch (charState) {
+            case DEAL_CARDS -> easeOut(ticks / Math.min(duration, 6));
+            case REVEAL_CARD -> 0.85F;
+            case COLLECT_CARDS -> 1 - easeOut((ticks - 18) / 12);
+            case LOOK_AT_PLAYER -> 0.15F;
             default -> 0;
         };
 
@@ -134,12 +162,14 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
         Mesh details = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
 
-        // 2. Mahogany outer bowl rim, brass turret, and orbiting ivory ball
-        details.wheelWall(GRAND_RIM, 0.78F, 0.89F, 0xff6e4234);
-        details.box(-0.08F, 0.82F, 0.92F, 0.08F, 0.96F, 1.08F, GOLD);
+        // 2. Differentiated EU (mahogany + brass) vs US (ebony/walnut + copper-gold) bowl rim, turret & ball
+        int rimWood = american ? 0xff3b262c : 0xff6e4234;
+        int turretMetal = american ? 0xffd98a4a : GOLD;
+        details.wheelWall(GRAND_RIM, 0.78F, 0.89F, rimWood);
+        details.box(-0.08F, 0.82F, 0.92F, 0.08F, 0.96F, 1.08F, turretMetal);
         details.box(-0.05F, 0.96F, 0.95F, 0.05F, 1.04F, 1.05F, BRIGHT_GOLD);
-        details.box(-0.18F, 0.98F, 0.98F, 0.18F, 1.01F, 1.02F, GOLD);
-        details.box(-0.02F, 0.98F, 0.82F, 0.02F, 1.01F, 1.18F, GOLD);
+        details.box(-0.18F, 0.98F, 0.98F, 0.18F, 1.01F, 1.02F, turretMetal);
+        details.box(-0.02F, 0.98F, 0.82F, 0.02F, 1.01F, 1.18F, turretMetal);
         if (phase == 1 || (phase == 2 && result >= 0)) {
             float remaining = phase == 1 ? 1 - easeOut(spinProgress) : 0;
             float radians = -5 * Mth.TWO_PI * remaining;
@@ -151,21 +181,21 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
         // 3. Detailed 3x2 felt layout on the right section (x in [-1.12, -3.88], z in [0.16, 1.84])
         RouletteBoardGeometry geometry = american ? AMER_BOARD : EURO_BOARD;
-        drawGrandFelt(details, geometry);
+        drawGrandFelt(details, geometry, american);
 
         // 4. Stacked 3D chips mapped via RouletteBoardGeometry normalized coordinates
         drawGrandChips(details, geometry, table.rouletteChips(), phase == 2 ? result : -1);
 
         // 5. History display frame + dealer mascot behind the felt
         details.box(-1.52F, 0.78F, 1.87F, -0.52F, 1.72F, 1.98F, 0xff221a2d);
-        details.box(-1.55F, 1.70F, 1.85F, -0.49F, 1.76F, 2.00F, GOLD);
-        details.box(-1.55F, 0.76F, 1.85F, -0.49F, 0.82F, 2.00F, GOLD);
+        details.box(-1.55F, 1.70F, 1.85F, -0.49F, 1.76F, 2.00F, turretMetal);
+        details.box(-1.55F, 0.76F, 1.85F, -0.49F, 0.82F, 2.00F, turretMetal);
         grandMascot(details, american, activity, ambient);
 
         // 6. Emissive elements (fullbright winning dolly marker + emissive 12-result history board)
         Mesh emissive = new Mesh(pose, buffers.getBuffer(DETAILS), LightTexture.FULL_BRIGHT, overlay);
-        if (phase == 2 && result >= 0 && result <= Pocket.DOUBLE_ZERO.number()) {
-            RouletteBoardGeometry.Anchor winAnchor = geometry.anchor(Bet.straight(new Pocket(result)).id());
+        if (phase == 2 && result >= 0 && result < POCKET_CACHE.length) {
+            RouletteBoardGeometry.Anchor winAnchor = (american ? AMER_STRAIGHT_ANCHORS : EURO_STRAIGHT_ANCHORS)[result];
             if (winAnchor != null) {
                 float wx = grandFeltX(winAnchor.nx());
                 float wz = grandFeltZ(winAnchor.ny());
@@ -186,12 +216,14 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         return Mth.lerp((float) ny, GRAND_FELT_TOP_Z, GRAND_FELT_BOTTOM_Z);
     }
 
-    private static void drawGrandFelt(Mesh details, RouletteBoardGeometry geometry) {
-        // Outer brass border under felt
+    private static void drawGrandFelt(Mesh details, RouletteBoardGeometry geometry, boolean american) {
+        int trimMetal = american ? 0xffd98a4a : GOLD;
+        int baseFelt = american ? 0xff162e3d : 0xff163b36;
+        int outsideBase = american ? 0xff223f54 : OUTSIDE_FELT;
         details.top(GRAND_FELT_RIGHT_X - 0.05F, GRAND_FELT_BOTTOM_Z - 0.05F,
-                GRAND_FELT_LEFT_X + 0.05F, GRAND_FELT_TOP_Z + 0.05F, GRAND_FELT_Y - 0.004F, SOLID, GOLD);
+                GRAND_FELT_LEFT_X + 0.05F, GRAND_FELT_TOP_Z + 0.05F, GRAND_FELT_Y - 0.004F, SOLID, trimMetal);
         details.top(GRAND_FELT_RIGHT_X - 0.02F, GRAND_FELT_BOTTOM_Z - 0.02F,
-                GRAND_FELT_LEFT_X + 0.02F, GRAND_FELT_TOP_Z + 0.02F, GRAND_FELT_Y - 0.002F, SOLID, 0xff163b36);
+                GRAND_FELT_LEFT_X + 0.02F, GRAND_FELT_TOP_Z + 0.02F, GRAND_FELT_Y - 0.002F, SOLID, baseFelt);
 
         float pad = 0.014F;
         for (RouletteLayout.CellRect cell : geometry.layout().cells()) {
@@ -216,7 +248,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
             int color = switch (box.outside()) {
                 case RED -> RED_FELT;
                 case BLACK -> BLACK_FELT;
-                default -> OUTSIDE_FELT;
+                default -> outsideBase;
             };
             details.top(Math.min(xA, xB) + pad, Math.min(zA, zB) + pad,
                     Math.max(xA, xB) - pad, Math.max(zA, zB) - pad, GRAND_FELT_Y, SOLID, color);
@@ -228,8 +260,8 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         if (chips.isEmpty()) {
             return;
         }
-        Pocket winner = winningPocket >= 0 && winningPocket <= Pocket.DOUBLE_ZERO.number()
-                ? new Pocket(winningPocket) : null;
+        Pocket winner = winningPocket >= 0 && winningPocket < POCKET_CACHE.length
+                ? POCKET_CACHE[winningPocket] : null;
         for (CasinoBlockEntity.WorldChip chip : chips) {
             RouletteBoardGeometry.Anchor anchor = geometry.anchor(chip.betId());
             if (anchor == null) {
@@ -271,7 +303,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
             if (num < 0 || num > Pocket.DOUBLE_ZERO.number()) {
                 continue;
             }
-            Pocket pocket = new Pocket(num);
+            Pocket pocket = POCKET_CACHE[num];
             int col = i % cols;
             int row = i / cols;
             float x0 = left + col * cellW;
@@ -385,10 +417,10 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
     private static void wheel(PoseStack pose, MultiBufferSource buffers, int light, int overlay,
                               boolean american, int phase, int result, float spinProgress,
                               float cx, float cz, float radius, float y) {
-        var pockets = RouletteGame.wheelOrder(american);
-        int index = phase != 0 && result >= 0 && result <= Pocket.DOUBLE_ZERO.number()
-                ? Math.max(0, pockets.indexOf(new Pocket(result))) : 0;
-        float target = 360F * index / pockets.size();
+        int wheelSize = american ? 38 : 37;
+        int index = phase != 0 && result >= 0 && result < POCKET_CACHE.length
+                ? (american ? AMER_WHEEL_INDEX : EURO_WHEEL_INDEX)[result] : 0;
+        float target = 360F * index / wheelSize;
         float spin = phase == 1 ? (4 * 360F + target) * easeOut(spinProgress) : target;
         pose.pushPose();
         pose.translate(cx, 0, cz);

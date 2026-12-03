@@ -36,6 +36,7 @@ public final class CasinoBlockEntity extends BlockEntity {
     private int visualDuration;
     private List<WorldChip> rouletteChips = List.of();
     private List<Integer> rouletteHistory = List.of();
+    private int[] cachedHistoryArray = new int[0];
 
     public CasinoBlockEntity(BlockPos pos, BlockState state) {
         super(CasinoBlocks.TABLE_ENTITY, pos, state);
@@ -83,12 +84,26 @@ public final class CasinoBlockEntity extends BlockEntity {
         if (rouletteChips.equals(nextChips) && rouletteHistory.equals(nextHistory)) {
             return;
         }
+        boolean chipsAdded = nextChips.size() > rouletteChips.size();
         rouletteChips = nextChips;
         rouletteHistory = nextHistory;
+        cachedHistoryArray = toIntArray(nextHistory);
         if (level instanceof ServerLevel serverLevel) {
             BlockState state = getBlockState();
             serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+            if (chipsAdded) {
+                CasinoEffects.playChipPlace(serverLevel, worldPosition);
+            }
         }
+    }
+
+    private static int[] toIntArray(List<Integer> list) {
+        if (list.isEmpty()) return new int[0];
+        int[] out = new int[list.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = list.get(i);
+        }
+        return out;
     }
 
     public static boolean inRange(ServerPlayer player, BlockPos pos) {
@@ -208,8 +223,8 @@ public final class CasinoBlockEntity extends BlockEntity {
             }
             tag.put("RouletteChips", chipsTag);
         }
-        if (!rouletteHistory.isEmpty()) {
-            tag.putIntArray("RouletteHistory", rouletteHistory.stream().mapToInt(Integer::intValue).toArray());
+        if (cachedHistoryArray.length > 0) {
+            tag.putIntArray("RouletteHistory", cachedHistoryArray);
         }
         return tag;
     }
@@ -245,8 +260,10 @@ public final class CasinoBlockEntity extends BlockEntity {
                 }
             }
             rouletteHistory = List.copyOf(hist);
+            cachedHistoryArray = toIntArray(rouletteHistory);
         } else {
             rouletteHistory = List.of();
+            cachedHistoryArray = new int[0];
         }
     }
 

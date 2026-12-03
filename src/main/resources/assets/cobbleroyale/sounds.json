@@ -22,5 +22,23 @@
     "sounds": [
       "cobbleroyale:round_end"
     ]
+  },
+  "ui_click": {
+    "subtitle": "subtitles.cobbleroyale.ui_click",
+    "sounds": [
+      "cobbleroyale:ui_click"
+    ]
+  },
+  "chip_place": {
+    "subtitle": "subtitles.cobbleroyale.chip_place",
+    "sounds": [
+      "cobbleroyale:chip_place"
+    ]
+  },
+  "card_flip": {
+    "subtitle": "subtitles.cobbleroyale.card_flip",
+    "sounds": [
+      "cobbleroyale:card_flip"
+    ]
   }
 }
