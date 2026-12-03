@@ -2,8 +2,10 @@ package com.xshonsi.cobbleroyale.mc.block;
 
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.roulette.Bet;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
+import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import com.xshonsi.cobbleroyale.service.table.TableSession;
 import net.minecraft.core.BlockPos;
@@ -199,6 +201,10 @@ public final class CasinoBlockEntity extends BlockEntity {
         if (isGrand()) {
             GrandRoulettePart stool = GrandRoulettePart.stoolForSeat(seatIndex);
             BlockPos stoolPos = worldPosition.offset(stool.offset(facing));
+            BlockPos headPos = stoolPos.above();
+            if (!serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
+                return null;
+            }
             boolean hasStoolBlock = serverLevel.getBlockState(stoolPos).getBlock() instanceof GrandRouletteBlock;
             Vec3 stoolCenter = Vec3.atCenterOf(stoolPos);
             seat.setPos(stoolCenter.x, stoolPos.getY() + (hasStoolBlock ? 0.42 : 0.02), stoolCenter.z);
@@ -264,18 +270,19 @@ public final class CasinoBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         practiceMode = tag.getBoolean("PracticeMode");
-        visualPhase = tag.getInt("VisualPhase");
-        visualTicks = tag.getInt("VisualTicks");
+        visualPhase = Math.clamp(tag.getInt("VisualPhase"), 0, 2);
+        visualTicks = Math.clamp(tag.getInt("VisualTicks"), 0, 20_000);
         visualResult = tag.contains("VisualResult") ? tag.getInt("VisualResult") : -1;
-        visualDuration = tag.getInt("VisualDuration");
+        visualDuration = Math.clamp(tag.getInt("VisualDuration"), 0, 12_000);
         if (tag.contains("RouletteChips", Tag.TAG_LIST)) {
             ListTag chipsTag = tag.getList("RouletteChips", Tag.TAG_COMPOUND);
-            List<WorldChip> loaded = new ArrayList<>(chipsTag.size());
-            for (int i = 0; i < chipsTag.size(); i++) {
+            int limit = Math.min(chipsTag.size(), TableVisualSnapshot.MAX_ROULETTE_CHIPS);
+            List<WorldChip> loaded = new ArrayList<>(limit);
+            for (int i = 0; i < limit; i++) {
                 CompoundTag entry = chipsTag.getCompound(i);
                 String id = entry.getString("Id");
                 String amt = entry.getString("Amount");
-                if (!id.isEmpty() && TableAction.isPositiveAmount(amt)) {
+                if (!id.isEmpty() && TableAction.isPositiveAmount(amt) && isValidBetId(id)) {
                     loaded.add(new WorldChip(id, Math.max(0, Math.min(15, entry.getInt("Color"))), new BigInteger(amt)));
                 }
             }
@@ -285,9 +292,13 @@ public final class CasinoBlockEntity extends BlockEntity {
         }
         if (tag.contains("RouletteHistory", Tag.TAG_INT_ARRAY)) {
             int[] raw = tag.getIntArray("RouletteHistory");
-            List<Integer> hist = new ArrayList<>(raw.length);
+            int maxPocket = kind() == GameKind.AMERICAN_ROULETTE ? 37 : 36;
+            List<Integer> hist = new ArrayList<>(Math.min(raw.length, TableVisualSnapshot.MAX_ROULETTE_HISTORY));
             for (int value : raw) {
-                if (value >= 0 && value <= 37) {
+                if (hist.size() >= TableVisualSnapshot.MAX_ROULETTE_HISTORY) {
+                    break;
+                }
+                if (value >= 0 && value <= maxPocket) {
                     hist.add(value);
                 }
             }
@@ -296,6 +307,15 @@ public final class CasinoBlockEntity extends BlockEntity {
         } else {
             rouletteHistory = List.of();
             cachedHistoryArray = new int[0];
+        }
+    }
+
+    private static boolean isValidBetId(String id) {
+        try {
+            Bet.fromId(id);
+            return true;
+        } catch (IllegalArgumentException ignored) {
+            return false;
         }
     }
 

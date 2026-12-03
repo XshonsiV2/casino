@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -35,7 +36,7 @@ public final class CasinoBlocks {
         List<Block> entityBlocks = new ArrayList<>();
         for (GameKind kind : GameKind.values()) {
             CasinoBlock block = new CasinoBlock(kind, BlockBehaviour.Properties.of()
-                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion());
+                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK));
             BLOCKS.put(kind, Registry.register(BuiltInRegistries.BLOCK, CobbleRoyale.id(kind.id()), block));
             Registry.register(BuiltInRegistries.ITEM, CobbleRoyale.id(kind.id()),
                     new BlockItem(block, new Item.Properties()));
@@ -86,7 +87,7 @@ public final class CasinoBlocks {
 
     private static GrandRouletteBlock registerGrand(GameKind kind, String id) {
         GrandRouletteBlock block = new GrandRouletteBlock(kind, BlockBehaviour.Properties.of()
-                .strength(2.5F).sound(SoundType.WOOD).noOcclusion());
+                .strength(2.5F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK));
         GrandRouletteBlock registered = Registry.register(BuiltInRegistries.BLOCK, CobbleRoyale.id(id), block);
         Registry.register(BuiltInRegistries.ITEM, CobbleRoyale.id(id),
                 new BlockItem(registered, new Item.Properties()));

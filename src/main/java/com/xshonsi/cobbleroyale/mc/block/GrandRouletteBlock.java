@@ -37,6 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class GrandRouletteBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<GrandRoulettePart> PART = EnumProperty.create("part", GrandRoulettePart.class);
+    private static final ThreadLocal<Boolean> CLEARING = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private final GameKind kind;
     private final MapCodec<GrandRouletteBlock> codec;
@@ -82,13 +83,14 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
         Direction facing = context.getHorizontalDirection().getOpposite();
         Level level = context.getLevel();
         BlockPos origin = context.getClickedPos();
-        // Verify all 10 core 5x2 table blocks fit and are replaceable
+        // Verify all 10 core 5x2 table blocks fit, are in loaded chunks, and are replaceable
         for (GrandRoulettePart part : GrandRoulettePart.values()) {
             if (part.isStool()) {
                 continue;
             }
             BlockPos target = origin.offset(part.offset(facing));
-            if (!level.isInWorldBounds(target) || !level.getBlockState(target).canBeReplaced(context)) {
+            if (!level.isInWorldBounds(target) || !level.isLoaded(target)
+                    || !level.getBlockState(target).canBeReplaced(context)) {
                 return null;
             }
         }
@@ -111,7 +113,7 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
                 continue;
             }
             BlockPos target = controllerPos.offset(part.offset(facing));
-            if (!level.isInWorldBounds(target)) {
+            if (!level.isInWorldBounds(target) || !level.isLoaded(target)) {
                 continue;
             }
             if (part.isStool() && !level.getBlockState(target).canBeReplaced()) {
@@ -151,15 +153,23 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
     }
 
     private void clearMultiblock(Level level, BlockPos controllerPos, Direction facing, BlockPos skipPos) {
-        for (GrandRoulettePart part : GrandRoulettePart.values()) {
-            BlockPos target = controllerPos.offset(part.offset(facing));
-            if (target.equals(skipPos)) {
-                continue;
+        if (Boolean.TRUE.equals(CLEARING.get())) {
+            return;
+        }
+        CLEARING.set(Boolean.TRUE);
+        try {
+            for (GrandRoulettePart part : GrandRoulettePart.values()) {
+                BlockPos target = controllerPos.offset(part.offset(facing));
+                if (target.equals(skipPos) || !level.isLoaded(target)) {
+                    continue;
+                }
+                BlockState existing = level.getBlockState(target);
+                if (existing.is(this) && existing.getValue(FACING) == facing && existing.getValue(PART) == part) {
+                    level.setBlock(target, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                }
             }
-            BlockState existing = level.getBlockState(target);
-            if (existing.is(this) && existing.getValue(FACING) == facing && existing.getValue(PART) == part) {
-                level.setBlock(target, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
-            }
+        } finally {
+            CLEARING.set(Boolean.FALSE);
         }
     }
 
