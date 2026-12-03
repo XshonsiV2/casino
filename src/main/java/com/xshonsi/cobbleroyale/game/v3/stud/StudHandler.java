@@ -8,6 +8,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -65,7 +66,15 @@ public final class StudHandler implements MinigameHandler {
         round = new StudRound(seated, ctx.rng());
         phase = MinigamePhase.PLAYING;
         deadlineTick = ctx.currentTick() + DECISION_TICKS;
-        ctx.updateVisual(1, round.visibleDealerCards().getFirst().rank().highValue(), seated.size(), DECISION_TICKS);
+        Card upcard = round.visibleDealerCards().getFirst();
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.STUD.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
+                .legacy(1, upcard.rank().highValue(), seated.size(), DECISION_TICKS)
+                .publicCards(List.of(CardCode.encode(upcard)))
+                .putInt("dealer_hidden_count", 4)
+                .build());
         return true;
     }
 
@@ -88,7 +97,17 @@ public final class StudHandler implements MinigameHandler {
         });
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(3, round.dealerQualified() ? 1 : 0, 0, RESULT_DISPLAY_TICKS);
+        List<String> dealerCards = round.visibleDealerCards().stream().map(CardCode::encode).toList();
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.STUD.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN)
+                .legacy(3, round.dealerQualified() ? 1 : 0, 0, RESULT_DISPLAY_TICKS)
+                .publicCards(dealerCards)
+                .putInt("dealer_hidden_count", 0)
+                .putInt("dealer_qualified", round.dealerQualified() ? 1 : 0)
+                .putString("dealer_rank", round.dealerRank().category().name().toLowerCase(Locale.ROOT))
+                .build());
     }
 
     @Override
@@ -132,7 +151,8 @@ public final class StudHandler implements MinigameHandler {
         round = null;
         deadlineTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.STUD.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.roulette.Bet;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandClassicGameBlock;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
@@ -22,20 +23,25 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class CasinoBlockEntity extends BlockEntity {
     public record WorldChip(String betId, int colorIndex, BigInteger amount) {}
 
     private static final double INTERACTION_RANGE_SQUARED = 100.0;
     private TableSession session;
+    private GrandVisualState visualState;
+    private long visualSequence;
     private int visualPhase;
     private int visualTicks;
     private int visualResult = -1;
+    private int visualAux;
     private int visualDuration;
     private List<WorldChip> rouletteChips = List.of();
     private List<Integer> rouletteHistory = List.of();
@@ -44,6 +50,24 @@ public final class CasinoBlockEntity extends BlockEntity {
 
     public CasinoBlockEntity(BlockPos pos, BlockState state) {
         super(CasinoBlocks.TABLE_ENTITY, pos, state);
+        this.visualState = GrandVisualState.idle(resolveGameId(state), "", 0L, 0L);
+    }
+
+    private static String resolveGameId(BlockState state) {
+        if (state == null) {
+            return GameKind.SLOTS.id();
+        }
+        Block block = state.getBlock();
+        if (block instanceof GrandRouletteBlock grand) {
+            return grand.kind().id();
+        }
+        if (block instanceof GrandClassicGameBlock grandClassic) {
+            return grandClassic.kind().id();
+        }
+        if (block instanceof CasinoBlock classic) {
+            return classic.kind().id();
+        }
+        return GameKind.SLOTS.id();
     }
 
     public GameKind kind() {
@@ -65,6 +89,14 @@ public final class CasinoBlockEntity extends BlockEntity {
         return getBlockState().getBlock() instanceof GrandClassicGameBlock;
     }
 
+    public GrandVisualState visualState() {
+        return visualState.withTicks(visualTicks);
+    }
+
+    public long visualSequence() {
+        return visualSequence;
+    }
+
     public int visualPhase() {
         return visualPhase;
     }
@@ -75,6 +107,10 @@ public final class CasinoBlockEntity extends BlockEntity {
 
     public int visualResult() {
         return visualResult;
+    }
+
+    public int visualAux() {
+        return visualAux;
     }
 
     public int visualDuration() {
@@ -146,7 +182,8 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     public void interact(ServerPlayer player, int preferredSeat) {
-        if (!(level instanceof ServerLevel serverLevel) || !inRange(player, worldPosition)) {
+        if (!(level instanceof ServerLevel serverLevel) || player.serverLevel() != serverLevel
+                || !inRange(player, worldPosition)) {
             return;
         }
         CasinoServer runtime = CobbleRoyale.runtime(serverLevel.getServer());
@@ -159,7 +196,7 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     public void onAction(ServerPlayer player, TableAction action) {
-        if (session != null) {
+        if (session != null && level instanceof ServerLevel serverLevel && player.serverLevel() == serverLevel) {
             session.onAction(player, action);
         }
     }
@@ -186,17 +223,79 @@ public final class CasinoBlockEntity extends BlockEntity {
     }
 
     public void visual(int phase, int result, int duration) {
-        if (visualPhase == phase && visualResult == result) {
+        if (visualPhase == 0 && phase == 0 && visualResult == result) {
             return;
         }
-        visualPhase = phase;
+        String state = switch (phase) {
+            case 0 -> GrandVisualState.STATE_IDLE;
+            case 1 -> (kind() == GameKind.BLACKJACK || kind() == GameKind.POKER)
+                    ? GrandVisualState.STATE_PLAYING : GrandVisualState.STATE_ANIMATING;
+            default -> GrandVisualState.STATE_SHOWING;
+        };
+        String event = switch (phase) {
+            case 0 -> GrandVisualState.EVENT_IDLE;
+            case 1 -> (kind() == GameKind.BLACKJACK || kind() == GameKind.POKER)
+                    ? GrandVisualState.EVENT_CARD_DEAL : GrandVisualState.EVENT_SPIN_START;
+            default -> (kind() == GameKind.BLACKJACK || kind() == GameKind.POKER)
+                    ? GrandVisualState.EVENT_SHOWDOWN : GrandVisualState.EVENT_SPIN_RESULT;
+        };
+        updateVisual(new GrandVisualState(
+                GrandVisualState.CONTRACT_VERSION,
+                kind().id(),
+                "",
+                "",
+                0L,
+                visualSequence + 1L,
+                state,
+                event,
+                phase,
+                0,
+                duration,
+                result,
+                0,
+                List.of(),
+                Map.of(),
+                Map.of()
+        ));
+    }
+
+    public void updateVisual(GrandVisualState state) {
+        if (state == null) {
+            return;
+        }
+        if (GrandVisualState.STATE_IDLE.equals(state.state()) && GrandVisualState.STATE_IDLE.equals(visualState.state())
+                && visualPhase == 0 && state.visualPhase() == 0) {
+            return;
+        }
+        visualSequence++;
+        GrandVisualState stamped = new GrandVisualState(
+                GrandVisualState.CONTRACT_VERSION,
+                kind().id(),
+                state.sessionId(),
+                state.roundId(),
+                state.revision(),
+                visualSequence,
+                state.state(),
+                state.event(),
+                state.visualPhase(),
+                0,
+                state.visualDuration(),
+                state.visualResult(),
+                state.visualAux(),
+                state.publicCards(),
+                state.ints(),
+                state.strings()
+        );
+        visualState = stamped;
+        visualPhase = stamped.visualPhase();
         visualTicks = 0;
-        visualResult = result;
-        visualDuration = duration;
+        visualResult = stamped.visualResult();
+        visualAux = stamped.visualAux();
+        visualDuration = stamped.visualDuration();
         if (level instanceof ServerLevel serverLevel) {
-            BlockState state = getBlockState();
-            serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
-            CasinoEffects.play(serverLevel, worldPosition, kind(), phase);
+            BlockState blockState = getBlockState();
+            serverLevel.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_CLIENTS);
+            CasinoEffects.play(serverLevel, worldPosition, kind(), visualPhase);
         }
     }
 
@@ -212,6 +311,9 @@ public final class CasinoBlockEntity extends BlockEntity {
                 BlockPos headPos = BlockPos.containing(mountPos.x, mountPos.y + 1.0, mountPos.z);
                 if (!serverLevel.isLoaded(headPos)
                         || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
+                    return null;
+                }
+                if (hasOccupiedSeatAt(serverLevel, mountPos)) {
                     return null;
                 }
                 seat.setPos(mountPos.x, mountPos.y, mountPos.z);
@@ -250,6 +352,18 @@ public final class CasinoBlockEntity extends BlockEntity {
         return seat;
     }
 
+    private static boolean hasOccupiedSeatAt(ServerLevel level, Vec3 pos) {
+        AABB box = new AABB(pos.x - 0.35, pos.y - 0.25, pos.z - 0.35,
+                pos.x + 0.35, pos.y + 0.5, pos.z + 0.35);
+        for (CasinoSeat existing : level.getEntitiesOfClass(CasinoSeat.class, box)) {
+            if (existing.isVehicle()) {
+                return true;
+            }
+            existing.discard();
+        }
+        return false;
+    }
+
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
@@ -258,10 +372,7 @@ public final class CasinoBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("VisualPhase", visualPhase);
-        tag.putInt("VisualTicks", visualTicks);
-        tag.putInt("VisualResult", visualResult);
-        tag.putInt("VisualDuration", visualDuration);
+        visualState.withTicks(visualTicks).writeToTag(tag);
         if (!rouletteChips.isEmpty()) {
             ListTag chipsTag = new ListTag();
             for (WorldChip chip : rouletteChips) {
@@ -294,10 +405,14 @@ public final class CasinoBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         practiceMode = tag.getBoolean("PracticeMode");
-        visualPhase = Math.clamp(tag.getInt("VisualPhase"), 0, 2);
-        visualTicks = Math.clamp(tag.getInt("VisualTicks"), 0, 20_000);
-        visualResult = tag.contains("VisualResult") ? tag.getInt("VisualResult") : -1;
-        visualDuration = Math.clamp(tag.getInt("VisualDuration"), 0, 12_000);
+        GrandVisualState decoded = GrandVisualState.readFromTag(tag, resolveGameId(getBlockState()));
+        visualState = decoded;
+        visualSequence = decoded.sequence();
+        visualPhase = decoded.visualPhase();
+        visualTicks = decoded.visualTicks();
+        visualResult = decoded.visualResult();
+        visualAux = decoded.visualAux();
+        visualDuration = decoded.visualDuration();
         if (tag.contains("RouletteChips", Tag.TAG_LIST)) {
             ListTag chipsTag = tag.getList("RouletteChips", Tag.TAG_COMPOUND);
             int limit = Math.min(chipsTag.size(), TableVisualSnapshot.MAX_ROULETTE_CHIPS);

@@ -1,6 +1,7 @@
 package com.xshonsi.cobbleroyale.game.v3.core;
 
 import com.xshonsi.cobbleroyale.game.common.RngService;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,6 +27,8 @@ public final class TestSessionContext implements MinigameSessionContext {
     private int visualResult = -1;
     private int visualAux;
     private int visualDuration;
+    private GrandVisualState lastVisualState;
+    private final List<GrandVisualState> visualHistory = new ArrayList<>();
 
     public TestSessionContext(RngService rng) {
         this.rng = rng;
@@ -78,6 +81,14 @@ public final class TestSessionContext implements MinigameSessionContext {
 
     public int visualDuration() {
         return visualDuration;
+    }
+
+    public GrandVisualState lastVisualState() {
+        return lastVisualState;
+    }
+
+    public List<GrandVisualState> visualHistory() {
+        return List.copyOf(visualHistory);
     }
 
     public List<String> notices() {
@@ -150,6 +161,15 @@ public final class TestSessionContext implements MinigameSessionContext {
         this.visualResult = visualResult;
         this.visualAux = visualAux;
         this.visualDuration = visualDuration;
+    }
+
+    @Override
+    public void updateVisual(GrandVisualState state) {
+        if (state != null) {
+            this.lastVisualState = state;
+            this.visualHistory.add(state);
+            updateVisual(state.visualPhase(), state.visualResult(), state.visualAux(), state.visualDuration());
+        }
     }
 
     @Override

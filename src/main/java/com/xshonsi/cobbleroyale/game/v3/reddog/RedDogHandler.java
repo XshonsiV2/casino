@@ -6,6 +6,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -63,7 +64,16 @@ public final class RedDogHandler implements MinigameHandler {
         } else {
             phase = MinigamePhase.PLAYING;
             showingUntilTick = 0L;
-            ctx.updateVisual(1, round.spread(), round.isPair() ? 1 : 0, 0);
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.RED_DOG.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
+                    .legacy(1, round.spread(), round.isPair() ? 1 : 0, 0)
+                    .publicCards(List.of(CardCode.encode(round.lowCard()), CardCode.encode(round.highCard())))
+                    .putInt("spread", round.spread())
+                    .putInt("is_pair", round.isPair() ? 1 : 0)
+                    .putInt("has_third", 0)
+                    .build());
         }
         return true;
     }
@@ -93,7 +103,23 @@ public final class RedDogHandler implements MinigameHandler {
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int visualCard = round.thirdCard() == null ? -1 : round.thirdCard().rank().highValue();
-        ctx.updateVisual(3, visualCard, round.roundPoints(), RESULT_DISPLAY_TICKS);
+        List<String> cards = new ArrayList<>(3);
+        cards.add(CardCode.encode(round.lowCard()));
+        cards.add(CardCode.encode(round.highCard()));
+        if (round.thirdCard() != null) {
+            cards.add(CardCode.encode(round.thirdCard()));
+        }
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.RED_DOG.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN)
+                .legacy(3, visualCard, round.roundPoints(), RESULT_DISPLAY_TICKS)
+                .publicCards(cards)
+                .putInt("spread", round.spread())
+                .putInt("is_pair", round.isPair() ? 1 : 0)
+                .putInt("has_third", round.thirdCard() != null ? 1 : 0)
+                .putString("outcome", round.outcome().id())
+                .build());
     }
 
     @Override
@@ -129,7 +155,8 @@ public final class RedDogHandler implements MinigameHandler {
         round = null;
         showingUntilTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.RED_DOG.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

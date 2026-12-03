@@ -6,6 +6,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
 import com.xshonsi.cobbleroyale.game.v3.limbo.LimboRound;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -76,7 +77,13 @@ public final class CrashHandler implements MinigameHandler {
             if (deadlineTick == 0L) {
                 deadlineTick = ctx.currentTick() + STAGING_TICKS;
             }
-            ctx.updateVisual(1, -1, boarded.size(), STAGING_TICKS);
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_STAGING, GrandVisualState.EVENT_STAGING_UPDATE)
+                    .legacy(1, -1, boarded.size(), STAGING_TICKS)
+                    .putInt("boarded_count", boarded.size())
+                    .build());
         }
         return true;
     }
@@ -100,7 +107,16 @@ public final class CrashHandler implements MinigameHandler {
         phase = MinigamePhase.PLAYING;
         deadlineTick = 0L;
         // Visual phase 2 = flying; NEVER send hidden crash point!
-        ctx.updateVisual(2, 100, round.riders().size(), CrashRound.MAX_CRASH_TICKS);
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_FLIGHT_START)
+                .legacy(2, 100, round.riders().size(), CrashRound.MAX_CRASH_TICKS)
+                .putInt("max_ticks", CrashRound.MAX_CRASH_TICKS)
+                .putInt("current_altitude_basis", 100)
+                .putInt("active_riders", round.riders().size())
+                .putInt("ejected_riders", 0)
+                .build());
     }
 
     private boolean stop(MinigameSessionContext ctx, UUID actorId) {
@@ -116,6 +132,21 @@ public final class CrashHandler implements MinigameHandler {
         }
         if (round.finished()) {
             conclude(ctx);
+        } else if (stopped) {
+            int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
+            int active = round.riders().size() - ejected;
+            int elapsed = (int) Math.clamp(ctx.currentTick() - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_RIDER_STOP)
+                    .legacy(2, round.currentAltitudeBasis(ctx.currentTick()), active, CrashRound.MAX_CRASH_TICKS)
+                    .ticks(elapsed)
+                    .putInt("max_ticks", CrashRound.MAX_CRASH_TICKS)
+                    .putInt("current_altitude_basis", round.currentAltitudeBasis(ctx.currentTick()))
+                    .putInt("active_riders", active)
+                    .putInt("ejected_riders", ejected)
+                    .build());
         }
         return true;
     }
@@ -124,7 +155,22 @@ public final class CrashHandler implements MinigameHandler {
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int crashAlt = round.revealedCrashAltitudeBasis() == null ? 100 : round.revealedCrashAltitudeBasis();
-        ctx.updateVisual(3, crashAlt, "all_ejected".equals(round.finishReason()) ? 1 : 0, RESULT_DISPLAY_TICKS);
+        int crashElapsed = round.revealedCrashTick() == null ? 0
+                : (int) Math.clamp(round.revealedCrashTick() - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+        int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
+        int active = round.riders().size() - ejected;
+        String reason = round.finishReason() == null ? "crashed" : round.finishReason();
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_FLIGHT_END)
+                .legacy(3, crashAlt, "all_ejected".equals(reason) ? 1 : 0, RESULT_DISPLAY_TICKS)
+                .putInt("crash_altitude_basis", crashAlt)
+                .putInt("crash_tick", crashElapsed)
+                .putInt("active_riders", active)
+                .putInt("ejected_riders", ejected)
+                .putString("finish_reason", reason)
+                .build());
     }
 
     @Override
@@ -180,7 +226,8 @@ public final class CrashHandler implements MinigameHandler {
         round = null;
         deadlineTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.CRASH.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -62,7 +63,19 @@ public final class LimboHandler implements MinigameHandler {
         }
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(3, lastResult.resultBasis(), lastResult.hit() ? 1 : 0, RESULT_DISPLAY_TICKS);
+        int clampedResult = Math.clamp(lastResult.resultBasis(), 100, 10_000);
+        int normPermille = (int) Math.round(1000.0 * Math.log(clampedResult / 100.0) / Math.log(100.0));
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.LIMBO.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_LIMBO_RESULT)
+                .legacy(3, lastResult.resultBasis(), lastResult.hit() ? 1 : 0, RESULT_DISPLAY_TICKS)
+                .putInt("target_basis", lastResult.targetBasis())
+                .putInt("result_basis", lastResult.resultBasis())
+                .putInt("hit", lastResult.hit() ? 1 : 0)
+                .putInt("normalized_permille", Math.clamp(normPermille, 0, 1000))
+                .putString("outcome", lastResult.hit() ? "hit" : "miss")
+                .build());
         return true;
     }
 
@@ -99,7 +112,8 @@ public final class LimboHandler implements MinigameHandler {
         lastResult = null;
         showingUntilTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.LIMBO.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

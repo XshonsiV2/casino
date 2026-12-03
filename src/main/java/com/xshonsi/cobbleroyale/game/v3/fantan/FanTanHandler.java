@@ -5,6 +5,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -73,7 +74,13 @@ public final class FanTanHandler implements MinigameHandler {
             if (deadlineTick == 0L) {
                 deadlineTick = ctx.currentTick() + STAGING_TICKS;
             }
-            ctx.updateVisual(1, -1, selections.size(), STAGING_TICKS);
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.FAN_TAN.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_STAGING, GrandVisualState.EVENT_STAGING_UPDATE)
+                    .legacy(1, -1, selections.size(), STAGING_TICKS)
+                    .putInt("selection_count", selections.size())
+                    .build());
         }
         return true;
     }
@@ -101,7 +108,13 @@ public final class FanTanHandler implements MinigameHandler {
         selections.clear();
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(3, lastResult.winningSector(), 0, RESULT_DISPLAY_TICKS);
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.FAN_TAN.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_BOWL_REVEAL)
+                .legacy(3, lastResult.winningSector(), 0, RESULT_DISPLAY_TICKS)
+                .putInt("winning_sector", lastResult.winningSector())
+                .build());
     }
 
     @Override
@@ -148,7 +161,8 @@ public final class FanTanHandler implements MinigameHandler {
         lastResult = null;
         deadlineTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.FAN_TAN.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

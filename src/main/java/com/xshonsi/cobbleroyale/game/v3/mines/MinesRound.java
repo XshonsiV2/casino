@@ -41,6 +41,8 @@ public final class MinesRound {
     private final BitSet hazards = new BitSet(CELL_COUNT);
     private final BitSet revealed = new BitSet(CELL_COUNT);
     private int safeRevealed;
+    private int lastRevealedIndex = -1;
+    private int triggeredHazardIndex = -1;
     private int accumulatedPoints;
     private int finalizedPoints;
     private Outcome lastOutcome;
@@ -128,8 +130,10 @@ public final class MinesRound {
             throw new IllegalArgumentException("Cell already revealed: " + cellIndex);
         }
         revealed.set(cellIndex);
+        lastRevealedIndex = cellIndex;
         if (hazards.get(cellIndex)) {
             finished = true;
+            triggeredHazardIndex = cellIndex;
             lastOutcome = Outcome.HAZARD;
             finalizedPoints = 0;
             return lastOutcome;
@@ -176,6 +180,44 @@ public final class MinesRound {
             }
         }
         return new String(mask);
+    }
+
+    /** 25-bit bitmask of safe cells ALREADY revealed and authorized (bit i == 1 => lid_{i+1} open with gem). */
+    public int revealedSafeBitmask() {
+        int mask = 0;
+        for (int i = 0; i < CELL_COUNT; i++) {
+            if (revealed.get(i) && !hazards.get(i)) {
+                mask |= (1 << i);
+            }
+        }
+        return mask;
+    }
+
+    /**
+     * Strictly privacy-guarded 25-bit hazard bitmask:
+     * ALWAYS returns {@code 0} while round is active! Non-zero ONLY after {@code finished == true}.
+     */
+    public int revealedHazardBitmask() {
+        if (!finished) {
+            return 0;
+        }
+        int mask = 0;
+        for (int i = 0; i < CELL_COUNT; i++) {
+            if (hazards.get(i)) {
+                mask |= (1 << i);
+            }
+        }
+        return mask;
+    }
+
+    /** Index (0..24) of the last cell revealed by the active player, or -1 if none yet. */
+    public int lastRevealedIndex() {
+        return lastRevealedIndex;
+    }
+
+    /** Strictly privacy-guarded: returns 0..24 ONLY if round finished by hitting a hazard, else -1. */
+    public int triggeredHazardIndex() {
+        return finished ? triggeredHazardIndex : -1;
     }
 
     public int hazardCount() {

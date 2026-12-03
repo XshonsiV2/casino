@@ -231,7 +231,11 @@ public final class CobbleRoyale implements ModInitializer {
             return;
         }
         var level = player.serverLevel();
-        if (!level.hasChunkAt(action.pos()) || !CasinoBlockEntity.inRange(player, action.pos())) {
+        CasinoServer runtime = runtime(level.getServer());
+        if (runtime != null && !runtime.allowPlayerAction(player.getUUID(), level.getGameTime())) {
+            return;
+        }
+        if (!level.isLoaded(action.pos()) || !CasinoBlockEntity.inRange(player, action.pos())) {
             return;
         }
         if (level.getBlockEntity(action.pos()) instanceof CasinoBlockEntity table) {
@@ -244,7 +248,11 @@ public final class CobbleRoyale implements ModInitializer {
             return;
         }
         var level = player.serverLevel();
-        if (!level.hasChunkAt(action.pos()) || !MinigameBlockEntity.inRange(player, action.pos())) {
+        CasinoServer runtime = runtime(level.getServer());
+        if (runtime != null && !runtime.allowPlayerAction(player.getUUID(), level.getGameTime())) {
+            return;
+        }
+        if (!level.isLoaded(action.pos()) || !MinigameBlockEntity.inRange(player, action.pos())) {
             return;
         }
         if (level.getBlockEntity(action.pos()) instanceof MinigameBlockEntity table) {

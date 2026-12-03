@@ -25,7 +25,7 @@ final class MinigamePayloadV3Test {
     @Test
     void actionPayloadRoundTripsWithoutOrdinals() {
         MinigameActionPayload action = new MinigameActionPayload(
-                new BlockPos(12, 65, -8), 99L, "boule", "select_zone", "outside:red"
+                new BlockPos(12, 65, -8), UUID.randomUUID().toString(), 99L, "boule", "select_zone", "outside:red"
         );
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
@@ -73,7 +73,7 @@ final class MinigamePayloadV3Test {
     @Test
     void noticePayloadRoundTripsAndRejectsWrongProtocolVersion() {
         MinigameNoticePayload notice = new MinigameNoticePayload(
-                BlockPos.ZERO, new TableText("casino.cobbleroyale.action.invalid")
+                BlockPos.ZERO, UUID.randomUUID().toString(), new TableText("casino.cobbleroyale.action.invalid")
         );
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
@@ -82,13 +82,13 @@ final class MinigamePayloadV3Test {
             assertEquals(0, buf.readableBytes());
 
             buf.clear();
-            buf.writeVarInt(2); // v2 rejected by v3 codec
+            buf.writeVarInt(3); // old v3 alpha rejected by v3.1 (protocol 4) codec
             assertThrows(IllegalArgumentException.class, () -> MinigameActionPayload.CODEC.decode(buf));
             buf.clear();
             buf.writeVarInt(99);
             assertThrows(IllegalArgumentException.class, () -> MinigameSnapshotPayload.CODEC.decode(buf));
             buf.clear();
-            buf.writeVarInt(1);
+            buf.writeVarInt(2);
             assertThrows(IllegalArgumentException.class, () -> MinigameNoticePayload.CODEC.decode(buf));
         } finally {
             buf.release();
@@ -97,12 +97,15 @@ final class MinigamePayloadV3Test {
 
     @Test
     void rejectsOversizedOrMalformedPayloadsAndInvalidCards() {
+        String sid = UUID.randomUUID().toString();
         assertThrows(IllegalArgumentException.class, () ->
-                new MinigameActionPayload(BlockPos.ZERO, -1, "coin_flip", "flip", "crown"));
+                new MinigameActionPayload(BlockPos.ZERO, sid, -1, "coin_flip", "flip", "crown"));
         assertThrows(IllegalArgumentException.class, () ->
-                new MinigameActionPayload(BlockPos.ZERO, 0, "BAD-ID", "flip", "crown"));
+                new MinigameActionPayload(BlockPos.ZERO, "not-a-valid-uuid!", 0, "coin_flip", "flip", "crown"));
         assertThrows(IllegalArgumentException.class, () ->
-                new MinigameActionPayload(BlockPos.ZERO, 0, "coin_flip", "flip", "a".repeat(65)));
+                new MinigameActionPayload(BlockPos.ZERO, sid, 0, "BAD-ID", "flip", "crown"));
+        assertThrows(IllegalArgumentException.class, () ->
+                new MinigameActionPayload(BlockPos.ZERO, sid, 0, "coin_flip", "flip", "a".repeat(65)));
         assertThrows(IllegalArgumentException.class, () ->
                 new MinigameControl("flip", new TableText("casino.cobbleroyale.action.join"), "ordinal_0", ""));
         assertThrows(IllegalArgumentException.class, () ->

@@ -5,6 +5,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -64,7 +65,17 @@ public final class CoinFlipHandler implements MinigameHandler {
         }
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(3, outcome.landed().visualCode(), outcome.matched() ? 1 : 0, RESULT_DISPLAY_TICKS);
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.COIN_FLIP.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_FLIP_RESULT)
+                .legacy(3, outcome.landed().visualCode(), outcome.matched() ? 1 : 0, RESULT_DISPLAY_TICKS)
+                .putInt("side_code", outcome.landed().visualCode())
+                .putInt("matched", outcome.matched() ? 1 : 0)
+                .putString("selected_side", outcome.selected().id())
+                .putString("result_side", outcome.landed().id())
+                .putString("outcome", outcome.matched() ? "win" : "miss")
+                .build());
         return true;
     }
 
@@ -101,7 +112,8 @@ public final class CoinFlipHandler implements MinigameHandler {
         lastResult = null;
         showingUntilTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.COIN_FLIP.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

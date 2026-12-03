@@ -6,6 +6,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -76,7 +77,16 @@ public final class AndarBaharHandler implements MinigameHandler {
             if (nextEventTick == 0L) {
                 nextEventTick = ctx.currentTick() + STAGING_TICKS;
             }
-            ctx.updateVisual(1, round.jokerCard().rank().highValue(), selections.size(), STAGING_TICKS);
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.ANDAR_BAHAR.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_STAGING, GrandVisualState.EVENT_STAGING_UPDATE)
+                    .legacy(1, round.jokerCard().rank().highValue(), selections.size(), STAGING_TICKS)
+                    .publicCards(List.of(CardCode.encode(round.jokerCard())))
+                    .putInt("selection_count", selections.size())
+                    .putString("joker_card", CardCode.encode(round.jokerCard()))
+                    .putString("starting_side", round.startingSide().id())
+                    .build());
         }
         return true;
     }
@@ -110,7 +120,25 @@ public final class AndarBaharHandler implements MinigameHandler {
             concludeRound(ctx);
         } else {
             nextEventTick = ctx.currentTick() + REVEAL_INTERVAL_TICKS;
-            ctx.updateVisual(2, round.jokerCard().rank().highValue(), round.revealedSteps().size(), REVEAL_INTERVAL_TICKS);
+            List<AndarBaharRound.DealtStep> steps = round.revealedSteps();
+            AndarBaharRound.DealtStep last = steps.getLast();
+            String jokerCode = CardCode.encode(round.jokerCard());
+            String lastCode = CardCode.encode(last.card());
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.ANDAR_BAHAR.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
+                    .legacy(2, round.jokerCard().rank().highValue(), steps.size(), REVEAL_INTERVAL_TICKS)
+                    .publicCards(List.of(jokerCode, lastCode))
+                    .putInt("dealt_count", steps.size())
+                    .putInt("andar_count", round.andarCount())
+                    .putInt("bahar_count", round.baharCount())
+                    .putInt("deal_step", steps.size())
+                    .putString("joker_card", jokerCode)
+                    .putString("starting_side", round.startingSide().id())
+                    .putString("last_dealt_side", last.side().id())
+                    .putString("last_dealt_card", lastCode)
+                    .build());
         }
     }
 
@@ -124,7 +152,36 @@ public final class AndarBaharHandler implements MinigameHandler {
         phase = MinigamePhase.SHOWING;
         nextEventTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int sideCode = round.matchedSide() == null ? -1 : round.matchedSide().visualCode();
-        ctx.updateVisual(3, sideCode, round.revealedSteps().size(), RESULT_DISPLAY_TICKS);
+        List<AndarBaharRound.DealtStep> steps = round.revealedSteps();
+        String jokerCode = CardCode.encode(round.jokerCard());
+        List<String> cards = new ArrayList<>(2);
+        cards.add(jokerCode);
+        String lastSide = "";
+        String lastCard = "";
+        if (!steps.isEmpty()) {
+            AndarBaharRound.DealtStep last = steps.getLast();
+            lastSide = last.side().id();
+            lastCard = CardCode.encode(last.card());
+            cards.add(lastCard);
+        }
+        String matched = round.deckExhausted() ? "deck_exhausted"
+                : (round.matchedSide() != null ? round.matchedSide().id() : "none");
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.ANDAR_BAHAR.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN)
+                .legacy(3, sideCode, steps.size(), RESULT_DISPLAY_TICKS)
+                .publicCards(cards)
+                .putInt("dealt_count", steps.size())
+                .putInt("andar_count", round.andarCount())
+                .putInt("bahar_count", round.baharCount())
+                .putInt("deal_step", steps.size())
+                .putString("joker_card", jokerCode)
+                .putString("starting_side", round.startingSide().id())
+                .putString("last_dealt_side", lastSide)
+                .putString("last_dealt_card", lastCard)
+                .putString("matched_side", matched)
+                .build());
     }
 
     @Override
@@ -176,7 +233,8 @@ public final class AndarBaharHandler implements MinigameHandler {
         round = null;
         nextEventTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.ANDAR_BAHAR.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override
@@ -206,6 +264,9 @@ public final class AndarBaharHandler implements MinigameHandler {
 
             publicCards.add(joker);
             int start = Math.max(0, steps.size() - MAX_VISIBLE_DEALT);
+            if (start < steps.size()) {
+                pub.put("first_visible_side", steps.get(start).side().id());
+            }
             for (int i = start; i < steps.size(); i++) {
                 publicCards.add(CardCode.encode(steps.get(i).card()));
             }

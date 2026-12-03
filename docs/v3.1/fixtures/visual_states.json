@@ -26,8 +26,8 @@
           "ints": {
             "grid_packed": 38912,
             "reel_1": 0,
-            "reel_2": 6,
-            "reel_3": 4,
+            "reel_2": 4,
+            "reel_3": 2,
             "winning_lines": 1,
             "jackpot": 0
           },
@@ -51,8 +51,8 @@
           "ints": {
             "grid_packed": 38912,
             "reel_1": 0,
-            "reel_2": 6,
-            "reel_3": 4,
+            "reel_2": 4,
+            "reel_3": 2,
             "winning_lines": 1,
             "jackpot": 0
           },

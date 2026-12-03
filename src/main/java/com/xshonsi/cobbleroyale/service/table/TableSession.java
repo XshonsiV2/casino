@@ -13,8 +13,11 @@ import com.xshonsi.cobbleroyale.game.roulette.Bet;
 import com.xshonsi.cobbleroyale.game.roulette.Pocket;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteGame;
 import com.xshonsi.cobbleroyale.game.slots.SlotGame;
+import com.xshonsi.cobbleroyale.game.slots.SlotResult;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
+import com.xshonsi.cobbleroyale.game.v3.core.CardCode;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
 import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
 import com.xshonsi.cobbleroyale.mc.net.ControlInput;
@@ -83,6 +86,7 @@ public final class TableSession implements SessionHandle {
     private final ServerLevel level;
     private final CasinoServer runtime;
     private final GameKind kind;
+    private final UUID sessionId = UUID.randomUUID();
     private final Map<UUID, Occupant> seats = new LinkedHashMap<>();
     private final Map<UUID, Viewer> viewers = new LinkedHashMap<>();
     private final Map<UUID, BigInteger> stakes = new LinkedHashMap<>();
@@ -113,6 +117,9 @@ public final class TableSession implements SessionHandle {
     private TableText resultLine;
     private Map<UUID, BigInteger> payouts = Map.of();
     private int visualResult = -1;
+    private SlotResult lastSlotResult;
+    private Pocket lastRoulettePocket;
+    private int cardDealStep;
     private long snapshotsSent;
 
     public TableSession(CasinoBlockEntity table, ServerLevel level, CasinoServer runtime) {
@@ -295,7 +302,7 @@ public final class TableSession implements SessionHandle {
                     rouletteLedger.recordHistory(visualResult);
                     syncRouletteVisual();
                 }
-                table.visual(2, visualResult);
+                emitClassicVisual(GrandVisualState.STATE_SHOWING, 2, effectiveRules().resultTicks());
                 advance(Phase.SHOWING, effectiveRules().resultTicks());
             }
             case SHOWING -> reset();
@@ -988,6 +995,8 @@ public final class TableSession implements SessionHandle {
             case SLOTS -> {
                 var stake = stakes.entrySet().iterator().next();
                 var result = new SlotGame(runtime.rng(), rules.slots()).spin(stake.getValue());
+                lastSlotResult = result;
+                lastRoulettePocket = null;
                 List<SlotSymbol> reels = result.reels();
                 int packed = result.packGrid();
                 TableText summary = !result.winningLines().isEmpty()
@@ -1002,6 +1011,8 @@ public final class TableSession implements SessionHandle {
             case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> {
                 RouletteGame roulette = roulette(rules);
                 Pocket pocket = roulette.spin();
+                lastRoulettePocket = pocket;
+                lastSlotResult = null;
                 Map<UUID, BigInteger> gross = rouletteLedger.settle(roulette, pocket);
                 finish(pocket, gross, pocket.number(), text("result.roulette", pocket.uiLabel()));
             }
@@ -1032,8 +1043,10 @@ public final class TableSession implements SessionHandle {
     }
 
     private void startCards() {
+        cardDealStep = 0;
         if (blackjack != null ? !blackjack.finished() : !holdem.finished()) {
-            table.visual(1, -1);
+            cardDealStep = 1;
+            emitClassicVisual(GrandVisualState.STATE_PLAYING, 1, effectiveRules().actionTicks());
         }
         afterCardAction();
     }
@@ -1095,6 +1108,8 @@ public final class TableSession implements SessionHandle {
         } else if (holdem != null && holdem.finished()) {
             finish(holdem.view(null), holdem.payouts(), -1, text("result.cards"));
         } else {
+            cardDealStep++;
+            emitClassicVisual(GrandVisualState.STATE_PLAYING, 1, effectiveRules().actionTicks());
             advance(Phase.PLAYING, effectiveRules().actionTicks());
         }
     }
@@ -1136,12 +1151,89 @@ public final class TableSession implements SessionHandle {
         payouts = Map.copyOf(humanPayouts);
         visualResult = result;
         if (kind == GameKind.BLACKJACK || kind == GameKind.POKER) {
-            table.visual(2, result);
-            advance(Phase.SHOWING, Math.min(effectiveRules().resultTicks(), 100));
+            int duration = Math.min(effectiveRules().resultTicks(), 100);
+            cardDealStep++;
+            emitClassicVisual(GrandVisualState.STATE_SHOWING, 2, duration);
+            advance(Phase.SHOWING, duration);
         } else {
-            table.visual(1, result, effectiveRules().animationTicks());
-            advance(Phase.ANIMATING, effectiveRules().animationTicks());
+            int duration = effectiveRules().animationTicks();
+            emitClassicVisual(GrandVisualState.STATE_ANIMATING, 1, duration);
+            advance(Phase.ANIMATING, duration);
         }
+    }
+
+    private void emitClassicVisual(String state, int legacyPhase, int duration) {
+        String rId = roundId == null ? "" : roundId.toString();
+        GrandVisualState.Builder b = GrandVisualState.builder(kind.id())
+                .session(sessionId.toString(), rId, revision, 0L);
+        switch (kind) {
+            case SLOTS -> {
+                String event = GrandVisualState.STATE_SHOWING.equals(state)
+                        ? GrandVisualState.EVENT_SPIN_RESULT : GrandVisualState.EVENT_SPIN_START;
+                b.state(state, event).legacy(legacyPhase, visualResult,
+                        lastSlotResult == null ? 0 : lastSlotResult.winningLines().size(), duration);
+                if (lastSlotResult != null) {
+                    List<SlotSymbol> reels = lastSlotResult.reels();
+                    boolean jackpot = reels.get(0) == SlotSymbol.STAR
+                            && reels.get(1) == SlotSymbol.STAR && reels.get(2) == SlotSymbol.STAR;
+                    b.putInt("grid_packed", visualResult)
+                            .putInt("reel_1", reels.get(0).ordinal())
+                            .putInt("reel_2", reels.get(1).ordinal())
+                            .putInt("reel_3", reels.get(2).ordinal())
+                            .putInt("winning_lines", lastSlotResult.winningLines().size())
+                            .putInt("jackpot", jackpot ? 1 : 0);
+                }
+            }
+            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> {
+                boolean american = kind == GameKind.AMERICAN_ROULETTE;
+                String event = GrandVisualState.STATE_SHOWING.equals(state)
+                        ? GrandVisualState.EVENT_SPIN_RESULT : GrandVisualState.EVENT_WHEEL_SPIN;
+                Pocket pocket = lastRoulettePocket;
+                int wheelIdx = pocket == null ? -1 : RouletteGame.wheelOrder(american).indexOf(pocket);
+                b.state(state, event).legacy(legacyPhase, visualResult, Math.max(0, wheelIdx), duration);
+                if (pocket != null) {
+                    b.putInt("pocket_number", pocket.number())
+                            .putInt("wheel_index", wheelIdx)
+                            .putInt("wheel_size", american ? 38 : 37)
+                            .putString("pocket_label", pocket.uiLabel())
+                            .putString("pocket_color", pocket.color().name().toLowerCase(Locale.ROOT));
+                }
+            }
+            case BLACKJACK -> {
+                boolean showing = GrandVisualState.STATE_SHOWING.equals(state);
+                String event = showing ? GrandVisualState.EVENT_SHOWDOWN : GrandVisualState.EVENT_CARD_DEAL;
+                List<String> dealerPublic = List.of();
+                int hiddenCount = 0;
+                if (blackjack != null) {
+                    BlackjackRound.View pubView = blackjack.view(null);
+                    dealerPublic = pubView.dealerCards().stream().map(CardCode::encode).toList();
+                    hiddenCount = (!showing && dealerPublic.size() == 1) ? 1 : 0;
+                }
+                b.state(state, event)
+                        .legacy(legacyPhase, dealerPublic.size(), hiddenCount, duration)
+                        .publicCards(dealerPublic)
+                        .putInt("dealer_hidden_count", hiddenCount)
+                        .putInt("deal_step", cardDealStep);
+            }
+            case POKER -> {
+                boolean showing = GrandVisualState.STATE_SHOWING.equals(state);
+                String event = showing ? GrandVisualState.EVENT_SHOWDOWN : GrandVisualState.EVENT_CARD_DEAL;
+                List<String> boardPublic = List.of();
+                String street = "preflop";
+                if (holdem != null) {
+                    HoldemRound.View pubView = holdem.view(null);
+                    boardPublic = pubView.board().stream().map(CardCode::encode).toList();
+                    street = pubView.street().name().toLowerCase(Locale.ROOT);
+                }
+                b.state(state, event)
+                        .legacy(legacyPhase, boardPublic.size(), cardDealStep, duration)
+                        .publicCards(boardPublic)
+                        .putInt("board_count", boardPublic.size())
+                        .putInt("deal_step", cardDealStep)
+                        .putString("street", street);
+            }
+        }
+        table.updateVisual(b.build());
     }
 
     private record RecordedOutcome(String game, Object result) {}
@@ -1174,10 +1266,13 @@ public final class TableSession implements SessionHandle {
         rouletteLedger.clearRound();
         payouts = Map.of();
         visualResult = -1;
+        lastSlotResult = null;
+        lastRoulettePocket = null;
+        cardDealStep = 0;
         if (isRoulette()) {
             syncRouletteVisual();
         }
-        table.visual(0, -1);
+        table.updateVisual(GrandVisualState.idle(kind.id(), sessionId.toString(), revision, 0L));
         advance(Phase.LOBBY, 0);
     }
 

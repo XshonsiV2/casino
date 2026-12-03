@@ -5,6 +5,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -19,7 +20,13 @@ import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3Text;
 
 /**
  * Authoritative handler for Mines · Emerald Vault.
- * Strictly suppresses all hazard positions from snapshots until round completion.
+ * Enforces strict five-boundary privacy:
+ * - Server internal hazards BitSet is NEVER transmitted while playing.
+ * - World {@link GrandVisualState} exposes ONLY 25-bit {@code revealed_safe_mask} while playing
+ *   ({@code revealed_hazard_mask = 0}, {@code triggered_hazard_index = -1}).
+ * - Cancellation or player departure resets all masks to 0 without leaking unrevealed hazards.
+ * - Active participant private channel carries {@code own_active=true} and {@code own_last_revealed};
+ *   spectators receive {@code own_active=false} and zero gameplay controls.
  */
 public final class MinesHandler implements MinigameHandler {
     private static final int RESULT_DISPLAY_TICKS = 100;
@@ -59,7 +66,7 @@ public final class MinesHandler implements MinigameHandler {
         round = new MinesRound(hazards, ctx.rng());
         phase = MinigamePhase.PLAYING;
         showingUntilTick = 0L;
-        ctx.updateVisual(1, 0, hazards, 0);
+        emitPlayingVisual(ctx, GrandVisualState.EVENT_ROUND_START);
         return true;
     }
 
@@ -72,7 +79,7 @@ public final class MinesHandler implements MinigameHandler {
         if (round.finished()) {
             conclude(ctx);
         } else {
-            ctx.updateVisual(1, round.safeRevealed(), round.hazardCount(), 0);
+            emitPlayingVisual(ctx, GrandVisualState.EVENT_CELL_REVEAL);
         }
         return true;
     }
@@ -86,6 +93,21 @@ public final class MinesHandler implements MinigameHandler {
         return true;
     }
 
+    private void emitPlayingVisual(MinigameSessionContext ctx, String event) {
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.MINES.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_PLAYING, event)
+                .legacy(1, round.safeRevealed(), round.hazardCount(), 0)
+                .putInt("hazard_count", round.hazardCount())
+                .putInt("safe_revealed", round.safeRevealed())
+                .putInt("revealed_safe_mask", round.revealedSafeBitmask())
+                .putInt("revealed_hazard_mask", 0)
+                .putInt("last_revealed_index", round.lastRevealedIndex())
+                .putInt("triggered_hazard_index", -1)
+                .build());
+    }
+
     private void conclude(MinigameSessionContext ctx) {
         if (round.currentPoints() > 0 && activePlayer != null) {
             ctx.addSessionPoints(activePlayer, round.currentPoints());
@@ -93,13 +115,26 @@ public final class MinesHandler implements MinigameHandler {
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int code = round.lastOutcome() == MinesRound.Outcome.HAZARD ? 0 : 1;
-        ctx.updateVisual(3, code, round.safeRevealed(), RESULT_DISPLAY_TICKS);
+        String outcomeId = round.lastOutcome() == null ? "finished" : round.lastOutcome().id();
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.MINES.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN)
+                .legacy(3, code, round.safeRevealed(), RESULT_DISPLAY_TICKS)
+                .putInt("hazard_count", round.hazardCount())
+                .putInt("safe_revealed", round.safeRevealed())
+                .putInt("revealed_safe_mask", round.revealedSafeBitmask())
+                .putInt("revealed_hazard_mask", round.revealedHazardBitmask())
+                .putInt("last_revealed_index", round.lastRevealedIndex())
+                .putInt("triggered_hazard_index", round.triggeredHazardIndex())
+                .putString("outcome", outcomeId)
+                .build());
     }
 
     @Override
     public boolean onTick(MinigameSessionContext ctx) {
         if (MinigamePhase.SHOWING.equals(phase) && ctx.currentTick() >= showingUntilTick) {
-            reset(ctx);
+            reset(ctx, false);
             return true;
         }
         return false;
@@ -108,7 +143,8 @@ public final class MinesHandler implements MinigameHandler {
     @Override
     public boolean onPlayerLeave(MinigameSessionContext ctx, UUID playerId) {
         if (playerId != null && playerId.equals(activePlayer)) {
-            reset(ctx);
+            boolean wasActive = MinigamePhase.PLAYING.equals(phase);
+            reset(ctx, wasActive);
             return true;
         }
         return false;
@@ -119,17 +155,23 @@ public final class MinesHandler implements MinigameHandler {
         if (MinigamePhase.LOBBY.equals(phase) && round == null) {
             return false;
         }
-        reset(ctx);
+        reset(ctx, true);
         return true;
     }
 
-    private void reset(MinigameSessionContext ctx) {
+    private void reset(MinigameSessionContext ctx, boolean cancelled) {
         phase = MinigamePhase.LOBBY;
         activePlayer = null;
         round = null;
         showingUntilTick = 0L;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        if (cancelled) {
+            ctx.updateVisual(GrandVisualState.cancelled(
+                    MinigameId.MINES.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
+        } else {
+            ctx.updateVisual(GrandVisualState.idle(
+                    MinigameId.MINES.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
+        }
     }
 
     @Override
@@ -139,7 +181,9 @@ public final class MinesHandler implements MinigameHandler {
         List<TableText> lines = new ArrayList<>();
         List<MinigameControl> controls = new ArrayList<>();
 
+        boolean isActiveParticipant = viewerId != null && viewerId.equals(activePlayer);
         priv.put("own_points", Integer.toString(ctx.sessionPoints(viewerId)));
+        priv.put("own_active", Boolean.toString(isActiveParticipant));
         pub.put("grid_size", Integer.toString(MinesRound.GRID_SIZE));
         lines.add(v3Text("phase." + phase));
 
@@ -148,8 +192,14 @@ public final class MinesHandler implements MinigameHandler {
             pub.put("board_mask", round.publicBoardMask());
             pub.put("safe_revealed", Integer.toString(round.safeRevealed()));
             pub.put("round_points", Integer.toString(round.currentPoints()));
+            if (isActiveParticipant && round.lastRevealedIndex() >= 0) {
+                priv.put("own_last_revealed", Integer.toString(round.lastRevealedIndex()));
+            }
             if (round.lastOutcome() != null) {
                 pub.put("outcome", round.lastOutcome().id());
+            }
+            if (round.finished() && round.triggeredHazardIndex() >= 0) {
+                pub.put("triggered_hazard", Integer.toString(round.triggeredHazardIndex()));
             }
             lines.add(v3Text("mines.status", Integer.toString(round.safeRevealed()),
                     Integer.toString(round.hazardCount())));
@@ -164,7 +214,7 @@ public final class MinesHandler implements MinigameHandler {
             controls.add(MinigameControl.optionButton("start_round", v3ActionLabel("start_round"), "3"));
             controls.add(MinigameControl.optionButton("start_round", v3ActionLabel("start_round"), "5"));
             controls.add(MinigameControl.optionButton("start_round", v3ActionLabel("start_round"), "7"));
-        } else if (MinigamePhase.PLAYING.equals(phase) && viewerId != null && viewerId.equals(activePlayer)) {
+        } else if (MinigamePhase.PLAYING.equals(phase) && isActiveParticipant) {
             controls.add(MinigameControl.integerInput("reveal", v3ActionLabel("reveal"), "0-24"));
             if (round != null && round.safeRevealed() >= 1) {
                 controls.add(MinigameControl.button("finish_round", v3ActionLabel("finish_round")));

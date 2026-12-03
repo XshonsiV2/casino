@@ -1,6 +1,7 @@
 package com.xshonsi.cobbleroyale.game.v3.core;
 
 import com.xshonsi.cobbleroyale.game.common.RngService;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +23,10 @@ public interface MinigameSessionContext {
 
     long currentTick();
 
+    default long revision() {
+        return 0L;
+    }
+
     List<UUID> seatedPlayers();
 
     boolean isSeated(UUID playerId);
@@ -33,6 +38,12 @@ public interface MinigameSessionContext {
     void addSessionPoints(UUID playerId, int delta);
 
     void updateVisual(int visualPhase, int visualResult, int visualAux, int visualDuration);
+
+    default void updateVisual(GrandVisualState state) {
+        if (state != null) {
+            updateVisual(state.visualPhase(), state.visualResult(), state.visualAux(), state.visualDuration());
+        }
+    }
 
     void sendNotice(UUID playerId, String key, String... args);
 

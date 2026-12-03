@@ -8,6 +8,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -41,6 +42,7 @@ public final class OmahaHandler implements MinigameHandler {
     private String mode = "vs_ai"; // "vs_ai" | "open_table"
     private OmahaRound round;
     private int dealerIndex;
+    private int dealStep;
     private long deadlineTick;
     private long aiActAt;
 
@@ -102,7 +104,8 @@ public final class OmahaHandler implements MinigameHandler {
         } else {
             phase = MinigamePhase.PLAYING;
             deadlineTick = ctx.currentTick() + TURN_TICKS;
-            ctx.updateVisual(1, participants.size(), 0, TURN_TICKS);
+            dealStep = 1;
+            emitOmahaVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, TURN_TICKS);
         }
         return true;
     }
@@ -123,7 +126,8 @@ public final class OmahaHandler implements MinigameHandler {
             conclude(ctx);
         } else {
             deadlineTick = ctx.currentTick() + TURN_TICKS;
-            ctx.updateVisual(1, round.pot(), round.street().ordinal(), TURN_TICKS);
+            dealStep++;
+            emitOmahaVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, TURN_TICKS);
         }
     }
 
@@ -135,7 +139,25 @@ public final class OmahaHandler implements MinigameHandler {
         });
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(3, round.pot(), 0, RESULT_DISPLAY_TICKS);
+        dealStep++;
+        emitOmahaVisual(ctx, GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN, 3, RESULT_DISPLAY_TICKS);
+    }
+
+    private void emitOmahaVisual(MinigameSessionContext ctx, String state, String event, int legacyPhase, int duration) {
+        OmahaRound.View pubView = round.view(null);
+        List<String> boardCodes = pubView.board().stream().map(CardCode::encode).toList();
+        ctx.updateVisual(GrandVisualState.builder(MinigameId.OMAHA.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(state, event)
+                .legacy(legacyPhase, round.pot(), round.street().ordinal(), duration)
+                .publicCards(boardCodes)
+                .putInt("pot", round.pot())
+                .putInt("board_count", boardCodes.size())
+                .putInt("deal_step", dealStep)
+                .putString("street", round.street().id())
+                .putString("mode", mode)
+                .build());
     }
 
     @Override
@@ -210,9 +232,11 @@ public final class OmahaHandler implements MinigameHandler {
         round = null;
         aiActAt = 0L;
         deadlineTick = 0L;
+        dealStep = 0;
         history.clear();
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.OMAHA.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     private void appendHistory(String entry) {

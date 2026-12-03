@@ -9,6 +9,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameRegistry;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
@@ -96,6 +97,11 @@ public final class MinigameSession implements SessionHandle {
         }
 
         @Override
+        public long revision() {
+            return revision;
+        }
+
+        @Override
         public List<UUID> seatedPlayers() {
             return seats.entrySet().stream()
                     .sorted(Comparator.comparingInt(e -> e.getValue().seatIndex()))
@@ -134,6 +140,11 @@ public final class MinigameSession implements SessionHandle {
         }
 
         @Override
+        public void updateVisual(GrandVisualState state) {
+            table.updateVisual(state);
+        }
+
+        @Override
         public void sendNotice(UUID playerId, String key, String... args) {
             ServerPlayer player = player(playerId);
             if (player != null) {
@@ -160,6 +171,18 @@ public final class MinigameSession implements SessionHandle {
         this.handler = MinigameRegistry.create(minigameId);
         this.phaseEnteredAt = now();
         runtime.registerTable(this);
+    }
+
+    public UUID sessionId() {
+        return sessionId;
+    }
+
+    public UUID roundId() {
+        return roundId;
+    }
+
+    public long revision() {
+        return revision;
     }
 
     public void interact(ServerPlayer player, int preferredSeat) {
@@ -195,6 +218,13 @@ public final class MinigameSession implements SessionHandle {
         UUID id = player.getUUID();
         Viewer viewer = viewers.get(id);
         if (closed || viewer == null || !runtime.isWatching(id, this)) {
+            return;
+        }
+        if (player.serverLevel() != level || !MinigameBlockEntity.inRange(player, table.getBlockPos())) {
+            return;
+        }
+        // Strict session binding: packets from a prior closed/reopened session at the same BlockPos are ignored!
+        if (!sessionId.toString().equals(action.sessionId())) {
             return;
         }
         if (!minigameId.id().equals(action.gameId())) {
@@ -531,10 +561,14 @@ public final class MinigameSession implements SessionHandle {
         MinigameSnapshotPayload previous = viewer.lastSnapshot;
         boolean unchanged = previous != null && current.revision() == previous.revision()
                 && current.phase().equals(previous.phase())
+                && current.sessionPoints() == previous.sessionPoints()
+                && current.seatCount() == previous.seatCount()
+                && current.seated() == previous.seated()
                 && current.publicFields().equals(previous.publicFields())
                 && current.privateFields().equals(previous.privateFields())
                 && current.publicCards().equals(previous.publicCards())
                 && current.privateCards().equals(previous.privateCards())
+                && current.lines().equals(previous.lines())
                 && current.controls().equals(previous.controls());
         if (open || response || !unchanged) {
             viewer.lastSnapshot = current;
@@ -568,6 +602,6 @@ public final class MinigameSession implements SessionHandle {
 
     private void fail(ServerPlayer player, String key, String... args) {
         String fullKey = key.startsWith("casino.cobbleroyale.") ? key : "casino.cobbleroyale." + key;
-        MinigameNetworking.sendNotice(player, table.getBlockPos(), new TableText(fullKey, args));
+        MinigameNetworking.sendNotice(player, table.getBlockPos(), sessionId.toString(), new TableText(fullKey, args));
     }
 }

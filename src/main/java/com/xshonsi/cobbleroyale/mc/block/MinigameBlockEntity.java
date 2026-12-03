@@ -2,6 +2,7 @@ package com.xshonsi.cobbleroyale.mc.block;
 
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
@@ -18,17 +19,24 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Root BlockEntity for Grand V3 free-points minigame multiblocks.
  * Allocates its {@link MinigameSession} lazily so idle tables have zero tick and zero memory overhead.
+ * Synchronizes typed {@link GrandVisualState} (V3.1 contract v2) additively alongside legacy visual fields.
  */
 public final class MinigameBlockEntity extends BlockEntity {
     private static final double INTERACTION_RANGE_SQUARED = 144.0; // 12 blocks covers 7x5 grand tables cleanly
-    private static final int NBT_VERSION = 1;
+    private static final int NBT_VERSION = 2;
 
     private MinigameSession session;
+    private GrandVisualState visualState;
+    private long visualSequence;
     private int visualPhase;
     private int visualTicks;
     private int visualResult = -1;
@@ -37,10 +45,26 @@ public final class MinigameBlockEntity extends BlockEntity {
 
     public MinigameBlockEntity(BlockPos pos, BlockState state) {
         super(MinigameBlocks.MINIGAME_TABLE_ENTITY, pos, state);
+        this.visualState = GrandVisualState.idle(resolveGameId(state), "", 0L, 0L);
+    }
+
+    private static String resolveGameId(BlockState state) {
+        if (state != null && state.getBlock() instanceof GrandMinigameBlock block) {
+            return block.minigameId().id();
+        }
+        return "coin_flip";
     }
 
     public MinigameId minigameId() {
         return ((GrandMinigameBlock) getBlockState().getBlock()).minigameId();
+    }
+
+    public GrandVisualState visualState() {
+        return visualState.withTicks(visualTicks);
+    }
+
+    public long visualSequence() {
+        return visualSequence;
     }
 
     public int visualPhase() {
@@ -69,7 +93,8 @@ public final class MinigameBlockEntity extends BlockEntity {
     }
 
     public void interact(ServerPlayer player, int preferredSeat) {
-        if (!(level instanceof ServerLevel serverLevel) || !inRange(player, worldPosition)) {
+        if (!(level instanceof ServerLevel serverLevel) || player.serverLevel() != serverLevel
+                || !inRange(player, worldPosition)) {
             return;
         }
         CasinoServer runtime = CobbleRoyale.runtime(serverLevel.getServer());
@@ -82,7 +107,7 @@ public final class MinigameBlockEntity extends BlockEntity {
     }
 
     public void onAction(ServerPlayer player, MinigameActionPayload action) {
-        if (session != null) {
+        if (session != null && level instanceof ServerLevel serverLevel && player.serverLevel() == serverLevel) {
             session.onAction(player, action);
         }
     }
@@ -104,30 +129,85 @@ public final class MinigameBlockEntity extends BlockEntity {
 
     private void advanceVisualClock() {
         if (visualPhase != 0) {
-            visualTicks = Math.min(visualTicks + 1, 20_000);
+            visualTicks = Math.min(visualTicks + 1, GrandVisualState.MAX_VISUAL_TICKS);
         }
     }
 
     public void updateVisual(int phase, int result, int aux, int duration) {
         int clampedPhase = Math.clamp(phase, 0, 3);
-        int clampedDuration = Math.clamp(duration, 0, 12_000);
-        if (visualPhase == clampedPhase && visualResult == result && visualAux == aux
-                && visualDuration == clampedDuration) {
+        int clampedDuration = Math.clamp(duration, 0, GrandVisualState.MAX_VISUAL_DURATION);
+        String state = switch (clampedPhase) {
+            case 0 -> GrandVisualState.STATE_IDLE;
+            case 1 -> GrandVisualState.STATE_PLAYING;
+            case 2 -> GrandVisualState.STATE_ANIMATING;
+            default -> GrandVisualState.STATE_SHOWING;
+        };
+        String event = clampedPhase == 0 ? GrandVisualState.EVENT_IDLE : GrandVisualState.EVENT_ROUND_START;
+        GrandVisualState next = new GrandVisualState(
+                GrandVisualState.CONTRACT_VERSION,
+                minigameId().id(),
+                session == null ? "" : session.sessionId().toString(),
+                session == null || session.roundId() == null ? "" : session.roundId().toString(),
+                session == null ? 0L : session.revision(),
+                visualSequence + 1L,
+                state,
+                event,
+                clampedPhase,
+                0,
+                clampedDuration,
+                result,
+                aux,
+                List.of(),
+                Map.of(),
+                Map.of()
+        );
+        updateVisual(next);
+    }
+
+    public void updateVisual(GrandVisualState state) {
+        if (state == null) {
             return;
         }
-        visualPhase = clampedPhase;
+        // Avoid redundant packets when already idle and transitioning to idle again
+        if (GrandVisualState.STATE_IDLE.equals(state.state()) && GrandVisualState.STATE_IDLE.equals(visualState.state())
+                && visualPhase == 0 && state.visualPhase() == 0) {
+            return;
+        }
+        visualSequence++;
+        GrandVisualState stamped = new GrandVisualState(
+                GrandVisualState.CONTRACT_VERSION,
+                minigameId().id(),
+                state.sessionId().isEmpty() && session != null ? session.sessionId().toString() : state.sessionId(),
+                state.roundId().isEmpty() && session != null && session.roundId() != null
+                        ? session.roundId().toString() : state.roundId(),
+                state.revision() == 0L && session != null ? session.revision() : state.revision(),
+                visualSequence,
+                state.state(),
+                state.event(),
+                state.visualPhase(),
+                0,
+                state.visualDuration(),
+                state.visualResult(),
+                state.visualAux(),
+                state.publicCards(),
+                state.ints(),
+                state.strings()
+        );
+        visualState = stamped;
+        visualPhase = stamped.visualPhase();
         visualTicks = 0;
-        visualResult = result;
-        visualAux = aux;
-        visualDuration = clampedDuration;
+        visualResult = stamped.visualResult();
+        visualAux = stamped.visualAux();
+        visualDuration = stamped.visualDuration();
         if (level instanceof ServerLevel serverLevel) {
-            BlockState state = getBlockState();
-            serverLevel.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+            BlockState blockState = getBlockState();
+            serverLevel.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_CLIENTS);
         }
     }
 
     public CasinoSeat mount(ServerPlayer player, int seatIndex) {
-        if (!(level instanceof ServerLevel serverLevel) || player.isPassenger() || player.isSpectator()) {
+        if (!(level instanceof ServerLevel serverLevel) || player.serverLevel() != serverLevel
+                || player.isPassenger() || player.isSpectator()) {
             return null;
         }
         GrandMinigameBlock block = (GrandMinigameBlock) getBlockState().getBlock();
@@ -143,6 +223,15 @@ public final class MinigameBlockEntity extends BlockEntity {
         if (!serverLevel.isLoaded(headPos)
                 || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
             return null;
+        }
+        // Prevent overlapping duplicate seat entities at the exact same anchor
+        AABB seatBox = new AABB(seatPos.x - 0.35, seatPos.y - 0.25, seatPos.z - 0.35,
+                seatPos.x + 0.35, seatPos.y + 0.5, seatPos.z + 0.35);
+        for (CasinoSeat existing : serverLevel.getEntitiesOfClass(CasinoSeat.class, seatBox)) {
+            if (existing.isVehicle()) {
+                return null;
+            }
+            existing.discard();
         }
         CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, serverLevel);
         seat.setPos(seatPos.x, seatPos.y, seatPos.z);
@@ -162,12 +251,7 @@ public final class MinigameBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("V3Version", NBT_VERSION);
-        tag.putString("GameId", minigameId().id());
-        tag.putInt("VisualPhase", visualPhase);
-        tag.putInt("VisualTicks", visualTicks);
-        tag.putInt("VisualResult", visualResult);
-        tag.putInt("VisualAux", visualAux);
-        tag.putInt("VisualDuration", visualDuration);
+        visualState.withTicks(visualTicks).writeToTag(tag);
         return tag;
     }
 
@@ -182,19 +266,29 @@ public final class MinigameBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         int version = tag.contains("V3Version") ? tag.getInt("V3Version") : NBT_VERSION;
+        String gameId = resolveGameId(getBlockState());
         if (version < 1 || version > NBT_VERSION) {
-            visualPhase = 0;
-            visualTicks = 0;
-            visualResult = -1;
-            visualAux = 0;
-            visualDuration = 0;
+            resetVisualLocal(gameId);
             return;
         }
-        visualPhase = Math.clamp(tag.getInt("VisualPhase"), 0, 3);
-        visualTicks = Math.clamp(tag.getInt("VisualTicks"), 0, 20_000);
-        visualResult = tag.contains("VisualResult") ? Math.clamp(tag.getInt("VisualResult"), -1, 100_000_000) : -1;
-        visualAux = Math.clamp(tag.getInt("VisualAux"), -100_000, 100_000);
-        visualDuration = Math.clamp(tag.getInt("VisualDuration"), 0, 12_000);
+        GrandVisualState decoded = GrandVisualState.readFromTag(tag, gameId);
+        visualState = decoded;
+        visualSequence = decoded.sequence();
+        visualPhase = decoded.visualPhase();
+        visualTicks = decoded.visualTicks();
+        visualResult = decoded.visualResult();
+        visualAux = decoded.visualAux();
+        visualDuration = decoded.visualDuration();
+    }
+
+    private void resetVisualLocal(String gameId) {
+        visualState = GrandVisualState.idle(gameId, "", 0L, 0L);
+        visualSequence = 0L;
+        visualPhase = 0;
+        visualTicks = 0;
+        visualResult = -1;
+        visualAux = 0;
+        visualDuration = 0;
     }
 
     @Override

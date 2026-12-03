@@ -11,14 +11,16 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Client-side session coordinator connecting V3 network payloads ({@link MinigameSnapshotPayload},
+ * Client-side session coordinator connecting V3.1 network payloads ({@link MinigameSnapshotPayload},
  * {@link MinigameNoticePayload}, {@link MinigameActionPayload}) to Codex's {@link GrandTableScreen}.
- * Enforces session/position/revision monotonicity and clears state cleanly on disconnect.
+ * Enforces strict {@code sessionId}/position/revision monotonicity, single in-flight pending-action
+ * lock until server confirmation, and complete state wipe on disconnect.
  */
 public final class GrandClientBridge {
     private static BlockPos activePos;
     private static String activeSessionId = "";
     private static long lastRevision = -1L;
+    private static long pendingRevision = -1L;
     private static MinigameSnapshotPayload lastSnapshot;
     private static int limboPresetIndex = 2; // default 2.00
 
@@ -32,13 +34,16 @@ public final class GrandClientBridge {
         boolean matchesOpen = client.screen instanceof GrandTableScreen screen
                 && screen.game() == layoutGame
                 && snapshot.pos().equals(activePos)
-                && (activeSessionId.isEmpty() || activeSessionId.equals(snapshot.sessionId()));
+                && !activeSessionId.isEmpty()
+                && activeSessionId.equals(snapshot.sessionId());
 
         if (matchesOpen) {
             if (snapshot.revision() < lastRevision) {
                 return; // Reject stale/out-of-order snapshot
             }
-            activeSessionId = snapshot.sessionId();
+            if (pendingRevision >= 0L && snapshot.revision() >= pendingRevision) {
+                pendingRevision = -1L;
+            }
             lastRevision = snapshot.revision();
             lastSnapshot = snapshot;
             present((GrandTableScreen) client.screen, layoutGame, snapshot, null);
@@ -46,6 +51,7 @@ public final class GrandClientBridge {
             activePos = snapshot.pos();
             activeSessionId = snapshot.sessionId();
             lastRevision = snapshot.revision();
+            pendingRevision = -1L;
             lastSnapshot = snapshot;
             GrandTableScreen screen = new GrandTableScreen(layoutGame, GrandClientBridge::onScreenClosed);
             present(screen, layoutGame, snapshot, null);
@@ -54,10 +60,12 @@ public final class GrandClientBridge {
     }
 
     public static void onNotice(Minecraft client, MinigameNoticePayload notice) {
+        boolean matchesSession = notice.sessionId().isEmpty() || notice.sessionId().equals(activeSessionId);
         if (client.screen instanceof GrandTableScreen screen && notice.pos().equals(activePos)
-                && lastSnapshot != null) {
+                && matchesSession && lastSnapshot != null) {
+            pendingRevision = -1L;
             present(screen, screen.game(), lastSnapshot, notice.message().component());
-        } else {
+        } else if (matchesSession) {
             client.gui.setOverlayMessage(notice.message().component(), false);
         }
     }
@@ -74,7 +82,8 @@ public final class GrandClientBridge {
 
     private static void present(GrandTableScreen screen, GrandLayout.Game game,
                                 MinigameSnapshotPayload snapshot, Component error) {
-        GrandPresentation presentation = GrandPresentationAdapter.adapt(
+        boolean awaiting = pendingRevision >= 0L && pendingRevision == snapshot.revision();
+        GrandPresentation base = GrandPresentationAdapter.adapt(
                 game,
                 snapshot,
                 limboPresetIndex,
@@ -90,22 +99,40 @@ public final class GrandClientBridge {
                         present(screen, game, lastSnapshot, null);
                     }
                 },
-                (actionId, option) -> sendAction(snapshot.pos(), snapshot.revision(), snapshot.gameId(), actionId, option),
+                (actionId, option) -> submitAction(screen, game, snapshot, actionId, option),
                 error
         );
-        screen.present(presentation);
+        GrandPresentation finalPresentation = awaiting
+                ? new GrandPresentation(base.connection(), base.practice(), true, base.status(),
+                        base.points(), base.tiles(), base.controls(), base.meter())
+                : base;
+        screen.present(finalPresentation);
     }
 
-    private static void sendAction(BlockPos pos, long revision, String gameId, String actionId, String option) {
+    private static void submitAction(GrandTableScreen screen, GrandLayout.Game game,
+                                     MinigameSnapshotPayload snapshot, String actionId, String option) {
+        if (pendingRevision >= 0L && pendingRevision == snapshot.revision()) {
+            return; // Block duplicate submission while awaiting server confirmation
+        }
+        if (activeSessionId.isEmpty() || !activeSessionId.equals(snapshot.sessionId())) {
+            return;
+        }
+        pendingRevision = snapshot.revision();
+        present(screen, game, snapshot, null);
+        sendAction(snapshot.pos(), snapshot.sessionId(), snapshot.revision(), snapshot.gameId(), actionId, option);
+    }
+
+    private static void sendAction(BlockPos pos, String sessionId, long revision, String gameId,
+                                   String actionId, String option) {
         if (!ClientPlayNetworking.canSend(MinigameActionPayload.TYPE)) {
             return;
         }
-        ClientPlayNetworking.send(new MinigameActionPayload(pos, revision, gameId, actionId, option));
+        ClientPlayNetworking.send(new MinigameActionPayload(pos, sessionId, revision, gameId, actionId, option));
     }
 
     private static void onScreenClosed() {
-        if (activePos != null && lastSnapshot != null && lastRevision >= 0) {
-            sendAction(activePos, lastRevision, lastSnapshot.gameId(), "close", "");
+        if (activePos != null && !activeSessionId.isEmpty() && lastSnapshot != null && lastRevision >= 0) {
+            sendAction(activePos, activeSessionId, lastRevision, lastSnapshot.gameId(), "close", "");
         }
         clearSession();
     }
@@ -114,6 +141,7 @@ public final class GrandClientBridge {
         activePos = null;
         activeSessionId = "";
         lastRevision = -1L;
+        pendingRevision = -1L;
         lastSnapshot = null;
     }
 }

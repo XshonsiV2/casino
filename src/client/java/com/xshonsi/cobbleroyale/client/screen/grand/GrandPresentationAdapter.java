@@ -220,7 +220,8 @@ public final class GrandPresentationAdapter {
                 // Show most recent revealed cards in slots 6..9 and 11..14
                 int aSlot = 6;
                 int bSlot = 11;
-                boolean andarTurn = "andar".equals(pub.getOrDefault("starting_side", "andar"));
+                String firstSide = pub.getOrDefault("first_visible_side", pub.getOrDefault("starting_side", "andar"));
+                boolean andarTurn = "andar".equals(firstSide);
                 for (int i = 1; i < cards.size(); i++) {
                     String label = prettyCode(cards.get(i));
                     if (andarTurn && aSlot <= 9) {

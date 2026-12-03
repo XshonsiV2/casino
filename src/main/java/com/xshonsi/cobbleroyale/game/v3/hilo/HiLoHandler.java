@@ -6,6 +6,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
@@ -29,6 +30,7 @@ public final class HiLoHandler implements MinigameHandler {
     private UUID activePlayer;
     private HiLoRound round;
     private long showingUntilTick;
+    private int dealStep;
 
     @Override
     public MinigameId id() {
@@ -59,7 +61,8 @@ public final class HiLoHandler implements MinigameHandler {
         round = new HiLoRound(ctx.rng());
         phase = MinigamePhase.PLAYING;
         showingUntilTick = 0L;
-        ctx.updateVisual(1, round.currentCard().rank().highValue(), round.remainingCards(), 0);
+        dealStep = 1;
+        emitVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, 0);
         return true;
     }
 
@@ -69,10 +72,11 @@ public final class HiLoHandler implements MinigameHandler {
         }
         HiLoRound.DirectionGuess guess = HiLoRound.DirectionGuess.parse(option);
         round.guess(guess);
+        dealStep++;
         if (round.finished()) {
             concludeRound(ctx);
         } else {
-            ctx.updateVisual(1, round.currentCard().rank().highValue(), round.remainingCards(), 0);
+            emitVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, 0);
         }
         return true;
     }
@@ -92,7 +96,30 @@ public final class HiLoHandler implements MinigameHandler {
         }
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(3, round.currentCard().rank().highValue(), round.currentPoints(), RESULT_DISPLAY_TICKS);
+        emitVisual(ctx, GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN, 3, RESULT_DISPLAY_TICKS);
+    }
+
+    private void emitVisual(MinigameSessionContext ctx, String state, String event, int legacyPhase, int duration) {
+        String curCode = CardCode.encode(round.currentCard());
+        GrandVisualState.Builder b = GrandVisualState.builder(MinigameId.HILO.id())
+                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                        ctx.revision(), 0L)
+                .state(state, event)
+                .legacy(legacyPhase, round.currentCard().rank().highValue(),
+                        legacyPhase == 3 ? round.currentPoints() : round.remainingCards(), duration)
+                .publicCards(List.of(curCode))
+                .putInt("rank_value", round.currentCard().rank().highValue())
+                .putInt("remaining_cards", round.remainingCards())
+                .putInt("streak", round.streak())
+                .putInt("deal_step", dealStep)
+                .putString("current_card", curCode);
+        if (round.previousCard() != null) {
+            b.putString("previous_card", CardCode.encode(round.previousCard()));
+        }
+        if (round.lastOutcome() != null) {
+            b.putString("last_outcome", round.lastOutcome().id());
+        }
+        ctx.updateVisual(b.build());
     }
 
     @Override
@@ -127,8 +154,10 @@ public final class HiLoHandler implements MinigameHandler {
         activePlayer = null;
         round = null;
         showingUntilTick = 0L;
+        dealStep = 0;
         ctx.clearRound();
-        ctx.updateVisual(0, -1, 0, 0);
+        ctx.updateVisual(GrandVisualState.idle(
+                MinigameId.HILO.id(), ctx.sessionId().toString(), ctx.revision(), 0L));
     }
 
     @Override

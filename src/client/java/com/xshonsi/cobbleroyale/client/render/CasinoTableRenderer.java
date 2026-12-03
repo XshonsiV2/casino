@@ -333,7 +333,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
 
     @Override
     public boolean shouldRenderOffScreen(CasinoBlockEntity table) {
-        return table.isGrand();
+        return table.isGrand() || table.isGrandClassicV3();
     }
 
     @Override

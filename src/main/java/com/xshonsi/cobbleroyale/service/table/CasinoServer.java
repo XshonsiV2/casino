@@ -24,6 +24,13 @@ import java.util.concurrent.CompletionException;
 
 public final class CasinoServer {
     private static final int MAX_TRACKED_SESSION_PLAYERS = 4096;
+    private static final int GLOBAL_RATE_WINDOW_TICKS = 20;
+    private static final int GLOBAL_MAX_ACTIONS_PER_WINDOW = 20;
+
+    private static final class RateWindow {
+        long windowStartTick;
+        int count;
+    }
 
     public record ServerDiagnostics(
             int registeredTables,
@@ -44,6 +51,12 @@ public final class CasinoServer {
     private final Map<UUID, Integer> sessionRounds = new LinkedHashMap<>(64, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<UUID, Integer> eldest) {
+            return size() > MAX_TRACKED_SESSION_PLAYERS;
+        }
+    };
+    private final Map<UUID, RateWindow> actionRateWindows = new LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, RateWindow> eldest) {
             return size() > MAX_TRACKED_SESSION_PLAYERS;
         }
     };
@@ -102,6 +115,28 @@ public final class CasinoServer {
 
     public boolean canWager() {
         return !closing && !config.demoOnlyMode() && config.economyEnabled() && economy != null && economy.isAvailable();
+    }
+
+    /** Global bounded per-player action rate limiter (20 actions / 20 ticks across all tables). */
+    public boolean allowPlayerAction(UUID playerId, long serverTick) {
+        if (playerId == null || closing) {
+            return false;
+        }
+        RateWindow window = actionRateWindows.computeIfAbsent(playerId, ignored -> {
+            RateWindow w = new RateWindow();
+            w.windowStartTick = serverTick;
+            return w;
+        });
+        if (serverTick - window.windowStartTick >= GLOBAL_RATE_WINDOW_TICKS || serverTick < window.windowStartTick) {
+            window.windowStartTick = serverTick;
+            window.count = 1;
+            return true;
+        }
+        if (window.count >= GLOBAL_MAX_ACTIONS_PER_WINDOW) {
+            return false;
+        }
+        window.count++;
+        return true;
     }
 
     public boolean isSessionLimitReached(UUID player) {

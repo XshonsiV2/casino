@@ -12,7 +12,8 @@ import java.util.function.BiConsumer;
  * Additive V3 networking registration alongside unchanged v2 CasinoNetworking.
  */
 public final class MinigameNetworking {
-    public static final int PROTOCOL_VERSION_V3 = 3;
+    /** V3.1 wire protocol version (4): adds strict sessionId binding to C2S actions and S2C notices. */
+    public static final int PROTOCOL_VERSION_V3 = 4;
 
     private MinigameNetworking() {}
 
@@ -54,8 +55,12 @@ public final class MinigameNetworking {
     }
 
     public static void sendNotice(ServerPlayer player, BlockPos pos, TableText text) {
+        sendNotice(player, pos, "", text);
+    }
+
+    public static void sendNotice(ServerPlayer player, BlockPos pos, String sessionId, TableText text) {
         if (ServerPlayNetworking.canSend(player, MinigameNoticePayload.TYPE)) {
-            ServerPlayNetworking.send(player, new MinigameNoticePayload(pos, text));
+            ServerPlayNetworking.send(player, new MinigameNoticePayload(pos, sessionId, text));
         } else {
             player.displayClientMessage(text.component(), true);
         }
