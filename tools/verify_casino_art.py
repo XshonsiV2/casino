@@ -128,6 +128,9 @@ def main():
         print(f'{key} | {old_parts} / {parts} | {old_faces} / {faces}')
     total_states = len(CASINO + DECOR) * 4 + 2 * 64
     print(f'{len(blocks)} modelos de bloque, {len(authored_items)} inventarios, {total_states} estados de bloque')
+    if (ROOT / 'art/grand_v3/manifests').is_dir():
+        from verify_grand_v3 import verify as verify_grand_v3
+        verify_grand_v3()
 
 
 if __name__ == '__main__':

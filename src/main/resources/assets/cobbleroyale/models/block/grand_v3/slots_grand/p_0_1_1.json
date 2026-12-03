@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"textures":{"particle":"cobbleroyale:block/grand_v3/materials/walnut","walnut":"cobbleroyale:block/grand_v3/materials/walnut"},"elements":[{"name":"Cabinet/stepped shell","from":[2.5,0,0],"to":[16,16,13.5],"faces":{"west":{"uv":[0,0,13.5,16],"texture":"#walnut"},"south":{"uv":[2.5,0,16,16],"texture":"#walnut"}}}]}
