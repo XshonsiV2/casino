@@ -24,4 +24,4 @@ Se usaron fuentes propias y se conservó la licencia de la fachada de Sofía. La
 - Render y pantallas Grand en `src/client/java/`
 - [Handoff para Antigravity](ART_V3.1_HANDOFF.md)
 
-Último commit de referencia antes de la entrega artística: `febd359519c1925b2ebb500e4abaa5443749aae0`.
+Último commit de implementación validado offline: `085374377dec833cdab1068db088f8863e31b8dd`.
