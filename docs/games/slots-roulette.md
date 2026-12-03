@@ -14,32 +14,35 @@ apuesta o mano. Un pleno de ruleta con el máximo paga `36 × 10.000.000 = 360.0
 
 ## Tragamonedas
 
-La línea central consta de tres carretes con sorteos independientes.
-Tres símbolos iguales pagan el multiplicador de la tabla. Una pareja,
-en cualquier posición, devuelve la apuesta. Tres símbolos diferentes
-pagan cero. El peso de cada símbolo determina su probabilidad en cada
-carrete.
+La cuadrícula visible es de **3×3** (tres carretes independientes con tres filas
+visibles: superior, central e inferior) y evalúa **cinco líneas de pago**
+identificadas en los rieles laterales como `3 - 2 - 1 - 2 - 3`:
 
-| Símbolo | Clave de configuración | Peso | Devolución por triple |
+- **Línea 1 (central)**: fila del medio `(0,1)-(1,1)-(2,1)`.
+- **Línea 2 (horizontales exteriores)**: fila superior `(0,0)-(1,0)-(2,0)` y fila inferior `(0,2)-(1,2)-(2,2)`.
+- **Línea 3 (diagonales)**: descendente `(0,0)-(1,1)-(2,2)` y ascendente `(0,2)-(1,1)-(2,0)`.
+
+Cada línea que alinea tres símbolos iguales paga el multiplicador de la tabla
+multiplicado por la apuesta total; los premios de varias líneas simultáneas se
+suman (hasta `5 × 40 = ×200` en una pantalla llena de nueve 9 dorados).
+
+| Símbolo | Clave de configuración | Peso | Devolución por triple en línea |
 | --- | --- | ---: | ---: |
-| Brote | `POKE_BALL` | 38 | ×4 |
-| Gota | `GREAT_BALL` | 25 | ×5 |
-| Brasa | `ULTRA_BALL` | 17 | ×10 |
-| Baya | `BERRY` | 15 | ×14 |
-| 9 dorado | `STAR` | 5 | ×50 |
+| Brote | `POKE_BALL` | 35 | ×2 |
+| Gota | `GREAT_BALL` | 26 | ×3 |
+| Brasa | `ULTRA_BALL` | 18 | ×4 |
+| Baya | `BERRY` | 16 | ×6 |
+| 9 dorado | `STAR` | 5 | ×40 |
 
-Tres nueves dorados forman el `999` de la marquesina. Las claves de la tabla
-permiten reutilizar la configuración de pesos y pagos de versiones anteriores.
+Tres nueves dorados forman el `999` de la marquesina. Con estos pesos y
+multiplicadores en 5 líneas (`pairMultiplier = 0`, `paylines = 5`), el retorno
+teórico exacto por línea es `0,191382` y en las 5 líneas es **95,691 %**
+(`956 910` por millón, ventaja de la casa `4,309 %`), verificado mediante
+enumeración exhaustiva en `SlotGameTest`.
 
-Con estos pesos, el retorno teórico al jugador es **94,5913 %**, incluida la
-devolución de las parejas. Por cada peso normalizado (p) y multiplicador de
-triple (m), la contribución al retorno es (p^3m + 3p^2(1-p)). La suma
-exacta se comprueba enumerando las 125 combinaciones de símbolos y
-ponderándolas por el producto de sus pesos.
-
-`SlotRules` valida que cada símbolo tenga peso y pago definidos, que los
-valores sean no negativos y que la suma de pesos sea positiva y admita un
-sorteo entero acotado. Un peso de cero retira el símbolo de los sorteos.
+`SlotRules` conserva compatibilidad con configuraciones personalizadas de
+`paylines = 1` (incluyendo `pairMultiplier >= 0`) y migra automáticamente las
+reglas por defecto antiguas de 1 línea a las de 5 líneas en `CasinoConfig`.
 
 ## Ruletas europea y americana
 

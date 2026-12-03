@@ -6,7 +6,7 @@ de las reglas. Cada variante tiene su propia receta de fabricación.
 
 | Escenario con la configuración inicial | Importe de referencia | Qué comprobar |
 | --- | ---: | --- |
-| Primera ronda | 1 CobbleDollar | La devolución de una pareja de tragamonedas y de un empate de blackjack es íntegra. Si gana un blackjack natural, el beneficio entero es 1. |
+| Primera ronda | 1 CobbleDollar | Un empate de blackjack devuelve 1 íntegro; un triple en cualquiera de las 5 líneas de tragamonedas paga de ×2 a ×40 exactos sin pérdida por redondeo. Si gana un blackjack natural, el beneficio entero es 1. |
 | Sesión habitual | 100 CobbleDollars | Un blackjack natural ganador paga un beneficio de 150. La compra de Texas Hold’em equivale a 10 ciegas grandes con las ciegas iniciales de 5 y 10. |
 | Límite configurable | 10 000 000 CobbleDollars | En ruleta el límite se aplica a cada apuesta (`maximumWager`) y a la suma por ronda (`maximumRoundTotal`, por defecto igual a `maximumWager`). En los demás juegos se aplica por apuesta o mano. |
 
@@ -19,16 +19,17 @@ conjunto de jugadores de la mano es cero. [Reglas de cartas](cards.md).
 
 | Juego | Devolución bruta media con los pagos iniciales | Método |
 | --- | ---: | --- |
-| Tragamonedas | 94,5913 % | Enumeración exacta de los 125 resultados ponderados. |
+| Tragamonedas (5 líneas 3×3) | 95,6910 % | Enumeración exacta de los 125 triples por línea × 5 líneas (`956 910 / 1 000 000`). |
 | Ruleta europea | 97,2973 % | 36/37 para cada apuesta estándar. |
 | Ruleta americana | 94,7368 % | 36/38 para cada apuesta estándar. |
 
 Las tres tasas escalan con el importe. Por ejemplo, una apuesta de
-100 CobbleDollars en tragamonedas devuelve 94,5913 CobbleDollars de media
-a largo plazo. La devolución real es entera y va de cero a 5 000 para
-ese importe. Las pérdidas medias de estas variantes reducen el saldo
-virtual de los participantes. Un administrador que cambie los pesos o
-multiplicadores puede alterar ese balance. [Reglas de máquinas y ruletas](slots-roulette.md).
+100 CobbleDollars en tragamonedas devuelve 95,691 CobbleDollars de media
+a largo plazo. La devolución real es entera y va de 0 a 20 000 para
+ese importe (hasta ×200 si las cinco líneas alinean tres 9 dorados). Las
+pérdidas medias de estas variantes reducen el saldo virtual de los
+participantes. Un administrador que cambie los pesos o multiplicadores puede
+alterar ese balance. [Reglas de máquinas y ruletas](slots-roulette.md).
 
 Para comprobar el redondeo de blackjack se simularon 100 000 rondas por
 importe. Cada escenario usa los mismos seis mazos configurados, un
@@ -85,9 +86,11 @@ EOF
 | Resultado visible | 140 | 7 s |
 | Límite para confirmar la reserva | 6 800 | 5 min 40 s |
 
-La ronda de tragamonedas pasa a reservar al recibir la apuesta. Las mesas
-compartidas cierran su ventana antes de confirmar las reservas. La espera
-de guardado nativo puede dominar el tiempo de juego, en especial al doblar
-o dividir en blackjack. A 10 TPS las ventanas en segundos se duplican. El
-servidor controla los plazos y las probabilidades con independencia del
-ritmo de renderizado del cliente. [Diseño de persistencia](../adr/002-journal-checkpoints.md).
+La ronda de tragamonedas, blackjack en solitario y póker `vs IA` pasan a
+reservar al recibir la apuesta. En modo `settlementMode: "INSTANT"` (por
+defecto, ver [ADR-007](../adr/007-liquidacion-instantanea-y-primer-uso.md)),
+la confirmación durable contra `playerdata` ocurre en ~1–2 ticks (~50–100 ms);
+en modo `STRICT`, la mesa espera al guardado nativo de Minecraft (hasta 5 min
+40 s). A 10 TPS las ventanas en segundos se duplican. El servidor controla los
+plazos y las probabilidades con independencia del ritmo de renderizado del
+cliente. [Diseño de persistencia](../adr/002-journal-checkpoints.md).
