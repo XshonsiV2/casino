@@ -1,0 +1,552 @@
+"""Compose the furnished Royale structures and export offline 1.21.1 templates."""
+
+from argparse import ArgumentParser
+from collections import Counter, deque
+from hashlib import sha256
+from itertools import product
+
+from generate_grand_v3 import ART, NS, json_file
+from grand_v3_nbt import parse_state, sponge, template
+
+HERE=ART / "structures"
+DATA_VERSION=3955
+SEGMENT=32
+SOURCE=HERE / "source/sofia-applied-arts.schem"
+SOURCE_SHA="5f74519b88e72b87dc19cec9832fe486e7bab07385a62c10b78d738205e58e9d"
+DIRECTIONS={"north":(0,-1),"east":(1,0),"south":(0,1),"west":(-1,0)}
+QUARTZ="smooth_quartz"
+DARK="polished_blackstone"
+BASE="polished_deepslate"
+BRASS="waxed_cut_copper"
+LIGHT="ochre_froglight"
+VELVET="red_terracotta"
+LAKE="cyan_terracotta"
+JADE="green_terracotta"
+WALNUT="dark_oak_planks"
+
+
+def mc(block):
+    return "minecraft:"+block
+
+
+def state(name, **props):
+    return name+"["+",".join(f"{key}={v}" for key,v in sorted(props.items()))+"]"
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def source_facade():
+    assert digest(SOURCE)==SOURCE_SHA
+    version,size,cells=sponge(SOURCE)
+    # Extract the original Art Deco window bays and trim. Other source blocks, terrain,
+    # and all block/entity NBT are deliberately excluded from the conversion.
+    palette={
+        "red_concrete":VELVET, "white_stained_glass":"tinted_glass",
+        "mangrove_planks":WALNUT, "light_gray_concrete":"smooth_stone",
+        "white_concrete":QUARTZ, "white_stained_glass_pane":"tinted_glass",
+        "iron_trapdoor":BRASS, "mangrove_stairs":"dark_oak_stairs",
+        "polished_diorite_stairs":"polished_diorite_stairs",
+    }
+    facade={}
+    for (x,y,z),value in cells.items():
+        if not (93<=x<=136 and 30<=y<=49 and 8<=z<=12):
+            continue
+        name,props=parse_state(value)
+        if not name.startswith("minecraft:") or name[10:] not in palette:
+            raise ValueError(f"unmapped source facade block: {value}")
+        target=mc(palette[name[10:]])
+        if target.endswith("_stairs"):
+            target=state(target,facing=props["facing"],half=props["half"],
+                         shape=props["shape"],waterlogged="false")
+        facade[x-91,y-29,z-2]=target
+    assert version==4082 and size==(176,126,115) and len(facade)>1000
+    return facade
+
+
+class Building:
+    def __init__(self,name,size,manifests):
+        self.name=name
+        self.size=size  # X, Y, Z
+        self.manifests=manifests
+        self.blocks={}
+        self.owners={}
+        self.placements=[]
+        self.entry=None
+        self.passages=[]
+        self.waypoints={}
+        self.stairs=set()
+        self.source={}
+
+    def set(self,x,y,z,block):
+        pos=(x,y,z)
+        assert all(0<=a<b for a,b in zip(pos,self.size)),(self.name,pos,block)
+        assert pos not in self.owners,(self.name,pos,self.owners.get(pos),block)
+        if block is None:
+            self.blocks.pop(pos,None)
+        else:
+            self.blocks[pos]=block if ":" in block else mc(block)
+
+    def fill(self,x0,y0,z0,x1,y1,z1,block):
+        for x,y,z in product(range(x0,x1+1),range(y0,y1+1),range(z0,z1+1)):
+            self.set(x,y,z,block)
+
+    def ground(self, x0,z0,x1,z1,y=0,field="smooth_stone",border=BASE):
+        for x,z in product(range(x0,x1+1),range(z0,z1+1)):
+            edge=min(x-x0,x1-x,z-z0,z1-z)
+            material=border if edge in (0,2) else field
+            if edge==1 and ((x+z)%4 in (0,1)):
+                material=BRASS
+            self.set(x,y,z,material)
+
+    def mosaic(self,cx,cz,r,y,finish):
+        for x,z in product(range(cx-r,cx+r+1),range(cz-r,cz+r+1)):
+            dist=abs(x-cx)+abs(z-cz)
+            if dist<=r:
+                self.set(x,y,z,BRASS if dist in (r,r-3) else
+                         DARK if dist in (r-1,r-4) else finish if dist>2 else QUARTZ)
+
+    def pier(self,x,z,bottom,top):
+        for y in range(bottom,top+1):
+            radius=1 if y in (bottom,bottom+1,top-1,top) else 0
+            mat=BASE if y==bottom else BRASS if y in (bottom+1,top-1) else QUARTZ
+            self.fill(x-radius,y,z-radius,x+radius,y,z+radius,mat)
+        self.set(x,top-2,z-1,LIGHT)
+
+    def wall_x(self,z,x0,x1,y0,y1,wall,windows=True):
+        for x,y in product(range(x0,x1+1),range(y0,y1+1)):
+            rim=y in (y0,y1) or (y-y0)%7==0
+            glass=windows and (x-x0)%7 in (2,3,4) and (y-y0)%7 in (2,3,4,5)
+            mat=(BRASS if rim else "orange_stained_glass" if glass and (y-y0)%7==5 else
+                 "brown_stained_glass" if glass else wall)
+            self.set(x,y,z,mat)
+
+    def wall_z(self,x,z0,z1,y0,y1,wall):
+        for z,y in product(range(z0,z1+1),range(y0,y1+1)):
+            i,k=z-z0,y-y0
+            mat=BRASS if k%7==0 else "brown_stained_glass" if i%8 in (3,4,5) and k%7 in (2,3,4,5) else wall
+            self.set(x,y,z,mat)
+
+    def arch(self,cx,z,w,y0,rise):
+        self.fill(cx-w,y0,z,cx+w,y0+rise,z,None)
+        for x in (cx-w-1,cx+w+1):
+            self.fill(x,y0,z-1,x,y0+rise,z+1,DARK)
+            self.set(x,y0+2,z-2,LIGHT)
+        for tier in range(3):
+            self.fill(cx-w-1+tier,y0+rise+1+tier,z-1,cx+w+1-tier,y0+rise+1+tier,z+1,
+                      (QUARTZ,BRASS,VELVET)[tier])
+
+    def portico(self,cx,z,y,w):
+        for dx in (-w,-w+3,w-3,w):
+            self.pier(cx+dx,z,y,y+6)
+        self.fill(cx-w-2,y+7,z-2,cx+w+2,y+7,z+2,BASE)
+        self.fill(cx-w-1,y+8,z-2,cx+w+1,y+8,z+2,BRASS)
+        self.fill(cx-w,y+9,z-1,cx+w,y+9,z+1,QUARTZ)
+        self.fill(cx-w+3,y+10,z,cx+w-3,y+10,z,VELVET)
+        for i in range(-3,4):
+            self.set(cx+i*2,y+7,z-3,LIGHT)
+
+    def doorway_z(self,x,cz,w=2):
+        self.fill(x,1,cz-w,x,5,cz+w,None)
+        for z in (cz-w-1,cz+w+1):
+            self.set(x,2,z,LIGHT)
+        self.fill(x,5,cz-w-1,x,5,cz+w+1,BRASS)
+
+    def light_strip(self,x0,x1,z,y):
+        for x in range(x0,x1+1):
+            self.set(x,y,z,LIGHT if (x-x0)%3==0 else DARK)
+
+    def staircase(self,x0,x1,start_z,count):
+        for step in range(count):
+            z=start_z+step
+            y=1+step
+            self.fill(x0,y,z,x1,y,z,state(mc("dark_oak_stairs"),facing="south",half="bottom",
+                                         shape="straight",waterlogged="false"))
+            if y>1:
+                self.fill(x0,y-1,z,x1,y-1,z,WALNUT)
+            for x in range(x0,x1+1):
+                self.stairs.add((x,y,z))
+            for x in (x0-1,x1+1):
+                self.set(x,y,z,DARK)
+                self.set(x,y+1,z,BRASS)
+
+    def place(self,key,label,x,y,z,facing="north", *, with_seats=False):
+        m=self.manifests[key]
+        turn=m["rotation"][facing]
+        minimum=tuple(min(values) for values in zip(*turn["offsets"].values()))
+        anchor=tuple(coordinate-offset for coordinate,offset in zip((x,y,z),minimum))
+        cells={}
+        for part,offset in turn["offsets"].items():
+            coord=tuple(a+b for a,b in zip(anchor,offset))
+            if coord in self.blocks:
+                raise ValueError(f"{self.name} {label} overlaps {self.blocks[coord]} at {coord}")
+            cells[part]=coord
+        for part,coord in cells.items():
+            self.set(*coord,state(m["block_id"],facing=facing,part=part))
+            self.owners[coord]=label
+        entry={"id":key,"label":label,"root":anchor,"facing":facing,"parts":cells,"seats":[]}
+        upper=max(pos[1] for pos in cells.values())
+        entry["bounding_box"]=[(min(pos[0] for pos in cells.values()),y,min(pos[2] for pos in cells.values())),
+                               (max(pos[0] for pos in cells.values()),upper,max(pos[2] for pos in cells.values()))]
+        self.placements.append(entry)
+        if with_seats:
+            for i,seat in enumerate(turn["seats"]):
+                sx,sy,sz=(a+b for a,b in zip(anchor,seat["offset"]))
+                approach=(sx-DIRECTIONS[seat["facing"]][0],sy,sz-DIRECTIONS[seat["facing"]][1])
+                perch=f"{label}/seat-{i+1}"
+                self.place("royale_table_perch",perch,sx,sy,sz,seat["facing"])
+                entry["seats"].append({"seat_index":i,"position":(sx,sy,sz),"perch":perch,
+                                       "approach":approach})
+        return entry
+
+    def attach_chandeliers(self):
+        for placement in self.placements:
+            if placement["id"] != "royale_chandelier":
+                continue
+            x,y,z=placement["root"]
+            for above in range(y+1,self.size[1]):
+                if (x,above,z) in self.blocks:
+                    break
+                self.set(x,above,z,state(mc("chain"),axis="y",waterlogged="false"))
+            else:
+                raise ValueError(f"{self.name}: no ceiling at {placement['label']}")
+
+    def path(self,x0,z0,x1,z1,y):
+        self.passages.append((x0,z0,x1,z1,y))
+
+
+def furnish_groups(b, placements):
+    for key,label,x,y,z,facing in placements:
+        b.place(key,label,x,y,z,facing)
+
+
+def palace(manifests):
+    b=Building("grand_royale_palace",(96,28,96),manifests)
+    b.entry=(48,1,0)
+    b.ground(2,0,93,94)
+    b.ground(3,10,92,91,field="light_gray_terracotta")
+    b.ground(5,14,31,61,field=WALNUT)
+    b.ground(65,14,90,61,field="cyan_terracotta")
+    b.ground(6,69,89,88,field=WALNUT)
+    b.ground(34,14,62,62,field="smooth_stone")
+    for cx,cz,r,mat in ((48,17,10,VELVET),(19,37,10,JADE),(77,39,10,LAKE),(48,70,9,VELVET)):
+        b.mosaic(cx,cz,r,0,mat)
+
+    for x in (3,92): b.wall_z(x,9,91,1,19,QUARTZ)
+    b.wall_x(9,3,92,1,19,QUARTZ)
+    b.wall_x(91,3,92,1,19,QUARTZ)
+    b.arch(48,9,4,1,6)
+    b.portico(48,6,1,8)
+    b.fill(40,1,0,56,1,2,None)
+    for x in (17,78):
+        b.ground(x-7,1,x+7,7,field="moss_block")
+        for z in (2,6):
+            b.fill(x-6,1,z,x+6,1,z,"azalea_leaves")
+        b.fill(x-2,1,2,x+2,1,6,QUARTZ)
+        b.fill(x-1,1,3,x+1,1,5,state(mc("water"),level=0))
+        b.set(x,1,4,BRASS)
+        b.set(x,2,4,LIGHT)
+    for x in (5,13,22,31,65,74,83,90):
+        b.pier(x,10,1,17)
+
+    for x in (33,63):
+        b.fill(x,1,14,x,8,65,DARK)
+        for z in range(17,66,6):
+            b.fill(x,2,z,x,7,z,QUARTZ)
+            b.set(x,3,z,LIGHT)
+        for z in (22,37,55,62):
+            b.doorway_z(x,z)
+    b.fill(5,1,66,90,7,66,QUARTZ)
+    for cx in (17,38,48,58,78):
+        b.arch(cx,66,2,1,3)
+
+    # Elevated card gallery, bridges and visible balconies around the open center.
+    b.ground(4,10,33,65,y=9,field=WALNUT)
+    b.ground(63,10,91,65,y=9,field=WALNUT)
+    b.ground(4,57,91,90,y=9,field=WALNUT)
+    b.ground(34,35,38,56,y=9)
+    b.ground(58,35,62,56,y=9)
+    b.staircase(44,52,48,9)
+    for x in (38,58):
+        b.fill(x,10,35,x,10,55,"polished_blackstone_wall")
+    for x0,x1 in ((34,42),(54,62)):
+        b.fill(x0,10,57,x1,10,57,"polished_blackstone_wall")
+    for z in (12,24,35,47,60,71,84):
+        b.light_strip(6,29,z,8)
+        b.light_strip(66,89,z,8)
+    for x0,x1 in ((4,32),(64,91)):
+        b.fill(x0,20,9,x1,20,91,BASE)
+        b.fill(x0+1,21,12,x1-1,21,88,"deepslate_tiles")
+        for z in range(14,89,6):
+            b.fill(x0,20,z,x1,20,z,DARK)
+    for inset,y in ((0,20),(2,21),(5,22),(8,23),(11,24)):
+        b.fill(31+inset,y,9+inset,65-inset,y,91-inset,"deepslate_tiles" if inset%2==0 else DARK)
+    b.fill(45,25,31,51,25,65,BRASS)
+    b.fill(46,26,34,50,26,62,"brown_stained_glass")
+    b.fill(47,27,42,49,27,55,BRASS)
+    for x in (37,59):
+        for z in (25,42,56,69,84):
+            b.light_strip(x-2,x+2,z,19)
+
+    games=[
+        ("slots","classic/slots-west-1",8,1,18,"north"),("slots","classic/slots-west-2",13,1,18,"north"),
+        ("slots","classic/slots-west-3",18,1,18,"north"),("blackjack","classic/emerald",24,1,26,"north"),
+        ("european_roulette","classic/continental",8,1,31,"north"),
+        ("american_roulette","classic/liberty",21,1,39,"north"),
+        ("poker","classic/holdem",8,1,49,"north"),("boule","classic/crowns",22,1,54,"north"),
+        ("coin_flip","mechanisms/mint",68,1,18,"north"),
+        ("chuck_a_luck","mechanisms/cage",82,1,19,"north"),
+        ("fan_tan","mechanisms/jade",68,1,31,"north"),("mines","mechanisms/vault",81,1,36,"north"),
+        ("limbo","mechanisms/astral",69,1,47,"north"),("crash","mechanisms/launch",81,1,54,"north"),
+        ("hilo","cards/duel",11,1,75,"north"),("red_dog","cards/hound",24,1,75,"north"),
+        ("stud","cards/court",38,1,76,"north"),("andar_bahar","cards/wings",55,1,76,"north"),
+        ("omaha","cards/imperial",72,1,75,"north"),
+    ]
+    for key,label,x,y,z,facing in games:
+        b.place(key,label,x,y,z,facing,with_seats=True)
+
+    furnish_groups(b,[
+        ("royale_reception","lobby/west reception",38,1,22,"south"),
+        ("royale_reception","lobby/east reception",55,1,22,"south"),
+        ("royale_sign_royale","lobby/royale",47,1,10,"north"),
+        ("royale_sign_classic","lobby/classics",34,1,29,"east"),
+        ("royale_sign_mechanisms","lobby/mechanisms",60,1,29,"west"),
+        ("royale_sign_cards","atrium/cards",55,1,62,"north"),
+        ("royale_automaton_grand","lobby/west door attendant",38,1,12,"north"),
+        ("royale_automaton_grand","lobby/east door attendant",56,1,12,"north"),
+        ("royale_settee","lobby/west waiting",36,1,34,"east"),
+        ("royale_settee","lobby/east waiting",58,1,34,"west"),
+        ("royale_vitrine","lobby/west cabinet",39,1,41,"north"),
+        ("royale_vitrine","lobby/east cabinet",55,1,41,"north"),
+        ("royale_floor_lamp","lobby/west lamp",42,1,32,"north"),
+        ("royale_floor_lamp","lobby/east lamp",54,1,32,"north"),
+        ("royale_column","atrium/west near column",38,1,26,"north"),
+        ("royale_column","atrium/east near column",55,1,26,"north"),
+        ("royale_column","atrium/west far column",39,1,54,"north"),
+        ("royale_column","atrium/east far column",56,1,54,"north"),
+        ("royale_chandelier","atrium/entrance crown",47,16,19,"north"),
+        ("royale_chandelier","atrium/central crown",47,17,36,"north"),
+        ("royale_chandelier","atrium/stair crown",47,17,51,"north"),
+        ("royale_carpet","lobby/west runner",40,1,16,"north"),
+        ("royale_carpet","lobby/east runner",53,1,16,"north"),
+        ("royale_carpet","classic/continental rug",16,1,31,"north"),
+        ("royale_carpet","mechanisms/jade rug",75,1,31,"north"),
+        ("royale_carpet","cards/central rug",46,1,77,"north"),
+        ("royale_vitrine","classic/collection west",5,1,56,"east"),
+        ("royale_vitrine","mechanisms/collection east",86,1,27,"west"),
+        ("royale_screen","classic/holdem divider",16,1,47,"north"),
+        ("royale_screen","mechanisms/launch divider",76,1,50,"south"),
+        ("royale_chandelier","classic/lower chandelier",17,6,25,"north"),
+        ("royale_chandelier","mechanisms/lower chandelier",76,6,25,"north"),
+        ("royale_chandelier","cards/lower chandelier west",19,6,80,"north"),
+        ("royale_chandelier","cards/lower chandelier east",64,6,80,"north"),
+    ])
+    for side,x1,x2 in (("west",9,26),("east",68,84)):
+        for i,z in enumerate((19,35,50,69,82)):
+            furnish_groups(b,[
+                ("royale_settee",f"gallery/{side} conversation {i+1}",x1,10,z,"east"),
+                ("royale_floor_lamp",f"gallery/{side} lobby light {i+1}",x1+4,10,z,"north"),
+                ("royale_vitrine",f"gallery/{side} exhibit {i+1}",x2,10,z,"west"),
+                ("royale_carpet",f"gallery/{side} runner {i+1}",(x1+x2)//2,10,z,"north"),
+                ("royale_chandelier",f"gallery/{side} crown {i+1}",(x1+x2)//2,17,z,"north"),
+            ])
+    for x in (16,35,58,79):
+        b.place("royale_floor_lamp",f"cards/wall light {x}",x,1,86,"north")
+    for x in (8,24,56,76):
+        b.place("royale_screen",f"cards/parlor divider {x}",x,1,87,"north")
+    b.place("royale_reception","gallery/private service",46,10,84,"north")
+    b.place("royale_carpet","gallery/private marquetry",47,10,77,"north")
+    b.place("royale_settee","gallery/private settee",53,10,82,"west")
+    b.place("royale_chandelier","gallery/private crown",47,17,79,"north")
+    b.place("royale_sign_cards","gallery/private card foyer",52,10,72,"north")
+
+    b.path(45,11,51,45,1)
+    b.path(29,20,36,24,1)
+    b.path(61,35,66,39,1)
+    b.path(46,67,50,77,1)
+    b.path(42,59,53,63,10)
+    b.path(8,59,86,61,10)
+    b.waypoints.update({"atrium":(48,1,39),"classics":(18,1,33),"mechanisms":(76,1,39),
+                        "cards":(47,1,74),"gallery":(48,10,64),"private":(48,10,75)})
+    b.attach_chandeliers()
+    return b
+
+
+def medium(manifests):
+    b=Building("salon_royale",(48,23,56),manifests)
+    b.entry=(24,1,0)
+    b.ground(1,0,46,54)
+    b.ground(3,6,44,52,field=WALNUT)
+    b.ground(19,5,28,48,field="light_gray_terracotta")
+    for cx,cz,r,color in ((24,12,7,VELVET),(12,33,7,JADE),(36,36,7,LAKE)):
+        b.mosaic(cx,cz,r,0,color)
+    b.wall_x(8,2,45,1,20,VELVET)
+    b.wall_x(53,2,45,1,19,QUARTZ)
+    b.wall_z(2,8,53,1,20,QUARTZ)
+    b.wall_z(45,8,53,1,20,QUARTZ)
+    imported=source_facade()
+    for pos,block in imported.items():
+        b.set(*pos,block)
+    b.source={"sha256":SOURCE_SHA,"volume_before_entrance":len(imported),
+              "occupied_bays_after_entrance":0,"source_data_version":4082}
+    b.fill(20,1,6,28,6,10,None)
+    b.arch(24,7,3,1,5)
+    b.portico(24,3,1,6)
+    b.source["occupied_bays_after_entrance"]=sum(b.blocks.get(p)==v for p,v in imported.items())
+    for x in (5,14,33,42):
+        b.pier(x,10,1,9)
+
+    b.ground(4,10,17,52,y=8,field=WALNUT)
+    b.ground(30,10,43,52,y=8,field=WALNUT)
+    b.ground(18,44,29,52,y=8,field=WALNUT)
+    b.staircase(21,27,36,8)
+    for x in (17,30):
+        b.fill(x,9,15,x,9,43,"polished_blackstone_wall")
+    for z in (13,20,28,36,44,50):
+        b.light_strip(4,16,z,7)
+        b.light_strip(31,43,z,7)
+    for inset,y in ((0,19),(1,20),(3,21),(5,22)):
+        b.fill(2+inset,y,8+inset,45-inset,y,53-inset,DARK if inset%2==0 else "deepslate_tiles")
+    b.light_strip(18,29,26,18)
+    b.light_strip(18,29,40,18)
+
+    for key,label,x,y,z,facing in (
+        ("slots","floor/slots-1",7,1,20,"north"),("slots","floor/slots-2",13,1,20,"north"),
+        ("blackjack","floor/blackjack",7,1,31,"north"),
+        ("european_roulette","floor/continental",6,1,42,"north"),
+        ("coin_flip","floor/mint",33,1,20,"north"),
+        ("hilo","floor/duel",33,1,31,"north"),("mines","floor/vault",34,1,43,"north"),
+        ("red_dog","gallery/hound",7,9,33,"north"),
+        ("andar_bahar","gallery/wings",34,9,34,"north"),
+    ):
+        b.place(key,label,x,y,z,facing,with_seats=True)
+    furnish_groups(b,[
+        ("royale_reception","lobby/reception",11,1,14,"east"),
+        ("royale_automaton_grand","lobby/doorman",31,1,12,"north"),
+        ("royale_sign_royale","lobby/sign",26,1,10,"north"),
+        ("royale_sign_classic","west/sign",16,1,24,"east"),
+        ("royale_sign_mechanisms","east/sign",30,1,24,"west"),
+        ("royale_sign_cards","gallery/sign",28,9,48,"west"),
+        ("royale_carpet","lobby/inlaid carpet",22,1,15,"north"),
+        ("royale_carpet","west/emerald runner",11,1,36,"north"),
+        ("royale_carpet","east/jade runner",36,1,38,"north"),
+        ("royale_carpet","gallery/marquetry",22,9,49,"north"),
+        ("royale_chandelier","atrium/entry crown",22,16,16,"north"),
+        ("royale_chandelier","atrium/stair crown",22,16,38,"north"),
+        ("royale_chandelier","west/crown",7,5,26,"north"),
+        ("royale_chandelier","east/crown",37,5,26,"north"),
+        ("royale_chandelier","gallery/west crown",9,16,34,"north"),
+        ("royale_chandelier","gallery/east crown",36,16,34,"north"),
+        ("royale_floor_lamp","west/entrance uplight",6,1,16,"north"),
+        ("royale_floor_lamp","east/entrance uplight",40,1,17,"north"),
+        ("royale_floor_lamp","west/back uplight",9,1,49,"north"),
+        ("royale_floor_lamp","east/back uplight",40,1,49,"north"),
+        ("royale_vitrine","west/display",4,1,46,"east"),
+        ("royale_vitrine","east/display",42,1,28,"west"),
+        ("royale_settee","west/lounge",7,1,24,"north"),
+        ("royale_settee","east/lounge",37,1,12,"south"),
+        ("royale_screen","west/divider",4,1,35,"north"),
+        ("royale_screen","east/divider",39,1,37,"north"),
+        ("royale_column","atrium/west column",18,1,19,"north"),
+        ("royale_column","atrium/east column",28,1,19,"north"),
+        ("royale_settee","gallery/west lounge",7,9,45,"east"),
+        ("royale_settee","gallery/east lounge",36,9,45,"west"),
+        ("royale_vitrine","gallery/royal cabinet",13,9,40,"north"),
+        ("royale_vitrine","gallery/jade cabinet",37,9,40,"north"),
+        ("royale_floor_lamp","gallery/west lamp",10,9,46,"north"),
+        ("royale_floor_lamp","gallery/east lamp",39,9,46,"north"),
+    ])
+    b.path(21,17,26,34,1)
+    b.path(17,27,31,29,1)
+    b.path(18,46,28,47,9)
+    b.path(6,50,41,51,9)
+    b.waypoints.update({"foyer":(24,1,18),"west":(13,1,26),"east":(36,1,27),
+                        "gallery":(24,9,47),"west gallery":(11,9,42),"east gallery":(36,9,42)})
+    b.attach_chandeliers()
+    return b
+
+
+def passable(b,p):
+    value=b.blocks.get(p,"")
+    return not value or value.startswith(f"{NS}:royale_carpet[") or mc("water") in value
+
+
+def walkable(b,p):
+    x,y,z=p
+    # Three clear cells at the claimed walking height. Only the stair and floor support feet.
+    return (0<=x<b.size[0] and 1<=y<b.size[1]-2 and 0<=z<b.size[2] and
+            not passable(b,(x,y-1,z)) and all(passable(b,(x,y+dy,z)) for dy in range(3)))
+
+
+def audit_routes(b):
+    assert walkable(b,b.entry)
+    visited={b.entry}
+    frontier=deque(visited)
+    while frontier:
+        x,y,z=frontier.popleft()
+        for dx,dz in DIRECTIONS.values():
+            for dy in (0,-1,1):
+                nxt=(x+dx,y+dy,z+dz)
+                if nxt in visited or not walkable(b,nxt):
+                    continue
+                # Restrict elevation transitions to the staircase and its upper/lower landings.
+                if dy and (x,y-1,z) not in b.stairs and (nxt[0],nxt[1]-1,nxt[2]) not in b.stairs:
+                    continue
+                frontier.append(nxt)
+                visited.add(nxt)
+    for label,point in b.waypoints.items():
+        assert point in visited,(b.name,label,point,"unreachable")
+    for x0,z0,x1,z1,y in b.passages:
+        for x,z in product(range(x0,x1+1),range(z0,z1+1)):
+            assert (x,y,z) in visited,(b.name,(x,y,z),"passage obstructed or unreachable",b.blocks.get((x,y,z)))
+    for placement in b.placements:
+        for seat in placement["seats"]:
+            x,y,z=seat["position"]
+            assert (x,y-1,z) in b.blocks and b.owners[x,y,z]==seat["perch"],(b.name,placement["label"],seat)
+            assert all(passable(b,(x,y+dy,z)) for dy in (1,2)),(b.name,placement["label"],seat)
+            assert seat["approach"] in visited,(b.name,placement["label"],seat,"approach unavailable")
+    return len(visited)
+
+
+def export_building(b):
+    w,h,d=b.size
+    route_count=audit_routes(b)
+    output=HERE / "staging/data" / NS / "structure/grand_v3" / b.name
+    files=[]
+    for x0,z0 in product(range(0,w,SEGMENT),range(0,d,SEGMENT)):
+        sx,sz=min(SEGMENT,w-x0),min(SEGMENT,d-z0)
+        cells={(x-x0,y,z-z0):v for (x,y,z),v in b.blocks.items() if x0<=x<x0+sx and z0<=z<z0+sz}
+        key=f"segment_{x0//SEGMENT}_{z0//SEGMENT}"
+        path=output / (key+".nbt")
+        template(path,(sx,h,sz),cells,DATA_VERSION)
+        files.append({"template":f"{NS}:grand_v3/{b.name}/{key}","origin":(x0,0,z0),
+                      "size":(sx,h,sz),"blocks":len(cells),"sha256":digest(path)})
+    inventory=Counter(item["id"] for item in b.placements)
+    meta={"structure":b.name,"size_xyz":b.size,"data_version":DATA_VERSION,"entry":b.entry,
+          "registered_in_base":False,"pieces":files,"placements":b.placements,"inventory":dict(sorted(inventory.items())),
+          "palette":dict(sorted(Counter(b.blocks.values()).items())),
+          "routes":{"checked_walkable_cells":route_count,"passages":b.passages,"waypoints":b.waypoints},
+          "import":b.source or None}
+    json_file(HERE / f"{b.name}.json",meta)
+    print(f"{b.name}: {len(b.blocks):,} blocks / {len(files)} NBT / {len(b.placements)} furnished anchors "
+          f"/ {route_count:,} walkable cells")
+
+
+def read_manifests():
+    import json
+    return {p.stem:json.loads(p.read_text()) for p in (ART/"manifests").glob("*.json")}
+
+
+def main():
+    parser=ArgumentParser(description=__doc__)
+    kinds={"grand_royale_palace":palace,"salon_royale":medium}
+    parser.add_argument("structure",nargs="?",choices=kinds)
+    args=parser.parse_args()
+    manifests=read_manifests()
+    for builder in ([kinds[args.structure]] if args.structure else kinds.values()):
+        export_building(builder(manifests))
+
+
+if __name__=="__main__":
+    main()
