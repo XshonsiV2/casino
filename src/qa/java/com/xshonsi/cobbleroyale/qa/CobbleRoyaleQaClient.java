@@ -389,6 +389,13 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 phase = 39;
             }
             case 39 -> {
+                teleport(mc, server, 134, FLOOR_Y + 32, 28, 0f, 50f, 6000L);
+                sectionWaits = 0;
+                waitTicks = 60;
+                phase = 38;
+            }
+            case 38 -> {
+                if (waitingForVenueChunks(mc, 110, 48, 56)) return;
                 BlockPos origin = new BlockPos(110, FLOOR_Y, 0);
                 server.execute(() -> {
                     var result = GrandStructurePlacer.place(server.overworld(), origin, "salon_royale");
@@ -412,6 +419,13 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                         "13_salon_royale_interior_night.png", 42);
             }
             case 42 -> {
+                teleport(mc, server, 258, FLOOR_Y + 38, 48, 0f, 50f, 6000L);
+                sectionWaits = 0;
+                waitTicks = 60;
+                phase = 43;
+            }
+            case 43 -> {
+                if (waitingForVenueChunks(mc, 210, 96, 96)) return;
                 BlockPos origin = new BlockPos(210, FLOOR_Y, 0);
                 server.execute(() -> {
                     var result = GrandStructurePlacer.place(server.overworld(), origin, "grand_royale_palace");
@@ -480,6 +494,21 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         teleport(mc, server, view.x(), view.y(), view.z(), yaw, pitch, view.time());
         sectionWaits = 0;
         waitTicks = 70;
+    }
+
+    private boolean waitingForVenueChunks(Minecraft mc, int x, int width, int depth) {
+        for (int chunkX = x >> 4; chunkX <= (x + width - 1) >> 4; chunkX++) {
+            for (int chunkZ = 0; chunkZ <= (depth - 1) >> 4; chunkZ++) {
+                if (!mc.level.hasChunk(chunkX, chunkZ)) {
+                    if (sectionWaits++ >= 30) {
+                        throw new IllegalStateException("Venue chunks did not reach the client before placement");
+                    }
+                    waitTicks = 10;
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private boolean waitingForRenderedSections(Minecraft mc) {
