@@ -368,5 +368,11 @@
   "screen.cobbleroyale.grand.low": "Bajo",
   "screen.cobbleroyale.grand.high": "Alto",
   "screen.cobbleroyale.grand.free_mode_badge": "Puntos gratis",
-  "screen.cobbleroyale.grand.free_mode_tooltip": "Puntos de sesión · No usa CobbleDollars"
+  "screen.cobbleroyale.grand.free_mode_tooltip": "Puntos de sesión · No usa CobbleDollars",
+  "screen.cobbleroyale.grand.red_dog_result_consecutive_push": "Valores consecutivos",
+  "screen.cobbleroyale.grand.red_dog_result_pair_triple": "Trío",
+  "screen.cobbleroyale.grand.red_dog_result_pair_push": "Empate por pareja",
+  "screen.cobbleroyale.grand.red_dog_result_in_spread": "Dentro del intervalo",
+  "screen.cobbleroyale.grand.red_dog_result_out_of_spread": "Fuera del intervalo",
+  "screen.cobbleroyale.grand.red_dog_result_passed": "Pasó"
 }

@@ -368,5 +368,11 @@
   "screen.cobbleroyale.grand.low": "Low",
   "screen.cobbleroyale.grand.high": "High",
   "screen.cobbleroyale.grand.free_mode_badge": "Free points",
-  "screen.cobbleroyale.grand.free_mode_tooltip": "Session points · No CobbleDollars wagered"
+  "screen.cobbleroyale.grand.free_mode_tooltip": "Session points · No CobbleDollars wagered",
+  "screen.cobbleroyale.grand.red_dog_result_consecutive_push": "Consecutive ranks",
+  "screen.cobbleroyale.grand.red_dog_result_pair_triple": "Three of a kind",
+  "screen.cobbleroyale.grand.red_dog_result_pair_push": "Pair push",
+  "screen.cobbleroyale.grand.red_dog_result_in_spread": "Inside the spread",
+  "screen.cobbleroyale.grand.red_dog_result_out_of_spread": "Outside the spread",
+  "screen.cobbleroyale.grand.red_dog_result_passed": "Passed"
 }

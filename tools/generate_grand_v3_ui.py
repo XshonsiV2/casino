@@ -23,6 +23,12 @@ TITLES={
 }
 UI={
     "waiting":("Waiting for table","Esperando a la mesa"),
+    "red_dog_result_consecutive_push":("Consecutive ranks","Valores consecutivos"),
+    "red_dog_result_pair_triple":("Three of a kind","Trío"),
+    "red_dog_result_pair_push":("Pair push","Empate por pareja"),
+    "red_dog_result_in_spread":("Inside the spread","Dentro del intervalo"),
+    "red_dog_result_out_of_spread":("Outside the spread","Fuera del intervalo"),
+    "red_dog_result_passed":("Passed","Pasó"),
     "pending":("Awaiting confirmation","Esperando confirmación"),
     "disconnected":("Disconnected","Sin conexión"),
     "error":("Table unavailable","Mesa no disponible"),

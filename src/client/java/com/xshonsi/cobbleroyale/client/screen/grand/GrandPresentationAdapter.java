@@ -107,7 +107,14 @@ public final class GrandPresentationAdapter {
             }
         }
         if (!snap.lines().isEmpty()) {
-            return snap.lines().getLast().component();
+            var line = snap.lines().getLast();
+            if (line.key().equals("casino.cobbleroyale.v3.red_dog.result") && line.args().size() == 2) {
+                String outcome = line.args().getLast();
+                Component localized = Component.translatableWithFallback(
+                        "screen.cobbleroyale.grand.red_dog_result_" + outcome, outcome.replace('_', ' '));
+                return Component.translatable(line.key(), line.args().getFirst(), localized);
+            }
+            return line.component();
         }
         return Component.translatable("casino.cobbleroyale.v3.phase." + snap.phase());
     }
