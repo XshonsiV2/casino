@@ -352,7 +352,7 @@ def palace(manifests):
     for x in (17,78):
         b.ground(x-7,1,x+7,7,field="moss_block")
         for z in (2,6):
-            b.fill(x-6,1,z,x+6,1,z,"azalea_leaves")
+            b.fill(x-6,1,z,x+6,1,z,state("azalea_leaves", persistent="true"))
         b.fill(x-2,1,2,x+2,1,6,QUARTZ)
         b.fill(x-1,1,3,x+1,1,5,state(mc("water"),level=0))
         b.set(x,1,4,BRASS)
@@ -540,7 +540,7 @@ def medium(manifests):
         b.fill(x-1,11,4,x+1,11,5,BRASS)
         b.set(x,10,4,LIGHT)
         b.fill(x-2,0,1,x+2,0,4,"moss_block")
-        b.fill(x-1,1,2,x+1,1,3,"azalea_leaves")
+        b.fill(x-1,1,2,x+1,1,3,state("azalea_leaves", persistent="true"))
     league_front(b, 24, 8, 20, 43, 5)
     b.carpet_inlay(22,18,25,33,0,VELVET)
     b.carpet_inlay(17,27,20,29,0,JADE)
