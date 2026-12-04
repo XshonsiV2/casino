@@ -2201,6 +2201,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, name + " GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);

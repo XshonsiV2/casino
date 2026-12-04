@@ -11,9 +11,10 @@ public final class VerifyGrandLayout {
         }
         int checked = 0;
         int[][] screens = {{854, 480}, {1280, 720}, {1920, 1080}, {1440, 900}, {2560, 1080},
-                {800, 480}, {3440, 1440}};
+                {800, 480}, {2560, 1440}, {3440, 1440}};
         for (int[] screen : screens) {
-            for (int scale = 1; scale <= 4; scale++) {
+            int auto = Math.min(screen[0] / 320, screen[1] / 240);
+            for (int scale : new int[]{1, 2, 3, 4, auto}) {
                 int width = Math.ceilDiv(screen[0], scale);
                 int height = Math.ceilDiv(screen[1], scale);
                 for (GrandLayout.Game game : GrandLayout.Game.values()) {

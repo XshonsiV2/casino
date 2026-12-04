@@ -87,6 +87,14 @@ for game in games:
         status = "FAIL"
     elif sys.argv[3] == "funded" and game == "06" and row.get("balance_matches") is not True:
         status = "FAIL"
+    elif row.get("economy") == "Puntos gratuitos" and row.get("cobbledollars_untouched") is not True:
+        status = "FAIL"
+    elif any(row.get(key) is False for key in ("privacy_ok", "active_privacy_ok", "bit27_valid")):
+        status = "FAIL"
+    elif "grid_packed_server" in row and row["grid_packed_server"] != row.get("grid_packed_client"):
+        status = "FAIL"
+    elif "winning_pocket_server" in row and row["winning_pocket_server"] != row.get("winning_pocket_client"):
+        status = "FAIL"
     else:
         status = "PASS"
     results[game] = status
