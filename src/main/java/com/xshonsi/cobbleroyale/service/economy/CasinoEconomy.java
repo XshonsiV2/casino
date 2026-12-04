@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -73,6 +74,8 @@ public final class CasinoEconomy implements AutoCloseable {
     private final Availability initialAvailability;
     private final ExecutorService checkpointWorker;
     private final Map<UUID, Reservation> reservations = new HashMap<>();
+    private final Map<UUID, CompletableFuture<Void>> refunds = new LinkedHashMap<>();
+    private final Set<UUID> activeRefunds = new HashSet<>();
     private final Set<UUID> updating = new HashSet<>();
     private final Set<UUID> joinVerificationPending = new HashSet<>();
     private volatile SettlementMode settlementMode;
@@ -179,7 +182,7 @@ public final class CasinoEconomy implements AutoCloseable {
         if (journal == null || closed || !isAvailable()) {
             return CompletableFuture.failedFuture(new IllegalStateException("Casino journal is unavailable"));
         }
-        if (!reservations.isEmpty() || !updating.isEmpty()) {
+        if (!reservations.isEmpty() || !refunds.isEmpty() || !updating.isEmpty()) {
             return CompletableFuture.completedFuture(new CasinoJournal.CompactionResult(
                     false, "Cannot compact while reservations or checkpoints are in flight", 0L, 0L));
         }
@@ -213,7 +216,8 @@ public final class CasinoEconomy implements AutoCloseable {
         Objects.requireNonNull(round);
         Objects.requireNonNull(request);
         Objects.requireNonNull(amount);
-        if (!isAvailable() || amount.signum() <= 0 || server.getPlayerList().getPlayer(player.getUUID()) != player) {
+        if (!isAvailable() || refunds.size() > activeRefunds.size() || amount.signum() <= 0
+                || server.getPlayerList().getPlayer(player.getUUID()) != player) {
             return CompletableFuture.completedFuture(false);
         }
         Reservation previous = reservations.get(request);
@@ -267,18 +271,40 @@ public final class CasinoEconomy implements AutoCloseable {
         if (journal == null) {
             return CompletableFuture.completedFuture(null);
         }
-        return journal.refund(round).whenComplete((ignored, error) -> server.execute(() -> {
-            if (error != null) {
-                reportJournalFailure(error);
+        CompletableFuture<Void> existing = refunds.get(round);
+        if (existing != null) {
+            return existing;
+        }
+        if (closed) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Cobble Royale economy is closing"));
+        }
+        CompletableFuture<Void> result = new CompletableFuture<>();
+        refunds.put(round, result);
+        submitRefund(round, result);
+        return result;
+    }
+
+    private void submitRefund(UUID round, CompletableFuture<Void> result) {
+        activeRefunds.add(round);
+        journal.refund(round).whenComplete((ignored, error) -> server.execute(() -> {
+            activeRefunds.remove(round);
+            if (error != null && underlying(error) instanceof BusyException && !closed) {
                 return;
             }
-            // The journal owns all refunds, including a debit that first becomes durable after closure.
+            refunds.remove(round, result);
+            if (error != null) {
+                reportJournalFailure(error);
+                result.completeExceptionally(error);
+                return;
+            }
+            // The journal owns all refunds, including a debit that becomes durable after closure.
             for (Map.Entry<UUID, Reservation> entry : new ArrayList<>(reservations.entrySet())) {
                 if (entry.getValue().round().equals(round)) {
                     completeReservation(entry.getKey(), false, null);
                 }
             }
             pollDelay = 0;
+            result.complete(null);
         }));
     }
 
@@ -290,6 +316,11 @@ public final class CasinoEconomy implements AutoCloseable {
 
     public void tick() {
         requireServerThread();
+        if (!closed && refunds.size() > activeRefunds.size()) {
+            var queued = refunds.entrySet().stream()
+                    .filter(entry -> !activeRefunds.contains(entry.getKey())).limit(8).toList();
+            queued.forEach(entry -> submitRefund(entry.getKey(), entry.getValue()));
+        }
         if (!isAvailable() || polling || updating.size() >= MAX_CHECKPOINTS_IN_FLIGHT) {
             return;
         }
@@ -367,7 +398,8 @@ public final class CasinoEconomy implements AutoCloseable {
         PlayerWitness witnessHolder = (PlayerWitness) player;
         Witness witness = witnessHolder.cobbleroyale$getWitness();
         Operation next = account.pending().isEmpty() ? null : account.pending().getFirst();
-        boolean currentReservation = next != null && !snapshot.roundClosed(next.round()) && reservations.containsKey(next.request());
+        boolean currentReservation = next != null && !snapshot.roundClosed(next.round())
+                && !refunds.containsKey(next.round()) && reservations.containsKey(next.request());
         switch (recoveryAction(journal.identity(), player.getUUID(), witness, account.confirmedOperation(), next, currentReservation)) {
             case IDLE -> { }
             case CONFIRM -> confirmAfterCheckpoint(next, witness);
@@ -538,6 +570,10 @@ public final class CasinoEconomy implements AutoCloseable {
             return;
         }
         closed = true;
+        for (var result : refunds.values()) {
+            result.completeExceptionally(new IllegalStateException("Cobble Royale economy is closing"));
+        }
+        refunds.clear();
         for (UUID request : new ArrayList<>(reservations.keySet())) {
             completeReservation(request, false, new IllegalStateException("Casino economy is closing"));
         }

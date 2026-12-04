@@ -368,43 +368,43 @@ public final class CasinoJournal implements AutoCloseable {
             Path directory = journalPath.toAbsolutePath().getParent();
             Path tempPath = directory.resolve(journalPath.getFileName().toString() + ".compact.tmp");
             Files.deleteIfExists(tempPath);
-            try (FileChannel tempChannel = FileChannel.open(tempPath,
-                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, StandardOpenOption.READ)) {
+            FileChannel replacement = FileChannel.open(tempPath,
+                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, StandardOpenOption.READ);
+            try {
+                if (replacement.tryLock() == null) {
+                    throw new IOException("Could not lock the casino journal replacement");
+                }
                 ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);
                 header.putLong(MAGIC)
                         .putLong(identity.getMostSignificantBits())
                         .putLong(identity.getLeastSignificantBits())
                         .flip();
-                writeFullyTo(tempChannel, header);
+                writeFullyTo(replacement, header);
                 ByteBuffer frame = ByteBuffer.allocate(FRAME_HEADER_SIZE);
                 frame.putInt(content.length).putInt(checksum(content)).flip();
-                writeFullyTo(tempChannel, frame);
-                writeFullyTo(tempChannel, ByteBuffer.wrap(content));
-                tempChannel.force(true);
-            } catch (IOException error) {
-                Files.deleteIfExists(tempPath);
-                throw error;
-            }
-            long bytesAfter = Files.size(tempPath);
-            channel.close();
-            channel = null;
-            try {
+                writeFullyTo(replacement, frame);
+                writeFullyTo(replacement, ByteBuffer.wrap(content));
+                replacement.force(true);
+                long bytesAfter = replacement.size();
                 try {
+                    // Readers of either inode must wait until the active journal owns the new file.
                     Files.move(tempPath, journalPath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                } catch (AtomicMoveNotSupportedException ignored) {
-                    Files.move(tempPath, journalPath, StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    return new CompactionResult(false, "Filesystem does not support atomic journal replacement",
+                            bytesBefore, bytesBefore);
                 }
+                FileChannel previous = channel;
+                channel = replacement;
+                replacement = null;
+                previous.close();
                 forceDirectory(directory);
+                return new CompactionResult(true, "Compacted journal safely", bytesBefore, bytesAfter);
             } finally {
-                channel = FileChannel.open(journalPath,
-                        StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
-                if (channel.tryLock() == null) {
-                    throw new IOException("Could not re-acquire casino journal lock after compaction");
+                if (replacement != null) {
+                    replacement.close();
+                    Files.deleteIfExists(tempPath);
                 }
-                channel.position(channel.size());
-                Files.deleteIfExists(tempPath);
             }
-            return new CompactionResult(true, "Compacted journal safely", bytesBefore, bytesAfter);
         }, true);
     }
 
@@ -471,13 +471,12 @@ public final class CasinoJournal implements AutoCloseable {
         if (createDirectory) {
             forceDirectory(directory.getParent());
         }
-        // Clean up any abandoned temp file from a prior interrupted compaction without touching the primary journal
-        Files.deleteIfExists(directory.resolve(journalPath.getFileName().toString() + ".compact.tmp"));
         channel = FileChannel.open(journalPath, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
         FileLock lock = channel.tryLock();
         if (lock == null) {
             throw new IOException("Casino journal is already open");
         }
+        Files.deleteIfExists(directory.resolve(journalPath.getFileName().toString() + ".compact.tmp"));
         if (channel.size() == 0) {
             identity = UUID.randomUUID();
             ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);

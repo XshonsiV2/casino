@@ -134,6 +134,27 @@ final class CasinoJournalCompactionAndEconomyHardeningTest {
     }
 
     @Test
+    void lockedJournalKeepsItsCompactionTemporaryFileOnCompetingOpen() throws IOException {
+        Path path = tempDir.resolve("locked.journal");
+        Path temporary = tempDir.resolve("locked.journal.compact.tmp");
+        CasinoJournal journal = CasinoJournal.open(path).join();
+        try {
+            assertTrue(journal.compactIfSafe().join().compacted());
+            Files.writeString(temporary, "owned by the active journal");
+            assertThrows(CompletionException.class, () -> CasinoJournal.open(path).join());
+            assertEquals("owned by the active journal", Files.readString(temporary));
+        } finally {
+            journal.closeAsync().join();
+        }
+        CasinoJournal reopened = CasinoJournal.open(path).join();
+        try {
+            assertFalse(Files.exists(temporary));
+        } finally {
+            reopened.closeAsync().join();
+        }
+    }
+
+    @Test
     void twelveFreeV3MinigamesHaveZeroReferencesToCobbleDollarsOrEconomyServices() throws IOException {
         Path v3GamesRoot = Path.of("src/main/java/com/xshonsi/cobbleroyale/game/v3");
         List<Path> extraFiles = List.of(
