@@ -96,6 +96,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private int nextStructurePhase;
     private int sectionWaits;
     private boolean v4Supplement;
+    private boolean v4CompactOnly;
     private int compactIndex;
     private static final List<String> COMPACT_GAMES =
             List.of("slots", "blackjack", "poker", "european_roulette", "american_roulette");
@@ -114,6 +115,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         v4Supplement = "v4_supplement".equalsIgnoreCase(mode);
         if ("structures".equalsIgnoreCase(mode)) {
             phase = 39;
+        }
+        v4CompactOnly = "v4_compact".equalsIgnoreCase(mode);
+        if (v4CompactOnly) {
+            phase = 53;
         }
         LOGGER.info("Cobble Royale live QA client initialized (out={}, perf={})", outDir, perfDir);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
@@ -411,6 +416,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                     return;
                 }
                 if (compactIndex == COMPACT_GAMES.size()) {
+                    if (v4CompactOnly) {
+                        finishAndStop(mc);
+                        return;
+                    }
                     mc.getWindow().setWindowed(1280, 720);
                     mc.resizeDisplay();
                     mc.options.hideGui = true;
@@ -457,6 +466,13 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 captureScreenshot(mc, "compact_slots_paytable_es_mx.png");
                 if (mc.screen != null) mc.screen.onClose();
                 waitTicks = 8;
+                phase = 50;
+            }
+            case 53 -> {
+                mc.options.hideGui = false;
+                mc.getWindow().setWindowed(854, 480);
+                teleport(mc, server, 16, FLOOR_Y + 1, 37, 0, 0, 6000L);
+                waitTicks = 25;
                 phase = 50;
             }
             case 39 -> {

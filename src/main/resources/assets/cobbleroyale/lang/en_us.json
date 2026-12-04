@@ -1,4 +1,9 @@
 {
+  "screen.cobbleroyale.compact.slots": "Slots",
+  "screen.cobbleroyale.compact.blackjack": "Blackjack",
+  "screen.cobbleroyale.compact.poker": "Hold’em",
+  "screen.cobbleroyale.compact.european_roulette": "Roulette · 0",
+  "screen.cobbleroyale.compact.american_roulette": "Roulette · 00",
   "itemGroup.cobbleroyale.casino": "Cobble Royale Casino",
   "entity.cobbleroyale.seat": "Casino Seat",
   "block.cobbleroyale.slots": "Slot Machine",

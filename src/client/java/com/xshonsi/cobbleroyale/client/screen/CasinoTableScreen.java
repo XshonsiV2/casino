@@ -747,13 +747,32 @@ public final class CasinoTableScreen extends Screen {
         renderReferenceBackground(graphics, stageMotion, mouseX, mouseY);
     }
 
+    private void drawTableHeader(GuiGraphics graphics, UiRect header, String status, boolean error, boolean connected) {
+        if (header.width() >= 300) {
+            RoyaleChrome.drawHeader(graphics, font, theme, header, displayedTitle, status, error,
+                    bridge.isPending(), connected, headerStatusRight, motion);
+            return;
+        }
+        int iconSize = Math.min(12, header.height());
+        RoyaleChrome.drawTerminalIcon(graphics, theme.ordinal(), header.x(), header.y(), iconSize);
+        int x = header.x() + iconSize + 2;
+        int room = headerStatusRight - x;
+        int titleHeight = header.height() * 3 / 5;
+        String compactTitle = text("compact." + theme.game.id()).getString();
+        RoyaleChrome.drawReadout(graphics, font, compactTitle,
+                new UiRect(x, header.y(), room, titleHeight), RoyalePalette.TEXT_PRIMARY, 1.0F);
+        int accent = error || !connected ? RoyalePalette.DANGER
+                : bridge.isPending() ? RoyalePalette.WARNING : theme.accentGold;
+        RoyaleChrome.drawReadout(graphics, font, status,
+                new UiRect(x, header.y() + titleHeight, room, header.height() - titleHeight), accent, 1.0F);
+    }
+
     private void renderReferenceBackground(GuiGraphics graphics, TableStage.Motion stageMotion, int mouseX, int mouseY) {
         Component activeNotice = activeNotice();
         String statusText = activeNotice != null ? activeNotice.getString() : uiState.headerStatusLine();
         boolean connected = minecraft.getConnection() != null;
-        RoyaleChrome.drawHeader(graphics, font, theme, toRect(refLayout.header()),
-                displayedTitle, statusText, activeNotice != null || uiState.headerIsError(),
-                bridge.isPending(), connected, headerStatusRight, motion);
+        drawTableHeader(graphics, toRect(refLayout.header()),
+                statusText, activeNotice != null || uiState.headerIsError(), connected);
 
         UiRect topBar = toRect(refLayout.topBar());
         RoyaleChrome.drawOrnateFrame(graphics, topBar, theme.barSurface, theme.secondaryTrim, false);
@@ -814,18 +833,28 @@ public final class CasinoTableScreen extends Screen {
         Component activeNotice = activeNotice();
         String statusText = activeNotice != null ? activeNotice.getString() : uiState.headerStatusLine();
         boolean connected = minecraft.getConnection() != null;
-        RoyaleChrome.drawHeader(graphics, font, theme, toRect(rouletteLayout.header()),
-                displayedTitle, statusText, activeNotice != null || uiState.headerIsError(),
-                bridge.isPending(), connected, headerStatusRight, motion);
+        drawTableHeader(graphics, toRect(rouletteLayout.header()),
+                statusText, activeNotice != null || uiState.headerIsError(), connected);
 
         UiRect history = toRect(rouletteLayout.historyBar());
         if (rouletteLayout.tabbed() && rouletteLayout.buttonHeight() == 13) {
             history = new UiRect(history.x(), history.y(), tabBoardButton.getX() - history.x() - 3, history.height());
         }
-        RouletteTableView.drawHistory(graphics, font, history, rouletteState.history(), theme);
-
         RouletteBoardGeometry.Anchor hovered = (!rouletteLayout.tabbed() || !rouletteWheelTab)
                 && stageMotion.phase() != 1 ? rouletteGeometry.hitTest(mouseX, mouseY) : null;
+        if (rouletteLayout.buttonHeight() == 13 && hovered != null) {
+            RoyaleChrome.drawWell(graphics, history, theme.secondaryTrim);
+            String description = RouletteTableView.describeBet(hovered.bet(), theme.isAmericanRoulette()).getString();
+            BigInteger placed = ownAmountOnZone(hovered.bet().id());
+            if (placed.signum() > 0) {
+                description += " · " + Component.translatable("screen.cobbleroyale.roulette.zone_stake",
+                        MoneyFormat.exact(placed, uiLocale())).getString();
+            }
+            RoyaleChrome.drawReadout(graphics, font, description, history.inset(2),
+                    RoyalePalette.TEXT_PRIMARY, 1.0F);
+        } else {
+            RouletteTableView.drawHistory(graphics, font, history, rouletteState.history(), theme);
+        }
         RouletteBoardGeometry.Anchor activeAnchor = hovered != null ? hovered : focusedAnchor;
         RouletteTableView.renderStage(graphics, font, theme, rouletteLayout, rouletteGeometry,
                 stageMotion.phase(), stageMotion.result(), stageMotion.progress(),
@@ -849,7 +878,8 @@ public final class CasinoTableScreen extends Screen {
             graphics.renderTooltip(font, Component.literal(uiState.totalBetExact() + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
         } else if (payoutMeter.contains(mouseX, mouseY) && !uiState.lastPayoutExact().isEmpty()) {
             graphics.renderTooltip(font, Component.literal(uiState.lastPayoutExact() + " " + CURRENCY_LABEL.getString()), mouseX, mouseY);
-        } else if (theme.isRoulette() && rouletteGeometry != null && (!rouletteLayout.tabbed() || !rouletteWheelTab)) {
+        } else if (theme.isRoulette() && rouletteGeometry != null && rouletteLayout.buttonHeight() > 13
+                && (!rouletteLayout.tabbed() || !rouletteWheelTab)) {
             var entity = minecraft.level == null ? null : minecraft.level.getBlockEntity(snapshot.pos());
             CasinoBlockEntity table = entity instanceof CasinoBlockEntity casino && casino.kind() == theme.game ? casino : null;
             boolean spinning = table != null && table.visualPhase() == 1;
