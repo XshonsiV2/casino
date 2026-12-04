@@ -1,7 +1,7 @@
-"""Reproducible Blender 5.3.0 Cycles multi-angle studio review & V3.2 .blend exporter.
+"""Export a Blender studio from the active Java models and render with Cycles.
 
-Run with system `python3 tools/grand_v32_blender_studio.py ...` — it invokes headless Blender 5.3.0
-for Cycles ray-traced views and composes labeled inspection boards with Pillow.
+Run with system `python3 tools/grand_v32_blender_studio.py ...`. The driver invokes
+headless Blender and composes labeled inspection boards with Pillow.
 """
 
 from argparse import ArgumentParser
@@ -159,7 +159,7 @@ def blender_worker(argv):
         scene.render.engine = "CYCLES"
         scene.cycles.device = "CPU"
         scene.cycles.samples = samples
-        scene.cycles.use_denoising = True
+        scene.cycles.use_denoising = getattr(bpy.app.build_options, "cycles_oidn", False)
         scene.cycles.max_bounces = 6
         scene.cycles.diffuse_bounces = 3
         scene.cycles.glossy_bounces = 3
@@ -321,11 +321,27 @@ def blender_worker(argv):
         cam_data = bpy.data.cameras.new(f"Catálogo isométrico {args.tag}")
         cam_obj = bpy.data.objects.new(cam_data.name, cam_data)
         scene.collection.objects.link(cam_obj)
-        target = Vector((0.0, -18.0, 1.5))
-        aim_camera(cam_obj, cam_data, (30.0, 26.0, 66.0), target, ortho_scale=68.0)
+        scene.render.resolution_x = 1400
+        scene.render.resolution_y = 900
+        scene.view_settings.exposure = 0.35
+        bpy.data.objects["StudioFloor"].scale = (2.2, 2.2, 1)
+        bpy.context.view_layer.update()
+        points = [
+            obj.matrix_world @ Vector(point)
+            for collection in groups.values() for obj in collection.objects for point in obj.bound_box
+        ]
+        target = sum(points, Vector((0, 0, 0))) / len(points)
+        aim_camera(cam_obj, cam_data, target + Vector((11, 45, 67)), target, ortho_scale=1)
+        basis = cam_obj.rotation_euler.to_matrix()
+        projected = [basis.transposed() @ (point - target) for point in points]
+        x0, x1 = min(p.x for p in projected), max(p.x for p in projected)
+        y0, y1 = min(p.y for p in projected), max(p.y for p in projected)
+        cam_obj.location += basis @ Vector(((x0+x1)/2, (y0+y1)/2, 0))
+        aspect = scene.render.resolution_x / scene.render.resolution_y
+        cam_data.ortho_scale = 1.12 * max(x1-x0, (y1-y0)*aspect)
         scene.camera = cam_obj
-        add_area_light("Luz principal", (-24, 18, 36), 5200, (1.0, 0.89, 0.74), 24, target)
-        add_area_light("Luz de relleno", (28, -10, 32), 3400, (0.74, 0.88, 1.0), 26, target)
+        add_area_light("Luz principal", (-27, 16, 43), 16400, (1.0, 0.96, 0.90), 35, target)
+        add_area_light("Luz de relleno", (28, -14, 36), 10700, (0.85, 0.93, 1.0), 32, target)
         scene["source"] = f"Grand Royale {args.tag} baked Java assets at 1:1. Editable voxel sources in art/grand_v3/blockbench/."
         out_blend = args.out_file or DEST_BLEND
         out_blend.parent.mkdir(parents=True, exist_ok=True)

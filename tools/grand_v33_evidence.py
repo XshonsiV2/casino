@@ -88,7 +88,7 @@ def building_pair(baseline, key, interior_levels):
 def collection():
     root = OUT / "studio"
     gallery = root / "collection.webp"
-    images = sorted(path for path in root.glob("*.webp") if path != gallery)
+    images = [root / (manifest.stem + ".webp") for manifest in sorted((ROOT/MANIFEST).glob("*.json"))]
     columns = 4
     rows = (len(images) + columns - 1) // columns
     sheet = Image.new("RGB", (1200, rows*198+46), BACKGROUND)
