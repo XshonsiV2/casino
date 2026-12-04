@@ -221,11 +221,6 @@ public final class GrandTableScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xb0142029);
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
         RoyaleChrome.drawOrnateFrame(graphics, layout.shell(), RoyalePalette.CHARCOAL,
                 RoyalePalette.ANTIQUE_GOLD, true);
         RoyaleChrome.drawOrnateFrame(graphics, layout.stage(), game.tint(), RoyalePalette.ANTIQUE_GOLD, false);
@@ -234,6 +229,10 @@ public final class GrandTableScreen extends Screen {
         drawCaptions(graphics);
         drawReadout(graphics);
         drawMeter(graphics);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         if (!modeBadgeRect.isEmpty() && modeBadgeRect.contains(mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable(TEXT + "free_mode_tooltip"), mouseX, mouseY);
@@ -518,10 +517,28 @@ public final class GrandTableScreen extends Screen {
             if (!label.isEmpty()) {
                 int color = card ? (label.endsWith("♥") || label.endsWith("♦") ? 0xff8b2940 : RoyalePalette.TEXT_DARK)
                         : RoyalePalette.TEXT_PRIMARY;
-                graphics.drawCenteredString(font, RoyaleChrome.fit(font, label, rect.width() - 4),
-                        rect.centerX(), y, color);
+                if (card && rect.width() >= 24 && rect.height() >= 26) {
+                    drawCardLabel(graphics, label, rect, color);
+                } else {
+                    graphics.drawCenteredString(font, RoyaleChrome.fit(font, label, rect.width() - 4),
+                            rect.centerX(), y, color);
+                }
             }
         }
+    }
+
+    private void drawCardLabel(GuiGraphics graphics, String label, UiRect rect, int color) {
+        String rank = label.substring(0, label.length() - 1);
+        String suit = label.substring(label.length() - 1);
+        graphics.drawString(font, rank, rect.x() + 3, rect.y() + 3, color, false);
+        float scale = rect.height() >= 39 ? 1.65F : 1.35F;
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(rect.centerX() - font.width(suit) * scale / 2,
+                rect.centerY() - font.lineHeight * scale / 2 + 2, 0);
+        pose.scale(scale, scale, 1);
+        graphics.drawString(font, suit, 0, 0, color, false);
+        pose.popPose();
     }
 
     private static void cutCorners(GuiGraphics graphics, UiRect rect, int notch, int color) {

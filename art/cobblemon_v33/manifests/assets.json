@@ -707,10 +707,10 @@
       "estimated_rgba_bytes": 15360
     },
     "regional": {
-      "static_quads": 2236,
+      "static_quads": 2336,
       "motion_quads": 10,
       "item_quads": 335,
-      "authored_cuboids": 257,
+      "authored_cuboids": 269,
       "motion_groups": 1,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber_enamel": [
@@ -784,7 +784,7 @@
       },
       "estimated_rgba_bytes": 17408
     },
-    "quad_change_percent": 6.17,
+    "quad_change_percent": 10.28,
     "texture_change_percent": 13.33,
     "block_id": "cobbleroyale:blackjack_grand",
     "source": "art/grand_v3/blockbench/blackjack.bbmodel",
@@ -1079,10 +1079,10 @@
       "estimated_rgba_bytes": 12288
     },
     "regional": {
-      "static_quads": 2458,
+      "static_quads": 2648,
       "motion_quads": 4096,
-      "item_quads": 894,
-      "authored_cuboids": 575,
+      "item_quads": 890,
+      "authored_cuboids": 583,
       "motion_groups": 4,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber": [
@@ -1090,14 +1090,6 @@
           16
         ],
         "cobbleroyale:block/grand_v3/materials/brass": [
-          16,
-          16
-        ],
-        "cobbleroyale:block/grand_v3/materials/brass_dark": [
-          16,
-          16
-        ],
-        "cobbleroyale:block/grand_v3/materials/copper": [
           16,
           16
         ],
@@ -1150,10 +1142,10 @@
           16
         ]
       },
-      "estimated_rgba_bytes": 16384
+      "estimated_rgba_bytes": 14336
     },
-    "quad_change_percent": -1.53,
-    "texture_change_percent": 33.33,
+    "quad_change_percent": 0.93,
+    "texture_change_percent": 16.67,
     "block_id": "cobbleroyale:chuck_a_luck_grand",
     "source": "art/grand_v3/blockbench/chuck_a_luck.bbmodel",
     "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/chuck_a_luck.json",
@@ -1225,10 +1217,10 @@
       "estimated_rgba_bytes": 13312
     },
     "regional": {
-      "static_quads": 2256,
+      "static_quads": 2546,
       "motion_quads": 1160,
-      "item_quads": 626,
-      "authored_cuboids": 373,
+      "item_quads": 648,
+      "authored_cuboids": 395,
       "motion_groups": 1,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber": [
@@ -1290,7 +1282,7 @@
       },
       "estimated_rgba_bytes": 14336
     },
-    "quad_change_percent": -11.53,
+    "quad_change_percent": -4.71,
     "texture_change_percent": 7.69,
     "block_id": "cobbleroyale:coin_flip_grand",
     "source": "art/grand_v3/blockbench/coin_flip.bbmodel",
@@ -1951,10 +1943,10 @@
       "estimated_rgba_bytes": 9216
     },
     "regional": {
-      "static_quads": 1924,
-      "motion_quads": 388,
-      "item_quads": 335,
-      "authored_cuboids": 300,
+      "static_quads": 1954,
+      "motion_quads": 634,
+      "item_quads": 349,
+      "authored_cuboids": 332,
       "motion_groups": 5,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber_enamel": [
@@ -1962,10 +1954,6 @@
           16
         ],
         "cobbleroyale:block/grand_v3/materials/apricorn": [
-          16,
-          16
-        ],
-        "cobbleroyale:block/grand_v3/materials/brass_dark": [
           16,
           16
         ],
@@ -1997,6 +1985,10 @@
           16,
           16
         ],
+        "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+          16,
+          16
+        ],
         "cobbleroyale:block/grand_v3/materials/walnut": [
           16,
           16
@@ -2004,7 +1996,7 @@
       },
       "estimated_rgba_bytes": 11264
     },
-    "quad_change_percent": -5.3,
+    "quad_change_percent": 5.08,
     "texture_change_percent": 22.22,
     "block_id": "cobbleroyale:fan_tan_grand",
     "source": "art/grand_v3/blockbench/fan_tan.bbmodel",
@@ -2271,10 +2263,10 @@
       "estimated_rgba_bytes": 30720
     },
     "regional": {
-      "static_quads": 5190,
+      "static_quads": 5234,
       "motion_quads": 56,
-      "item_quads": 983,
-      "authored_cuboids": 548,
+      "item_quads": 989,
+      "authored_cuboids": 552,
       "motion_groups": 1,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber": [
@@ -2364,7 +2356,7 @@
       },
       "estimated_rgba_bytes": 28672
     },
-    "quad_change_percent": 0.0,
+    "quad_change_percent": 0.8,
     "texture_change_percent": -6.67,
     "block_id": "cobbleroyale:limbo_grand",
     "source": "art/grand_v3/blockbench/limbo.bbmodel",
@@ -2583,10 +2575,10 @@
       "estimated_rgba_bytes": 13312
     },
     "regional": {
-      "static_quads": 3244,
+      "static_quads": 3306,
       "motion_quads": 16,
-      "item_quads": 233,
-      "authored_cuboids": 390,
+      "item_quads": 255,
+      "authored_cuboids": 398,
       "motion_groups": 1,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/card_back": [
@@ -2632,7 +2624,7 @@
       },
       "estimated_rgba_bytes": 10240
     },
-    "quad_change_percent": -8.1,
+    "quad_change_percent": -5.89,
     "texture_change_percent": -23.08,
     "block_id": "cobbleroyale:omaha_grand",
     "source": "art/grand_v3/blockbench/omaha.bbmodel",
@@ -3121,10 +3113,10 @@
       "estimated_rgba_bytes": 8192
     },
     "regional": {
-      "static_quads": 2646,
+      "static_quads": 3088,
       "motion_quads": 0,
-      "item_quads": 1383,
-      "authored_cuboids": 289,
+      "item_quads": 1434,
+      "authored_cuboids": 305,
       "motion_groups": 0,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber": [
@@ -3162,7 +3154,7 @@
       },
       "estimated_rgba_bytes": 8192
     },
-    "quad_change_percent": -14.86,
+    "quad_change_percent": -4.44,
     "texture_change_percent": 0.0,
     "block_id": "cobbleroyale:royale_chandelier",
     "source": "art/grand_v3/blockbench/royale_chandelier.bbmodel",
@@ -3211,10 +3203,10 @@
       "estimated_rgba_bytes": 7168
     },
     "regional": {
-      "static_quads": 1060,
+      "static_quads": 956,
       "motion_quads": 0,
-      "item_quads": 125,
-      "authored_cuboids": 81,
+      "item_quads": 101,
+      "authored_cuboids": 62,
       "motion_groups": 0,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/gold": [
@@ -3226,10 +3218,6 @@
           16
         ],
         "cobbleroyale:block/grand_v3/materials/league_coral": [
-          16,
-          16
-        ],
-        "cobbleroyale:block/grand_v3/materials/league_cyan": [
           16,
           16
         ],
@@ -3246,10 +3234,10 @@
           16
         ]
       },
-      "estimated_rgba_bytes": 7168
+      "estimated_rgba_bytes": 6144
     },
-    "quad_change_percent": 42.94,
-    "texture_change_percent": 0.0,
+    "quad_change_percent": 27.5,
+    "texture_change_percent": -14.29,
     "block_id": "cobbleroyale:royale_column",
     "source": "art/grand_v3/blockbench/royale_column.bbmodel",
     "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_column.json",
@@ -3399,9 +3387,9 @@
       "estimated_rgba_bytes": 13312
     },
     "regional": {
-      "static_quads": 1028,
+      "static_quads": 1004,
       "motion_quads": 0,
-      "item_quads": 239,
+      "item_quads": 246,
       "authored_cuboids": 93,
       "motion_groups": 0,
       "texture_sizes": {
@@ -3444,7 +3432,7 @@
       },
       "estimated_rgba_bytes": 9216
     },
-    "quad_change_percent": -28.54,
+    "quad_change_percent": -29.5,
     "texture_change_percent": -30.77,
     "block_id": "cobbleroyale:royale_reception",
     "source": "art/grand_v3/blockbench/royale_reception.bbmodel",
@@ -3497,7 +3485,7 @@
       "estimated_rgba_bytes": 8192
     },
     "regional": {
-      "static_quads": 1004,
+      "static_quads": 1008,
       "motion_quads": 0,
       "item_quads": 380,
       "authored_cuboids": 96,
@@ -3538,7 +3526,7 @@
       },
       "estimated_rgba_bytes": 8192
     },
-    "quad_change_percent": -33.27,
+    "quad_change_percent": -33.08,
     "texture_change_percent": 0.0,
     "block_id": "cobbleroyale:royale_screen",
     "source": "art/grand_v3/blockbench/royale_screen.bbmodel",
@@ -4147,7 +4135,7 @@
       "estimated_rgba_bytes": 16384
     },
     "regional": {
-      "static_quads": 1588,
+      "static_quads": 1618,
       "motion_quads": 0,
       "item_quads": 348,
       "authored_cuboids": 144,
@@ -4204,7 +4192,7 @@
       },
       "estimated_rgba_bytes": 12288
     },
-    "quad_change_percent": -31.42,
+    "quad_change_percent": -30.36,
     "texture_change_percent": -25.0,
     "block_id": "cobbleroyale:royale_vitrine",
     "source": "art/grand_v3/blockbench/royale_vitrine.bbmodel",
@@ -4427,10 +4415,10 @@
       "estimated_rgba_bytes": 12288
     },
     "regional": {
-      "static_quads": 1576,
+      "static_quads": 1700,
       "motion_quads": 16,
       "item_quads": 249,
-      "authored_cuboids": 262,
+      "authored_cuboids": 272,
       "motion_groups": 1,
       "texture_sizes": {
         "cobbleroyale:block/grand_v3/materials/amber": [
@@ -4469,6 +4457,10 @@
           16,
           16
         ],
+        "cobbleroyale:block/grand_v3/materials/mark_aura_field": [
+          16,
+          16
+        ],
         "cobbleroyale:block/grand_v3/materials/night_blue": [
           16,
           16
@@ -4482,10 +4474,10 @@
           16
         ]
       },
-      "estimated_rgba_bytes": 12288
+      "estimated_rgba_bytes": 13312
     },
-    "quad_change_percent": -8.54,
-    "texture_change_percent": 0.0,
+    "quad_change_percent": -2.38,
+    "texture_change_percent": 8.33,
     "block_id": "cobbleroyale:stud_grand",
     "source": "art/grand_v3/blockbench/stud.bbmodel",
     "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/stud.json",

@@ -225,8 +225,6 @@ public final class RouletteTableView {
                 graphics.fill(x0 + 1, y0 + 1, x1 - 2, y0 + 2, RoyalePalette.BRIGHT_GOLD);
                 graphics.fill(x0 + 1, y1 - 3, x1 - 2, y1 - 2, RoyalePalette.BRIGHT_GOLD);
             }
-            int textY = y0 + (y1 - y0 - font.lineHeight) / 2;
-            graphics.drawCenteredString(font, cell.pocket().uiLabel(), (x0 + x1) / 2, textY, RoyalePalette.TEXT_PRIMARY);
         }
 
         // 2. Outside boxes (2:1, dozens, even money)
@@ -248,23 +246,51 @@ public final class RouletteTableView {
             int trim = isWinnerBox ? 0xFFFFF4A0 : isSelected ? RoyalePalette.BRIGHT_GOLD : borderDefault;
             graphics.fill(x0, y0, x1 - 1, y1 - 1, trim);
             graphics.fill(x0 + 1, y0 + 1, x1 - 2, y1 - 2, fill);
-            String label = shortOutsideLabel(box.outside());
-            String fitted = RoyaleChrome.fit(font, label, Math.max(4, x1 - x0 - 4));
-            graphics.drawCenteredString(font, fitted, (x0 + x1) / 2,
-                    y0 + (y1 - y0 - font.lineHeight) / 2, RoyalePalette.TEXT_PRIMARY);
         }
 
-        // 3. Stacked chips offset slightly downward-right on straight cells so numbers stay legible
         drawBoardChips(graphics, font, geometry, state.chips(), winner);
 
         // 4. Crisp hover/focus placement reticle
         if (activeAnchor != null && bettingOpen) {
-            int ax = (int) Math.round(activeAnchor.px());
+            int ax = markerX(geometry, activeAnchor, 5, false);
             int ay = (int) Math.round(activeAnchor.py());
             graphics.fill(ax - 3, ay - 3, ax + 4, ay + 4, RoyalePalette.OBSIDIAN);
             graphics.fill(ax - 2, ay - 2, ax + 3, ay + 3, RoyalePalette.BRIGHT_GOLD);
             graphics.fill(ax - 1, ay - 1, ax + 2, ay + 2, 0xFFFFF8DC);
         }
+        drawBoardLabels(graphics, font, geometry);
+    }
+
+    private static void drawBoardLabels(GuiGraphics graphics, Font font, RouletteBoardGeometry geometry) {
+        // Keep outcomes and the 0/00 distinction legible above all chip and focus markers.
+        for (RouletteLayout.CellRect cell : geometry.layout().cells()) {
+            int x = (int) Math.round(geometry.pixelX((cell.x0() + cell.x1()) / 2));
+            int y = (int) Math.round(geometry.pixelY((cell.y0() + cell.y1()) / 2));
+            graphics.drawCenteredString(font, cell.pocket().uiLabel(), x, y - font.lineHeight / 2,
+                    RoyalePalette.TEXT_PRIMARY);
+        }
+        for (RouletteBoardGeometry.OutsideBox box : geometry.outsideBoxes()) {
+            int x = (int) Math.round(geometry.pixelX(box.centerX()));
+            int y = (int) Math.round(geometry.pixelY(box.centerY()));
+            int width = (int) Math.round(geometry.pixelX(box.x1()) - geometry.pixelX(box.x0()));
+            String label = RoyaleChrome.fit(font, shortOutsideLabel(box.outside()), Math.max(4, width - 4));
+            graphics.drawCenteredString(font, label, x, y - font.lineHeight / 2, RoyalePalette.TEXT_PRIMARY);
+        }
+    }
+
+    private static int markerX(RouletteBoardGeometry geometry, RouletteBoardGeometry.Anchor anchor,
+                               int inset, boolean right) {
+        int direction = right ? 1 : -1;
+        if (anchor.bet().type() == BetType.OUTSIDE) {
+            for (RouletteBoardGeometry.OutsideBox box : geometry.outsideBoxes()) {
+                if (box.outside() == anchor.bet().outside()) {
+                    return (int) Math.round(geometry.pixelX(right ? box.x1() : box.x0())) - direction * inset;
+                }
+            }
+        }
+        double offset = anchor.bet().type() == BetType.STRAIGHT
+                ? direction * Math.max(0, geometry.cellWidth() / 2 - inset) : 0;
+        return (int) Math.round(anchor.px() + offset);
     }
 
     private static void drawBoardChips(GuiGraphics graphics, Font font, RouletteBoardGeometry geometry,
@@ -288,13 +314,13 @@ public final class RouletteTableView {
             }
             List<RouletteChip> zoneChips = entry.getValue();
             boolean winningZone = winner != null && anchor.bet().covers(winner);
-            // Offset straight-bet chip slightly toward bottom-right corner so the cell number remains clear
-            int nudgeX = anchor.bet().type() == BetType.STRAIGHT ? (int) Math.min(5, geometry.cellWidth() * 0.22) : 0;
-            int nudgeY = anchor.bet().type() == BetType.STRAIGHT ? (int) Math.min(4, geometry.cellHeight() * 0.20) : 0;
+            int chipLane = markerX(geometry, anchor, 7, true);
+            int nudgeY = anchor.bet().type() == BetType.STRAIGHT
+                    ? (int) Math.min(4, geometry.cellHeight() * 0.20) : 0;
             for (int idx = 0; idx < zoneChips.size(); idx++) {
                 RouletteChip chip = zoneChips.get(idx);
                 int spreadX = zoneChips.size() > 1 ? (idx - (zoneChips.size() - 1) / 2) * 5 : 0;
-                int cx = (int) Math.round(anchor.px()) + nudgeX + spreadX;
+                int cx = chipLane + spreadX;
                 int cy = (int) Math.round(anchor.py()) + nudgeY;
                 ChipRenderer.drawBoardChipStack(graphics, font, cx, cy, chip.amount(), chip.colorIndex(), winningZone);
             }

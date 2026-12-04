@@ -26,6 +26,7 @@ import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -104,6 +105,8 @@ final class GrandFullPlaythroughQa {
     private boolean done;
     private String worldName = "";
     private int globalTick;
+    private long renderedFrames;
+    private long crashTerminalFrame = -1;
 
     // Shared per-task scratch state
     private int subStep;
@@ -126,6 +129,7 @@ final class GrandFullPlaythroughQa {
     void initialize() {
         LOGGER.info("GrandFullPlaythroughQa initialized (outRoot={})", outRoot);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+        WorldRenderEvents.END.register(context -> renderedFrames++);
     }
 
     private void onClientTick(Minecraft mc) {
@@ -567,11 +571,7 @@ final class GrandFullPlaythroughQa {
                         }
                         return false;
                     }
-                    if (!flagA) {
-                        flagA = true;
-                        subWait = 3;
-                        return false;
-                    }
+                    if (!crashTerminalFrameReady()) return false;
                     capture(mc, dir, "05_routeA_terminal_crashed.png");
                     rec.put("route_a_samples", new ArrayList<>(scratchSamples));
                     rec.put("route_a_sample_count", scratchSamples.size());
@@ -652,6 +652,7 @@ final class GrandFullPlaythroughQa {
                     }
                     return false;
                 }
+                if (!crashTerminalFrameReady()) return false;
                 capture(mc, dir, "08_routeB_terminal_ejected.png");
                 String outcome = snap.publicFields().getOrDefault("outcome", "");
                 rec.put("route_b_phase", snap.phase());
@@ -2598,6 +2599,17 @@ final class GrandFullPlaythroughQa {
             }
         }
         return out;
+    }
+
+    private boolean crashTerminalFrameReady() {
+        // A tick may observe the new controls while the framebuffer still contains the previous frame.
+        if (crashTerminalFrame < 0) {
+            crashTerminalFrame = renderedFrames;
+            return false;
+        }
+        if (renderedFrames == crashTerminalFrame) return false;
+        crashTerminalFrame = -1;
+        return true;
     }
 
     private void capture(Minecraft mc, String subDir, String filename) {

@@ -17,7 +17,7 @@ from grand_v3_classics import classic_games, roulette_pockets
 from grand_v3_expansion import boule_pockets, expansion_games
 from grand_v3_furniture import furnishing
 from grand_v3_geometry import DIRECTIONS, FACING, MATERIALS, rotate, snap
-from grand_v33_regional import regional_assembly, route_texture, regional_enamel
+from grand_v33_regional import aura_texture, regional_assembly, regional_enamel, route_texture
 
 ART = ROOT / "art/grand_v3"
 NS = "cobbleroyale"
@@ -184,6 +184,8 @@ def stone_pixel(key, color, x, y):
 def texture(key):
     if key == "mark_route_map":
         return route_texture()
+    if key == "mark_aura_field":
+        return aura_texture()
     if key.startswith("mark_"):
         plated = enamel(key)
         if plated is not None:
@@ -196,11 +198,11 @@ def texture(key):
                 ink = rgb("221c1e")
         elif key.startswith("mark_dial_"):
             text = key.removeprefix("mark_dial_")
-            image = Image.new("RGB", (32, 16), rgb("202833"))
+            image = Image.new("RGB", (32, 16), rgb("e8e1d5"))
             draw = ImageDraw.Draw(image)
-            draw.rectangle((0, 0, 31, 15), outline=rgb("7f5e38"))
-            draw.rectangle((1, 1, 30, 14), outline=rgb("ba9458"))
-            pixel_word(draw, text, 17 - 4 * len(text), 3, ink, 2)
+            draw.rectangle((0, 0, 31, 15), outline=rgb("253846"))
+            draw.rectangle((1, 1, 30, 14), outline=rgb("7792a0"))
+            pixel_word(draw, text, 17 - 4 * len(text), 3, rgb("253846"), 2)
             return image
         else:
             text = key.removeprefix("mark_")

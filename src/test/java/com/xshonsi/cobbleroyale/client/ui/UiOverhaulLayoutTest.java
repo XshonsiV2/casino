@@ -228,7 +228,8 @@ final class UiOverhaulLayoutTest {
                 Map.entry("felt_blackjack.png", new int[]{64, 64}),
                 Map.entry("felt_poker.png", new int[]{64, 64}),
                 Map.entry("felt_european_roulette.png", new int[]{64, 64}),
-                Map.entry("felt_american_roulette.png", new int[]{64, 64})
+                Map.entry("felt_american_roulette.png", new int[]{64, 64}),
+                Map.entry("grand_v3/terminal_icons.png", new int[]{128, 48})
         );
         for (Map.Entry<String, int[]> entry : expected.entrySet()) {
             Path file = guiDir.resolve(entry.getKey());
@@ -242,13 +243,13 @@ final class UiOverhaulLayoutTest {
             assertEquals(entry.getValue()[0], w, "Width mismatch for " + entry.getKey());
             assertEquals(entry.getValue()[1], h, "Height mismatch for " + entry.getKey());
         }
-        assertEquals(0xFF101216, RoyalePalette.OBSIDIAN);
-        assertEquals(0xFF191C22, RoyalePalette.CHARCOAL);
+        assertEquals(0xFF14212B, RoyalePalette.OBSIDIAN);
+        assertEquals(0xFF253846, RoyalePalette.CHARCOAL);
         assertEquals(0xFF103E30, RoyalePalette.DARK_EMERALD);
         assertEquals(0xFF19533D, RoyalePalette.FELT_GREEN);
-        assertEquals(0xFFC49A52, RoyalePalette.ANTIQUE_GOLD);
-        assertEquals(0xFFE8C77A, RoyalePalette.BRIGHT_GOLD);
-        assertEquals(0xFFF1E7D3, RoyalePalette.IVORY);
+        assertEquals(0xFF799DA4, RoyalePalette.ANTIQUE_GOLD);
+        assertEquals(0xFFE9CC87, RoyalePalette.BRIGHT_GOLD);
+        assertEquals(0xFFF2EBDF, RoyalePalette.IVORY);
         assertEquals(0xFF641F35, RoyalePalette.BURGUNDY);
     }
 

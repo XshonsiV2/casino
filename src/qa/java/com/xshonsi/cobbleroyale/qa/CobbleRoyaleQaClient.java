@@ -88,8 +88,15 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private boolean crashManualEjectAccepted;
     private boolean slotsClassicUiOpened;
     private long observedCobbleDollars = -1;
-    private boolean salonPlaced;
-    private boolean palacePlaced;
+    private volatile boolean salonPlaced;
+    private volatile boolean palacePlaced;
+    private List<StructureView> extraStructureViews = List.of();
+    private int structureViewIndex;
+    private int nextStructurePhase;
+    private int sectionWaits;
+
+    private record StructureView(String file, double x, double y, double z,
+                                 double targetX, double targetY, double targetZ, long time) {}
 
     @Override
     public void onInitializeClient() {
@@ -99,7 +106,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new GrandFullPlaythroughQa().initialize();
             return;
         }
-        LOGGER.info("Cobble Royale V3.2 Live QA Client initialized (out={}, perf={})", outDir, perfDir);
+        if ("structures".equalsIgnoreCase(mode)) {
+            phase = 39;
+        }
+        LOGGER.info("Cobble Royale live QA client initialized (out={}, perf={})", outDir, perfDir);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
         WorldRenderEvents.END.register(ctx -> {
             long now = System.nanoTime();
@@ -376,18 +386,21 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 captureScreenshot(mc, "11_classic_slots_cobbledollars_ui.png");
                 mc.setScreen(null);
                 mc.options.hideGui = true;
-                BlockPos salonOrigin = new BlockPos(110, FLOOR_Y, 0);
+                phase = 39;
+            }
+            case 39 -> {
+                BlockPos origin = new BlockPos(110, FLOOR_Y, 0);
                 server.execute(() -> {
-                    ServerLevel level = server.overworld();
-                    GrandStructurePlacer.PlacementResult res = GrandStructurePlacer.place(level, salonOrigin, "salon_royale");
-                    salonPlaced = res.success();
-                    LOGGER.info("Salón Royale placement: success={}, msg={}", res.success(), res.message());
+                    var result = GrandStructurePlacer.place(server.overworld(), origin, "salon_royale");
+                    salonPlaced = result.success();
+                    LOGGER.info("Salón Royale placement: success={}, msg={}", result.success(), result.message());
                 });
-                teleport(mc, server, 110 - 16.0, FLOOR_Y + 20.0, -24.0, -35f, 24f, 6000L);
-                waitTicks = 45;
+                aim(mc, server, new StructureView("12_salon_royale_exterior_day.png",
+                        128, FLOOR_Y + 25, -31, 134, FLOOR_Y + 8, 19, 6000L));
                 phase = 40;
             }
             case 40 -> {
+                if (waitingForRenderedSections(mc)) return;
                 captureScreenshot(mc, "12_salon_royale_exterior_day.png");
                 startBenchmark();
                 waitTicks = 50;
@@ -395,24 +408,22 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             case 41 -> {
                 stopBenchmark(mc, "03_salon_royale_nbt_building");
-                teleport(mc, server, 110 + 24.0, FLOOR_Y + 3.2, 10.0, 0f, 12f, 18000L);
-                waitTicks = 25;
-                phase = 42;
+                beginBuildingViews(mc, server, "salon_royale", 110, 48, 56, 23,
+                        "13_salon_royale_interior_night.png", 42);
             }
             case 42 -> {
-                captureScreenshot(mc, "13_salon_royale_interior_night.png");
-                BlockPos palaceOrigin = new BlockPos(210, FLOOR_Y, 0);
+                BlockPos origin = new BlockPos(210, FLOOR_Y, 0);
                 server.execute(() -> {
-                    ServerLevel level = server.overworld();
-                    GrandStructurePlacer.PlacementResult res = GrandStructurePlacer.place(level, palaceOrigin, "grand_royale_palace");
-                    palacePlaced = res.success();
-                    LOGGER.info("Grand Royale Palace placement: success={}, msg={}", res.success(), res.message());
+                    var result = GrandStructurePlacer.place(server.overworld(), origin, "grand_royale_palace");
+                    palacePlaced = result.success();
+                    LOGGER.info("Grand Royale Palace placement: success={}, msg={}", result.success(), result.message());
                 });
-                teleport(mc, server, 210 - 24.0, FLOOR_Y + 28.0, -34.0, -38f, 24f, 6000L);
-                waitTicks = 55;
+                aim(mc, server, new StructureView("14_grand_palace_exterior_day.png",
+                        239, FLOOR_Y + 42, -52, 258, FLOOR_Y + 12, 28, 6000L));
                 phase = 45;
             }
             case 45 -> {
+                if (waitingForRenderedSections(mc)) return;
                 captureScreenshot(mc, "14_grand_palace_exterior_day.png");
                 startBenchmark();
                 waitTicks = 50;
@@ -420,16 +431,65 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             case 46 -> {
                 stopBenchmark(mc, "04_grand_royale_palace_96x96");
-                teleport(mc, server, 210 + 48.0, FLOOR_Y + 3.8, 16.0, 0f, 10f, 18000L);
-                waitTicks = 25;
-                phase = 47;
+                beginBuildingViews(mc, server, "grand_royale_palace", 210, 96, 96, 28,
+                        "15_grand_palace_interior_hall.png", 47);
             }
-            case 47 -> {
-                captureScreenshot(mc, "15_grand_palace_interior_hall.png");
-                finishAndStop(mc);
+            case 47 -> finishAndStop(mc);
+            case 48 -> {
+                if (waitingForRenderedSections(mc)) return;
+                captureScreenshot(mc, extraStructureViews.get(structureViewIndex).file());
+                structureViewIndex++;
+                if (structureViewIndex == extraStructureViews.size()) {
+                    phase = nextStructurePhase;
+                } else {
+                    aim(mc, server, extraStructureViews.get(structureViewIndex));
+                }
             }
             default -> finishAndStop(mc);
         }
+    }
+
+    private void beginBuildingViews(Minecraft mc, IntegratedServer server, String building, int x,
+                                    int width, int depth, int height, String nightFile, int nextPhase) {
+        double centerX = x + width / 2.0;
+        double centerZ = depth / 2.0;
+        double exteriorY = FLOOR_Y + height + 14;
+        double targetY = FLOOR_Y + 11;
+        extraStructureViews = List.of(
+                new StructureView(building + "_east_day.png", x + width + 41, exteriorY, centerZ + 10,
+                        centerX, targetY, centerZ, 6000L),
+                new StructureView(building + "_south_day.png", centerX + 15, exteriorY, depth + 42,
+                        centerX, targetY, centerZ, 6000L),
+                new StructureView(building + "_west_day.png", x - 41, exteriorY, centerZ + 10,
+                        centerX, targetY, centerZ, 6000L),
+                new StructureView(building + "_interior_day.png", centerX, FLOOR_Y + 2, 13,
+                        centerX, FLOOR_Y + 2.5, centerZ, 6000L),
+                new StructureView(nightFile, centerX, FLOOR_Y + 2, 13,
+                        centerX, FLOOR_Y + 2.5, centerZ, 18000L));
+        structureViewIndex = 0;
+        nextStructurePhase = nextPhase;
+        aim(mc, server, extraStructureViews.getFirst());
+        phase = 48;
+    }
+
+    private void aim(Minecraft mc, IntegratedServer server, StructureView view) {
+        double dx = view.targetX() - view.x();
+        double dz = view.targetZ() - view.z();
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) Math.toDegrees(Math.atan2(view.y() + 1.62 - view.targetY(), Math.hypot(dx, dz)));
+        teleport(mc, server, view.x(), view.y(), view.z(), yaw, pitch, view.time());
+        sectionWaits = 0;
+        waitTicks = 70;
+    }
+
+    private boolean waitingForRenderedSections(Minecraft mc) {
+        if (mc.levelRenderer.hasRenderedAllSections()) return false;
+        if (sectionWaits++ == 12) {
+            LOGGER.warn("Screenshot phase {} reached the section rendering timeout", phase);
+            return false;
+        }
+        waitTicks = 10;
+        return true;
     }
 
     private void buildShowcaseGallery(IntegratedServer server) {
@@ -653,7 +713,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             Files.createDirectories(outDir);
             Files.createDirectories(perfDir);
             runtimeSummary.put("minecraft_version", "1.21.1");
-            runtimeSummary.put("renderer", "OpenGL / Fabric Client (Live GPU)");
+            runtimeSummary.put("renderer", com.mojang.blaze3d.platform.GlUtil.getRenderer());
             runtimeSummary.put("assemblies_placed", placedRoots.size());
             runtimeSummary.put("crash_ui_opened", crashUiOpened);
             runtimeSummary.put("crash_live_ascent_confirmed", crashLiveAscentConfirmed);

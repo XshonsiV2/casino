@@ -129,6 +129,9 @@ def blackjack(model):
             model.box("Canopy/structural leaf", "moss_ceramic", cx-2.2, 10+j, 23-j,
                       cx+2.2, 13+j, 29+j)
         model.box("Canopy/trunk grain", WOOD, x-2.5, 3, 20.1, x+2.5, 13, 24)
+    for x in (8, 72):
+        raster_disc(model, "Canopy/end-seat marker", x, 21, 27.8, 2.3, 1.3, .22,
+                    "rose_ceramic", step=.55)
     shell(model, "Canopy/bloom", (
         ("dealer stem", "moss_ceramic", 38, 21, 40, 42, 27, 43.5),
         ("east petal", "rose_ceramic", 42, 24, 39.5, 46.5, 28.5, 44),
@@ -154,8 +157,15 @@ def poker(model):
 
 def omaha(model):
     remove(model, "Imperial/tower sconce", "Imperial/piers inlaid plaque")
+    model.boxes = [
+        replace(part, material=CERAMIC)
+        if part.name.startswith(("Joinery/inlaid rim", "Imperial/copper rail")) else part
+        for part in model.boxes
+    ]
     for x in (28, 84):
-        diamond(model, "Psychic/pier gem", x, 8, 24.04, 4, "rose_ceramic")
+        model.box("Psychic/pier gem socket", GRAPHITE, x-4.3, 3.8, 22.5, x+4.3, 12.2, 25.2)
+        diamond(model, "Psychic/pier gemstone", x, 8, 22.1, 4, "rose_ceramic")
+        diamond(model, "Psychic/pier gemstone facet", x, 8, 21.8, 2, "moon_enamel")
         diamond(model, "Psychic/pod crystal", x-15 if x < 50 else x+15,
                 28, 39.2, 3, "moon_enamel")
     for x in (13, 99):
@@ -194,17 +204,35 @@ def coin_flip(model):
         ("press head", "amber_enamel", 21.5, 54.8, 18.6, 42.5, 60.3, 24),
         ("serial plate", GRAPHITE, 26, 56.2, 18.4, 38, 58.7, 18.8),
     ))
+    for sign in (-1, 1):
+        for i in range(5):
+            cx = 32 + sign*(19.75 - i*2.9)
+            top = 47.5+i*2.9
+            model.box("Apricorn press/stepped arch rib", WOOD, cx-2.6, top-4.2, 21.1,
+                      cx+2.6, min(59.9, top+2.1), 31.7)
+            model.box("Apricorn press/face liner", "amber_enamel", cx-2.4, top-3.2, 20.8,
+                      cx+2.4, top-1.95, 21.2)
+    model.box("Apricorn press/chuck housing", GRAPHITE, 27.9, 51.7, 23.1, 36.1, 55.6, 30)
+    model.box("Apricorn press/chuck collar", STEEL, 29.1, 51.15, 24, 34.9, 52.2, 29)
     for x in (12, 52):
         model.box("Apricorn press/inspection latch", CYAN, x-1.1, 33, 20.2, x+1.1, 35, 21.4)
 
 
 def chuck_a_luck(model):
     remove(model, "Suspension/finial", "Suspension/crest")
+    cage_surfaces = {"copper": "magnet_blue", "gold": CERAMIC, "brass": STEEL, "brass_dark": GRAPHITE}
+    model.boxes = [replace(part, material=cage_surfaces[part.material]) if part.bone == "cage" else part
+                   for part in model.boxes]
     for x, sign, field in ((16, -1, CORAL), (64, 1, "magnet_blue")):
         outer = x + sign*3
-        model.box("Magnetic fork/insulated spine", STEEL, x-2.4, 34, 24, x+2.4, 57.4, 32)
-        model.box("Magnetic fork/terminal nose", field, outer-3, 52.2, 23.2, outer+3, 58.9, 32.8)
-        model.box("Magnetic fork/return terminal", CERAMIC, outer-2.2, 37.4, 23.2, outer+2.2, 42, 32)
+        inner = x - sign*5
+        model.box("Magnetic fork/insulated spine", STEEL, outer-2.6, 25.5, 24, outer+2.6, 56, 32)
+        for y, material in ((26, CERAMIC), (45.5, field)):
+            model.box("Magnetic fork/return arm", STEEL, min(inner, outer)-1.5, y, 24,
+                      max(inner, outer)+1.5, y+5.1, 32)
+            model.box("Magnetic fork/pole shoe", material, inner-2.2, y-.6, 23.2, inner+2.2, y+5.7, 32)
+        model.box("Magnetic fork/name plate", GRAPHITE, outer-2.1, 34.9, 23.4, outer+2.1, 39, 24.3)
+        model.box("Magnetic fork/name insert", field, outer-1.3, 36.3, 23.1, outer+1.3, 37.35, 23.5)
 
 
 def hilo(model):
@@ -229,7 +257,30 @@ def red_dog(model):
 
 
 def fan_tan(model):
-    remove(model, "Screen/lattice", "Screen/rear lattice", "Screen/post lantern")
+    remove(model, "Screen/lattice", "Screen/rear lattice", "Screen/post lantern", "Screen/pagoda")
+    model.boxes = [
+        replace(part, material="ember_clay" if part.material == "jade" else BRONZE)
+        if part.name.startswith(("Counting/jade bowl", "Chamber/main plinth")) and
+        part.material in ("jade", "gold") else part
+        for part in model.boxes if part.bone != "bowl_cover"
+    ]
+    model.bone = "bowl_cover"
+    for index, (y, radius, height) in enumerate(((22, 7.8, .75), (22.75, 7.15, 1.35),
+                                                 (24.1, 5.9, 1.1), (25.2, 4.3, .8))):
+        raster_disc(model, "Thermal exchange/shell course", 40, y, 27, radius, 0, height,
+                    WOOD if index % 2 else "ember_clay", step=.75)
+    for x in (36.3, 40, 43.7):
+        model.box("Thermal exchange/shell seam", "amber_enamel", x-.34, 25.18, 24.6,
+                  x+.34, 26.2, 29.4)
+    for x in (34.6, 45.4):
+        model.box("Thermal exchange/lift shoe", BRONZE, x-.85, 22.1, 31.5, x+.85, 23.55, 34.6)
+        model.box("Thermal exchange/lift sleeve", STEEL, x-.95, 22.45, 33.2, x+.95, 23.34, 34.75)
+    model.bone = None
+    for x in (34.6, 45.4):
+        model.box("Thermal exchange/lift frame shoe", GRAPHITE, x-1.05, 18, 33.3, x+1.05, 19.3, 35.25)
+        model.box("Thermal exchange/lift guide", STEEL, x-.37, 19.3, 33.85, x+.37, 29.4, 34.4)
+        model.box("Thermal exchange/lift stop", "amber_enamel", x-.57, 29.4, 33.6, x+.57, 30.12, 34.65)
+
     model.box("Thermal exchange/manifold", "ember_clay", 19, 22.3, 37.8, 60, 27.8, 40.2)
     for x in range(23, 60, 5):
         model.box("Thermal exchange/air slot", GRAPHITE, x, 24, 37.4, x+2.3, 26.1, 38.05)
@@ -264,7 +315,14 @@ def stud(model):
     for x in (10.5, 85.5):
         model.box("Aura/primary wing", GRAPHITE, x-4, 14.8, 19.5, x+4, 17.4, 34)
         model.box("Aura/upper wing", "aura_ceramic", x-3, 17.3, 21.5, x+3, 19.1, 32.3)
-        model.box("Aura/wing cap", CYAN, x-1.4, 18.7, 24, x+1.4, 19.8, 29.8)
+        model.box("Aura/wing badge socket", GRAPHITE, x-2.75, 18.9, 26.2, x+2.75, 19.5, 32.4)
+        model.box("Aura/wing badge enamel", "mark_aura_field", x-2.65, 19.5, 26.35,
+                  x+2.65, 19.68, 32.25)
+    for start, sign in ((6.1, 1), (89.9, -1)):
+        for j in range(4):
+            tip = start + sign*j*1.25
+            model.box("Aura/faceted lateral tip", "aura_ceramic", tip-1.25, 16.2+j*.55,
+                      26.5-j*1.4, tip+1.25, 17.6+j*.58, 26.5+j*1.7+1.25)
     model.box("Aura/dealer panel", "aura_ceramic", 38, 24.1, 40.25, 58, 29.1, 41.6)
     diamond(model, "Aura/research insignia", 48, 26.6, 39.72, 2, CYAN)
 
@@ -288,6 +346,10 @@ def limbo(model):
         model.box("Bronze bell/counterweight carrier", GRAPHITE, x-1.1, 39, 25.3, x+1.1, 52, 28.8)
         model.box("Bronze bell/counterweight", BRONZE, x-2.25, 39.5, 23.5, x+2.25, 44, 26.8)
         model.box("Bronze bell/patina band", PATINA, x-2.35, 41.1, 23.3, x+2.35, 42.15, 26.8)
+    for x in (14, 66):
+        model.box("Bronze bell/weight hook", STEEL, x-1.1, 43.25, 24.4, x+1.1, 48.5, 26.95)
+        model.box("Bronze bell/weight title plate", CERAMIC, x-1.65, 40.6, 23.18,
+                  x+1.65, 42.15, 23.65)
     model.box("Bronze bell/dial cap", PATINA, 30, 56.4, 25.1, 50, 61.2, 28.2)
     diamond(model, "Bronze bell/cap inscription", 40, 58.85, 24.65, 2, CERAMIC)
 
@@ -346,15 +408,20 @@ def carpet(model):
 def chandelier(model):
     remove(model, "Crown/scroll volute", "Crown/shade umbrella", "Crown/shade finial drop")
     for x, z in ((8, 24), (24, 8), (40, 24), (24, 40)):
-        model.box("Star crown/socket", "rose_ceramic", x-4, 15.5, z-4, x+4, 18.9, z+4)
+        model.box("Star crown/hanger", CERAMIC, x-.7, 18.55, z-.7, x+.7, 25, z+.7)
+        ix, iz = (x+24)/2, (z+24)/2
+        model.box("Star crown/cantilever", "rose_ceramic", min(x, ix)-.9, 24.15, min(z, iz)-.9,
+                  max(x, ix)+.9, 25.25, max(z, iz)+.9)
+        model.box("Star crown/socket", "rose_ceramic", x-2, 15.5, z-2, x+2, 18.9, z+2)
+        model.box("Star crown/socket arm", "rose_ceramic", x-4.15, 16.35, z-1.1, x+4.15, 18.65, z+1.1)
+        model.box("Star crown/socket arm", "rose_ceramic", x-1.1, 16.35, z-4.15, x+1.1, 18.65, z+4.15)
         model.box("Star crown/crossbar", CERAMIC, x-3.65, 9.5, z-1.28, x+3.65, 16.5, z+1.28)
         model.box("Star crown/crossbar", CERAMIC, x-1.28, 9.5, z-3.65, x+1.28, 16.5, z+3.65)
         model.box("Star crown/drop", "amber", x-1.4, 6.7, z-1.4, x+1.4, 12.2, z+1.4)
 
 
 def column(model):
-    for y, material in ((15.4, CORAL), (38, CYAN), (63.5, CORAL)):
-        model.box("League pillar/elemental collar", material, 8, y, 8, 24, y+2.5, 24)
+    model.box("League pillar/elemental collar", CORAL, 8, 38, 8, 24, 40.5, 24)
     for z in (7.6, 23.85):
         model.box("League pillar/ceramic inset", CERAMIC, 14.1, 38.5, z, 17.9, 40.15, z+.55)
 
@@ -376,6 +443,11 @@ def lamp(model):
 
 def reception(model):
     remove(model, "Reception/grille", "Reception/medallion", "Reception/inkwell", "Reception/service bell")
+    model.boxes = [
+        replace(part, low=(part.low[0], part.low[1], 29.45))
+        if part.name.startswith("Reception/service drawer") and part.low[2] == 29.6 else part
+        for part in model.boxes
+    ]
     shell(model, "Expedition desk", (
         ("left painted facade", CORAL, 4.9, 6, 1.7, 19, 11.1, 3.1),
         ("right painted facade", CORAL, 45, 6, 1.7, 59.1, 11.1, 3.1),
@@ -389,7 +461,7 @@ def reception(model):
 
 def screen(model):
     remove(model, "Lattice/reed", "Lattice/terraced lozenge", "Lattice/fan crest")
-    for left, right in ((5.2, 22.4), (25.35, 42.7)):
+    for left, right in ((5.2, 22.65), (25.35, 42.94)):
         for y in (24, 34.5):
             model.box("Gym partition/crossbeam", "moss_ceramic", left, y, 6.9, right, y+1.2, 9.1)
         model.box("Gym partition/opaque type panel", CYAN, (left+right)/2-3.5, 24.8, 7.2,
@@ -436,6 +508,10 @@ def perch(model):
 
 def vitrine(model):
     remove(model, "Curio/faceted emerald", "Curio/orrery", "Curio/distillation vessel", "Cabinet/front crest")
+    model.boxes = [
+        replace(part, high=(part.high[0], 27.1, part.high[2]))
+        if part.name == "Cabinet/frame stanchion" else part for part in model.boxes
+    ]
     shell(model, "Museum specimens", (
         ("fossil host rock", MINERAL, 7.65, 16.25, 13.65, 15.3, 18.1, 20),
         ("fossil ridge", CERAMIC, 8.4, 17.8, 14.1, 14.4, 20.1, 19.15),
@@ -469,6 +545,17 @@ def regional_assembly(model):
     regional_surfaces(model)
     SCULPT[model.key](model)
     return model
+
+
+def aura_texture():
+    image = Image.new("RGB", (16, 16), "#a4d5d8")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 15, 15), outline="#496d9d", width=2)
+    draw.polygon(((8, 2), (11, 8), (8, 13), (5, 8)), fill="#253846")
+    draw.line(((2, 5), (4, 8), (2, 11)), fill="#253846")
+    draw.line(((13, 5), (11, 8), (13, 11)), fill="#253846")
+    draw.line(((8, 4), (8, 10)), fill="#e8e1d5")
+    return image
 
 
 def route_texture():
@@ -520,8 +607,13 @@ def regional_enamel(key, pixel_word):
         draw.rectangle((10, 10, 18, 20), outline=accent)
         draw.rectangle((15, 12, 23, 22), fill=accent)
         draw.polygon(((19, 14), (22, 17), (19, 20), (16, 17)), fill="#594566")
+        draw.line(((83, 12), (88, 16), (83, 20)), fill=accent, width=2)
+        draw.line(((78, 16), (87, 16)), fill=accent, width=2)
     elif icon == "bolt":
-        draw.polygon(((17, 8), (11, 17), (16, 17), (14, 23), (23, 13), (17, 13)), fill=accent)
+        draw.ellipse((8, 8, 24, 24), outline=accent)
+        for x, y in ((8, 8), (15, 7), (22, 8), (7, 15), (23, 15), (8, 22), (15, 23), (22, 22)):
+            draw.rectangle((x, y, x+2, y+2), fill=accent)
+        draw.polygon(((17, 10), (12, 17), (16, 17), (15, 22), (21, 14), (17, 14)), fill=accent)
     elif icon == "prism":
         draw.polygon(((16, 9), (23, 20), (10, 20)), outline=accent, width=2)
         draw.line(((16, 10), (16, 21)), fill="#eda1a7", width=2)

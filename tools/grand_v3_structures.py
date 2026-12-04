@@ -225,6 +225,9 @@ def league_front(b, center, frontage, top, span, door):
         b.fill(center-trim, y, frontage-depth, center+trim, y, frontage, material)
     for dx in (-door-1, 0, door+1):
         b.set(center+dx, canopy, frontage-4, LIGHT)
+    if span > 60:
+        palace_roof_and_gate(b, center, frontage)
+        return
     for dy in range(-4, 5):
         half = 4 - abs(dy)
         for dx in range(-half, half+1):
@@ -232,6 +235,66 @@ def league_front(b, center, frontage, top, span, door):
             if (dx, dy) == (0, 0):
                 colour = "cyan_concrete"
             b.set(center+dx, top-4+dy, frontage-2, colour)
+    station_roof(b)
+
+
+def palace_roof_and_gate(b, center, frontage):
+    """Layered league gate and two long research galleries with roof glazing."""
+    for trim, bottom, top, reach, material in (
+        (14, 10, 17, 4, QUARTZ), (12, 17, 20, 4, "red_concrete"),
+        (10, 20, 23, 3, QUARTZ), (7, 23, 25, 2, "red_concrete"),
+        (4, 25, 27, 1, QUARTZ),
+    ):
+        z0 = frontage - reach
+        b.fill(center-trim, bottom, z0, center+trim, top, frontage, material)
+        if bottom < 20:
+            b.fill(center-trim+2, bottom+1, z0-1, center+trim-2, top-1, z0-1, "cyan_stained_glass")
+
+    for x in (center-13, center+13):
+        b.fill(x-1, 1, frontage-5, x+1, 16, frontage-3, QUARTZ)
+        b.fill(x-2, 1, frontage-6, x+2, 2, frontage-3, BASE)
+        b.fill(x-1, 9, frontage-6, x+1, 10, frontage-5, "red_concrete")
+        b.set(x, 13, frontage-6, LIGHT)
+    # Four-point league compass on the deep face of the gate.
+    for dx, dy in product(range(-6, 7), range(-5, 6)):
+        if abs(dx)+abs(dy) > 6:
+            continue
+        material = "red_concrete" if abs(dx)+abs(dy) == 6 else QUARTZ
+        if (abs(dx) <= 1 or abs(dy) <= 1) and abs(dx)+abs(dy) < 5:
+            material = "cyan_concrete"
+        if dx == dy == 0:
+            material = LIGHT
+        b.set(center+dx, 20+dy, frontage-5, material)
+
+    for x0, x1 in ((8, 28), (67, 87)):
+        for z0, z1 in ((20, 35), (41, 56), (62, 78)):
+            # A tall modern glazed bay on each long side, between the usual floor levels.
+            side = 3 if x0 < center else 92
+            b.fill(side, 11, z0, side, 17, z1, "light_blue_stained_glass")
+            b.fill(side, 10, z0-1, side, 10, z1+1, QUARTZ)
+            b.fill(side, 18, z0-1, side, 18, z1+1, QUARTZ)
+            for z in range(z0+3, z1, 4):
+                b.fill(side, 11, z, side, 17, z, QUARTZ)
+        b.fill(x0+1, 19, 32, x1-1, 21, 65, None)
+        for x in (x0, x1):
+            b.fill(x, 19, 31, x, 22, 66, QUARTZ)
+        for inset, y, finish in ((0, 22, QUARTZ), (2, 23, "cyan_stained_glass"), (4, 24, QUARTZ)):
+            b.fill(x0+inset, y, 30+inset//2, x1-inset, y, 67-inset//2, finish)
+        for z in range(34, 65, 5):
+            b.fill(x0+2, 23, z, x1-2, 23, z, "red_concrete")
+
+
+def station_roof(b):
+    """Twin raised ceramic awnings and one long translucent station canopy."""
+    for x0, x1 in ((6, 17), (30, 41)):
+        b.fill(x0, 20, 11, x1, 20, 48, QUARTZ)
+        b.fill(x0+1, 21, 12, x1-1, 21, 47, "red_concrete")
+        b.fill(x0+2, 22, 13, x1-2, 22, 46, "red_concrete")
+    b.fill(21, 19, 17, 27, 21, 42, None)
+    b.fill(20, 22, 16, 28, 22, 43, QUARTZ)
+    for z in range(17, 43):
+        if z % 5:
+            b.fill(21, 22, z, 27, 22, z, "cyan_stained_glass")
 
 
 def regional_flooring(b):
