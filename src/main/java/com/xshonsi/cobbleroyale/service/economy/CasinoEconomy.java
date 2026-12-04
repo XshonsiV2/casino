@@ -286,26 +286,35 @@ public final class CasinoEconomy implements AutoCloseable {
 
     private void submitRefund(UUID round, CompletableFuture<Void> result) {
         activeRefunds.add(round);
-        journal.refund(round).whenComplete((ignored, error) -> server.execute(() -> {
-            activeRefunds.remove(round);
-            if (error != null && underlying(error) instanceof BusyException && !closed) {
-                return;
-            }
-            refunds.remove(round, result);
-            if (error != null) {
-                reportJournalFailure(error);
-                result.completeExceptionally(error);
-                return;
-            }
-            // The journal owns all refunds, including a debit that becomes durable after closure.
-            for (Map.Entry<UUID, Reservation> entry : new ArrayList<>(reservations.entrySet())) {
-                if (entry.getValue().round().equals(round)) {
-                    completeReservation(entry.getKey(), false, null);
+        journal.refund(round).whenComplete((ignored, error) -> {
+            boolean retry = error != null && underlying(error) instanceof BusyException && !closed;
+            server.execute(() -> {
+                activeRefunds.remove(round);
+                if (retry) {
+                    return;
+                }
+                refunds.remove(round, result);
+                if (error != null) {
+                    reportJournalFailure(error);
+                    return;
+                }
+                // The journal owns all refunds, including a debit that becomes durable after closure.
+                for (Map.Entry<UUID, Reservation> entry : new ArrayList<>(reservations.entrySet())) {
+                    if (entry.getValue().round().equals(round)) {
+                        completeReservation(entry.getKey(), false, null);
+                    }
+                }
+                pollDelay = 0;
+            });
+            // Acknowledging the durable record must not depend on another Minecraft tick.
+            if (!retry) {
+                if (error == null) {
+                    result.complete(null);
+                } else {
+                    result.completeExceptionally(error);
                 }
             }
-            pollDelay = 0;
-            result.complete(null);
-        }));
+        });
     }
 
     public void onJoin(ServerPlayer player) {
