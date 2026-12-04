@@ -4,6 +4,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.CardCode;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.crash.CrashRound;
 import com.xshonsi.cobbleroyale.game.v3.limbo.LimboRound;
+import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
 import net.minecraft.network.chat.Component;
@@ -113,16 +114,50 @@ public final class GrandPresentationAdapter {
             return ui("cd_balance", wallet);
         }
         if (!snap.lines().isEmpty()) {
-            var line = snap.lines().getLast();
-            if (line.key().equals("casino.cobbleroyale.v3.red_dog.result") && line.args().size() == 2) {
-                String outcome = line.args().getLast();
-                Component localized = Component.translatableWithFallback(
-                        "screen.cobbleroyale.grand.red_dog_result_" + outcome, outcome.replace('_', ' '));
-                return Component.translatable(line.key(), line.args().getFirst(), localized);
-            }
-            return line.component();
+            return localizedStatus(snap.lines().getLast());
         }
         return Component.translatable("casino.cobbleroyale.v3.phase." + snap.phase());
+    }
+
+    private static Component localizedStatus(TableText line) {
+        var args = line.args();
+        if (line.translateArguments() || args.size() < 2) {
+            return line.component();
+        }
+        return switch (line.key()) {
+            case "casino.cobbleroyale.v3.coin_flip.result" -> Component.translatable(line.key(),
+                    ui("crown".equals(args.getFirst()) ? "heads" : "tails"), outcome(args.get(1)));
+            case "casino.cobbleroyale.v3.hilo.result", "casino.cobbleroyale.v3.mines.result" ->
+                    Component.translatable(line.key(), outcome(args.getFirst()), args.get(1));
+            case "casino.cobbleroyale.v3.red_dog.result" -> Component.translatable(line.key(), args.getFirst(),
+                    ui("red_dog_result_" + args.get(1)));
+            case "casino.cobbleroyale.v3.andar_bahar.result" -> Component.translatable(line.key(),
+                    side(args.getFirst()), args.get(1));
+            case "casino.cobbleroyale.v3.boule.result" ->
+                    Component.translatable(line.key(), args.getFirst(), ui(args.get(1)));
+            case "casino.cobbleroyale.v3.stud.result" -> Component.translatable(line.key(),
+                    ui("rank_" + args.getFirst()), outcome(args.get(1)));
+            case "casino.cobbleroyale.v3.limbo.result" -> args.size() == 3
+                    ? Component.translatable(line.key(), args.getFirst(), args.get(1), outcome(args.get(2)))
+                    : line.component();
+            case "casino.cobbleroyale.v3.omaha.status" -> args.size() == 3
+                    ? Component.translatable(line.key(),
+                            Component.translatable("casino.cobbleroyale.poker.street." + args.getFirst()),
+                            args.get(1), args.get(2))
+                    : line.component();
+            case "casino.cobbleroyale.v3.andar_bahar.status" -> args.size() == 3
+                    ? Component.translatable(line.key(), args.getFirst(), side(args.get(1)), args.get(2))
+                    : line.component();
+            default -> line.component();
+        };
+    }
+
+    private static Component side(String id) {
+        return "andar".equals(id) || "bahar".equals(id) ? ui(id) : outcome(id);
+    }
+
+    private static Component outcome(String id) {
+        return ui("outcome_" + id);
     }
 
     private static boolean hasControl(MinigameSnapshotPayload snap, String actionId) {
