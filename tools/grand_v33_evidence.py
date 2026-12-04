@@ -85,20 +85,46 @@ def building_pair(baseline, key, interior_levels):
     save(sheet, OUT/"buildings"/(key+".webp"))
 
 
+def collection():
+    root = OUT / "studio"
+    gallery = root / "collection.webp"
+    images = sorted(path for path in root.glob("*.webp") if path != gallery)
+    columns = 4
+    rows = (len(images) + columns - 1) // columns
+    sheet = Image.new("RGB", (1200, rows*198+46), BACKGROUND)
+    draw = ImageDraw.Draw(sheet)
+    draw.text((14, 12), "Cobble Royale V3.3 · Regional collection", fill=INK, font=font(21, "strong"))
+    for index, path in enumerate(images):
+        row, column = divmod(index, columns)
+        x, y = column*300, row*198+45
+        with Image.open(path) as preview:
+            preview.thumbnail((289, 172))
+            sheet.paste(preview, (x+(300-preview.width)//2, y))
+        draw.text((x+13, y+176), path.stem.replace("_", " "), fill="#bbccd2")
+    save(sheet, gallery)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("--buildings", action="store_true")
     parser.add_argument("--model", action="append")
+    parser.add_argument("--poses", action="store_true", help="Render the inspection poses instead of model pairs")
     args = parser.parse_args()
     old = args.baseline.resolve()
-    if args.buildings:
+    if args.poses:
+        import grand_v3_render as renderer
+        renderer.OUT = OUT / "motion"
+        renderer.poses()
+    elif args.buildings:
         building_pair(old, "grand_royale_palace", (9, 20))
         building_pair(old, "salon_royale", (8, 19))
     else:
         for key in args.model or sorted(p.stem for p in (ROOT/MANIFEST).glob("*.json")):
             model_pair(old, key)
             print(key, flush=True)
+        if not args.model:
+            collection()
 
 
 if __name__ == "__main__":
