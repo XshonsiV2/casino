@@ -754,10 +754,12 @@ final class GrandFullPlaythroughQa {
                     return cleanupAndFinish(mc, server, key);
                 }
                 subGuard = 0;
+                subWait = 4;
                 subStep = 11;
             }
             case 11 -> {
-                if (!clickButton(mc, "board", "embarcar")) {
+                var lobby = serverMinigameSnap(server, root);
+                if (lobby == null || !"lobby".equals(lobby.phase()) || !clickButton(mc, "board", "embarcar")) {
                     if (++subGuard <= 80) return false;
                     failGame(rec, "Crash Route D could not board");
                     return cleanupAndFinish(mc, server, key);
@@ -769,7 +771,12 @@ final class GrandFullPlaythroughQa {
             case 12 -> {
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 if (snap == null || !"playing".equals(snap.phase())) {
+                    if (snap != null && "lobby".equals(snap.phase()) && subGuard > 2 && subGuard % 4 == 0) {
+                        clickButton(mc, "board", "embarcar");
+                    }
                     if (++subGuard <= 30) return false;
+                    rec.put("route_d_last_phase", snap == null ? "missing" : snap.phase());
+                    rec.put("route_d_last_controls", visibleButtons(mc));
                     failGame(rec, "Crash Route D did not start");
                     return cleanupAndFinish(mc, server, key);
                 }
@@ -810,7 +817,11 @@ final class GrandFullPlaythroughQa {
                     failGame(rec, "Crash Route D did not reach a result");
                     return cleanupAndFinish(mc, server, key);
                 }
-                rec.put("route_d_outcome", snap.publicFields().getOrDefault("outcome", ""));
+                String outcome = snap.publicFields().getOrDefault("outcome", "");
+                rec.put("route_d_outcome", outcome);
+                if (!"all_ejected".equals(outcome)) {
+                    failGame(rec, "Crash Route D did not accept ejection after reopening");
+                }
                 rec.put("completed_rounds", 4);
                 clickButton(mc, "new round", "nueva ronda");
                 subWait = 8;

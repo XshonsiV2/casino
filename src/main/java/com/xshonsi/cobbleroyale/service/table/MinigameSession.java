@@ -334,6 +334,7 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         if (viewer.lastAction != Long.MIN_VALUE && now - viewer.lastAction < ACTION_COOLDOWN_TICKS) {
+            sendSnapshot(player, false, true);
             return;
         }
         viewer.lastAction = now;
