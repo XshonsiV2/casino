@@ -28,6 +28,7 @@ public final class CrashRound {
     private final long startTick;
     private final int crashTickOffset;
     private final Map<UUID, RiderState> riders = new LinkedHashMap<>();
+    private long endedAt = -1L;
     private boolean finished;
     private String finishReason;
 
@@ -80,6 +81,7 @@ public final class CrashRound {
         if (nowTick >= crashTickAbsolute()) {
             finished = true;
             finishReason = "crashed";
+            endedAt = crashTickAbsolute();
             return true;
         }
         return false;
@@ -108,6 +110,7 @@ public final class CrashRound {
         if (riders.values().stream().allMatch(RiderState::stopped)) {
             finished = true;
             finishReason = "all_ejected";
+            endedAt = nowTick;
         }
         return true;
     }
@@ -120,12 +123,13 @@ public final class CrashRound {
         return startTick + crashTickOffset;
     }
 
+    public int elapsedTicks(long nowTick) {
+        long flightTick = finished ? endedAt : Math.min(nowTick, crashTickAbsolute());
+        return (int) Math.clamp(flightTick - startTick, 0L, MAX_CRASH_TICKS);
+    }
+
     public int currentAltitudeBasis(long nowTick) {
-        if (finished) {
-            return altitudeBasisAtElapsed(crashTickOffset);
-        }
-        long elapsed = Math.max(0L, Math.min(nowTick - startTick, crashTickOffset));
-        return altitudeBasisAtElapsed(elapsed);
+        return altitudeBasisAtElapsed(elapsedTicks(nowTick));
     }
 
     /** Privacy-guarded: returns null while flight is still active! */

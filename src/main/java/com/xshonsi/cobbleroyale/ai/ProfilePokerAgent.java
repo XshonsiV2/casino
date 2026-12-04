@@ -11,10 +11,11 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 /**
  * Pure Java profile-driven poker agent with explicit behavioral states, street context,
- * bounded execution budget (<= 2 ms), strict legal-action validation, and automatic fallback.
+ * an emergency elapsed-time guard, strict legal-action validation, and automatic fallback.
  *
  * Notice: Heuristic hand scores are kept distinct from sampled win equity (used only by ADVANCED
  * via bounded Monte Carlo rollouts over remaining unknown cards, never peeking at real deck state).
@@ -26,12 +27,18 @@ public final class ProfilePokerAgent implements PokerAgent {
 
     private final AiProfile profile;
     private final long budgetNanos;
+    private final LongSupplier nanoTime;
 
     public ProfilePokerAgent(AiProfile profile) {
         this(profile, DEFAULT_BUDGET_NANOS);
     }
 
     public ProfilePokerAgent(AiProfile profile, long budgetNanos) {
+        this(profile, budgetNanos, System::nanoTime);
+    }
+
+    ProfilePokerAgent(AiProfile profile, long budgetNanos, LongSupplier nanoTime) {
+        this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime");
         this.profile = Objects.requireNonNull(profile, "profile");
         this.budgetNanos = Math.max(100_000L, budgetNanos);
     }
@@ -50,7 +57,7 @@ public final class ProfilePokerAgent implements PokerAgent {
             throw new IllegalStateException("No legal poker actions available");
         }
 
-        long deadline = System.nanoTime() + budgetNanos;
+        long deadline = nanoTime.getAsLong() + budgetNanos;
         try {
             double strength = evaluateStrength(context, rng, deadline);
             double jitterRange = profile.noiseAmplitude();
@@ -137,7 +144,7 @@ public final class ProfilePokerAgent implements PokerAgent {
     private double evaluateStrength(PublicContext context, RngService rng, long deadline) {
         if (profile.equityRollouts() > 0 && context.privateCards().size() == 2) {
             return estimateMonteCarloEquity(context.privateCards(), context.communityCards(),
-                    context.activeOpponents(), profile.equityRollouts(), rng, deadline);
+                    context.activeOpponents(), profile.equityRollouts(), rng, deadline, nanoTime);
         }
         return heuristicScore(context.privateCards(), context.communityCards(), context.street());
     }
@@ -153,6 +160,12 @@ public final class ProfilePokerAgent implements PokerAgent {
      */
     static double estimateMonteCarloEquity(List<Card> hole, List<Card> board, int activeOpponents,
                                            int rollouts, RngService rng, long deadlineNanos) {
+        return estimateMonteCarloEquity(hole, board, activeOpponents, rollouts, rng, deadlineNanos, System::nanoTime);
+    }
+
+    private static double estimateMonteCarloEquity(List<Card> hole, List<Card> board, int activeOpponents,
+                                                  int rollouts, RngService rng, long deadlineNanos,
+                                                  LongSupplier nanoTime) {
         List<Card> unknown = new ArrayList<>(52 - hole.size() - board.size());
         for (Card c : FULL_DECK) {
             if (!hole.contains(c) && !board.contains(c)) {
@@ -172,7 +185,7 @@ public final class ProfilePokerAgent implements PokerAgent {
         List<Card> oppSeven = new ArrayList<>(7);
 
         for (int trial = 0; trial < rollouts; trial++) {
-            if ((trial & 7) == 7 && System.nanoTime() > deadlineNanos) {
+            if ((trial & 7) == 7 && nanoTime.getAsLong() > deadlineNanos) {
                 break;
             }
             // Partial Fisher-Yates draw of only the needed cards

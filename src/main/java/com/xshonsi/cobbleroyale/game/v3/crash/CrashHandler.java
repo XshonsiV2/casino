@@ -143,7 +143,7 @@ public final class CrashHandler implements MinigameHandler {
         } else if (stopped) {
             int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
             int active = round.riders().size() - ejected;
-            int elapsed = (int) Math.clamp(ctx.currentTick() - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+            int elapsed = round.elapsedTicks(ctx.currentTick());
             int curAlt = round.currentAltitudeBasis(ctx.currentTick());
             lastTelemetryTick = ctx.currentTick();
             ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
@@ -172,11 +172,7 @@ public final class CrashHandler implements MinigameHandler {
         int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
         int active = round.riders().size() - ejected;
         String reason = round.finishReason() == null ? "crashed" : round.finishReason();
-        int finalAlt = "all_ejected".equals(reason)
-                ? round.riders().values().stream()
-                    .mapToInt(CrashRound.RiderState::stoppedAltitudeBasis)
-                    .max().orElse(crashAlt)
-                : crashAlt;
+        int finalAlt = round.currentAltitudeBasis(ctx.currentTick());
         ctx.updateVisual(GrandVisualState.builder(MinigameId.CRASH.id())
                 .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
                         ctx.revision(), 0L)
@@ -184,6 +180,7 @@ public final class CrashHandler implements MinigameHandler {
                 .legacy(3, finalAlt, "all_ejected".equals(reason) ? 1 : 0, RESULT_DISPLAY_TICKS)
                 .putInt("crash_altitude_basis", crashAlt)
                 .putInt("current_altitude_basis", finalAlt)
+                .putInt("elapsed_ticks", round.elapsedTicks(ctx.currentTick()))
                 .putInt("crash_tick", crashElapsed)
                 .putInt("active_riders", active)
                 .putInt("ejected_riders", ejected)
@@ -221,7 +218,7 @@ public final class CrashHandler implements MinigameHandler {
             return false;
         }
         lastTelemetryTick = now;
-        int elapsed = (int) Math.clamp(now - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+        int elapsed = round.elapsedTicks(now);
         int curAlt = round.currentAltitudeBasis(now);
         int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
         int active = round.riders().size() - ejected;
@@ -293,18 +290,13 @@ public final class CrashHandler implements MinigameHandler {
             priv.put("own_boarded", Boolean.toString(boarded.contains(viewerId)));
         } else if (round != null) {
             long now = ctx.currentTick();
-            long elapsed = Math.clamp(now - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+            int elapsed = round.elapsedTicks(now);
             int curAlt = round.currentAltitudeBasis(now);
-            if (round.finished() && "all_ejected".equals(round.finishReason())) {
-                curAlt = round.riders().values().stream()
-                        .mapToInt(CrashRound.RiderState::stoppedAltitudeBasis)
-                        .max().orElse(curAlt);
-            }
             int ejected = (int) round.riders().values().stream().filter(CrashRound.RiderState::stopped).count();
             int active = round.riders().size() - ejected;
             pub.put("start_tick", Long.toString(round.startTick()));
             pub.put("server_tick", Long.toString(now));
-            pub.put("elapsed_ticks", Long.toString(elapsed));
+            pub.put("elapsed_ticks", Integer.toString(elapsed));
             pub.put("current_altitude_basis", Integer.toString(curAlt));
             pub.put("max_ticks", Integer.toString(CrashRound.MAX_CRASH_TICKS));
             pub.put("active_riders", Integer.toString(active));
@@ -319,13 +311,13 @@ public final class CrashHandler implements MinigameHandler {
                 priv.put("own_round_points", Integer.toString(own.roundPoints()));
             }
             lines.add(v3Text("crash.status", LimboRound.formatBasis(curAlt),
-                    Long.toString(elapsed)));
+                    Integer.toString(elapsed)));
 
             if (round.finished()) {
                 pub.put("crash_tick", Long.toString(round.revealedCrashTick()));
                 pub.put("crash_altitude_basis", Integer.toString(round.revealedCrashAltitudeBasis()));
                 pub.put("outcome", round.finishReason());
-                lines.add(v3Text("crash.result", LimboRound.formatBasis(round.revealedCrashAltitudeBasis())));
+                lines.add(v3Text("crash.result", LimboRound.formatBasis(curAlt)));
                 if (own != null && own.roundPoints() > 0) {
                     lines.add(v3Text("points.round", Integer.toString(own.roundPoints())));
                 }

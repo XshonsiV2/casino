@@ -369,14 +369,25 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         for (int cell = 0; cell < 9; cell++) {
             if ((encoded >>> (3 * cell) & 7) >= SYMBOLS.length) return;
         }
-        Mesh mesh = new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay);
-        // Rows and reel centres in the authored cabinet, from top to bottom and left to right from the front.
+        // Replace the decorative relief at the authored row centers with one opaque result face per cell.
+        Mesh faces = new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay);
         for (int reel = 0; reel < 3; reel++) {
-            float x = (20.7F - 5.4F * reel) / 16;
             for (int row = 0; row < 3; row++) {
-                float y = (28.55F - 3.18F * row) / 16;
+                float x = 20.7F - 5.4F * reel;
+                float y = 27.65F - 2.5F * row;
+                faces.front((x - 1.28F) / 16, (y - .71F) / 16, (x + 1.28F) / 16, (y + .71F) / 16,
+                        9.81F / 16, SOLID, IVORY);
+            }
+        }
+
+        Mesh symbols = new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay);
+        for (int reel = 0; reel < 3; reel++) {
+            for (int row = 0; row < 3; row++) {
+                float x = 20.7F - 5.4F * reel;
+                float y = 27.65F - 2.5F * row;
                 int symbol = SlotGame.unpackCell(encoded, reel, row);
-                mesh.front(x-.084F, y-.083F, x+.084F, y+.083F, 9.84F/16, SYMBOLS[symbol], WHITE);
+                symbols.front((x - .89F) / 16, (y - .68F) / 16, (x + .89F) / 16, (y + .68F) / 16,
+                        9.78F / 16, SYMBOLS[symbol], WHITE);
             }
         }
     }

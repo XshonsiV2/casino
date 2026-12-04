@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.game.v3.crash;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.TestSessionContext;
+import com.xshonsi.cobbleroyale.game.v3.limbo.LimboRound;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -41,6 +42,8 @@ final class CrashTest {
         assertEquals(0, round.riderState(p2).roundPoints());
         assertEquals(1050L, round.revealedCrashTick());
         assertNotNull(round.revealedCrashAltitudeBasis());
+        assertEquals(50, round.elapsedTicks(1065L));
+        assertEquals(round.revealedCrashAltitudeBasis(), round.currentAltitudeBasis(1065L));
     }
 
     @Test
@@ -85,6 +88,32 @@ final class CrashTest {
         assertTrue(handler.project(ctx, p1).publicFields().containsKey("crash_tick"));
         assertEquals(0, ctx.sessionPoints(p1));
         assertEquals(0, ctx.sessionPoints(p2));
+    }
+
+    @Test
+    void lastEjectionFreezesTheActualFlightAcrossSnapshotsAndWorldVisuals() {
+        UUID rider = UUID.randomUUID();
+        TestSessionContext ctx = new TestSessionContext(bound -> 10);
+        CrashHandler handler = new CrashHandler();
+        ctx.setTick(100L);
+        ctx.seat(rider, "Alice");
+
+        assertTrue(handler.onAction(ctx, rider, "board", ""));
+        ctx.advanceTicks(8);
+        assertTrue(handler.onAction(ctx, rider, "stop", ""));
+        ctx.advanceTicks(20);
+
+        int altitude = CrashRound.altitudeBasisAtElapsed(8);
+        var projection = handler.project(ctx, rider);
+        var visual = ctx.lastVisualState();
+        assertEquals(MinigamePhase.SHOWING, projection.phase());
+        assertEquals("all_ejected", projection.publicFields().get("outcome"));
+        assertEquals("8", projection.publicFields().get("elapsed_ticks"));
+        assertEquals(Integer.toString(altitude), projection.publicFields().get("current_altitude_basis"));
+        assertEquals(altitude, visual.intField("current_altitude_basis", -1));
+        assertEquals(8, visual.intField("elapsed_ticks", -1));
+        assertTrue(projection.lines().stream().anyMatch(line -> line.key().endsWith(".crash.result")
+                && line.args().equals(List.of(LimboRound.formatBasis(altitude)))));
     }
 
     @Test

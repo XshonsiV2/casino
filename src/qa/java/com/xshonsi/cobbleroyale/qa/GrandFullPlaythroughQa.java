@@ -7,6 +7,8 @@ import com.xshonsi.cobbleroyale.client.screen.CasinoTableScreen;
 import com.xshonsi.cobbleroyale.client.screen.RouletteScreenLayout;
 import com.xshonsi.cobbleroyale.client.screen.grand.GrandTableScreen;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.roulette.Bet;
+import com.xshonsi.cobbleroyale.game.roulette.Pocket;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteBoardGeometry;
 import com.xshonsi.cobbleroyale.game.slots.SlotGame;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
@@ -41,6 +43,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -82,7 +86,7 @@ final class GrandFullPlaythroughQa {
     private static final BigInteger INITIAL_QA_BALANCE = BigInteger.valueOf(10_000);
 
     private final Path outRoot = Path.of(System.getProperty(
-            "cobbleroyale.qa.playthrough", "art/runtime_qa/grand_v3.2/full_playthrough"));
+            "cobbleroyale.qa.playthrough", "build/qa/full_playthrough"));
 
     private final Map<String, BlockPos> placedRoots = new LinkedHashMap<>();
     private final Map<String, BlockPos> interactTargets = new LinkedHashMap<>();
@@ -216,30 +220,36 @@ final class GrandFullPlaythroughQa {
     private void registerAllTasks() {
         // 0. Build plaza, fund test player, snapshot initial world backup
         tasks.add(this::taskSetupWorld);
-        // 1. PRIORITY #1: Crash (both terminal routes + live telemetry + real 3D rocket flight + reopen mid-flight)
-        tasks.add(this::taskPlayCrash);
-        // 2-6. Five Classic CobbleDollars Grand Games
-        tasks.add(this::taskPlaySlots);
-        tasks.add(this::taskPlayBlackjack);
-        tasks.add(this::taskPlayPoker);
-        tasks.add((mc, srv) -> taskPlayRoulette(mc, srv, false));
-        tasks.add((mc, srv) -> taskPlayRoulette(mc, srv, true));
-        // 7-17. Remaining Eleven Free-Points Grand V3 Games
-        tasks.add(this::taskPlayCoinFlip);
-        tasks.add(this::taskPlayHiLo);
-        tasks.add(this::taskPlayChuckALuck);
-        tasks.add(this::taskPlayRedDog);
-        tasks.add(this::taskPlayFanTan);
-        tasks.add(this::taskPlayAndarBahar);
-        tasks.add(this::taskPlayBoule);
-        tasks.add(this::taskPlayStud);
-        tasks.add(this::taskPlayMines);
-        tasks.add(this::taskPlayLimbo);
-        tasks.add(this::taskPlayOmaha);
-        // 18. Smoke test of 5 compact classic blocks
-        tasks.add(this::taskCompactClassicSmoke);
-        // 19. Transversal QA: live CD lobby refresh, 4 orientations, GUI Scale 3, Spanish es_es locale
-        tasks.add(this::taskTransversalQa);
+        Map<String, TaskRunner> games = new LinkedHashMap<>();
+        games.put("16", this::taskPlayCrash);
+        games.put("01", this::taskPlaySlots);
+        games.put("02", this::taskPlayBlackjack);
+        games.put("03", this::taskPlayPoker);
+        games.put("04", (mc, srv) -> taskPlayRoulette(mc, srv, false));
+        games.put("05", (mc, srv) -> taskPlayRoulette(mc, srv, true));
+        games.put("06", this::taskPlayCoinFlip);
+        games.put("07", this::taskPlayHiLo);
+        games.put("08", this::taskPlayChuckALuck);
+        games.put("09", this::taskPlayRedDog);
+        games.put("10", this::taskPlayFanTan);
+        games.put("11", this::taskPlayAndarBahar);
+        games.put("12", this::taskPlayBoule);
+        games.put("13", this::taskPlayStud);
+        games.put("14", this::taskPlayMines);
+        games.put("15", this::taskPlayLimbo);
+        games.put("17", this::taskPlayOmaha);
+        String selection = System.getProperty("cobbleroyale.qa.games", "").trim();
+        List<String> selected = selection.isEmpty() ? List.copyOf(games.keySet())
+                : Stream.of(selection.split(",", -1)).map(String::trim).distinct().toList();
+        if (!games.keySet().containsAll(selected)) {
+            throw new IllegalArgumentException("Unknown QA game in " + selected + "; use IDs 01 through 17");
+        }
+        fullReport.put("selected_games", selected);
+        selected.forEach(id -> tasks.add(games.get(id)));
+        if (selection.isEmpty()) {
+            tasks.add(this::taskCompactClassicSmoke);
+            tasks.add(this::taskTransversalQa);
+        }
     }
 
     // =========================================================================
@@ -266,7 +276,7 @@ final class GrandFullPlaythroughQa {
                 env.put("mod_versions", mods);
                 fullReport.put("environment", env);
 
-                server.execute(() -> buildPlaythroughPlaza(server));
+                server.submit(() -> buildPlaythroughPlaza(server)).join();
                 subWait = 40;
                 subStep = 1;
             }
@@ -533,13 +543,13 @@ final class GrandFullPlaythroughQa {
                         scratchSamples.add(sample);
                     }
                     // Capture 3 distinct ascending in-flight GUI frames
-                    if (subCounter == 0 && alt >= 110) {
+                    if (subCounter == 0 && clientAlt >= 110 && hasButton(mc, "eject", "detener", "stop")) {
                         capture(mc, dir, "02_routeA_ascent_sample1.png");
                         subCounter = 1;
-                    } else if (subCounter == 1 && alt >= 145) {
+                    } else if (subCounter == 1 && clientAlt >= 145) {
                         capture(mc, dir, "03_routeA_ascent_sample2.png");
                         subCounter = 2;
-                    } else if (subCounter == 2 && alt >= 185) {
+                    } else if (subCounter == 2 && clientAlt >= 185) {
                         capture(mc, dir, "04_routeA_ascent_sample3.png");
                         subCounter = 3;
                     }
@@ -550,6 +560,18 @@ final class GrandFullPlaythroughQa {
                     return false;
                 }
                 if ("showing".equals(snap.phase())) {
+                    if (clientVis == null || !clientVis.isShowing() || !hasButton(mc, "new round", "nueva ronda")) {
+                        if (++subCounter > 30) {
+                            failGame(rec, "Crash Route A result did not reach the client");
+                            return cleanupAndFinish(mc, server, key);
+                        }
+                        return false;
+                    }
+                    if (!flagA) {
+                        flagA = true;
+                        subWait = 3;
+                        return false;
+                    }
                     capture(mc, dir, "05_routeA_terminal_crashed.png");
                     rec.put("route_a_samples", new ArrayList<>(scratchSamples));
                     rec.put("route_a_sample_count", scratchSamples.size());
@@ -557,9 +579,11 @@ final class GrandFullPlaythroughQa {
                     rec.put("route_a_crash_altitude_basis", snap.publicFields().getOrDefault("crash_altitude_basis", ""));
                     rec.put("route_a_points_after", snap.sessionPoints());
                     rec.put("route_a_status_lines", snapshotLineStrings(snap));
+                    rec.put("completed_rounds", 1);
                     // Reset via New round button
                     clickButton(mc, "new round", "nueva ronda");
-                    subWait = 8;
+                    subGuard = 0;
+                    subWait = 4;
                     subStep = 4;
                     return false;
                 }
@@ -571,7 +595,12 @@ final class GrandFullPlaythroughQa {
             }
             case 4 -> {
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
-                rec.put("route_a_reset_phase", snap == null ? "null" : snap.phase());
+                if (snap == null || !"lobby".equals(snap.phase()) || !hasButton(mc, "board", "embarcar")) {
+                    if (++subGuard <= 80) return false;
+                    failGame(rec, "Crash Route A did not reset to a playable lobby");
+                    return cleanupAndFinish(mc, server, key);
+                }
+                rec.put("route_a_reset_phase", snap.phase());
                 capture(mc, dir, "06_routeA_reset_lobby.png");
                 // ROUTE B: Manual Eject (Board -> climb >= 1.30x -> click Eject before min crash tick 21!)
                 boolean clicked = clickButton(mc, "board", "embarcar");
@@ -589,7 +618,7 @@ final class GrandFullPlaythroughQa {
                     }
                     int alt = parseInt(snap.publicFields().get("current_altitude_basis"), 100);
                     int elapsed = parseInt(snap.publicFields().get("elapsed_ticks"), 0);
-                    if (alt >= 135 || elapsed >= 8) {
+                    if ((alt >= 125 || elapsed >= 5) && hasButton(mc, "eject", "detener", "stop")) {
                         capture(mc, dir, "07_routeB_preflight_before_eject.png");
                         rec.put("route_b_eject_attempted_alt", alt);
                         rec.put("route_b_eject_attempted_revision", snap.revision());
@@ -614,114 +643,152 @@ final class GrandFullPlaythroughQa {
             }
             case 6 -> {
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
-                capture(mc, dir, "08_routeB_terminal_ejected.png");
-                if (snap != null) {
-                    rec.put("route_b_phase", snap.phase());
-                    rec.put("route_b_outcome", snap.publicFields().getOrDefault("outcome", ""));
-                    rec.put("route_b_stopped_altitude", snap.privateFields().getOrDefault("own_stopped_altitude", ""));
-                    rec.put("route_b_round_points", snap.privateFields().getOrDefault("own_round_points", ""));
-                    rec.put("route_b_points_after", snap.sessionPoints());
-                    rec.put("route_b_status_lines", snapshotLineStrings(snap));
+                GrandVisualState clientVis = clientMinigameVisual(mc, root);
+                if (snap == null || !"showing".equals(snap.phase()) || clientVis == null || !clientVis.isShowing()
+                        || !hasButton(mc, "new round", "nueva ronda")) {
+                    if (++subGuard > 100) {
+                        failGame(rec, "Crash Route B result did not reach the client");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    return false;
                 }
-                // Reset via New round
+                capture(mc, dir, "08_routeB_terminal_ejected.png");
+                String outcome = snap.publicFields().getOrDefault("outcome", "");
+                rec.put("route_b_phase", snap.phase());
+                rec.put("route_b_outcome", outcome);
+                rec.put("route_b_stopped_altitude", snap.privateFields().getOrDefault("own_stopped_altitude", ""));
+                rec.put("route_b_actual_flight_altitude", snap.publicFields().getOrDefault("current_altitude_basis", ""));
+                rec.put("route_b_round_points", snap.privateFields().getOrDefault("own_round_points", ""));
+                rec.put("route_b_points_after", snap.sessionPoints());
+                rec.put("route_b_status_lines", snapshotLineStrings(snap));
+                rec.put("completed_rounds", 2);
+                if (!"all_ejected".equals(outcome)) {
+                    failGame(rec, "Crash Route B did not accept the ejection");
+                }
                 clickButton(mc, "new round", "nueva ronda");
-                subWait = 8;
+                subGuard = 0;
+                subWait = 4;
                 subStep = 7;
             }
             case 7 -> {
-                // ROUTE C: Real 3D rocket flight sequence (NO state injection!) + mid-flight GUI close & reopen!
-                clickButton(mc, "board", "embarcar");
-                subWait = 2;
-                subStep = 8;
+                // The camera is local to the QA client. Keep the player seated and the round untouched.
+                if (!clickButton(mc, "board", "embarcar")) {
+                    if (++subGuard <= 80) return false;
+                    failGame(rec, "Crash Route C could not board");
+                    return cleanupAndFinish(mc, server, key);
+                }
+                if (mc.screen != null) mc.screen.onClose();
+                mc.options.hideGui = true;
+                setCrashCamera(mc, key);
                 subCounter = 0;
                 subGuard = 0;
-                flagA = false;
-            }
-            case 8 -> {
-                // Close GUI while genuinely flying, switch to clean 3rd-person view aimed at tower, capture frames!
-                if (mc.screen != null) {
-                    mc.screen.onClose();
-                }
-                mc.options.hideGui = true;
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                aimAt(mc, modelCenters.get(key).add(0.0, 0.7, 0.0));
-                subWait = 1;
+                refInt = 100;
+                flagB = false;
                 subStep = 9;
             }
             case 9 -> {
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 GrandVisualState clientVis = clientMinigameVisual(mc, root);
-                aimAt(mc, modelCenters.get(key).add(0.0, 0.7, 0.0));
-                if (snap != null && "playing".equals(snap.phase())) {
-                    int alt = clientVis == null ? -1 : clientVis.intField("current_altitude_basis", -1);
-                    if (subCounter < 20) {
+                if (snap != null && "showing".equals(snap.phase()) && clientVis != null && clientVis.isShowing()) {
+                    if (!flagB) {
+                        flagB = true;
+                        subWait = 3;
+                        return false;
+                    }
+                    capture(mc, dir, "10_routeC_3d_flight_ended.png");
+                    rec.put("route_c_outcome", snap.publicFields().getOrDefault("outcome", ""));
+                    rec.put("route_c_3d_frames_captured", subCounter);
+                    rec.put("completed_rounds", 3);
+                    if (subCounter < 2) failGame(rec, "Crash Route C lacked distinct ascent frames");
+                    mc.setCameraEntity(mc.player);
+                    mc.options.hideGui = false;
+                    rightClickBlock(mc, key);
+                    subGuard = 0;
+                    subWait = 4;
+                    subStep = 10;
+                    return false;
+                }
+                if (clientVis != null && GrandVisualState.STATE_PLAYING.equals(clientVis.state())) {
+                    int alt = clientVis.intField("current_altitude_basis", -1);
+                    if (alt > refInt && subCounter < 20) {
                         capture(mc, dir + "/3d_flight_frames",
                                 String.format(Locale.ROOT, "frame_%02d_alt%d.png", subCounter, alt));
                         subCounter++;
+                        refInt = alt;
                     }
-                    if (subCounter == 5) {
-                        capture(mc, dir, "09_routeC_3d_rocket_real_flight.png");
-                    }
-                    subWait = 2;
-                    if (++subGuard > 220) {
-                        subStep = 10;
-                    }
-                    return false;
                 }
-                // Rocket crashed naturally in 3D! Capture post-crash 3D view
-                capture(mc, dir, "10_routeC_3d_flight_ended.png");
-                rec.put("route_c_3d_frames_captured", subCounter);
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
-                mc.options.hideGui = false;
-                // Wait for auto-reset to lobby or reopen & click New round
-                rightClickBlock(mc, key);
-                subWait = 10;
-                subStep = 10;
+                if (++subGuard > 500) {
+                    failGame(rec, "Crash Route C did not observe a terminal round");
+                    return cleanupAndFinish(mc, server, key);
+                }
             }
             case 10 -> {
-                if (mc.screen instanceof GrandTableScreen) {
-                    clickButton(mc, "new round", "nueva ronda");
+                // The round can reset naturally while the client is reopening the table.
+                if (!clickButton(mc, "new round", "nueva ronda") && !hasButton(mc, "board", "embarcar")) {
+                    if (++subGuard <= 100) return false;
+                    failGame(rec, "Crash Route C did not return to a playable lobby");
+                    return cleanupAndFinish(mc, server, key);
                 }
-                subWait = 8;
+                subGuard = 0;
                 subStep = 11;
             }
             case 11 -> {
-                // Quick Route D: Mid-flight GUI close + reopen check!
-                if (mc.screen instanceof GrandTableScreen) {
-                    clickButton(mc, "board", "embarcar");
-                    subWait = 3;
-                    subStep = 12;
-                } else {
-                    subStep = 15;
+                if (!clickButton(mc, "board", "embarcar")) {
+                    if (++subGuard <= 80) return false;
+                    failGame(rec, "Crash Route D could not board");
+                    return cleanupAndFinish(mc, server, key);
                 }
+                flagA = false;
+                subGuard = 0;
+                subStep = 12;
             }
             case 12 -> {
-                if (mc.screen != null) {
-                    mc.screen.onClose();
+                MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
+                if (snap == null || !"playing".equals(snap.phase())) {
+                    if (++subGuard <= 30) return false;
+                    failGame(rec, "Crash Route D did not start");
+                    return cleanupAndFinish(mc, server, key);
                 }
-                subWait = 5;
+                mc.screen.onClose();
+                subWait = 2;
                 subStep = 13;
             }
             case 13 -> {
-                // Reopen GUI mid-flight via real right-click
                 rightClickBlock(mc, key);
-                subWait = 6;
+                subGuard = 0;
                 subStep = 14;
             }
             case 14 -> {
-                boolean reopened = mc.screen instanceof GrandTableScreen;
-                rec.put("midflight_gui_reopen_ok", reopened);
-                capture(mc, dir, "11_midflight_gui_reopened.png");
-                if (reopened) {
-                    clickButton(mc, "eject", "detener", "stop");
+                MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
+                if (!(mc.screen instanceof GrandTableScreen) || snap == null
+                        || !"playing".equals(snap.phase()) || !hasButton(mc, "eject", "detener", "stop")) {
+                    if (++subGuard <= 30 && (snap == null || !"showing".equals(snap.phase()))) return false;
+                    rec.put("midflight_gui_reopen_ok", false);
+                    failGame(rec, "Crash Route D could not reopen during flight");
+                    return cleanupAndFinish(mc, server, key);
                 }
-                subWait = 10;
+                // Wait for the reopened GUI to render before using its live control.
+                if (!flagA) {
+                    flagA = true;
+                    subWait = 1;
+                    return false;
+                }
+                rec.put("midflight_gui_reopen_ok", true);
+                capture(mc, dir, "11_midflight_gui_reopened.png");
+                clickButton(mc, "eject", "detener", "stop");
+                subGuard = 0;
                 subStep = 15;
             }
             case 15 -> {
-                if (mc.screen instanceof GrandTableScreen) {
-                    clickButton(mc, "new round", "nueva ronda");
+                MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
+                if (snap == null || !"showing".equals(snap.phase()) || !hasButton(mc, "new round", "nueva ronda")) {
+                    if (++subGuard <= 80) return false;
+                    failGame(rec, "Crash Route D did not reach a result");
+                    return cleanupAndFinish(mc, server, key);
                 }
+                rec.put("route_d_outcome", snap.publicFields().getOrDefault("outcome", ""));
+                rec.put("completed_rounds", 4);
+                clickButton(mc, "new round", "nueva ronda");
                 subWait = 8;
                 subStep = 16;
             }
@@ -731,8 +798,7 @@ final class GrandFullPlaythroughQa {
                     mc.screen.onClose();
                 }
                 mc.options.hideGui = true;
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                aimAt(mc, modelCenters.get(key).add(0.0, 0.7, 0.0));
+                setCrashCamera(mc, key);
                 subWait = 5;
                 subStep = 17;
             }
@@ -746,7 +812,6 @@ final class GrandFullPlaythroughQa {
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 rec.put("points_final", snap == null ? pointsBefore : snap.sessionPoints());
                 rec.put("final_phase", snap == null ? "null" : snap.phase());
-                rec.put("completed_rounds", 3);
                 return cleanupAndFinish(mc, server, key);
             }
         }
@@ -808,26 +873,27 @@ final class GrandFullPlaythroughQa {
                 subStep = 5;
             }
             case 5 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 1) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && GrandVisualState.STATE_ANIMATING.equals(visual.state())) {
                     capture(mc, dir, "02_active_spinning.png");
                     subStep = 6;
                     subGuard = 0;
                     return false;
                 }
-                if (cbe != null && cbe.visualPhase() == 2) {
+                if (visual != null && visual.isShowing()) {
                     subStep = 6;
                     return false;
                 }
                 if (++subGuard > 120) {
+                    recordClassicTimeout(mc, server, root, rec);
                     failGame(rec, "Slots did not enter ANIMATING/SHOWING phase");
                     return cleanupAndFinish(mc, server, key);
                 }
                 subWait = 2;
             }
             case 6 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 2) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && visual.isShowing()) {
                     // Wait 25 ticks so economy checkpoint + 20-tick live balance refresh completes in GUI
                     subWait = 25;
                     subStep = 7;
@@ -841,13 +907,13 @@ final class GrandFullPlaythroughQa {
             }
             case 7 -> {
                 capture(mc, dir, "03_terminal_result.png");
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
+                GrandVisualState visual = serverCasinoVisual(server, root);
                 CasinoBlockEntity clientBe = clientCasinoBe(mc, root);
                 TableVisualSnapshot snap = serverCasinoSnap(server, root);
                 BigInteger balAfter = readBalanceSafe(server);
                 rec.put("balance_final", balAfter.toString());
-                if (cbe != null) {
-                    int packed = cbe.visualResult();
+                if (visual != null) {
+                    int packed = visual.visualResult();
                     int clientPacked = clientBe == null ? -1 : clientBe.visualResult();
                     boolean bit27Ok = SlotGame.isPackedGrid(packed) && (packed >>> 28) == 0;
                     rec.put("grid_packed_server", packed);
@@ -876,8 +942,8 @@ final class GrandFullPlaythroughQa {
             }
             case 9 -> {
                 // Wait for return to LOBBY (visualPhase == 0)
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 0) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && visual.isIdleOrCancelled()) {
                     rightClickBlock(mc, key);
                     subWait = 10;
                     subStep = 10;
@@ -941,9 +1007,9 @@ final class GrandFullPlaythroughQa {
                 subStep = 3;
             }
             case 3 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
+                GrandVisualState visual = serverCasinoVisual(server, root);
                 TableVisualSnapshot snap = serverCasinoSnap(server, root);
-                if (cbe != null && cbe.visualPhase() == 2) {
+                if (visual != null && visual.isShowing()) {
                     // Hand finished (either after decision or immediate natural 21)
                     subWait = 25;
                     subStep = 4;
@@ -977,6 +1043,7 @@ final class GrandFullPlaythroughQa {
                     return false;
                 }
                 if (++subGuard > 160) {
+                    recordClassicTimeout(mc, server, root, rec);
                     failGame(rec, "Blackjack timed out during play");
                     return cleanupAndFinish(mc, server, key);
                 }
@@ -1006,8 +1073,8 @@ final class GrandFullPlaythroughQa {
                 subStep = 6;
             }
             case 6 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 0) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && visual.isIdleOrCancelled()) {
                     rightClickBlock(mc, key);
                     subWait = 10;
                     subStep = 7;
@@ -1071,9 +1138,9 @@ final class GrandFullPlaythroughQa {
                 subStep = 3;
             }
             case 3 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
+                GrandVisualState visual = serverCasinoVisual(server, root);
                 TableVisualSnapshot snap = serverCasinoSnap(server, root);
-                if (cbe != null && cbe.visualPhase() == 2) {
+                if (visual != null && visual.isShowing()) {
                     subWait = 25;
                     subStep = 4;
                     return false;
@@ -1090,7 +1157,9 @@ final class GrandFullPlaythroughQa {
                         rec.put("active_be_public_cards", clientVis == null ? List.of() : clientVis.publicCards());
                         rec.put("privacy_ok", cardLines <= 1);
                     }
-                    if (!flagB && snap.cards().shared().size() >= 3) {
+                    GrandVisualState clientVis = clientCasinoVisual(mc, root);
+                    if (!flagB && snap.cards().shared().size() >= 3
+                            && clientVis != null && clientVis.publicCards().size() >= 3) {
                         flagB = true;
                         capture(mc, dir, "02b_active_community_board.png");
                         rec.put("community_board_seen", snap.cards().shared().stream().map(Object::toString).toList());
@@ -1105,6 +1174,7 @@ final class GrandFullPlaythroughQa {
                     }
                 }
                 if (++subGuard > 360) {
+                    recordClassicTimeout(mc, server, root, rec);
                     failGame(rec, "Poker hand timed out");
                     return cleanupAndFinish(mc, server, key);
                 }
@@ -1133,8 +1203,8 @@ final class GrandFullPlaythroughQa {
                 subStep = 6;
             }
             case 6 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 0) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && visual.isIdleOrCancelled()) {
                     rightClickBlock(mc, key);
                     subWait = 10;
                     subStep = 7;
@@ -1204,7 +1274,7 @@ final class GrandFullPlaythroughQa {
             case 3 -> {
                 if (mc.screen instanceof CasinoTableScreen screen) {
                     RouletteBoardGeometry geom = RouletteScreenLayout.fit(screen.width, screen.height).boardGeometry(american);
-                    String secondBet = american ? "straight:37" : "straight:17"; // 00 on American, 17 on European
+                    String secondBet = Bet.straight(american ? Pocket.DOUBLE_ZERO : new Pocket(17)).id();
                     RouletteBoardGeometry.Anchor a2 = geom.anchor(secondBet);
                     boolean clicked2 = a2 != null && screen.mouseClicked(a2.px(), a2.py(), 0);
                     rec.put("bet2_" + secondBet, clicked2);
@@ -1222,18 +1292,19 @@ final class GrandFullPlaythroughQa {
             }
             case 5 -> {
                 // Wait for betting countdown (30s = 600 ticks) -> ANIMATING (phase == 1)
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 1) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && GrandVisualState.STATE_ANIMATING.equals(visual.state())) {
                     subWait = 15; // Mid-spin!
                     subStep = 6;
                     return false;
                 }
-                if (cbe != null && cbe.visualPhase() == 2) {
+                if (visual != null && visual.isShowing()) {
                     subWait = 25;
                     subStep = 7;
                     return false;
                 }
                 if (++subGuard > 800) {
+                    recordClassicTimeout(mc, server, root, rec);
                     failGame(rec, name + " timed out waiting for spin");
                     return cleanupAndFinish(mc, server, key);
                 }
@@ -1245,13 +1316,14 @@ final class GrandFullPlaythroughQa {
                 subStep = 7;
             }
             case 7 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 2) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && visual.isShowing()) {
                     subWait = 25; // Allow live balance refresh in GUI
                     subStep = 8;
                     return false;
                 }
                 if (++subGuard > 200) {
+                    recordClassicTimeout(mc, server, root, rec);
                     failGame(rec, name + " timed out waiting for SHOWING");
                     return cleanupAndFinish(mc, server, key);
                 }
@@ -1259,17 +1331,17 @@ final class GrandFullPlaythroughQa {
             }
             case 8 -> {
                 capture(mc, dir, "03_terminal_result.png");
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
+                GrandVisualState visual = serverCasinoVisual(server, root);
                 CasinoBlockEntity clientBe = clientCasinoBe(mc, root);
                 TableVisualSnapshot snap = serverCasinoSnap(server, root);
                 BigInteger balAfter = readBalanceSafe(server);
                 rec.put("balance_final", balAfter.toString());
-                if (cbe != null) {
-                    rec.put("winning_pocket_server", cbe.visualResult());
-                    rec.put("winning_pocket_label", cbe.visualState().stringField("pocket_label", ""));
-                    rec.put("winning_pocket_color", cbe.visualState().stringField("pocket_color", ""));
+                if (visual != null) {
+                    rec.put("winning_pocket_server", visual.visualResult());
+                    rec.put("winning_pocket_label", visual.stringField("pocket_label", ""));
+                    rec.put("winning_pocket_color", visual.stringField("pocket_color", ""));
                     rec.put("winning_pocket_client", clientBe == null ? -1 : clientBe.visualResult());
-                    rec.put("history", cbe.rouletteHistory());
+                    rec.put("history", snap == null ? List.of() : snap.roulette().history());
                 }
                 if (snap != null) {
                     rec.put("server_lines", classicLineStrings(snap));
@@ -1288,8 +1360,8 @@ final class GrandFullPlaythroughQa {
                 subStep = 10;
             }
             case 10 -> {
-                CasinoBlockEntity cbe = serverCasinoBe(server, root);
-                if (cbe != null && cbe.visualPhase() == 0) {
+                GrandVisualState visual = serverCasinoVisual(server, root);
+                if (visual != null && visual.isIdleOrCancelled()) {
                     rightClickBlock(mc, key);
                     subWait = 10;
                     subStep = 11;
@@ -2200,7 +2272,7 @@ final class GrandFullPlaythroughQa {
                 row.put("gui_opened", opened);
                 row.put("buttons", visibleButtons(mc));
                 capture(mc, "18_compact_smoke", "compact_" + kinds[idx].id() + ".png");
-                // On compact Slots, also verify real Join + Spin works
+                // On compact Slots, also exercise the Join button.
                 if (kinds[idx] == GameKind.SLOTS && opened) {
                     clickButton(mc, "take a seat", "sentarse");
                 }
@@ -2380,6 +2452,7 @@ final class GrandFullPlaythroughQa {
     }
 
     private boolean cleanupAndFinish(Minecraft mc, IntegratedServer server, String key) {
+        mc.setCameraEntity(mc.player);
         if (mc.screen != null) {
             // Try clicking Leave cleanly when in LOBBY, then close
             clickButton(mc, "leave seat", "dejar el asiento");
@@ -2424,6 +2497,20 @@ final class GrandFullPlaythroughQa {
             mc.player.setXRot(pitch);
             mc.player.setYHeadRot(yaw);
         }
+    }
+
+    private void setCrashCamera(Minecraft mc, String key) {
+        Vec3 center = modelCenters.get(key);
+        Vec3 vantage = center.add(3.0, -1.85, -6.0);
+        ArmorStand camera = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
+        camera.setPos(vantage);
+        float[] angles = lookAngles(camera.getEyePosition(), center);
+        camera.setYRot(angles[0]);
+        camera.setXRot(angles[1]);
+        camera.setYHeadRot(angles[0]);
+        camera.setOldPosAndRot();
+        camera.yHeadRotO = angles[0];
+        mc.setCameraEntity(camera);
     }
 
     private void aimAt(Minecraft mc, Vec3 target) {
@@ -2603,11 +2690,21 @@ final class GrandFullPlaythroughQa {
         }
     }
 
-    private static CasinoBlockEntity serverCasinoBe(IntegratedServer server, BlockPos root) {
-        if (server.overworld().getBlockEntity(root) instanceof CasinoBlockEntity cbe) {
-            return cbe;
-        }
-        return null;
+    private static GrandVisualState serverCasinoVisual(IntegratedServer server, BlockPos root) {
+        // Level.getBlockEntity returns null on the client thread for a ServerLevel.
+        return server.submit(() -> server.overworld().getBlockEntity(root) instanceof CasinoBlockEntity table
+                ? table.visualState() : null).join();
+    }
+
+    private static void recordClassicTimeout(Minecraft mc, IntegratedServer server, BlockPos root,
+                                             Map<String, Object> record) {
+        GrandVisualState state = serverCasinoVisual(server, root);
+        GrandVisualState client = clientCasinoVisual(mc, root);
+        TableVisualSnapshot snapshot = serverCasinoSnap(server, root);
+        record.put("timeout_server_visual_state", state == null ? "missing" : state.state());
+        record.put("timeout_client_visual_state", client == null ? "missing" : client.state());
+        record.put("timeout_server_lines", snapshot == null ? List.of() : classicLineStrings(snapshot));
+        record.put("timeout_balance", readBalanceSafe(server).toString());
     }
 
     private static CasinoBlockEntity clientCasinoBe(Minecraft mc, BlockPos root) {

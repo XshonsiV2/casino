@@ -22,7 +22,8 @@ final class AiArchitectureTest {
         BigInteger buyIn = BigInteger.valueOf(500);
 
         for (AiProfile profile : AiProfile.values()) {
-            PokerAgent agent = new ProfilePokerAgent(profile);
+            // Exercise all rollouts regardless of CPU scheduling, JIT or garbage collection.
+            PokerAgent agent = new ProfilePokerAgent(profile, ProfilePokerAgent.DEFAULT_BUDGET_NANOS, () -> 0L);
             List<HoldemRound.Action> runA = simulateHands(agent, human, ai, buyIn, 40, 123456L + profile.ordinal());
             List<HoldemRound.Action> runB = simulateHands(agent, human, ai, buyIn, 40, 123456L + profile.ordinal());
             assertEquals(runA, runB, "Profile " + profile + " must be deterministic for a fixed seed");

@@ -92,12 +92,14 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
             qaClient {
                 client()
                 ideConfigGenerated false
-                runDir 'run/qa_client'
+                runDir providers.gradleProperty('qaRunDir').getOrElse('run/qa_client')
                 source sourceSets.qa
                 property 'cobbleroyale.qa.mode', providers.gradleProperty('qaMode').getOrElse('gallery')
                 property 'cobbleroyale.qa.out', file('art/runtime_qa/grand_v3.2/08_ingame').absolutePath
                 property 'cobbleroyale.qa.perf', file('art/runtime_qa/grand_v3.2/10_performance').absolutePath
-                property 'cobbleroyale.qa.playthrough', file('art/runtime_qa/grand_v3.2/full_playthrough').absolutePath
+                property 'cobbleroyale.qa.playthrough', file(providers.gradleProperty('qaPlaythroughOut')
+                        .getOrElse('build/qa/full_playthrough')).absolutePath
+                property 'cobbleroyale.qa.games', providers.gradleProperty('qaGames').getOrElse('')
                 vmArg '-Xmx4G'
             }
         }

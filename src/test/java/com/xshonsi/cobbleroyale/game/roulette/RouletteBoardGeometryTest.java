@@ -81,6 +81,19 @@ final class RouletteBoardGeometryTest {
     }
 
     @Test
+    void doubleZeroHasAnAmericanOnlyAnchorDistinctFromSingleZero() {
+        Bet doubleZero = Bet.straight(Pocket.DOUBLE_ZERO);
+        assertEquals("straight:00", doubleZero.id());
+        RouletteBoardGeometry american = new RouletteBoardGeometry(true, 40, 180, 14 * 24, 5 * 20);
+        RouletteBoardGeometry european = new RouletteBoardGeometry(false, 40, 180, 14 * 24, 5 * 20);
+        RouletteBoardGeometry.Anchor anchor = american.anchor(doubleZero.id());
+        assertNotNull(anchor);
+        assertEquals(doubleZero, american.hitTest(anchor.px(), anchor.py()).bet());
+        assertNotEquals(american.anchor("straight:0"), anchor);
+        assertNull(european.anchor(doubleZero.id()));
+    }
+
+    @Test
     void supportsFourWayKeyboardNavigationAcrossBoard() {
         RouletteBoardGeometry geom = new RouletteBoardGeometry(false, 0, 0, 14 * 20, 5 * 20);
         RouletteBoardGeometry.Anchor start = geom.anchor("straight:17");

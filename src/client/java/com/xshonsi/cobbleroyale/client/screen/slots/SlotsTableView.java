@@ -198,7 +198,16 @@ public final class SlotsTableView {
         // Secondary Paytable modal (server-authoritative SlotRules ONLY — no hardcoded defaults!)
         float modalAlpha = motion == null ? (showPaytable ? 1.0F : 0.0F) : motion.modalAlpha();
         if (showPaytable || modalAlpha > 0.02F) {
-            drawServerPaytableModal(graphics, font, stage, uiState, modalAlpha);
+            // GuiGraphics batches text and blits separately. Move the modal above the reel labels.
+            graphics.flush();
+            graphics.pose().pushPose();
+            try {
+                graphics.pose().translate(0.0F, 0.0F, 20.0F);
+                drawServerPaytableModal(graphics, font, stage, uiState, modalAlpha);
+                graphics.flush();
+            } finally {
+                graphics.pose().popPose();
+            }
         }
     }
 
