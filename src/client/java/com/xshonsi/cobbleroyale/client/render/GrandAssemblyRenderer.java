@@ -57,7 +57,7 @@ import java.util.WeakHashMap;
  *
  * <p>Rendering invariants:
  * <ul>
- *   <li>Uses {@link Sheets#cutoutBlockSheet()} (entity cutout on block atlas) for full Sodium &amp; Iris compatibility.</li>
+ *   <li>Uses {@link Sheets#cutoutBlockSheet()} (entity cutout on the block atlas) for the animated groups.</li>
  *   <li>Never invents future outcomes: Crash rocket interpolates strictly within {@code [prevConfirmed, confirmed]}.</li>
  *   <li>Mines enforces privacy in the renderer too: hazards are never opened unless {@code state.isShowing()}.</li>
  *   <li>Caches baked vertex arrays per {@link GrandAssemblySpec} and clears cleanly on resource reload.</li>
