@@ -80,4 +80,6 @@ En la primera ejecución JUnit falló la prueba de reproducibilidad de la IA ava
 | `verifyReleaseJar` y verificación SHA-256 | JAR Fabric remapeado, 3.132.986 bytes. |
 | `verify_casino_art.py`, `VerifyGrandLayout` y `VerifyGrandVisualPose` | Recursos verificados, 336 configuraciones de interfaz y 336 sectores de rueda, además de orientaciones de moneda y dados. |
 
-El JAR se generó como `build/libs/cobble-royale-casino-0.1.0-alpha.jar`. El SHA-256 de la compilación en Cloud es `916e5184c3a04ee37c5d00496ce052d9065055c90590f35e0c969eac90ade971`. El JAR y el archivo `.sha256` se publican juntos como artefacto de Actions. [Compilación y descarga en GitHub](https://github.com/XshonsiV2/casino/actions/runs/47238512793)
+El JAR se generó como `build/libs/cobble-royale-casino-0.1.0-alpha.jar`. El SHA-256 de la compilación en Cloud es `916e5184c3a04ee37c5d00496ce052d9065055c90590f35e0c969eac90ade971`. El binario generado en Cloud y su suma se adjuntaron en la rama de entrega. [Descargar JAR](art/runtime_qa/grand_v3.2/cloud_replay/distribution/cobble-royale-casino-0.1.0-alpha.jar?raw=1) · [SHA-256](art/runtime_qa/grand_v3.2/cloud_replay/distribution/cobble-royale-casino-0.1.0-alpha.jar.sha256)
+
+El primer intento de GitHub Actions se detuvo antes de compilar por respuestas HTTP 429 de Maven Central. Los resultados de validación de la tabla corresponden a Codex Cloud. [Ejecución de GitHub Actions](https://github.com/XshonsiV2/casino/actions/runs/47238512793)
