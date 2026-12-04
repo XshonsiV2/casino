@@ -65,7 +65,7 @@ public final class OmahaHandler implements MinigameHandler {
         return switch (actionId) {
             case "omaha_mode_ai" -> switchMode("vs_ai");
             case "omaha_mode_open" -> switchMode("open_table");
-            case "start_round", "new_round" -> startRound(ctx);
+            case "start_round", "new_round" -> startRound(ctx, actorId);
             case "fold" -> playAction(ctx, actorId, OmahaRound.Action.FOLD, null);
             case "check" -> playAction(ctx, actorId, OmahaRound.Action.CHECK, null);
             case "call" -> playAction(ctx, actorId, OmahaRound.Action.CALL, null);
@@ -86,7 +86,7 @@ public final class OmahaHandler implements MinigameHandler {
         return true;
     }
 
-    private boolean startRound(MinigameSessionContext ctx) {
+    private boolean startRound(MinigameSessionContext ctx, UUID actorId) {
         if (MinigamePhase.PLAYING.equals(phase)) {
             throw new IllegalArgumentException("Omaha hand already active");
         }
@@ -99,6 +99,9 @@ public final class OmahaHandler implements MinigameHandler {
             participants.add(OMAHA_AI_ID);
         } else if (participants.size() < 2) {
             throw new IllegalArgumentException("Open Omaha table requires at least 2 seated players");
+        }
+        if (!ctx.confirmGroupWager(actorId, humans, mode)) {
+            return true;
         }
         ctx.beginNewRound();
         ctx.afterFunding(humans, () -> {

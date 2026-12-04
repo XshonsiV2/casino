@@ -37,6 +37,11 @@ public interface MinigameSessionContext {
 
     void addSessionPoints(UUID playerId, int delta);
 
+    /** Confirms the actor's own entry in a game that deals to all occupied seats. */
+    default boolean confirmGroupWager(UUID actor, List<UUID> participants, String mode) {
+        return true;
+    }
+
     /** Runs the game start after every participant has funded the current round. */
     default void afterFunding(List<UUID> participants, Runnable start) {
         start.run();

@@ -47,20 +47,23 @@ public final class StudHandler implements MinigameHandler {
     @Override
     public boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option) {
         return switch (actionId) {
-            case "start_round", "new_round" -> startRound(ctx);
+            case "start_round", "new_round" -> startRound(ctx, actorId);
             case "play" -> decide(ctx, actorId, StudRound.Decision.PLAY);
             case "fold" -> decide(ctx, actorId, StudRound.Decision.FOLD);
             default -> throw new IllegalArgumentException("Unsupported stud action: " + actionId);
         };
     }
 
-    private boolean startRound(MinigameSessionContext ctx) {
+    private boolean startRound(MinigameSessionContext ctx, UUID actorId) {
         if (MinigamePhase.PLAYING.equals(phase)) {
             throw new IllegalArgumentException("Stud round already active");
         }
         List<UUID> seated = ctx.seatedPlayers();
         if (seated.isEmpty()) {
             throw new IllegalArgumentException("At least one seated player is required");
+        }
+        if (!ctx.confirmGroupWager(actorId, seated, "stud")) {
+            return true;
         }
         ctx.beginNewRound();
         ctx.afterFunding(seated, () -> {

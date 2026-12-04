@@ -228,6 +228,7 @@
   "casino.cobbleroyale.v3.points.session": "Session points: %s (free, non-transferable)",
   "casino.cobbleroyale.v3.points.round": "Round points: +%s",
   "casino.cobbleroyale.v3.economy.client_required": "Update Cobble Royale to play at this CobbleDollars table.",
+  "casino.cobbleroyale.v3.economy.waiting_for_players": "Waiting for the other players to confirm.",
   "casino.cobbleroyale.v3.economy.gross": "Round return: %s CD",
   "casino.cobbleroyale.v3.phase.funding": "Reserving CobbleDollars…",
   "casino.cobbleroyale.v3.phase.saving": "Recording the result…",

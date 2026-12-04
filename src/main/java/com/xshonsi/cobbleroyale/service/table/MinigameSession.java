@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
@@ -83,6 +84,7 @@ public final class MinigameSession implements SessionHandle {
     private final UUID sessionId = UUID.randomUUID();
     private final Map<UUID, Occupant> seats = new LinkedHashMap<>();
     private final Map<UUID, Viewer> viewers = new LinkedHashMap<>();
+    private final GroupWagerConsent groupConsent = new GroupWagerConsent();
     private final Map<UUID, Integer> sessionPoints = new HashMap<>();
 
     private final long initialRevision = ThreadLocalRandom.current().nextLong(1L << 58);
@@ -114,6 +116,7 @@ public final class MinigameSession implements SessionHandle {
         public UUID beginNewRound() {
             roundId = UUID.randomUUID();
             roundConfig = runtime.config();
+            groupConsent.clear();
             receipt = Map.of();
             showUntil = 0L;
             return roundId;
@@ -125,6 +128,12 @@ public final class MinigameSession implements SessionHandle {
             roundConfig = null;
             receipt = Map.of();
             showUntil = 0L;
+        }
+
+        @Override
+        public boolean confirmGroupWager(UUID actor, List<UUID> participants, String mode) {
+            BigInteger stake = wager();
+            return stake == null || groupConsent.confirm(actor, participants, stake, mode, now());
         }
 
         @Override
@@ -348,6 +357,18 @@ public final class MinigameSession implements SessionHandle {
             sendSnapshot(player, false, true);
             return;
         }
+        BigInteger currentWager = wager();
+        String offeredWager = currentWager == null ? null : currentWager.toString();
+        if (viewer.lastSnapshot == null || !Objects.equals(offeredWager, viewer.lastSnapshot.publicFields().get("wager"))) {
+            sendSnapshot(player, false, true);
+            return;
+        }
+        if (MinigamePhase.SHOWING.equals(phase()) && !Objects.equals(currentWager, runtime.config().minigameWager(minigameId))) {
+            // Require a fresh action after displaying the updated cost of the next round.
+            handler.cancel(context);
+            publishMutation();
+            return;
+        }
         if ("join".equals(action.actionId())) {
             if (seated(player)) {
                 sendSnapshot(player, false, true);
@@ -376,6 +397,9 @@ public final class MinigameSession implements SessionHandle {
                 mutated = handler.onAction(context, id, action.actionId(), action.option());
             }
             if (mutated) {
+                if (action.actionId().startsWith("omaha_mode_")) {
+                    groupConsent.clear();
+                }
                 lastDecisionAt = now;
                 publishMutation();
             } else {
@@ -634,6 +658,7 @@ public final class MinigameSession implements SessionHandle {
             }
             CasinoSeat mount = table.mount(player, candidate);
             if (mount != null) {
+                groupConsent.clear();
                 seats.put(id, new Occupant(candidate, mount));
                 sessionPoints.putIfAbsent(id, 0);
                 runtime.recordSeat(id, this);
@@ -656,6 +681,7 @@ public final class MinigameSession implements SessionHandle {
         sessionPoints.remove(id);
         runtime.removeSeat(id, this);
         if (occ != null) {
+            groupConsent.clear();
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null && player.getVehicle() == occ.mount()) {
                 player.stopRiding();
@@ -830,6 +856,9 @@ public final class MinigameSession implements SessionHandle {
             }
             projection.lines().stream().filter(line -> !line.key().equals("casino.cobbleroyale.v3.points.round"))
                     .forEach(lines::add);
+            if (sitting && groupConsent.waiting(id, stake, now())) {
+                lines.add(MinigameProjection.v3Text("economy.waiting_for_players"));
+            }
             if (sitting && receipt.containsKey(id)) {
                 lines.add(MinigameProjection.v3Text("economy.gross", receipt.get(id).toString()));
             } else if (!runtime.canWager() && canJoinNow()) {
