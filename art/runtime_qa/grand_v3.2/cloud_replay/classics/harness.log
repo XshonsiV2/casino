@@ -1,0 +1,53 @@
+[19:34:21] [Render thread/INFO] (CobbleRoyaleFullQA) GrandFullPlaythroughQa initialized (outRoot=/workspace/work/classics)
+[19:35:42] [Render thread/INFO] (CobbleRoyaleFullQA) Creating disposable Superflat QA world: v32_full_playthrough_1796344542942
+[19:35:58] [Cobble Royale journal/INFO] (CasinoEconomy) Cobble Royale economy enabled with CobbleDollars (settlementMode=INSTANT)
+[19:36:01] [Server thread/INFO] (CobbleRoyaleFullQA) Placed all 17 Grand games + 5 Compact classics + 4-facing mechanism test rows (38 roots).
+[19:36:06] [Server thread/INFO] (CobbleRoyaleFullQA) Saved initial clean QA world backup to /workspace/work/casino/workspace/work/minecraft-classics/qa_world_initial_backup
+[19:36:07] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 00_setup/00_qa_plaza_overview.png
+[19:36:07] [Render thread/INFO] (CobbleRoyaleFullQA) QA Plaza ready! Test player CobbleDollars = 10000
+[19:36:08] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 01_slots/01_initial_lobby.png
+[19:36:08] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'paytable' on CasinoTableScreen
+[19:36:09] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 01_slots/01b_paytable_modal.png
+[19:36:09] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'reels' on CasinoTableScreen
+[19:36:09] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'spin' on CasinoTableScreen
+[19:36:10] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 01_slots/02_active_spinning.png
+[19:36:14] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 01_slots/03_terminal_result.png
+[19:36:15] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 01_slots/03b_3d_cabinet_result.png
+[19:36:21] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 01_slots/04_reset_lobby.png
+[19:36:21] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'leave seat' on CasinoTableScreen
+[19:36:22] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 02_blackjack/01_initial_lobby.png
+[19:36:22] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'play' on CasinoTableScreen
+[19:36:22] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 02_blackjack/02_active_hand.png
+[19:36:22] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'stand' on CasinoTableScreen
+[19:36:24] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 02_blackjack/03_terminal_showdown.png
+[19:36:24] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 02_blackjack/03b_3d_table.png
+[19:36:28] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 02_blackjack/04_reset_lobby.png
+[19:36:28] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'leave seat' on CasinoTableScreen
+[19:36:29] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 03_poker/01_initial_lobby.png
+[19:36:29] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'play vs ai' on CasinoTableScreen
+[19:36:30] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 03_poker/02_active_preflop.png
+[19:36:30] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'call' on CasinoTableScreen
+[19:36:31] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 03_poker/02b_active_community_board.png
+[19:36:32] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'check' on CasinoTableScreen
+[19:36:33] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'check' on CasinoTableScreen
+[19:36:34] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'call' on CasinoTableScreen
+[19:36:35] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 03_poker/03_terminal_showdown.png
+[19:36:35] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 03_poker/03b_3d_table.png
+[19:36:39] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 03_poker/04_reset_lobby.png
+[19:36:39] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'leave seat' on CasinoTableScreen
+[19:36:40] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 04_european_roulette/01_initial_lobby.png
+[19:36:41] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 04_european_roulette/02_active_betting.png
+[19:37:11] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 04_european_roulette/02b_spinning_gui.png
+[19:37:16] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 04_european_roulette/03_terminal_result.png
+[19:37:16] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 04_european_roulette/03b_3d_wheel_ball.png
+[19:37:22] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 04_european_roulette/04_reset_lobby.png
+[19:37:22] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'leave seat' on CasinoTableScreen
+[19:37:23] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 05_american_roulette/01_initial_lobby.png
+[19:37:24] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 05_american_roulette/02_active_betting.png
+[19:37:54] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 05_american_roulette/02b_spinning_gui.png
+[19:37:59] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 05_american_roulette/03_terminal_result.png
+[19:37:59] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 05_american_roulette/03b_3d_wheel_ball.png
+[19:38:05] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 05_american_roulette/04_reset_lobby.png
+[19:38:05] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'leave seat' on CasinoTableScreen
+[19:38:05] [Render thread/INFO] (CobbleRoyaleFullQA) Wrote full playthrough log to /workspace/work/classics/playthrough_log.json
+BUILD SUCCESSFUL in 8m 52s

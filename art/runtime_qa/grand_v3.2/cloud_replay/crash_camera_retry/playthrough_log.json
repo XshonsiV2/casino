@@ -1,0 +1,291 @@
+{
+  "selected_games": [
+    "16"
+  ],
+  "environment": {
+    "timestamp_utc": "2026-12-04T00:43:15.428988866Z",
+    "minecraft_version": "1.21.1",
+    "java_version": "21.0.13.1",
+    "os": "Linux amd64",
+    "window_size": "1280x720",
+    "gui_scale": 2,
+    "language": "en_us",
+    "world_name": "v32_full_playthrough_1796344958823",
+    "mod_versions": {
+      "cobbleroyale": "0.1.0-alpha",
+      "fabricloader": "0.20.1",
+      "fabric-api": "0.116.18+1.21.1",
+      "cobblemon": "1.8.4+1.21.1",
+      "cobbledollars": "2.0.0+Beta-5.1+1.21.1"
+    }
+  },
+  "economy_ready": true,
+  "initial_world_backup": "/workspace/work/casino/build/qa/replay.8O4Nm8Vw/client/qa_world_initial_backup",
+  "initial_cobbledollars": "10000",
+  "games": {
+    "16_crash": {
+      "id": "16",
+      "game": "Crash",
+      "block_id": "crash_grand",
+      "economy": "Puntos gratuitos",
+      "folder": "16_crash",
+      "completed_rounds": 2,
+      "defects": [
+        "Crash Route C could not board"
+      ],
+      "cobbledollars_before": "10000",
+      "gui_opened": true,
+      "initial_buttons": [
+        "Ready [disabled]",
+        "Leave seat",
+        "Board launch"
+      ],
+      "points_initial": 0,
+      "route_a_board_clicked": true,
+      "route_a_samples": [
+        {
+          "elapsed_ticks": 4,
+          "server_altitude_basis": 120,
+          "client_be_altitude_basis": 110,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 8,
+          "server_altitude_basis": 141,
+          "client_be_altitude_basis": 110,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 9,
+          "server_altitude_basis": 147,
+          "client_be_altitude_basis": 110,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 10,
+          "server_altitude_basis": 152,
+          "client_be_altitude_basis": 110,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 14,
+          "server_altitude_basis": 174,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 16,
+          "server_altitude_basis": 186,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 17,
+          "server_altitude_basis": 192,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 18,
+          "server_altitude_basis": 198,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 19,
+          "server_altitude_basis": 204,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 20,
+          "server_altitude_basis": 210,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 21,
+          "server_altitude_basis": 216,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 22,
+          "server_altitude_basis": 222,
+          "client_be_altitude_basis": 163,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 25,
+          "server_altitude_basis": 240,
+          "client_be_altitude_basis": 222,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 30,
+          "server_altitude_basis": 272,
+          "client_be_altitude_basis": 222,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 31,
+          "server_altitude_basis": 279,
+          "client_be_altitude_basis": 222,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 32,
+          "server_altitude_basis": 285,
+          "client_be_altitude_basis": 222,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 38,
+          "server_altitude_basis": 326,
+          "client_be_altitude_basis": 312,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 39,
+          "server_altitude_basis": 333,
+          "client_be_altitude_basis": 312,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 40,
+          "server_altitude_basis": 340,
+          "client_be_altitude_basis": 312,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 41,
+          "server_altitude_basis": 347,
+          "client_be_altitude_basis": 312,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 45,
+          "server_altitude_basis": 375,
+          "client_be_altitude_basis": 354,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 46,
+          "server_altitude_basis": 382,
+          "client_be_altitude_basis": 354,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 47,
+          "server_altitude_basis": 390,
+          "client_be_altitude_basis": 354,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 48,
+          "server_altitude_basis": 397,
+          "client_be_altitude_basis": 354,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 49,
+          "server_altitude_basis": 405,
+          "client_be_altitude_basis": 354,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 50,
+          "server_altitude_basis": 412,
+          "client_be_altitude_basis": 354,
+          "revision": 52025835498624799,
+          "revision_stable": true,
+          "privacy_ok": true
+        }
+      ],
+      "route_a_sample_count": 26,
+      "route_a_outcome": "crashed",
+      "route_a_crash_altitude_basis": "450",
+      "route_a_points_after": 0,
+      "route_a_status_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/6",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.v3.points.session -\u003e Session points: 0 (free, non-transferable)",
+        "casino.cobbleroyale.v3.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.v3.crash.status -\u003e Flight altitude: 4.50 · Tick: 55",
+        "casino.cobbleroyale.v3.crash.result -\u003e Rocket stopped at 4.50"
+      ],
+      "route_a_reset_phase": "lobby",
+      "route_b_board_clicked": true,
+      "route_b_eject_attempted_alt": 130,
+      "route_b_eject_attempted_revision": 52025835498624802,
+      "route_b_revision_unchanged_before_eject": true,
+      "route_b_eject_clicked": true,
+      "route_b_phase": "showing",
+      "route_b_outcome": "all_ejected",
+      "route_b_stopped_altitude": "163",
+      "route_b_actual_flight_altitude": "163",
+      "route_b_round_points": "11",
+      "route_b_points_after": 11,
+      "route_b_status_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/6",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.v3.points.session -\u003e Session points: 11 (free, non-transferable)",
+        "casino.cobbleroyale.v3.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.v3.crash.status -\u003e Flight altitude: 1.63 · Tick: 12",
+        "casino.cobbleroyale.v3.crash.result -\u003e Rocket stopped at 1.63",
+        "casino.cobbleroyale.v3.points.round -\u003e Round points: +11"
+      ]
+    }
+  },
+  "total_ticks": 520
+}

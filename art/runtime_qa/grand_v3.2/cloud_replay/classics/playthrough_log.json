@@ -1,0 +1,265 @@
+{
+  "selected_games": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+  ],
+  "environment": {
+    "timestamp_utc": "2026-12-04T00:36:01.570290778Z",
+    "minecraft_version": "1.21.1",
+    "java_version": "21.0.13.1",
+    "os": "Linux amd64",
+    "window_size": "1280x720",
+    "gui_scale": 2,
+    "language": "en_us",
+    "world_name": "v32_full_playthrough_1796344542942",
+    "mod_versions": {
+      "cobbleroyale": "0.1.0-alpha",
+      "fabricloader": "0.20.1",
+      "fabric-api": "0.116.18+1.21.1",
+      "cobblemon": "1.8.4+1.21.1",
+      "cobbledollars": "2.0.0+Beta-5.1+1.21.1"
+    }
+  },
+  "economy_ready": true,
+  "initial_world_backup": "/workspace/work/casino/workspace/work/minecraft-classics/qa_world_initial_backup",
+  "initial_cobbledollars": "10000",
+  "games": {
+    "01_slots": {
+      "id": "01",
+      "game": "Slots",
+      "block_id": "slots_grand",
+      "economy": "CobbleDollars",
+      "folder": "01_slots",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "10000",
+      "gui_opened": true,
+      "initial_buttons": [
+        "Close",
+        "Leave seat",
+        "Real $",
+        "Paytable",
+        "−",
+        "+",
+        "Spin"
+      ],
+      "spin_clicked": true,
+      "wager": 25,
+      "balance_final": "9975",
+      "grid_packed_server": 192950369,
+      "grid_packed_client": 192950369,
+      "bit27_valid": true,
+      "grid_3x3_decoded": [
+        [
+          "great_ball",
+          "poke_ball",
+          "poke_ball"
+        ],
+        [
+          "star",
+          "berry",
+          "star"
+        ],
+        [
+          "great_ball",
+          "poke_ball",
+          "berry"
+        ]
+      ],
+      "winning_triple_lines": [],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/1",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.balance -\u003e Balance: 9975 CobbleDollars",
+        "casino.cobbleroyale.wager.total -\u003e Wagered: 25 CobbleDollars",
+        "casino.cobbleroyale.slots.rule -\u003e poke_ball: ×2",
+        "casino.cobbleroyale.slots.rule -\u003e great_ball: ×3",
+        "casino.cobbleroyale.slots.rule -\u003e ultra_ball: ×4",
+        "casino.cobbleroyale.slots.rule -\u003e berry: ×6",
+        "casino.cobbleroyale.slots.rule -\u003e star: ×40",
+        "casino.cobbleroyale.result.slots -\u003e Reels: Golden 9 · Berry · Golden 9",
+        "casino.cobbleroyale.result.payout -\u003e Recorded gross return: 0 CobbleDollars"
+      ],
+      "reset_spin_ready": true
+    },
+    "02_blackjack": {
+      "id": "02",
+      "game": "Blackjack",
+      "block_id": "blackjack_grand",
+      "economy": "CobbleDollars",
+      "folder": "02_blackjack",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9975",
+      "gui_opened": true,
+      "wager": 50,
+      "play_clicked": true,
+      "active_own_cards": [
+        "Card[rank\u003dSIX, suit\u003dSPADES]",
+        "Card[rank\u003dSIX, suit\u003dDIAMONDS]"
+      ],
+      "active_dealer_hidden": true,
+      "active_client_be_public_cards": [
+        "5C"
+      ],
+      "active_privacy_ok": true,
+      "action_stand_clicked": true,
+      "balance_final": "10025",
+      "terminal_dealer_hidden": false,
+      "terminal_dealer_cards": [
+        "Card[rank\u003dFIVE, suit\u003dCLUBS]",
+        "Card[rank\u003dTEN, suit\u003dDIAMONDS]",
+        "Card[rank\u003dQUEEN, suit\u003dCLUBS]"
+      ],
+      "terminal_own_cards": [
+        "Card[rank\u003dSIX, suit\u003dSPADES]",
+        "Card[rank\u003dSIX, suit\u003dDIAMONDS]"
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/7",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.balance -\u003e Balance: 10025 CobbleDollars",
+        "casino.cobbleroyale.wager.total -\u003e Wagered: 50 CobbleDollars",
+        "casino.cobbleroyale.blackjack.dealer -\u003e Dealer: 5♣  10♦  Q♣",
+        "casino.cobbleroyale.blackjack.dealer_score -\u003e Dealer: 25",
+        "casino.cobbleroyale.blackjack.own_score -\u003e Hand: 12",
+        "casino.cobbleroyale.blackjack.hand -\u003e Player602 · 6♠  6♦ · 12 points · 50 wagered",
+        "casino.cobbleroyale.result.cards -\u003e Hand result recorded.",
+        "casino.cobbleroyale.result.payout -\u003e Recorded gross return: 100 CobbleDollars"
+      ],
+      "reset_play_ready": true
+    },
+    "03_poker": {
+      "id": "03",
+      "game": "Texas Hold\u0027em",
+      "block_id": "poker_grand",
+      "economy": "CobbleDollars",
+      "folder": "03_poker",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "10025",
+      "gui_opened": true,
+      "buy_in": 100,
+      "play_ai_clicked": true,
+      "active_own_hole_cards": [
+        "Card[rank\u003dFOUR, suit\u003dSPADES]",
+        "Card[rank\u003dACE, suit\u003dCLUBS]"
+      ],
+      "active_visible_hole_sets": 1,
+      "active_be_public_cards": [],
+      "privacy_ok": true,
+      "community_board_seen": [
+        "Card[rank\u003dSEVEN, suit\u003dHEARTS]",
+        "Card[rank\u003dTWO, suit\u003dCLUBS]",
+        "Card[rank\u003dACE, suit\u003dHEARTS]"
+      ],
+      "balance_final": "9990",
+      "player_actions_taken": 4,
+      "terminal_board": [
+        "Card[rank\u003dSEVEN, suit\u003dHEARTS]",
+        "Card[rank\u003dTWO, suit\u003dCLUBS]",
+        "Card[rank\u003dACE, suit\u003dHEARTS]",
+        "Card[rank\u003dFIVE, suit\u003dCLUBS]",
+        "Card[rank\u003dNINE, suit\u003dHEARTS]"
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/1",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.balance -\u003e Balance: 9990 CobbleDollars",
+        "casino.cobbleroyale.wager.total -\u003e Wagered: 100 CobbleDollars",
+        "casino.cobbleroyale.poker.mode.vs_ai -\u003e Mode: vs AI",
+        "casino.cobbleroyale.poker.ai_profile.balanced -\u003e AI: Balanced",
+        "casino.cobbleroyale.poker.blinds -\u003e Blinds 5/10",
+        "casino.cobbleroyale.poker.street.finished -\u003e Hand finished",
+        "casino.cobbleroyale.poker.board -\u003e Community cards: 7♥  2♣  A♥  5♣  9♥",
+        "casino.cobbleroyale.poker.dealer -\u003e Dealer: Player602",
+        "casino.cobbleroyale.poker.ai_check -\u003e CobbleBot checks",
+        "casino.cobbleroyale.poker.ai_check -\u003e Player602 checks",
+        "casino.cobbleroyale.poker.ai_raise -\u003e CobbleBot raises to 25",
+        "casino.cobbleroyale.poker.ai_call -\u003e Player602 calls",
+        "casino.cobbleroyale.poker.seat.active -\u003e Player602 · stack 65 · pot 35",
+        "casino.cobbleroyale.poker.cards -\u003e Player602: 4♠  A♣",
+        "casino.cobbleroyale.poker.seat.active -\u003e CobbleBot · stack 135 · pot 35",
+        "casino.cobbleroyale.poker.cards -\u003e CobbleBot: 5♥  8♥",
+        "casino.cobbleroyale.result.cards -\u003e Hand result recorded.",
+        "casino.cobbleroyale.result.payout -\u003e Recorded gross return: 65 CobbleDollars"
+      ],
+      "reset_play_ready": true
+    },
+    "04_european_roulette": {
+      "id": "04",
+      "game": "Ruleta europea",
+      "block_id": "european_roulette_grand_v3",
+      "economy": "CobbleDollars",
+      "folder": "04_european_roulette",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9990",
+      "gui_opened": true,
+      "bet1_outside:red": true,
+      "bet2_straight:17": true,
+      "undo_active": true,
+      "clear_active": true,
+      "double_active": true,
+      "balance_final": "9970",
+      "winning_pocket_server": 11,
+      "winning_pocket_label": "11",
+      "winning_pocket_color": "black",
+      "winning_pocket_client": 11,
+      "history": [
+        11
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/6",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.balance -\u003e Balance: 9970 CobbleDollars",
+        "casino.cobbleroyale.wager.total -\u003e Wagered: 20 CobbleDollars",
+        "casino.cobbleroyale.result.roulette -\u003e Winning pocket: 11",
+        "casino.cobbleroyale.result.payout -\u003e Recorded gross return: 0 CobbleDollars"
+      ],
+      "repeat_active_after_round": true
+    },
+    "05_american_roulette": {
+      "id": "05",
+      "game": "Ruleta americana",
+      "block_id": "american_roulette_grand_v3",
+      "economy": "CobbleDollars",
+      "folder": "05_american_roulette",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9970",
+      "gui_opened": true,
+      "bet1_outside:black": true,
+      "bet2_straight:00": true,
+      "undo_active": true,
+      "clear_active": true,
+      "double_active": true,
+      "balance_final": "9950",
+      "winning_pocket_server": 7,
+      "winning_pocket_label": "7",
+      "winning_pocket_color": "red",
+      "winning_pocket_client": 7,
+      "history": [
+        7
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -\u003e Seats: 1/6",
+        "casino.cobbleroyale.table.seated -\u003e Seated",
+        "casino.cobbleroyale.phase.showing -\u003e Round complete",
+        "casino.cobbleroyale.balance -\u003e Balance: 9950 CobbleDollars",
+        "casino.cobbleroyale.wager.total -\u003e Wagered: 20 CobbleDollars",
+        "casino.cobbleroyale.result.roulette -\u003e Winning pocket: 7",
+        "casino.cobbleroyale.result.payout -\u003e Recorded gross return: 0 CobbleDollars"
+      ],
+      "repeat_active_after_round": true
+    }
+  },
+  "total_ticks": 3928
+}

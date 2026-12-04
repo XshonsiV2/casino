@@ -1,0 +1,24 @@
+[19:42:12] [Render thread/INFO] (CobbleRoyaleFullQA) GrandFullPlaythroughQa initialized (outRoot=/workspace/work/casino/build/qa/replay.8O4Nm8Vw/evidence)
+[19:42:38] [Render thread/INFO] (CobbleRoyaleFullQA) Creating disposable Superflat QA world: v32_full_playthrough_1796344958823
+[19:43:08] [Cobble Royale journal/INFO] (CasinoEconomy) Cobble Royale economy enabled with CobbleDollars (settlementMode=INSTANT)
+[19:43:15] [Server thread/INFO] (CobbleRoyaleFullQA) Placed all 17 Grand games + 5 Compact classics + 4-facing mechanism test rows (38 roots).
+[19:43:20] [Server thread/INFO] (CobbleRoyaleFullQA) Saved initial clean QA world backup to /workspace/work/casino/build/qa/replay.8O4Nm8Vw/client/qa_world_initial_backup
+[19:43:21] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 00_setup/00_qa_plaza_overview.png
+[19:43:21] [Render thread/INFO] (CobbleRoyaleFullQA) QA Plaza ready! Test player CobbleDollars = 10000
+[19:43:22] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/01_initial_lobby.png
+[19:43:22] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'board launch' on GrandTableScreen
+[19:43:23] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/02_routeA_ascent_sample1.png
+[19:43:23] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/03_routeA_ascent_sample2.png
+[19:43:24] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/04_routeA_ascent_sample3.png
+[19:43:26] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/05_routeA_terminal_crashed.png
+[19:43:26] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'new round' on GrandTableScreen
+[19:43:26] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/06_routeA_reset_lobby.png
+[19:43:26] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'board launch' on GrandTableScreen
+[19:43:27] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/07_routeB_preflight_before_eject.png
+[19:43:27] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'eject' on GrandTableScreen
+[19:43:28] [Render thread/INFO] (CobbleRoyaleFullQA) Captured screenshot: 16_crash/08_routeB_terminal_ejected.png
+[19:43:28] [Render thread/INFO] (CobbleRoyaleFullQA) QA click 'new round' on GrandTableScreen
+[19:43:28] [Render thread/ERROR] (CobbleRoyaleFullQA) QA FAIL [Crash]: Crash Route C could not board
+[19:43:28] [Render thread/INFO] (CobbleRoyaleFullQA) Wrote full playthrough log to /workspace/work/casino/build/qa/replay.8O4Nm8Vw/evidence/playthrough_log.json
+BUILD SUCCESSFUL in 2m 12s
+16 Crash | rondas: 2 | Crash Route C could not board
