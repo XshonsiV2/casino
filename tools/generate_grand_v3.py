@@ -19,6 +19,9 @@ from grand_v3_furniture import furnishing
 from grand_v3_geometry import DIRECTIONS, FACING, MATERIALS, rotate, snap
 from grand_v33_regional import aura_texture, regional_assembly, regional_enamel, route_texture
 
+from grand_v4_models import overhaul
+from grand_v4_textures import workshop_texture
+
 ART = ROOT / "art/grand_v3"
 NS = "cobbleroyale"
 MODEL = "grand_v3"
@@ -27,7 +30,7 @@ RUNTIME_MANIFESTS = ROOT / "src/main/resources/data" / NS / MODEL / "manifests"
 
 
 def catalog():
-    return [regional_assembly(model) for model in (*classic_games(), *expansion_games(), *furnishing())]
+    return [overhaul(regional_assembly(model)) for model in (*classic_games(), *expansion_games(), *furnishing())]
 
 
 def json_file(path, data, *, pretty=False):
@@ -182,6 +185,9 @@ def stone_pixel(key, color, x, y):
 
 
 def texture(key):
+    workshop = workshop_texture(key, pixel_word)
+    if workshop is not None:
+        return workshop
     if key == "mark_route_map":
         return route_texture()
     if key == "mark_aura_field":
@@ -335,7 +341,7 @@ def uv(cube,low,high,face,cell=None,original=None):
     if cube.material.startswith("mark_") or cube.material=="card_back":
         is_front=(face=="north" or face=="south")
         is_top=(face=="down" or face=="up")
-        front_mark = cube.material.startswith(("mark_sign_", "mark_dial_")) or cube.material in ("mark_marquee", "mark_higher", "mark_lower")
+        front_mark = cube.material.startswith(("mark_sign_", "mark_dial_")) or cube.material == "mark_v4_crest" or cube.material in ("mark_marquee", "mark_higher", "mark_lower")
         full=(is_front if front_mark else is_top
               if cube.material.startswith("mark_") else
               (is_top if cube.high[1]-cube.low[1] < cube.high[2]-cube.low[2] else is_front))
@@ -381,7 +387,7 @@ def export_cells(cubes):
                 clipped[cell][key]=element
             face_spec = {"uv":uv(cube,*absolute,face,cell),"texture":"#"+cube.material}
             # Roulette & Boule top numerals face player seats on the North side (facing south): rotate 180° upright!
-            if face == "up" and cube.material != "mark_route_map" and cube.material.startswith("mark_") and not cube.material.startswith(("mark_sign_", "mark_dial_")) and cube.material not in ("mark_marquee", "mark_higher", "mark_lower"):
+            if face == "up" and cube.material not in ("mark_route_map", "mark_v4_route", "mark_v4_crest", "mark_v4_fluting") and cube.material.startswith("mark_") and not cube.material.startswith(("mark_sign_", "mark_dial_")) and cube.material not in ("mark_marquee", "mark_higher", "mark_lower"):
                 face_spec["rotation"] = 180
             clipped[cell][key]["faces"][face] = face_spec
     return {cell:list(group.values()) for cell,group in clipped.items()}
