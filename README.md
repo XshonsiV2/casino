@@ -1,6 +1,8 @@
-# Cobble Royale Casino (Grand V3.1)
+# Cobble Royale Casino
 
 Mod de entretenimiento para **Minecraft 1.21.1 (Fabric)** diseñado para mundos y servidores con **Cobblemon**.
+
+La actualización de arte V3.3 incluye un rediseño regional de los juegos, el mobiliario y ambos edificios. [Galería y fuentes editables](GALERIA_V33.md) · [Descarga del JAR](art/cobblemon_v33/distribution/cobble-royale-casino-0.1.0-alpha.jar?raw=1) · [Informe de integración](ART_V33_REPORT.md)
 
 Combina **17 variantes de juego físicas colocables en el mundo** —**5 juegos clásicos con economía virtual en CobbleDollars** y **12 minijuegos Grand V3 con puntos gratuitos de sesión**—, **31 montajes multibloque monumentales Grand V3** (17 juegos y 14 piezas de mobiliario), **2 edificios completos segmentados en NBT** (*Grand Royale Palace* y *Salón Royale*), además del catálogo clásico compacto (`5` mesas, `2` ruletas grandes `5×2` y `6` piezas decorativas Art Déco).
 

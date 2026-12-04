@@ -1,0 +1,69 @@
+{
+  "selected_games": [
+    "09"
+  ],
+  "environment": {
+    "timestamp_utc": "2026-12-04T07:21:48.898210736Z",
+    "minecraft_version": "1.21.1",
+    "java_version": "21.0.13.1",
+    "os": "Linux amd64",
+    "window_size": "1280x720",
+    "gui_scale": 2,
+    "language": "en_us",
+    "world_name": "v32_full_playthrough_1796368887961",
+    "mod_versions": {
+      "cobbleroyale": "0.1.0-alpha",
+      "fabricloader": "0.20.1",
+      "fabric-api": "0.116.18+1.21.1",
+      "cobblemon": "1.8.4+1.21.1",
+      "cobbledollars": "2.0.0+Beta-5.1+1.21.1"
+    }
+  },
+  "economy_ready": true,
+  "initial_cobbledollars": "10000",
+  "games": {
+    "09_red_dog": {
+      "id": "09",
+      "game": "Red Dog",
+      "block_id": "red_dog_grand",
+      "economy": "Puntos gratuitos",
+      "folder": "09_red_dog",
+      "completed_rounds": 1,
+      "defects": [],
+      "points_initial": 0,
+      "active_cards": [
+        "2D",
+        "QC"
+      ],
+      "active_spread": "9",
+      "privacy_third_hidden": true,
+      "terminal_phase": "showing",
+      "terminal_cards": [
+        "2D",
+        "QC",
+        "2S"
+      ],
+      "terminal_public": {
+        "low_card": "2D",
+        "high_card": "QC",
+        "spread": "9",
+        "state": "resolved",
+        "third_card": "2S",
+        "outcome": "out_of_spread",
+        "round_points": "0"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.points.session -> Session points: 0 (free, non-transferable)",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.red_dog.bounds -> Bounds: 2♦ – Q♣ · Spread: 9",
+        "casino.cobbleroyale.v3.red_dog.result -> Third card: 2♠ · Outcome: out_of_spread"
+      ],
+      "reset_start_ready": true,
+      "cobbledollars_untouched": true
+    }
+  },
+  "total_ticks": 467
+}

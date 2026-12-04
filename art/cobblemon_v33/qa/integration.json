@@ -1,0 +1,73 @@
+{
+  "java": "21.0.13.1",
+  "minecraft": "1.21.1",
+  "fabric_loader": "0.20.1",
+  "baseline_commit": "b166f8d35c4de4d6fea4f4a5ef15c4227194902e",
+  "build_source_commit": "9ac29186c4eabc6fa537a51528598ffd93fdef05",
+  "jar": {
+    "file": "cobble-royale-casino-0.1.0-alpha.jar",
+    "bytes": 3129382,
+    "sha256": "24cfd26ada4fd7a0ad7ff5530ce993e5fea905e4b8b775e4f3f2228de9dee69e"
+  },
+  "junit": {
+    "suites": 44,
+    "tests": 263,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "dedicated_game_tests": {
+    "2.0.0 Beta 5.1": {
+      "executed": 30,
+      "failures": 0,
+      "errors": 0
+    },
+    "2.0.0 Beta 6.1": {
+      "executed": 30,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "static": {
+    "assemblies": 31,
+    "static_parts": 797,
+    "motion_groups": 58,
+    "grand_layout_configurations": 336,
+    "wheel_orientation_cases": 336,
+    "coin_face_cases": 8,
+    "dice_orientation_cases": 24,
+    "structure_segments": 13,
+    "structure_anchors": 249,
+    "deterministic_export": true
+  },
+  "live": {
+    "games": 17,
+    "rounds": 20,
+    "screenshots": 124,
+    "legacy_compact_lobbies": 5,
+    "crash_followup": 4,
+    "structures": {
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "screenshots": 12,
+      "both_placed": true,
+      "saved_world_comparison": {
+        "salon_royale": {
+          "nbt_cells_compared": 15416,
+          "matching_block_states": 15416,
+          "mismatch_counts": {}
+        },
+        "grand_royale_palace": {
+          "nbt_cells_compared": 46817,
+          "matching_block_states": 46817,
+          "mismatch_counts": {}
+        }
+      }
+    },
+    "red_dog_followup": {
+      "completed_rounds": 1,
+      "cobbledollars_untouched": true,
+      "reset_start_ready": true,
+      "localized_result_observed_en_us": "Outside the spread"
+    }
+  }
+}

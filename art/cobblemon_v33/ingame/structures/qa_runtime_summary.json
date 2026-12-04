@@ -1,0 +1,27 @@
+{
+  "minecraft_version": "1.21.1",
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "assemblies_placed": 0,
+  "crash_ui_opened": false,
+  "crash_live_ascent_confirmed": false,
+  "crash_live_max_altitude_basis": 100,
+  "crash_manual_eject_clicked": false,
+  "classic_slots_cobbledollars_ui_opened": false,
+  "cobbledollars_live_balance_verified": -1,
+  "salon_royale_placed": true,
+  "grand_royale_palace_placed": true,
+  "screenshots_captured": [
+    "12_salon_royale_exterior_day.webp",
+    "salon_royale_east_day.webp",
+    "salon_royale_south_day.webp",
+    "salon_royale_west_day.webp",
+    "salon_royale_interior_day.webp",
+    "13_salon_royale_interior_night.webp",
+    "14_grand_palace_exterior_day.webp",
+    "grand_royale_palace_east_day.webp",
+    "grand_royale_palace_south_day.webp",
+    "grand_royale_palace_west_day.webp",
+    "grand_royale_palace_interior_day.webp",
+    "15_grand_palace_interior_hall.webp"
+  ]
+}

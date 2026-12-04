@@ -133,9 +133,6 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 if (mc.screen instanceof TitleScreen) {
                     worldLaunchStarted = true;
                     configureOptions(mc);
-                    if (phase == 39) {
-                        mc.smartCull = false;
-                    }
                     String worldName = "v32_runtime_qa_" + System.currentTimeMillis();
                     GameRules rules = new GameRules();
                     rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);

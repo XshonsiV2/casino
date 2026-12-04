@@ -1,0 +1,12 @@
+{
+  "salon_royale": {
+    "nbt_cells_compared": 15416,
+    "matching_block_states": 15416,
+    "mismatch_counts": {}
+  },
+  "grand_royale_palace": {
+    "nbt_cells_compared": 46817,
+    "matching_block_states": 46817,
+    "mismatch_counts": {}
+  }
+}
