@@ -58,7 +58,7 @@ def camera(look, horizontal):
     return np.stack((right, np.cross(right,look), look), axis=1)
 
 
-def viewport(root, mesh, size, look, horizontal=None, framing=None):
+def viewport(root, mesh, size, look, horizontal=None, framing=None, *, monochrome=False):
     width,height = size
     basis = camera(look,horizontal)
     view = mesh.positions @ basis
@@ -111,7 +111,8 @@ def viewport(root, mesh, size, look, horizontal=None, framing=None):
         indices = np.nonzero(inside)
         yy,xx = indices[0][keep],indices[1][keep]
         local_depth[yy,xx] = z[yy,xx]
-        rgb = np.rint(layers[keep,:3]*strength[j]).clip(0,255).astype(np.uint8)
+        base = 192 if monochrome else layers[keep,:3]
+        rgb = np.rint(base*strength[j]).clip(0,255).astype(np.uint8)
         pixels[y0+yy,x0+xx,:3] = rgb
         pixels[y0+yy,x0+xx,3] = 255
     return Image.fromarray(pixels,"RGBA")

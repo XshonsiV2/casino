@@ -94,6 +94,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private int structureViewIndex;
     private int nextStructurePhase;
     private int sectionWaits;
+    private boolean v4Supplement;
+    private int compactIndex;
+    private static final List<String> COMPACT_GAMES =
+            List.of("slots", "blackjack", "poker", "european_roulette", "american_roulette");
 
     private record StructureView(String file, double x, double y, double z,
                                  double targetX, double targetY, double targetZ, long time) {}
@@ -106,6 +110,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new GrandFullPlaythroughQa().initialize();
             return;
         }
+        v4Supplement = "v4_supplement".equalsIgnoreCase(mode);
         if ("structures".equalsIgnoreCase(mode)) {
             phase = 39;
         }
@@ -384,9 +389,68 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                     slotsClassicUiOpened = true;
                 }
                 captureScreenshot(mc, "11_classic_slots_cobbledollars_ui.png");
-                mc.setScreen(null);
-                mc.options.hideGui = true;
-                phase = 39;
+                if (mc.screen != null) mc.screen.onClose();
+                if (v4Supplement) {
+                    mc.getWindow().setWindowed(854, 480);
+                    mc.getLanguageManager().setSelected("es_mx");
+                    mc.options.languageCode = "es_mx";
+                    mc.reloadResourcePacks();
+                    waitTicks = 30;
+                    phase = 50;
+                } else {
+                    mc.options.hideGui = true;
+                    phase = 39;
+                }
+            }
+            case 50 -> {
+                if (mc.getOverlay() != null) {
+                    waitTicks = 6;
+                    return;
+                }
+                if (compactIndex == COMPACT_GAMES.size()) {
+                    mc.getWindow().setWindowed(1280, 720);
+                    mc.resizeDisplay();
+                    mc.options.hideGui = true;
+                    phase = 39;
+                    return;
+                }
+                // Force the smallest logical size so vanilla's auto-scale clamp cannot skip it.
+                mc.getWindow().setGuiScale(4);
+                runtimeSummary.put("compact_viewport", mc.getWindow().getGuiScaledWidth()
+                        + "x" + mc.getWindow().getGuiScaledHeight());
+                runtimeSummary.put("compact_locale", mc.getLanguageManager().getSelected());
+                BlockPos root = placedRoots.get(COMPACT_GAMES.get(compactIndex));
+                teleport(mc, server, root.getX() + 0.5, FLOOR_Y + 2, root.getZ() - 3, 0, 10, 6000L);
+                server.execute(() -> {
+                    ServerPlayer sp = singlePlayer(server);
+                    if (sp != null && sp.serverLevel().getBlockEntity(root) instanceof CasinoBlockEntity table) {
+                        table.interact(sp, 0);
+                    }
+                });
+                waitTicks = 16;
+                phase = 51;
+            }
+            case 51 -> {
+                String key = COMPACT_GAMES.get(compactIndex++);
+                boolean opened = mc.screen instanceof CasinoTableScreen;
+                runtimeSummary.put("compact_" + key + "_opened", opened);
+                if (opened) {
+                    captureScreenshot(mc, "compact_" + key + "_es_mx.png");
+                    if (key.equals("slots") && clickButtonMatching(mc, "pagos", "premios", "paytable")) {
+                        phase = 52;
+                        waitTicks = 8;
+                        return;
+                    }
+                    mc.screen.onClose();
+                }
+                waitTicks = 8;
+                phase = 50;
+            }
+            case 52 -> {
+                captureScreenshot(mc, "compact_slots_paytable_es_mx.png");
+                if (mc.screen != null) mc.screen.onClose();
+                waitTicks = 8;
+                phase = 50;
             }
             case 39 -> {
                 teleport(mc, server, 134, FLOOR_Y + 32, 28, 0f, 50f, 6000L);
@@ -469,7 +533,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         double centerZ = depth / 2.0;
         double exteriorY = FLOOR_Y + height + 14;
         double targetY = FLOOR_Y + 11;
-        extraStructureViews = List.of(
+        extraStructureViews = new ArrayList<>(List.of(
                 new StructureView(building + "_east_day.png", x + width + 41, exteriorY, centerZ + 10,
                         centerX, targetY, centerZ, 6000L),
                 new StructureView(building + "_south_day.png", centerX + 15, exteriorY, depth + 42,
@@ -479,11 +543,30 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 new StructureView(building + "_interior_day.png", centerX, FLOOR_Y + 2, 13,
                         centerX, FLOOR_Y + 2.5, centerZ, 6000L),
                 new StructureView(nightFile, centerX, FLOOR_Y + 2, 13,
-                        centerX, FLOOR_Y + 2.5, centerZ, 18000L));
+                        centerX, FLOOR_Y + 2.5, centerZ, 18000L)));
+        if (v4Supplement && building.equals("grand_royale_palace")) {
+            extraStructureViews.add(interior(building, "classics", x, 18, 1, 33, 18, 35));
+            extraStructureViews.add(interior(building, "mechanisms", x, 76, 1, 39, 76, 41));
+            extraStructureViews.add(interior(building, "cards", x, 47, 1, 74, 27, 82));
+            extraStructureViews.add(interior(building, "stairs", x, 48, 1, 46, 48, 57));
+            extraStructureViews.add(interior(building, "gallery", x, 48, 10, 64, 67, 76));
+            extraStructureViews.add(interior(building, "exit", x, 48, 1, 20, 48, 1));
+        } else if (v4Supplement) {
+            extraStructureViews.add(interior(building, "west_room", x, 13, 1, 26, 8, 38));
+            extraStructureViews.add(interior(building, "east_room", x, 36, 1, 27, 34, 40));
+            extraStructureViews.add(interior(building, "stairs", x, 24, 1, 34, 24, 42));
+            extraStructureViews.add(interior(building, "gallery", x, 24, 9, 47, 34, 45));
+            extraStructureViews.add(interior(building, "exit", x, 24, 1, 20, 24, 1));
+        }
         structureViewIndex = 0;
         nextStructurePhase = nextPhase;
         aim(mc, server, extraStructureViews.getFirst());
         phase = 48;
+    }
+
+    private StructureView interior(String name, String area, int originX, int x, int y, int z, int targetX, int targetZ) {
+        return new StructureView(name + "_" + area + ".png", originX + x + .5, FLOOR_Y + y,
+                z + .5, originX + targetX + .5, FLOOR_Y + y + .6, targetZ + .5, 6000L);
     }
 
     private void aim(Minecraft mc, IntegratedServer server, StructureView view) {
@@ -513,7 +596,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
 
     private boolean waitingForRenderedSections(Minecraft mc) {
         if (mc.levelRenderer.hasRenderedAllSections()) return false;
-        if (sectionWaits++ == 12) {
+        if (sectionWaits++ == (v4Supplement ? 24 : 12)) {
             LOGGER.warn("Screenshot phase {} reached the section rendering timeout", phase);
             return false;
         }
