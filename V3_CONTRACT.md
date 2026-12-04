@@ -1,5 +1,7 @@
 # COBBLE ROYALE GRAND V3 — SHARED CONTRACT (ANTIGRAVITY ↔ CODEX)
 
+> Este documento describe la práctica heredada y el canal V3.1. En V4.1, las rondas financiadas se gestionan por configuración y reciben el canal adicional de instantáneas `minigame_economy_snapshot_v41`. [Contrato económico V4.1](ECONOMY_V41_REPORT.md).
+
 **Contract Schema Version:** `3` (`PROTOCOL_VERSION_V3 = 3`)  
 **Namespace:** `cobbleroyale`  
 **Mod Version:** `0.1.0-alpha` (unchanged until owner authorization)  

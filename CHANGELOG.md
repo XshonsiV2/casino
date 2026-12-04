@@ -1,6 +1,15 @@
 # Cambios
 
-## Sin publicar
+## 4.1.0-rc.1
+
+- Modo optativo de CobbleDollars en los doce juegos Grand adicionales mediante el diario compartido. La práctica conserva sus puntos temporales.
+- Confirmación de entrada por participante en Stud y Omaha, y recepción de apuestas sólo con clientes capaces de mostrar la denominación y el coste.
+- Compactación del diario con ambos canales bloqueados y reintento de devoluciones ante saturación.
+- Proyecciones privadas condicionadas al asiento. Las eyecciones de Crash con la revisión de la misma ronda se resuelven en el orden del servidor.
+- QA de cliente por grupos, rondas compactas completas en el arnés y pruebas parametrizadas de financiación para cada motor.
+- Paquete Fabric V4.1 para Minecraft 1.21.1. [Resultados y pendientes](ENGINEERING_V41_REPORT.md)
+
+## Historial
 
 ### Cobble Royale Grand V3.2 — Runtime QA, Correcciones en Vivo y Dirección Artística (`fix/grand-v3.2-runtime-qa`)
 

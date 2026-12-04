@@ -3,7 +3,7 @@
   "id": "cobbleroyale",
   "version": "${version}",
   "name": "Cobble Royale Casino",
-  "description": "Physical casino tables and machines for Cobblemon servers using virtual CobbleDollars.",
+  "description": "Cobblemon tables and machines with practice rounds and virtual CobbleDollars.",
   "authors": ["Xshonsi"],
   "contact": {
     "sources": "https://github.com/XshonsiV2/casino",
@@ -21,7 +21,7 @@
     "fabricloader": ">=${loader_min_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=21",
-    "fabric-api": "*",
+    "fabric-api": ">=0.116.6+1.21.1",
     "cobblemon": ">=1.8.0",
     "cobbledollars": "*"
   }

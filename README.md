@@ -1,14 +1,10 @@
 # Cobble Royale Casino
 
-Mod de entretenimiento para **Minecraft 1.21.1 (Fabric)** diseñado para mundos y servidores con **Cobblemon**.
+Cobble Royale V4.1 es un candidato Fabric para Minecraft 1.21.1 y Java 21. Incluye 17 juegos, 14 muebles, cinco variantes compactas y dos edificios. El arte, los identificadores y las plantillas V4 siguen cargándose bajo `cobbleroyale`. [Galería V4](GALERIA_V4.md)
 
-La actualización de arte V3.3 incluye un rediseño regional de los juegos, el mobiliario y ambos edificios. [Galería y fuentes editables](GALERIA_V33.md) · [Descarga del JAR](art/cobblemon_v33/distribution/cobble-royale-casino-0.1.0-alpha.jar?raw=1) · [Informe de integración](ART_V33_REPORT.md)
+Los cinco clásicos ofrecen CobbleDollars virtuales y práctica. Las doce mesas adicionales usan práctica de sesión por defecto. Un administrador puede asignar una entrada en CobbleDollars a cada juego mediante `minigameWagers`. Las rondas se autorizan en el servidor y la moneda permanece dentro de Minecraft. [Contrato económico](ECONOMY_V41_REPORT.md)
 
-Combina **17 variantes de juego físicas colocables en el mundo** —**5 juegos clásicos con economía virtual en CobbleDollars** y **12 minijuegos Grand V3 con puntos gratuitos de sesión**—, **31 montajes multibloque monumentales Grand V3** (17 juegos y 14 piezas de mobiliario), **2 edificios completos segmentados en NBT** (*Grand Royale Palace* y *Salón Royale*), además del catálogo clásico compacto (`5` mesas, `2` ruletas grandes `5×2` y `6` piezas decorativas Art Déco).
-
-> **Separación estricta de economía:** Únicamente los 5 juegos clásicos utilizan **CobbleDollars** virtuales del juego (o modo Práctica gratuito). Los 12 minijuegos Grand V3 usan exclusivamente puntos gratuitos de sesión acotados (`0..10 000`), no comprables, no canjeables, no transferibles y completamente aislados de `CasinoEconomy`, `CasinoJournal` y CobbleDollars. Sin relación con dinero real ni monetización.
-
-Todas las partidas, probabilidades, turnos, privacidad de cartas y resultados están controlados al 100 % por el servidor. Interfaces diferenciadas disponibles en **English (`en_us`)**, **Español de España (`es_es`)** y **Español de México (`es_mx`)**.
+Las interfaces están traducidas a inglés, español de España y español de México. [Instalación](INSTALACION.md) · [Compatibilidad](COMPATIBILITY_V41.md) · [Verificación](ENGINEERING_V41_REPORT.md)
 
 ---
 
@@ -22,8 +18,8 @@ Disponibles en versión compacta y en montajes monumentales **Grand V3** (`slots
 - **Póker Texas Hold’em**: modos `vs IA` (5 perfiles de `CobbleBot`), `1v1` y mesa abierta hasta 9 jugadores con privacidad estricta de cartas ocultas.
 - **Ruleta Europea (`0`) y Ruleta Americana (`0` y `00`)**: tableros completos (`157` / `158` apuestas), distinción explícita entre `0` y `00`, historial de 12 resultados y fichas 3D.
 
-### 12 minijuegos Grand V3 (puntos gratuitos de sesión · Protocolo v3.1)
-Completamente independientes de CobbleDollars y presentados en interfaces dedicadas (`GrandTableScreen`):
+### 12 minijuegos Grand
+La modalidad se configura por juego y la interfaz muestra el tipo de saldo.
 
 - **Coin Flip · Royal Mint** (`coin_flip_grand`)
 - **Hi-Lo · Crown Duel** (`hilo_grand`)
@@ -62,23 +58,13 @@ Completamente independientes de CobbleDollars y presentados en interfaces dedica
 
 ## Requisitos y dependencias
 
-| Componente | Versión requerida |
-| --- | --- |
-| Minecraft | `1.21.1` |
-| Java | `21` o superior |
-| Fabric Loader | `>= 0.17.2` |
-| Fabric API | `*` |
-| Cobblemon | `>= 1.8.0` |
-| CobbleDollars | `*` (para los 5 juegos clásicos) |
-
-> **Estado de validación V3.1:** La compilación, verificación de artefactos, integridad NBT/manifiestos y la batería completa de pruebas JUnit independientes han sido verificadas. Las pruebas en tiempo de ejecución dentro de Minecraft (GameTests, cliente/servidor en vivo, compatibilidad V3.1 con shaders Sodium/Iris, generación natural en chunks y benchmarks V3.1 en juego) permanecen **NOT RUN** reservadas para validación real por el propietario.
-
----
+El mod requiere Fabric API, Cobblemon y CobbleDollars en servidor y cliente. Las versiones probadas y la cobertura de cada entorno figuran en la [matriz de compatibilidad](COMPATIBILITY_V41.md).
 
 ## Configuración (`config/cobbleroyale.json`)
 
-Opciones clave relevantes en V3.1:
+Opciones de configuración
 - `economyEnabled`, `settlementMode` (`INSTANT` | `STRICT`), `demoOnlyMode`, `disabledGames`, `maxRoundsPerSession`.
+- `minigameWagers` asigna la entrada fija en CobbleDollars por juego. Las mesas sin entrada configurada usan práctica. [Operación](docs/ADMIN_V41.md)
 - `adminPermissionLevel` (por defecto `2`, rango `2..4`): nivel OP para comandos administrativos generales.
 - `structureAdminPermissionLevel` (por defecto `3`, rango `2..4`): nivel OP para colocación/confirmación de edificios.
 - `maxStructurePlacementVolume` (por defecto `300000`, rango `10000..1000000`): volumen máximo permitido en colocación administrativa.
@@ -90,7 +76,7 @@ Opciones clave relevantes en V3.1:
 
 - `/casino` — Muestra la ayuda del mod.
 - `/casino balance` — Consulta tu saldo de CobbleDollars.
-- `/casino stats` — Consulta rondas, total apostado y total pagado en los juegos clásicos.
+- `/casino stats` — Consulta rondas, total apostado y total pagado en las rondas financiadas.
 - `/casino admin status` *(OP `adminPermissionLevel`)* — Estado de economía, liquidación, modo demo, IA y juegos desactivados.
 - `/casino admin diagnostics` *(OP `adminPermissionLevel`)* — Diagnóstico de solo lectura de mesas, asientos, espectadores, economía y journal.
 - `/casino admin recover` *(OP `adminPermissionLevel`)* — Recuperación controlada de mesas bloqueadas.
@@ -114,7 +100,7 @@ python3 tools/verify_grand_v3.py
 
 - Contrato visual V3.1 y fixtures: [`V3.1_VISUAL_CONTRACT.md`](V3.1_VISUAL_CONTRACT.md), [`docs/v3.1/fixtures/`](docs/v3.1/fixtures/visual_states.json).
 - Reglas V3: [`RULES_V3.md`](RULES_V3.md) y [`V3_CONTRACT.md`](V3_CONTRACT.md).
-- Descripciones de publicación: [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
+- Borradores históricos de publicación [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
 
 ## Licencia
 
