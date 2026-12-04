@@ -9,6 +9,8 @@ from shutil import copyfile
 from generate_grand_v3 import ART, NS, ROOT, json_file
 from grand_v3_nbt import template
 
+from grand_v4_architecture import palace as palace_overhaul, station as station_overhaul
+
 HERE=ART / "structures"
 ACTIVE=ROOT / "src/main/resources/data" / NS
 DATA_VERSION=3955
@@ -497,6 +499,9 @@ def palace(manifests):
                         "cards":(47,1,74),"gallery":(48,10,64),"private":(48,10,75)})
     b.attach_chandeliers()
     regional_flooring(b)
+    original_routes = audit_routes(b, coordinates=True)
+    palace_overhaul(b)
+    assert original_routes == audit_routes(b, coordinates=True), (b.name, "walkable coordinates changed")
     return b
 
 
@@ -601,6 +606,9 @@ def medium(manifests):
                         "gallery":(24,9,47),"west gallery":(11,9,42),"east gallery":(36,9,42)})
     b.attach_chandeliers()
     regional_flooring(b)
+    original_routes = audit_routes(b, coordinates=True)
+    station_overhaul(b)
+    assert original_routes == audit_routes(b, coordinates=True), (b.name, "walkable coordinates changed")
     return b
 
 
@@ -616,7 +624,7 @@ def walkable(b,p):
             not passable(b,(x,y-1,z)) and all(passable(b,(x,y+dy,z)) for dy in range(3)))
 
 
-def audit_routes(b):
+def audit_routes(b, *, coordinates=False):
     assert walkable(b,b.entry)
     visited={b.entry}
     frontier=deque(visited)
@@ -643,7 +651,7 @@ def audit_routes(b):
             assert (x,y-1,z) in b.blocks and b.owners[x,y,z]==seat["perch"],(b.name,placement["label"],seat)
             assert all(passable(b,(x,y+dy,z)) for dy in (1,2)),(b.name,placement["label"],seat)
             assert seat["approach"] in visited,(b.name,placement["label"],seat,"approach unavailable")
-    return len(visited)
+    return visited if coordinates else len(visited)
 
 
 def export_building(b):
