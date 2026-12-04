@@ -7,8 +7,8 @@ import com.xshonsi.cobbleroyale.client.screen.CasinoTableScreen;
 import com.xshonsi.cobbleroyale.client.screen.grand.GrandTableScreen;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
-import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.GrandMinigameBlock;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlocks;
@@ -393,9 +393,11 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 if (mc.screen != null) mc.screen.onClose();
                 if (v4Supplement) {
                     mc.getWindow().setWindowed(854, 480);
-                    mc.getLanguageManager().setSelected("es_mx");
-                    mc.options.languageCode = "es_mx";
-                    mc.reloadResourcePacks();
+                    if (!"es_mx".equals(mc.getLanguageManager().getSelected())) {
+                        mc.getLanguageManager().setSelected("es_mx");
+                        mc.options.languageCode = "es_mx";
+                        mc.reloadResourcePacks();
+                    }
                     waitTicks = 30;
                     phase = 50;
                 } else {
