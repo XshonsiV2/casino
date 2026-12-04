@@ -1,0 +1,12 @@
+# Cobble Royale V4 · Segunda revisión visual
+
+La segunda pasada examinó las mallas exportadas con material neutro, las láminas de fachada y capturas reales por separado. Las vistas se rotularon A y B y conservaron escala, fondo y cámara. La revisión la hizo quien implementó los cambios. [Láminas](GALERIA_V4.md).
+
+- **Calibración.** El mayor cambio en Blackjack se lee desde abajo y por detrás. El tablero conserva su altura, las manos y el acceso desde los puestos. Volví a dibujar las zonas de crupier, mano propia y acciones cuando la primera comparativa de interfaz mostró espacio sin función. La recepción sale del bloque rectangular con el frente curvo escalonado y los dos retornos unidos. El techo del terminal y la base partida de Slots se leen desde el perfil.
+- **Lectura en el mundo.** Las patas del autómata se perdían contra el fondo en color. Añadí botas volumétricas y secciones de acero más claras tras comprobar la continuidad en la lámina neutra. Eliminé las placas V3.3 que se superponían a la nueva celosía y reduje los cruces. En Crash estreché las alas superiores y amplié las superficies de control cercanas a la tobera dentro de los mismos bloques de la animación.
+- **Lectura de los edificios.** En Palace el cambio es más visible en los ventanales laterales y traseros, el pórtico y las cuatro estructuras de cubierta. La huella rectangular sigue siendo visible desde el aire. En Salón, los ventanales ámbar, la marquesina baja y los tres módulos de cubierta distinguen la estación compacta. Las placas NBT aproximan colores y geometría básica de los bloques vanilla.
+- **Interfaz.** El valor de Crash pasó de debajo de un icono a una banda propia sobre la gráfica. Las pantallas capturadas usan la telemetría y resultados que entrega el servidor. Las mesas clásicas conservan controles, apuestas y estados. El nuevo bloque gráfico de pagos de Slots reparte las filas en dos columnas en la vista pequeña.
+
+En la primera captura compacta, las dos ruletas compartían un título recortado y el tooltip pasaba sobre los números. La revisión final a 214×120 muestra títulos completos, distinción 0/00 y contexto en la banda superior. Las filas de pagos, los botones y los saldos caben en las seis capturas compactas.
+
+La aceptación completa exige comprobar vistas sentadas, rotaciones y los estados e idiomas de la matriz en cliente. Las imágenes y las pruebas de geometría aportan evidencia de esos aspectos con coberturas distintas. [Matriz de aceptación](art/cobblemon_v4/qa/matriz-v4.csv).

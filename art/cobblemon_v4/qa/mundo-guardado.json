@@ -1,0 +1,14 @@
+{
+  "salon_royale": {
+    "template_blocks": 16277,
+    "registered_parts": 654,
+    "anchors": 69,
+    "differences": []
+  },
+  "grand_royale_palace": {
+    "template_blocks": 49868,
+    "registered_parts": 1828,
+    "anchors": 180,
+    "differences": []
+  }
+}

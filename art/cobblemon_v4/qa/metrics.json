@@ -1,0 +1,4323 @@
+{
+  "baseline": "47e423dc45539ba66da555a11afaac1dbcaa0e2c",
+  "models": {
+    "american_roulette": {
+      "source": "art/grand_v3/blockbench/american_roulette.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/american_roulette.json",
+      "baseline": {
+        "static_quads": 3459,
+        "motion_quads": 1664,
+        "item_quads": 277,
+        "authored_cuboids": 671,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/burgundy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/copper": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/felt": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_0": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_00": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_1": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_10": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_11": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_12": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_13": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_14": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_15": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_16": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_17": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_18": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_19": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_2": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_20": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_21": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_22": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_23": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_24": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_25": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_26": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_27": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_28": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_29": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_3": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_30": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_31": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_32": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_33": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_34": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_35": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_36": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_4": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_5": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_6": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_7": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_8": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_9": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/nickel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/porphyry": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 58368
+      },
+      "candidate": {
+        "static_quads": 3087,
+        "motion_quads": 1664,
+        "item_quads": 228,
+        "authored_cuboids": 639,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/burgundy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/copper": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/felt": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_0": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_00": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_1": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_10": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_11": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_12": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_13": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_14": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_15": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_16": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_17": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_18": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_19": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_2": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_20": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_21": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_22": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_23": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_24": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_25": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_26": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_27": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_28": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_29": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_3": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_30": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_31": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_32": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_33": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_34": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_35": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_36": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_4": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_5": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_6": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_7": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_8": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_9": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/nickel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/porphyry": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 58368
+      },
+      "quad_delta_pct": -7.8
+    },
+    "andar_bahar": {
+      "source": "art/grand_v3/blockbench/andar_bahar.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/andar_bahar.json",
+      "baseline": {
+        "static_quads": 1742,
+        "motion_quads": 32,
+        "item_quads": 328,
+        "authored_cuboids": 171,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moon_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/sun_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "candidate": {
+        "static_quads": 1589,
+        "motion_quads": 32,
+        "item_quads": 295,
+        "authored_cuboids": 144,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moon_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/sun_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 18432
+      },
+      "quad_delta_pct": -8.85
+    },
+    "blackjack": {
+      "source": "art/grand_v3/blockbench/blackjack.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/blackjack.json",
+      "baseline": {
+        "static_quads": 2336,
+        "motion_quads": 10,
+        "item_quads": 335,
+        "authored_cuboids": 269,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/canopy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moss_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "candidate": {
+        "static_quads": 1628,
+        "motion_quads": 10,
+        "item_quads": 344,
+        "authored_cuboids": 185,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/canopy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 16384
+      },
+      "quad_delta_pct": -26.07
+    },
+    "boule": {
+      "source": "art/grand_v3/blockbench/boule.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/boule.json",
+      "baseline": {
+        "static_quads": 3751,
+        "motion_quads": 656,
+        "item_quads": 394,
+        "authored_cuboids": 559,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/copper": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/marble": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_1": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_2": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_3": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_4": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_5": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_6": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_7": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_8": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_9": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/museum_plaster": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/porphyry": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 27648
+      },
+      "candidate": {
+        "static_quads": 3620,
+        "motion_quads": 656,
+        "item_quads": 361,
+        "authored_cuboids": 538,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/copper": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/marble": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_1": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_2": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_3": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_4": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_5": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_6": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_7": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_8": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_boule_9": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/museum_plaster": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_patina": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/porphyry": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 29696
+      },
+      "quad_delta_pct": -3.42
+    },
+    "chuck_a_luck": {
+      "source": "art/grand_v3/blockbench/chuck_a_luck.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/chuck_a_luck.json",
+      "baseline": {
+        "static_quads": 2648,
+        "motion_quads": 4096,
+        "item_quads": 890,
+        "authored_cuboids": 583,
+        "motion_groups": 4,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/magnet_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "candidate": {
+        "static_quads": 1556,
+        "motion_quads": 4096,
+        "item_quads": 807,
+        "authored_cuboids": 520,
+        "motion_groups": 4,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/magnet_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "quad_delta_pct": -15.39
+    },
+    "coin_flip": {
+      "source": "art/grand_v3/blockbench/coin_flip.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/coin_flip.json",
+      "baseline": {
+        "static_quads": 2546,
+        "motion_quads": 1160,
+        "item_quads": 648,
+        "authored_cuboids": 395,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/copper": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "candidate": {
+        "static_quads": 2104,
+        "motion_quads": 1160,
+        "item_quads": 615,
+        "authored_cuboids": 374,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/copper": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "quad_delta_pct": -10.91
+    },
+    "crash": {
+      "source": "art/grand_v3/blockbench/crash.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/crash.json",
+      "baseline": {
+        "static_quads": 5015,
+        "motion_quads": 1209,
+        "item_quads": 765,
+        "authored_cuboids": 610,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/launch_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 15360
+      },
+      "candidate": {
+        "static_quads": 3290,
+        "motion_quads": 1079,
+        "item_quads": 639,
+        "authored_cuboids": 364,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/launch_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "quad_delta_pct": -28.34
+    },
+    "european_roulette": {
+      "source": "art/grand_v3/blockbench/european_roulette.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/european_roulette.json",
+      "baseline": {
+        "static_quads": 3161,
+        "motion_quads": 1626,
+        "item_quads": 248,
+        "authored_cuboids": 651,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/brass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/burgundy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/felt": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_0": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_1": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_10": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_11": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_12": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_13": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_14": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_15": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_16": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_17": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_18": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_19": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_2": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_20": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_21": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_22": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_23": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_24": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_25": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_26": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_27": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_28": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_29": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_3": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_30": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_31": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_32": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_33": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_34": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_35": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_36": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_4": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_5": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_6": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_7": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_8": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_9": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 55296
+      },
+      "candidate": {
+        "static_quads": 3028,
+        "motion_quads": 1626,
+        "item_quads": 292,
+        "authored_cuboids": 631,
+        "motion_groups": 2,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/brass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/burgundy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ebony": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/felt": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_0": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_1": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_10": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_11": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_12": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_13": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_14": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_15": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_16": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_17": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_18": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_19": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_2": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_20": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_21": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_22": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_23": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_24": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_25": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_26": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_27": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_28": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_29": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_3": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_30": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_31": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_32": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_33": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_34": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_35": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_36": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_4": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_5": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_6": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_7": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_8": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_9": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 55296
+      },
+      "quad_delta_pct": -1.77
+    },
+    "fan_tan": {
+      "source": "art/grand_v3/blockbench/fan_tan.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/fan_tan.json",
+      "baseline": {
+        "static_quads": 1954,
+        "motion_quads": 634,
+        "item_quads": 349,
+        "authored_cuboids": 332,
+        "motion_groups": 5,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ember_clay": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 11264
+      },
+      "candidate": {
+        "static_quads": 1910,
+        "motion_quads": 634,
+        "item_quads": 375,
+        "authored_cuboids": 323,
+        "motion_groups": 5,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ember_clay": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 13312
+      },
+      "quad_delta_pct": -0.61
+    },
+    "hilo": {
+      "source": "art/grand_v3/blockbench/hilo.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/hilo.json",
+      "baseline": {
+        "static_quads": 1276,
+        "motion_quads": 86,
+        "item_quads": 391,
+        "authored_cuboids": 135,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/magnet_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_higher": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_lower": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 37888
+      },
+      "candidate": {
+        "static_quads": 1036,
+        "motion_quads": 86,
+        "item_quads": 372,
+        "authored_cuboids": 101,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_higher": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_lower": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 36864
+      },
+      "quad_delta_pct": -14.77
+    },
+    "limbo": {
+      "source": "art/grand_v3/blockbench/limbo.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/limbo.json",
+      "baseline": {
+        "static_quads": 5234,
+        "motion_quads": 56,
+        "item_quads": 989,
+        "authored_cuboids": 552,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_1": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_10": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_100": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_2": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_20": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_5": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_50": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_patina": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 28672
+      },
+      "candidate": {
+        "static_quads": 5032,
+        "motion_quads": 56,
+        "item_quads": 1020,
+        "authored_cuboids": 540,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lapis": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_1": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_10": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_100": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_2": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_20": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_5": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_dial_50": [
+            32,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_bronze": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_patina": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 29696
+      },
+      "quad_delta_pct": -2.72
+    },
+    "mines": {
+      "source": "art/grand_v3/blockbench/mines.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/mines.json",
+      "baseline": {
+        "static_quads": 3363,
+        "motion_quads": 1942,
+        "item_quads": 610,
+        "authored_cuboids": 521,
+        "motion_groups": 26,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/brass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ore_crystal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut_end": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 15360
+      },
+      "candidate": {
+        "static_quads": 2704,
+        "motion_quads": 1942,
+        "item_quads": 418,
+        "authored_cuboids": 463,
+        "motion_groups": 26,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/brass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mint": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ore_crystal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut_end": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "quad_delta_pct": -14.39
+    },
+    "omaha": {
+      "source": "art/grand_v3/blockbench/omaha.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/omaha.json",
+      "baseline": {
+        "static_quads": 3306,
+        "motion_quads": 16,
+        "item_quads": 255,
+        "authored_cuboids": 398,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moon_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 10240
+      },
+      "candidate": {
+        "static_quads": 2772,
+        "motion_quads": 16,
+        "item_quads": 268,
+        "authored_cuboids": 346,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moon_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 10240
+      },
+      "quad_delta_pct": -14.57
+    },
+    "poker": {
+      "source": "art/grand_v3/blockbench/poker.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/poker.json",
+      "baseline": {
+        "static_quads": 3061,
+        "motion_quads": 16,
+        "item_quads": 258,
+        "authored_cuboids": 356,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 12288
+      },
+      "candidate": {
+        "static_quads": 2240,
+        "motion_quads": 16,
+        "item_quads": 204,
+        "authored_cuboids": 259,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 12288
+      },
+      "quad_delta_pct": -26.24
+    },
+    "red_dog": {
+      "source": "art/grand_v3/blockbench/red_dog.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/red_dog.json",
+      "baseline": {
+        "static_quads": 1509,
+        "motion_quads": 192,
+        "item_quads": 324,
+        "authored_cuboids": 164,
+        "motion_groups": 3,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ember_clay": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 11264
+      },
+      "candidate": {
+        "static_quads": 1039,
+        "motion_quads": 192,
+        "item_quads": 239,
+        "authored_cuboids": 139,
+        "motion_groups": 3,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ember_clay": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 13312
+      },
+      "quad_delta_pct": -27.41
+    },
+    "royale_automaton_grand": {
+      "source": "art/grand_v3/blockbench/royale_automaton_grand.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_automaton_grand.json",
+      "baseline": {
+        "static_quads": 514,
+        "motion_quads": 0,
+        "item_quads": 268,
+        "authored_cuboids": 43,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "candidate": {
+        "static_quads": 421,
+        "motion_quads": 0,
+        "item_quads": 269,
+        "authored_cuboids": 39,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "quad_delta_pct": -11.76
+    },
+    "royale_carpet": {
+      "source": "art/grand_v3/blockbench/royale_carpet.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_carpet.json",
+      "baseline": {
+        "static_quads": 42,
+        "motion_quads": 0,
+        "item_quads": 6,
+        "authored_cuboids": 2,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_route_map": [
+            48,
+            48
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 11264
+      },
+      "candidate": {
+        "static_quads": 30,
+        "motion_quads": 0,
+        "item_quads": 6,
+        "authored_cuboids": 1,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/mark_v4_route": [
+            48,
+            48
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 10240
+      },
+      "quad_delta_pct": -25.0
+    },
+    "royale_chandelier": {
+      "source": "art/grand_v3/blockbench/royale_chandelier.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_chandelier.json",
+      "baseline": {
+        "static_quads": 3088,
+        "motion_quads": 0,
+        "item_quads": 1434,
+        "authored_cuboids": 305,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "candidate": {
+        "static_quads": 362,
+        "motion_quads": 0,
+        "item_quads": 339,
+        "authored_cuboids": 44,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "quad_delta_pct": -84.5
+    },
+    "royale_column": {
+      "source": "art/grand_v3/blockbench/royale_column.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_column.json",
+      "baseline": {
+        "static_quads": 956,
+        "motion_quads": 0,
+        "item_quads": 101,
+        "authored_cuboids": 62,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 6144
+      },
+      "candidate": {
+        "static_quads": 208,
+        "motion_quads": 0,
+        "item_quads": 92,
+        "authored_cuboids": 11,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_v4_fluting": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 6144
+      },
+      "quad_delta_pct": -71.62
+    },
+    "royale_floor_lamp": {
+      "source": "art/grand_v3/blockbench/royale_floor_lamp.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_floor_lamp.json",
+      "baseline": {
+        "static_quads": 265,
+        "motion_quads": 0,
+        "item_quads": 178,
+        "authored_cuboids": 26,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 6144
+      },
+      "candidate": {
+        "static_quads": 151,
+        "motion_quads": 0,
+        "item_quads": 123,
+        "authored_cuboids": 15,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/opal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "quad_delta_pct": -38.15
+    },
+    "royale_reception": {
+      "source": "art/grand_v3/blockbench/royale_reception.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_reception.json",
+      "baseline": {
+        "static_quads": 1004,
+        "motion_quads": 0,
+        "item_quads": 246,
+        "authored_cuboids": 93,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 9216
+      },
+      "candidate": {
+        "static_quads": 376,
+        "motion_quads": 0,
+        "item_quads": 173,
+        "authored_cuboids": 35,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_royale": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 20480
+      },
+      "quad_delta_pct": -56.08
+    },
+    "royale_screen": {
+      "source": "art/grand_v3/blockbench/royale_screen.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_screen.json",
+      "baseline": {
+        "static_quads": 1008,
+        "motion_quads": 0,
+        "item_quads": 380,
+        "authored_cuboids": 96,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moss_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "candidate": {
+        "static_quads": 542,
+        "motion_quads": 0,
+        "item_quads": 363,
+        "authored_cuboids": 30,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_v4_crest": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 8192
+      },
+      "quad_delta_pct": -34.8
+    },
+    "royale_settee": {
+      "source": "art/grand_v3/blockbench/royale_settee.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_settee.json",
+      "baseline": {
+        "static_quads": 1144,
+        "motion_quads": 0,
+        "item_quads": 322,
+        "authored_cuboids": 99,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 7168
+      },
+      "candidate": {
+        "static_quads": 248,
+        "motion_quads": 0,
+        "item_quads": 107,
+        "authored_cuboids": 17,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/canopy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 5120
+      },
+      "quad_delta_pct": -75.78
+    },
+    "royale_sign_cards": {
+      "source": "art/grand_v3/blockbench/royale_sign_cards.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_sign_cards.json",
+      "baseline": {
+        "static_quads": 338,
+        "motion_quads": 0,
+        "item_quads": 217,
+        "authored_cuboids": 32,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_cards": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "candidate": {
+        "static_quads": 118,
+        "motion_quads": 0,
+        "item_quads": 132,
+        "authored_cuboids": 12,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_cards": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/psychic_violet": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "quad_delta_pct": -54.95
+    },
+    "royale_sign_classic": {
+      "source": "art/grand_v3/blockbench/royale_sign_classic.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_sign_classic.json",
+      "baseline": {
+        "static_quads": 338,
+        "motion_quads": 0,
+        "item_quads": 217,
+        "authored_cuboids": 32,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_classic": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "candidate": {
+        "static_quads": 102,
+        "motion_quads": 0,
+        "item_quads": 96,
+        "authored_cuboids": 10,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/lounge_teal": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_classic": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "quad_delta_pct": -64.32
+    },
+    "royale_sign_mechanisms": {
+      "source": "art/grand_v3/blockbench/royale_sign_mechanisms.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_sign_mechanisms.json",
+      "baseline": {
+        "static_quads": 338,
+        "motion_quads": 0,
+        "item_quads": 217,
+        "authored_cuboids": 32,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/aura_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_mechanisms": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "candidate": {
+        "static_quads": 98,
+        "motion_quads": 0,
+        "item_quads": 105,
+        "authored_cuboids": 11,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_mechanisms": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_patina": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "quad_delta_pct": -63.42
+    },
+    "royale_sign_royale": {
+      "source": "art/grand_v3/blockbench/royale_sign_royale.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_sign_royale.json",
+      "baseline": {
+        "static_quads": 338,
+        "motion_quads": 0,
+        "item_quads": 217,
+        "authored_cuboids": 32,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_royale": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/moss_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "candidate": {
+        "static_quads": 114,
+        "motion_quads": 0,
+        "item_quads": 101,
+        "authored_cuboids": 11,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_sign_royale": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 17408
+      },
+      "quad_delta_pct": -61.26
+    },
+    "royale_table_perch": {
+      "source": "art/grand_v3/blockbench/royale_table_perch.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_table_perch.json",
+      "baseline": {
+        "static_quads": 220,
+        "motion_quads": 0,
+        "item_quads": 229,
+        "authored_cuboids": 23,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ember_clay": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 5120
+      },
+      "candidate": {
+        "static_quads": 120,
+        "motion_quads": 0,
+        "item_quads": 146,
+        "authored_cuboids": 15,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/canopy": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 5120
+      },
+      "quad_delta_pct": -40.76
+    },
+    "royale_vitrine": {
+      "source": "art/grand_v3/blockbench/royale_vitrine.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/royale_vitrine.json",
+      "baseline": {
+        "static_quads": 1618,
+        "motion_quads": 0,
+        "item_quads": 348,
+        "authored_cuboids": 144,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/glass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/moss_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/museum_plaster": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 12288
+      },
+      "candidate": {
+        "static_quads": 1303,
+        "motion_quads": 0,
+        "item_quads": 312,
+        "authored_cuboids": 100,
+        "motion_groups": 0,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber_enamel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/excavation_slate": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/expedition_canvas": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/glass": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/museum_plaster": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/observatory_patina": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 11264
+      },
+      "quad_delta_pct": -17.85
+    },
+    "slots": {
+      "source": "art/grand_v3/blockbench/slots.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/slots.json",
+      "baseline": {
+        "static_quads": 1187,
+        "motion_quads": 580,
+        "item_quads": 385,
+        "authored_cuboids": 180,
+        "motion_groups": 4,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/apricorn": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_marquee": [
+            96,
+            32
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 27648
+      },
+      "candidate": {
+        "static_quads": 689,
+        "motion_quads": 580,
+        "item_quads": 328,
+        "authored_cuboids": 116,
+        "motion_groups": 4,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/brass_dark": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/jade": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_coral": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/rose_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ruby": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "quad_delta_pct": -25.79
+    },
+    "stud": {
+      "source": "art/grand_v3/blockbench/stud.bbmodel",
+      "assembly_manifest": "src/main/resources/data/cobbleroyale/grand_v3/manifests/stud.json",
+      "baseline": {
+        "static_quads": 1700,
+        "motion_quads": 16,
+        "item_quads": 249,
+        "authored_cuboids": 272,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/aura_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_aura_field": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 13312
+      },
+      "candidate": {
+        "static_quads": 1436,
+        "motion_quads": 16,
+        "item_quads": 244,
+        "authored_cuboids": 248,
+        "motion_groups": 1,
+        "texture_sizes": {
+          "cobbleroyale:block/grand_v3/materials/amber": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/aura_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/card_back": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/gold": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/ivory": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_ceramic": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_cyan": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_graphite": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/league_steel": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/mark_aura_field": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/night_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/obsidian": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/terminal_blue": [
+            16,
+            16
+          ],
+          "cobbleroyale:block/grand_v3/materials/walnut": [
+            16,
+            16
+          ]
+        },
+        "estimated_rgba_bytes": 14336
+      },
+      "quad_delta_pct": -13.69
+    }
+  },
+  "buildings": {
+    "grand_royale_palace": {
+      "manifest": "src/main/resources/data/cobbleroyale/grand_v3/structures/grand_royale_palace.json",
+      "anchors": 180,
+      "segments": 9,
+      "unchanged_mod_blocks": 1828,
+      "reachable_cells": 13370,
+      "baseline_blocks": 46817,
+      "candidate_blocks": 49868
+    },
+    "salon_royale": {
+      "manifest": "src/main/resources/data/cobbleroyale/grand_v3/structures/salon_royale.json",
+      "anchors": 69,
+      "segments": 4,
+      "unchanged_mod_blocks": 654,
+      "reachable_cells": 3297,
+      "baseline_blocks": 15416,
+      "candidate_blocks": 16277
+    }
+  },
+  "totals": {
+    "baseline": {
+      "static_quads": 58459,
+      "motion_quads": 13991,
+      "item_quads": 12075,
+      "quads": 84525,
+      "unique_texture_count": 111,
+      "estimated_rgba_bytes": 207872,
+      "authored_cuboids": 7840,
+      "motion_groups": 58
+    },
+    "candidate": {
+      "static_quads": 42953,
+      "motion_quads": 13861,
+      "item_quads": 9413,
+      "quads": 66227,
+      "unique_texture_count": 111,
+      "estimated_rgba_bytes": 196608,
+      "authored_cuboids": 6281,
+      "motion_groups": 58
+    }
+  },
+  "jar": {
+    "name": "cobble-royale-casino-0.1.0-alpha.jar",
+    "bytes": 2887397,
+    "sha256": "90d461677b54a3a31f48cbfa8ff8b315b030d9b048d614eede5b545f307cb94a"
+  }
+}

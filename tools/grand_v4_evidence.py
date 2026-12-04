@@ -3,11 +3,12 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 import grand_v3_render as renderer
 import grand_v33_evidence as sheets
-from grand_v3_mesh import MANIFEST, ROOT, Mesh, assembly, building_mesh
+from grand_v3_mesh import MANIFEST, ROOT, Mesh, assembly, block_model, building_mesh, read, rotation, sample
 
 renderer.TINT.update({
     "waxed_weathered_cut_copper": "318083",
@@ -69,6 +70,47 @@ def catalogue(keys, output):
     renderer.save(image, output / "studio" / "collection.webp")
 
 
+def motion_groups(output):
+    """Show each isolated motion group at its source position and one authored key pose."""
+    tracks = [
+        (manifest.stem, name, data)
+        for manifest in sorted((ROOT / MANIFEST).glob("*.json"))
+        for name, data in read(manifest)["motion"].items()
+    ]
+    for start in range(0, len(tracks), 20):
+        batch = tracks[start:start + 20]
+        tile = (168, 116)
+        board, draw = sheets.board(
+            f"Grupos de movimiento {start + 1}–{start + len(batch)}",
+            "Mallas exportadas aisladas · Reposo y keyframe/pose de estudio",
+            (len(batch) + 2) // 3, 6, tile,
+        )
+        for i, (key, name, data) in enumerate(batch):
+            pieces = Mesh.join(
+                block_model(ROOT, part["model"]).transformed(offset=np.asarray(part["xyz"]) * 16)
+                for part in data["pieces"]
+            )
+            # Select the largest authored deviation to make small moving parts legible.
+            candidates = [point[0] for point in data["keyframes"]]
+            candidates += [point[0] for point in data.get("translation_keyframes", ())]
+            t = max(candidates, key=lambda x: (
+                np.linalg.norm(sample(data["keyframes"], x)) +
+                np.linalg.norm(sample(data.get("translation_keyframes", ()), x))
+            ), default=0.0)
+            primary = sample(data["keyframes"], t)
+            if data["channel"] == "position":
+                turn, shift = np.zeros(3), primary
+            else:
+                turn, shift = primary, sample(data.get("translation_keyframes", ()), t)
+            pose = pieces.transformed(rotation(*turn), data["pivot_xyz_voxels"], shift)
+            frame = Mesh.join((pieces, pose))
+            for j, mesh in enumerate((pieces, pose)):
+                art = renderer.viewport(ROOT, mesh, (tile[0], tile[1]-18), (-1, .75, -1), framing=frame)
+                title = f"{key.replace('_', ' ')} · {name}" if j == 0 else f"t = {t:g}"
+                sheets.panel(board, draw, (i % 3)*2+j, i // 3, tile, title, art)
+        renderer.save(board, output / "motion" / f"grupos-{start // 20 + 1}.webp")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
@@ -91,6 +133,7 @@ def main():
             print(f"Edificio · {key}", flush=True)
     if args.section in ("all", "poses"):
         renderer.poses()
+        motion_groups(output)
 
 
 if __name__ == "__main__":
