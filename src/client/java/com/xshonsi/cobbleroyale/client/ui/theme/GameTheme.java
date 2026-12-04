@@ -4,78 +4,20 @@ import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Per-game visual identity tokens matching the Cobble Royale specification:
- * - Slots: Obsidian, dark purple, bright gold.
- * - Blackjack: Classic emerald felt, ivory, warm walnut wood.
- * - Poker: Dark emerald, aged bronze, obsidian.
- * - European Roulette: Elegant emerald felt, dark mahogany wood, antique gold.
- * - American Roulette: Deep burgundy, charcoal black, bright gold.
- */
+/** Regional terminal surfaces for the five CobbleDollars games. */
 public enum GameTheme {
-    SLOTS(
-            GameKind.SLOTS,
-            2,
-            RoyalePalette.OBSIDIAN,
-            RoyalePalette.SLOTS_PLUM_DARK,
-            RoyalePalette.SLOTS_PLUM_MID,
-            RoyalePalette.ANTIQUE_GOLD,
-            RoyalePalette.BRIGHT_GOLD,
-            RoyalePalette.SLOTS_PLUM_TRIM,
-            0xFFD08228,
-            CobbleRoyale.id("textures/gui/felt_slots.png")
-    ),
-    BLACKJACK(
-            GameKind.BLACKJACK,
-            0,
-            RoyalePalette.WALNUT_DARK,
-            RoyalePalette.CHARCOAL,
-            RoyalePalette.FELT_GREEN,
-            RoyalePalette.WALNUT_TRIM,
-            RoyalePalette.IVORY,
-            RoyalePalette.ANTIQUE_GOLD,
-            RoyalePalette.POSITIVE_BG,
-            CobbleRoyale.id("textures/gui/felt_blackjack.png")
-    ),
-    POKER(
-            GameKind.POKER,
-            1,
-            RoyalePalette.OBSIDIAN,
-            RoyalePalette.CHARCOAL,
-            RoyalePalette.DARK_EMERALD,
-            RoyalePalette.BRONZE_BRIGHT,
-            RoyalePalette.BRIGHT_GOLD,
-            RoyalePalette.BRONZE_DARK,
-            0xFF1F5A45,
-            CobbleRoyale.id("textures/gui/felt_poker.png")
-    ),
-    EUROPEAN_ROULETTE(
-            GameKind.EUROPEAN_ROULETTE,
-            0,
-            RoyalePalette.MAHOGANY_DARK,
-            RoyalePalette.CHARCOAL,
-            RoyalePalette.DARK_EMERALD,
-            RoyalePalette.MAHOGANY_TRIM,
-            RoyalePalette.ANTIQUE_GOLD,
-            RoyalePalette.FELT_GREEN,
-            0xFF1D6249,
-            CobbleRoyale.id("textures/gui/felt_european_roulette.png")
-    ),
-    AMERICAN_ROULETTE(
-            GameKind.AMERICAN_ROULETTE,
-            2,
-            RoyalePalette.OBSIDIAN,
-            RoyalePalette.BURGUNDY_DEEP,
-            RoyalePalette.BURGUNDY,
-            RoyalePalette.ANTIQUE_GOLD,
-            RoyalePalette.BRIGHT_GOLD,
-            0xFF8C2E4B,
-            RoyalePalette.BURGUNDY,
-            CobbleRoyale.id("textures/gui/felt_american_roulette.png")
-    );
+    SLOTS(GameKind.SLOTS, 0xFF253846, 0xFF2C495D, 0xFF29475B, 0xFF77B9BD, 0xFFF2A5A7, 0xFF65889D, 0xFF3C647F,
+            CobbleRoyale.id("textures/gui/felt_slots.png")),
+    BLACKJACK(GameKind.BLACKJACK, 0xFF293A35, 0xFF32473D, 0xFF2C5742, 0xFF89AD97, 0xFFFFBDC2, 0xFFA47B61, 0xFF3A694F,
+            CobbleRoyale.id("textures/gui/felt_blackjack.png")),
+    POKER(GameKind.POKER, 0xFF253143, 0xFF303E54, 0xFF303F55, 0xFF7A8CA5, 0xFFEBCB68, 0xFF667387, 0xFF3B5270,
+            CobbleRoyale.id("textures/gui/felt_poker.png")),
+    EUROPEAN_ROULETTE(GameKind.EUROPEAN_ROULETTE, 0xFF293944, 0xFF384953, 0xFF284849, 0xFFD7D1C5, 0xFFF1CAB9, 0xFF8EA8AD, 0xFF416465,
+            CobbleRoyale.id("textures/gui/felt_european_roulette.png")),
+    AMERICAN_ROULETTE(GameKind.AMERICAN_ROULETTE, 0xFF302F3A, 0xFF492F3B, 0xFF422E3B, 0xFFDCA7A3, 0xFFF2E6D1, 0xFF94696F, 0xFF6E3946,
+            CobbleRoyale.id("textures/gui/felt_american_roulette.png"));
 
     public final GameKind game;
-    public final int emblemIndex;
     public final int outerCase;
     public final int barSurface;
     public final int feltTint;
@@ -85,10 +27,9 @@ public enum GameTheme {
     public final int buttonFill;
     public final ResourceLocation feltTexture;
 
-    GameTheme(GameKind game, int emblemIndex, int outerCase, int barSurface, int feltTint,
+    GameTheme(GameKind game, int outerCase, int barSurface, int feltTint,
               int frameTrim, int accentGold, int secondaryTrim, int buttonFill, ResourceLocation feltTexture) {
         this.game = game;
-        this.emblemIndex = emblemIndex;
         this.outerCase = outerCase;
         this.barSurface = barSurface;
         this.feltTint = feltTint;

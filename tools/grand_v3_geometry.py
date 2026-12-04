@@ -182,7 +182,7 @@ def fan(m, name, cx, y, z, width, rise, finish="brass"):
 
 
 def raster_disc(m, name, cx, cy, cz, outer, inner, height, mat, *, axis="y", step=1,
-                sectors=None, solid=False):
+                sectors=None, solid=False, coverage=None):
     """Voxel bands and pockets with real relief. Merge adjacent runs of identical width."""
     bounds = range(floor(-outer/step), ceil(outer/step))
     rectangles = []
@@ -192,7 +192,7 @@ def raster_disc(m, name, cx, cy, cz, outer, inner, height, mat, *, axis="y", ste
         for u in bounds if v < bounds.stop else ():
             x, r = (u+.5)*step, (v+.5)*step
             distance = x*x+r*r
-            if distance > outer**2 or distance < inner**2:
+            if distance > outer**2 or distance < inner**2 or (coverage and not coverage(x, r)):
                 continue
             material = mat
             if sectors:

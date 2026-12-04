@@ -195,6 +195,7 @@ def verify_assets(manifests):
         assert strings["screen.cobbleroyale.slots.paytable_lines"].count("%s")==1
     assert png(ASSETS/"textures/gui/grand_v3/instruments.png")==(128,48)
     assert png(ASSETS/"textures/gui/grand_v3/baize.png")==(256,192)
+    assert png(ASSETS/"textures/gui/grand_v3/terminal_icons.png")==(128,48)
     return quads
 
 

@@ -65,6 +65,7 @@ def blender_worker(argv):
     parser.add_argument("--variant", default="0")
     parser.add_argument("--out-file", type=Path)
     parser.add_argument("--root-dir", type=Path, default=ROOT)
+    parser.add_argument("--tag", default="V3.2")
     args = parser.parse_args(argv)
 
     variant = args.variant
@@ -295,7 +296,7 @@ def blender_worker(argv):
 
     elif args.worker_mode == "save_blend":
         scene = setup_scene(24)
-        scene.name = "Grand Royale V3.2"
+        scene.name = f"Grand Royale {args.tag}"
         groups = {fam: bpy.data.collections.new(fam) for fam in FAMILIES}
         for col in groups.values():
             scene.collection.children.link(col)
@@ -317,7 +318,7 @@ def blender_worker(argv):
             obj["blockbench_source"] = doc["source"]
             obj["family"] = family_of(key)
 
-        cam_data = bpy.data.cameras.new("Catálogo Isométrico V3.2")
+        cam_data = bpy.data.cameras.new(f"Catálogo isométrico {args.tag}")
         cam_obj = bpy.data.objects.new(cam_data.name, cam_data)
         scene.collection.objects.link(cam_obj)
         target = Vector((0.0, -18.0, 1.5))
@@ -325,11 +326,11 @@ def blender_worker(argv):
         scene.camera = cam_obj
         add_area_light("Luz principal", (-24, 18, 36), 5200, (1.0, 0.89, 0.74), 24, target)
         add_area_light("Luz de relleno", (28, -10, 32), 3400, (0.74, 0.88, 1.0), 26, target)
-        scene["source"] = "Grand Royale V3.2 baked Java assets (scale 1:1). Editable voxel sources in art/grand_v3/blockbench/."
+        scene["source"] = f"Grand Royale {args.tag} baked Java assets at 1:1. Editable voxel sources in art/grand_v3/blockbench/."
         out_blend = args.out_file or DEST_BLEND
         out_blend.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(out_blend), compress=True)
-        print(f"Saved Blender V3.2 studio scene: {out_blend}")
+        print(f"Saved Blender {args.tag} studio scene: {out_blend}")
 
 
 # ---------------------------------------------------------------------------
@@ -483,7 +484,7 @@ def driver_main():
                     args.tag, args.scenario, args.variant,
                 )
         if args.save_blend:
-            invoke_blender("--worker-mode", "save_blend", "--out-file", args.blend_out)
+            invoke_blender("--worker-mode", "save_blend", "--tag", args.tag, "--out-file", args.blend_out)
 
 
 if __name__ == "__main__":

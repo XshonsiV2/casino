@@ -220,7 +220,7 @@ public final class GrandTableScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xb0151318);
+        graphics.fill(0, 0, width, height, 0xb0142029);
     }
 
     @Override
@@ -263,8 +263,11 @@ public final class GrandTableScreen extends Screen {
                 titleMaxWidth = Math.max(24, bx - header.x() - 6);
             }
         }
-        RoyaleChrome.drawFit(graphics, font, getTitle().getString(), header.x(), header.y() + 2,
-                titleMaxWidth, RoyalePalette.IVORY, false);
+        int iconSize = 12;
+        int titleX = header.x() + iconSize + 4;
+        RoyaleChrome.drawTerminalIcon(graphics, 5 + game.ordinal(), header.x(), header.y(), iconSize);
+        RoyaleChrome.drawFit(graphics, font, getTitle().getString(), titleX, header.y() + 2,
+                titleMaxWidth - (titleX - header.x()), RoyalePalette.IVORY, false);
     }
 
     private void drawCaptions(GuiGraphics graphics) {

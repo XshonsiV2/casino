@@ -17,6 +17,7 @@ from grand_v3_classics import classic_games, roulette_pockets
 from grand_v3_expansion import boule_pockets, expansion_games
 from grand_v3_furniture import furnishing
 from grand_v3_geometry import DIRECTIONS, FACING, MATERIALS, rotate, snap
+from grand_v33_regional import regional_assembly, route_texture, regional_enamel
 
 ART = ROOT / "art/grand_v3"
 NS = "cobbleroyale"
@@ -26,7 +27,7 @@ RUNTIME_MANIFESTS = ROOT / "src/main/resources/data" / NS / MODEL / "manifests"
 
 
 def catalog():
-    return [*classic_games(), *expansion_games(), *furnishing()]
+    return [regional_assembly(model) for model in (*classic_games(), *expansion_games(), *furnishing())]
 
 
 def json_file(path, data, *, pretty=False):
@@ -79,6 +80,9 @@ def pixel_word(draw, message, x, y, color, scale=1):
 
 
 def enamel(key):
+    regional = regional_enamel(key, pixel_word)
+    if regional is not None:
+        return regional
     signs = {
         "mark_sign_royale": ("ROYALE", "432134", "dfb874"),
         "mark_sign_classic": ("CLASSICS", "153c35", "d4be88"),
@@ -178,6 +182,8 @@ def stone_pixel(key, color, x, y):
 
 
 def texture(key):
+    if key == "mark_route_map":
+        return route_texture()
     if key.startswith("mark_"):
         plated = enamel(key)
         if plated is not None:
@@ -373,7 +379,7 @@ def export_cells(cubes):
                 clipped[cell][key]=element
             face_spec = {"uv":uv(cube,*absolute,face,cell),"texture":"#"+cube.material}
             # Roulette & Boule top numerals face player seats on the North side (facing south): rotate 180° upright!
-            if face == "up" and cube.material.startswith("mark_") and not cube.material.startswith(("mark_sign_", "mark_dial_")) and cube.material not in ("mark_marquee", "mark_higher", "mark_lower"):
+            if face == "up" and cube.material != "mark_route_map" and cube.material.startswith("mark_") and not cube.material.startswith(("mark_sign_", "mark_dial_")) and cube.material not in ("mark_marquee", "mark_higher", "mark_lower"):
                 face_spec["rotation"] = 180
             clipped[cell][key]["faces"][face] = face_spec
     return {cell:list(group.values()) for cell,group in clipped.items()}
@@ -554,9 +560,8 @@ def export_model(m):
             variants[f"facing={direction},part={part}"]={"model":model,**({"y":y} if y else {})}
             if len(baked)==1:
                 variants[f"facing={direction},part=unused"]={"model":model,**({"y":y} if y else {})}
-        light=any(e.get("shade") is False and e["to"][1]-e["from"][1]>=1 for e in elements)
         parts.append({"part":part,"xyz":cell,"role":"root" if cell==m.root else "part",
-                      "model":model,"collision_voxels":solid.get(cell,[]),"light_hint":11 if light else 0})
+                      "model":model,"collision_voxels":solid.get(cell,[]),"light_hint":cells[cell]["light_hint"]})
 
     reg_name=m.registry+".json"
     json_file(ASSETS / "blockstates" / reg_name,{"variants":variants})

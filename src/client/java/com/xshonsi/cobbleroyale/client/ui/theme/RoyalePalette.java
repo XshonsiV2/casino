@@ -2,18 +2,17 @@ package com.xshonsi.cobbleroyale.client.ui.theme;
 
 /**
  * Global Cobble Royale color palette and functional semantic tokens.
- * Every 2D interface draws from this single source of truth so all five games
- * share an unmistakable physical craft identity without looking like clones.
+ * Shared graphite, ceramic and instrument colors for classic and Grand terminals.
  */
 public final class RoyalePalette {
     // Master brand palette
-    public static final int OBSIDIAN = 0xFF101216;
-    public static final int CHARCOAL = 0xFF191C22;
+    public static final int OBSIDIAN = 0xFF14212B;
+    public static final int CHARCOAL = 0xFF253846;
     public static final int DARK_EMERALD = 0xFF103E30;
     public static final int FELT_GREEN = 0xFF19533D;
-    public static final int ANTIQUE_GOLD = 0xFFC49A52;
-    public static final int BRIGHT_GOLD = 0xFFE8C77A;
-    public static final int IVORY = 0xFFF1E7D3;
+    public static final int ANTIQUE_GOLD = 0xFF799DA4;
+    public static final int BRIGHT_GOLD = 0xFFE9CC87;
+    public static final int IVORY = 0xFFF2EBDF;
     public static final int BURGUNDY = 0xFF641F35;
 
     // Supporting material tones (wood, bronze, violet obsidian, slate)
@@ -30,11 +29,11 @@ public final class RoyalePalette {
 
     // Functional typography & state tokens
     public static final int TEXT_PRIMARY = IVORY;
-    public static final int TEXT_MUTED = 0xFFB5AA98;
+    public static final int TEXT_MUTED = 0xFFBBCCD2;
     public static final int TEXT_DARK = OBSIDIAN;
-    public static final int SURFACE_WELL = 0xFF0C0E12;
-    public static final int SURFACE_DISABLED = 0xFF2A2D36;
-    public static final int BORDER_DISABLED = 0xFF454957;
+    public static final int SURFACE_WELL = 0xFF14232C;
+    public static final int SURFACE_DISABLED = 0xFF2D3A43;
+    public static final int BORDER_DISABLED = 0xFF52646D;
 
     // Semantic feedback
     public static final int POSITIVE = 0xFF58C785;
@@ -44,7 +43,7 @@ public final class RoyalePalette {
     public static final int DANGER_BG = 0xFF6E2233;
     public static final int INFO_ACCENT = 0xFF5FA8D3;
     public static final int INFO_BG = 0xFF1F4263;
-    public static final int ACTION_PRIMARY = 0xFFC97A24;
+    public static final int ACTION_PRIMARY = 0xFF9E4D50;
     public static final int SCRIM = 0xB8090B0E;
     public static final int DROP_SHADOW = 0x9906070A;
 

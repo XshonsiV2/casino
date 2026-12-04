@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.client.ui.components;
 
+import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.client.render.textures.RoyaleIcons;
 import com.xshonsi.cobbleroyale.client.ui.animation.UiMotion;
 import com.xshonsi.cobbleroyale.client.ui.layout.UiRect;
@@ -8,17 +9,21 @@ import com.xshonsi.cobbleroyale.client.ui.theme.RoyalePalette;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
-/**
- * Physical Cobble Royale UI primitives: beveled wood/obsidian/gold frames,
- * corner rivets, recessed counters, compact status badges, turn rings, modals,
- * connection indicators, and safe width-fitted typography.
- */
+/** Shared terminal frames, control states, connection feedback, and fitted text. */
 public final class RoyaleChrome {
+    private static final ResourceLocation TERMINAL_ICONS =
+            CobbleRoyale.id("textures/gui/grand_v3/terminal_icons.png");
+
     private RoyaleChrome() {}
 
-    /** Renders a physical outer casino cabinet/table panel with beveled border and corner rivets. */
-    public static void drawOrnateFrame(GuiGraphics graphics, UiRect area, int fill, int trim, boolean rivets) {
+    public static void drawTerminalIcon(GuiGraphics graphics, int index, int x, int y, int size) {
+        graphics.blit(TERMINAL_ICONS, x, y, size, size, index % 8 * 16, index / 8 * 16,
+                16, 16, 128, 48);
+    }
+
+    public static void drawOrnateFrame(GuiGraphics graphics, UiRect area, int fill, int trim, boolean shell) {
         if (area.isEmpty()) {
             return;
         }
@@ -27,33 +32,18 @@ public final class RoyaleChrome {
         int r = area.right();
         int b = area.bottom();
 
-        // Soft drop shadow
         graphics.fill(x + 2, y + 3, r + 2, b + 3, RoyalePalette.DROP_SHADOW);
-        // Chamfered obsidian outer contour
-        graphics.fill(x + 1, y, r - 1, b, RoyalePalette.OBSIDIAN);
-        graphics.fill(x, y + 1, r, b - 1, RoyalePalette.OBSIDIAN);
-        // Metallic / wooden rim
-        graphics.fill(x + 2, y + 1, r - 2, b - 1, trim);
-        graphics.fill(x + 1, y + 2, r - 1, b - 2, trim);
-        // Top highlight bevel & bottom shade bevel
-        graphics.fill(x + 2, y + 1, r - 2, y + 2, RoyalePalette.brighten(trim, 0.35F));
-        graphics.fill(x + 2, b - 2, r - 2, b - 1, RoyalePalette.darken(trim, 0.45F));
-        // Interior surface
-        graphics.fill(x + 2, y + 2, r - 2, b - 2, fill);
-
-        if (rivets && area.width() >= 28 && area.height() >= 24) {
-            int rivetHi = RoyalePalette.BRIGHT_GOLD;
-            int rivetLo = RoyalePalette.OBSIDIAN;
-            drawRivet(graphics, x + 4, y + 4, rivetHi, rivetLo);
-            drawRivet(graphics, r - 6, y + 4, rivetHi, rivetLo);
-            drawRivet(graphics, x + 4, b - 6, rivetHi, rivetLo);
-            drawRivet(graphics, r - 6, b - 6, rivetHi, rivetLo);
+        graphics.fill(x + 2, y, r - 2, b, RoyalePalette.OBSIDIAN);
+        graphics.fill(x, y + 2, r, b - 2, RoyalePalette.OBSIDIAN);
+        graphics.fill(x + 3, y + 1, r - 3, b - 1, trim);
+        graphics.fill(x + 1, y + 3, r - 1, b - 3, trim);
+        graphics.fill(x + 3, y + 2, r - 3, b - 2, fill);
+        graphics.fill(x + 2, y + 3, r - 2, b - 3, fill);
+        if (shell && area.width() >= 32 && area.height() >= 24) {
+            int statusRail = RoyalePalette.brighten(trim, 0.24F);
+            graphics.fill(x + 5, y + 1, x + 17, y + 2, statusRail);
+            graphics.fill(r - 17, b - 2, r - 5, b - 1, statusRail);
         }
-    }
-
-    private static void drawRivet(GuiGraphics graphics, int x, int y, int hi, int lo) {
-        graphics.fill(x, y, x + 2, y + 2, lo);
-        graphics.fill(x, y, x + 1, y + 1, hi);
     }
 
     /** Renders a recessed dark well for balances, pots, and numeric readouts. */
@@ -152,13 +142,9 @@ public final class RoyaleChrome {
         // Crest badge
         UiRect crest = new UiRect(header.x(), emblemY, emblemSize, emblemSize);
         drawOrnateFrame(graphics, crest, RoyalePalette.CHARCOAL, theme.accentGold, false);
-        RoyaleIcons crestIcon = switch (theme.game) {
-            case SLOTS -> RoyaleIcons.PAYOUT;
-            case BLACKJACK, POKER -> RoyaleIcons.CARDS;
-            case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> RoyaleIcons.CHIP;
-        };
         int iconSize = Math.max(10, emblemSize - 4);
-        crestIcon.draw(graphics, crest.x() + (emblemSize - iconSize) / 2, crest.y() + (emblemSize - iconSize) / 2, iconSize);
+        drawTerminalIcon(graphics, theme.ordinal(), crest.x() + (emblemSize - iconSize) / 2,
+                crest.y() + (emblemSize - iconSize) / 2, iconSize);
 
         int titleX = crest.right() + 6;
         int textY = header.y() + (header.height() - font.lineHeight) / 2;

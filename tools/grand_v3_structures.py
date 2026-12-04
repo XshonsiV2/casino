@@ -7,24 +7,22 @@ from itertools import product
 from shutil import copyfile
 
 from generate_grand_v3 import ART, NS, ROOT, json_file
-from grand_v3_nbt import parse_state, sponge, template
+from grand_v3_nbt import template
 
 HERE=ART / "structures"
 ACTIVE=ROOT / "src/main/resources/data" / NS
 DATA_VERSION=3955
 SEGMENT=32
-SOURCE=HERE / "source/sofia-applied-arts.schem"
-SOURCE_SHA="5f74519b88e72b87dc19cec9832fe486e7bab07385a62c10b78d738205e58e9d"
 DIRECTIONS={"north":(0,-1),"east":(1,0),"south":(0,1),"west":(-1,0)}
 QUARTZ="smooth_quartz"
 DARK="polished_blackstone"
 BASE="polished_deepslate"
-BRASS="waxed_cut_copper"
-LIGHT="ochre_froglight"
+BRASS="waxed_oxidized_cut_copper"
+LIGHT="pearlescent_froglight"
 VELVET="red_terracotta"
 LAKE="cyan_terracotta"
 JADE="green_terracotta"
-WALNUT="dark_oak_planks"
+WALNUT="spruce_planks"
 
 
 def mc(block):
@@ -39,34 +37,6 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def source_facade():
-    assert digest(SOURCE)==SOURCE_SHA
-    version,size,cells=sponge(SOURCE)
-    # Extract the original Art Deco window bays and trim. Other source blocks, terrain,
-    # and all block/entity NBT are deliberately excluded from the conversion.
-    palette={
-        "red_concrete":VELVET, "white_stained_glass":"tinted_glass",
-        "mangrove_planks":WALNUT, "light_gray_concrete":"smooth_stone",
-        "white_concrete":QUARTZ, "white_stained_glass_pane":"tinted_glass",
-        "iron_trapdoor":BRASS, "mangrove_stairs":"dark_oak_stairs",
-        "polished_diorite_stairs":"polished_diorite_stairs",
-    }
-    facade={}
-    for (x,y,z),value in cells.items():
-        if not (93<=x<=136 and 30<=y<=49 and 8<=z<=12):
-            continue
-        name,props=parse_state(value)
-        if not name.startswith("minecraft:") or name[10:] not in palette:
-            raise ValueError(f"unmapped source facade block: {value}")
-        target=mc(palette[name[10:]])
-        if target.endswith("_stairs"):
-            target=state(target,facing=props["facing"],half=props["half"],
-                         shape=props["shape"],waterlogged="false")
-        facade[x-91,y-29,z-2]=target
-    assert version==4082 and size==(176,126,115) and len(facade)>1000
-    return facade
-
-
 class Building:
     def __init__(self,name,size,manifests):
         self.name=name
@@ -79,7 +49,6 @@ class Building:
         self.passages=[]
         self.waypoints={}
         self.stairs=set()
-        self.source={}
 
     def set(self,x,y,z,block):
         pos=(x,y,z)
@@ -120,14 +89,14 @@ class Building:
         for x,y in product(range(x0,x1+1),range(y0,y1+1)):
             rim=y in (y0,y1) or (y-y0)%7==0
             glass=windows and (x-x0)%7 in (2,3,4) and (y-y0)%7 in (2,3,4,5)
-            mat=(BRASS if rim else "orange_stained_glass" if glass and (y-y0)%7==5 else
-                 "brown_stained_glass" if glass else wall)
+            mat=(BRASS if rim else "cyan_stained_glass" if glass and (y-y0)%7==5 else
+                 "light_blue_stained_glass" if glass else wall)
             self.set(x,y,z,mat)
 
     def wall_z(self,x,z0,z1,y0,y1,wall):
         for z,y in product(range(z0,z1+1),range(y0,y1+1)):
             i,k=z-z0,y-y0
-            mat=BRASS if k%7==0 else "brown_stained_glass" if i%8 in (3,4,5) and k%7 in (2,3,4,5) else wall
+            mat=BRASS if k%7==0 else "light_blue_stained_glass" if i%8 in (3,4,5) and k%7 in (2,3,4,5) else wall
             self.set(x,y,z,mat)
 
     def arch(self,cx,z,w,y0,rise):
@@ -228,7 +197,70 @@ class Building:
         self.fill(x0,sill,z0,x1,cap-1,z1,None)
         self.fill(x0-1,cap,z0-1,x1+1,cap,z1+1,BRASS)
         for x,z in product(range(x0,x1+1),range(z0,z1+1)):
-            self.set(x,cap,z,BRASS if (z-z0)%4==1 else "orange_stained_glass")
+            self.set(x,cap,z,BRASS if (z-z0)%4==1 else "cyan_stained_glass")
+
+
+def league_front(b, center, frontage, top, span, door):
+    """Stepped ceramic portico, seated window trim, and an original compass rose."""
+    left = center - span // 2
+    right = center + span // 2
+    belt = top - 6
+    b.fill(left, belt, frontage - 1, right, belt + 1, frontage,
+           "red_concrete")
+    b.fill(left + 1, belt + 2, frontage - 1, right - 1, belt + 2, frontage,
+           QUARTZ)
+    for x in range(left + 3, right - 4, 8):
+        if x <= center + door + 2 and x + 4 >= center - door - 2:
+            continue
+        b.fill(x, 6, frontage, x + 4, belt - 1, frontage, "cyan_stained_glass")
+        b.fill(x, 5, frontage - 1, x + 4, 5, frontage, QUARTZ)
+        b.fill(x, belt - 1, frontage - 1, x + 4, belt - 1, frontage, QUARTZ)
+    canopy = belt - 3
+    for trim, y, depth, material in (
+        (door + 4, canopy, 4, "polished_deepslate"),
+        (door + 3, canopy + 1, 5, QUARTZ),
+        (door + 2, canopy + 2, 4, "red_concrete"),
+        (door, canopy + 3, 3, QUARTZ),
+    ):
+        b.fill(center-trim, y, frontage-depth, center+trim, y, frontage, material)
+    for dx in (-door-1, 0, door+1):
+        b.set(center+dx, canopy, frontage-4, LIGHT)
+    for dy in range(-4, 5):
+        half = 4 - abs(dy)
+        for dx in range(-half, half+1):
+            colour = "red_concrete" if abs(dx)+abs(dy) == 4 else QUARTZ
+            if (dx, dy) == (0, 0):
+                colour = "cyan_concrete"
+            b.set(center+dx, top-4+dy, frontage-2, colour)
+
+
+def regional_flooring(b):
+    """Regional stone fields and parallel route stripes within the original circulation."""
+    w, _, d = b.size
+    wide = w > 48
+    upper = 9 if wide else 8
+    preserve = {mc(QUARTZ), mc(BASE), mc(DARK), mc(BRASS), mc(LIGHT)}
+    for (x, y, z), block in list(b.blocks.items()):
+        if (x, y, z) in b.owners or block in preserve or y not in (0, upper):
+            continue
+        if block not in {mc(WALNUT), mc("light_gray_terracotta"), mc("smooth_stone"),
+                         mc(VELVET), mc(LAKE), mc(JADE)}:
+            continue
+        if not (4 <= x < w-4 and 9 <= z < d-4):
+            continue
+        if abs(x-w//2) <= 3:
+            colour = "calcite" if abs(x-w//2) == 3 else "smooth_stone"
+        elif y == upper:
+            colour = "purple_terracotta" if x < w//2 else "light_gray_terracotta"
+        elif z < (26 if wide else 18):
+            colour = "light_gray_terracotta"
+        elif x < w//2:
+            colour = "gray_terracotta" if z < d*2//3 else "green_terracotta"
+        else:
+            colour = "cyan_terracotta" if z < d*2//3 else "brown_terracotta"
+        if (x % 8 in (0, 1) and z % 8 == 0) or (x % 8 == 0 and z % 8 == 1):
+            colour = "calcite"
+        b.set(x, y, z, colour)
 
 
 def furnish_groups(b, placements):
@@ -298,7 +330,7 @@ def palace(manifests):
     for inset,y in ((0,20),(2,21),(5,22),(8,23),(11,24)):
         b.fill(31+inset,y,9+inset,65-inset,y,91-inset,"deepslate_tiles" if inset%2==0 else DARK)
     b.fill(45,25,31,51,25,65,BRASS)
-    b.fill(46,26,34,50,26,62,"brown_stained_glass")
+    b.fill(46,26,34,50,26,62,"light_blue_stained_glass")
     b.fill(47,27,42,49,27,55,BRASS)
     for x in (37,59):
         for z in (25,42,56,69,84):
@@ -313,6 +345,7 @@ def palace(manifests):
             b.fill(x-1,4,8,x+1,18,8,QUARTZ)
             b.fill(x,6,7,x,16,7,BRASS)
             b.set(x,7,6,LIGHT)
+    league_front(b, 48, 9, 19, 87, 6)
     b.carpet_inlay(46,26,50,45,0,VELVET)
     for x0,z0,x1,z1,finish in ((29,21,36,23,JADE),(61,36,67,38,LAKE),
                                 (46,67,50,75,VELVET)):
@@ -400,6 +433,7 @@ def palace(manifests):
     b.waypoints.update({"atrium":(48,1,39),"classics":(18,1,33),"mechanisms":(76,1,39),
                         "cards":(47,1,74),"gallery":(48,10,64),"private":(48,10,75)})
     b.attach_chandeliers()
+    regional_flooring(b)
     return b
 
 
@@ -415,15 +449,9 @@ def medium(manifests):
     b.wall_x(53,2,45,1,19,QUARTZ)
     b.wall_z(2,8,53,1,20,QUARTZ)
     b.wall_z(45,8,53,1,20,QUARTZ)
-    imported=source_facade()
-    for pos,block in imported.items():
-        b.set(*pos,block)
-    b.source={"sha256":SOURCE_SHA,"volume_before_entrance":len(imported),
-              "occupied_bays_after_entrance":0,"source_data_version":4082}
     b.fill(20,1,6,28,6,10,None)
     b.arch(24,7,3,1,5)
     b.portico(24,3,1,6)
-    b.source["occupied_bays_after_entrance"]=sum(b.blocks.get(p)==v for p,v in imported.items())
     for x in (5,14,33,42):
         b.pier(x,10,1,9)
 
@@ -450,6 +478,7 @@ def medium(manifests):
         b.set(x,10,4,LIGHT)
         b.fill(x-2,0,1,x+2,0,4,"moss_block")
         b.fill(x-1,1,2,x+1,1,3,"azalea_leaves")
+    league_front(b, 24, 8, 20, 43, 5)
     b.carpet_inlay(22,18,25,33,0,VELVET)
     b.carpet_inlay(17,27,20,29,0,JADE)
     b.carpet_inlay(27,27,31,29,0,LAKE)
@@ -508,6 +537,7 @@ def medium(manifests):
     b.waypoints.update({"foyer":(24,1,18),"west":(13,1,26),"east":(36,1,27),
                         "gallery":(24,9,47),"west gallery":(11,9,42),"east gallery":(36,9,42)})
     b.attach_chandeliers()
+    regional_flooring(b)
     return b
 
 
@@ -574,7 +604,7 @@ def export_building(b):
           "registered_in_base":False,"pieces":files,"placements":b.placements,"inventory":dict(sorted(inventory.items())),
           "palette":dict(sorted(Counter(b.blocks.values()).items())),
           "routes":{"checked_walkable_cells":route_count,"passages":b.passages,"waypoints":b.waypoints},
-          "import":b.source or None}
+          "import":None}
     json_file(HERE / f"{b.name}.json",meta)
     json_file(ACTIVE / "grand_v3/structures" / f"{b.name}.json",meta)
     print(f"{b.name}: {len(b.blocks):,} blocks / {len(files)} NBT / {len(b.placements)} furnished anchors "

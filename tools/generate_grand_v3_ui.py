@@ -8,18 +8,18 @@ from generate_grand_v3 import ASSETS, catalog, json_file, rgb
 ICONS=("lock","check","danger","crown","sun","up","down","die_one","die_two","die_three","die_four",
        "die_five","die_six","diamond","cover","star","rocket","card_back","target","ball")
 TITLES={
-    "coin_flip":("Coin Flip · Royal Mint","Moneda · Ceca Real"),
-    "hilo":("Hi-Lo · Crown Duel","Mayor o menor · Duelo Real"),
-    "chuck_a_luck":("Chuck-a-Luck · Golden Cage","Chuck-a-Luck · Jaula Dorada"),
-    "red_dog":("Red Dog · Scarlet Hound","Red Dog · Sabueso Escarlata"),
-    "fan_tan":("Fan-Tan · Jade Chamber","Fan-Tan · Cámara de Jade"),
-    "andar_bahar":("Andar Bahar · Twin Palaces","Andar Bahar · Palacios Gemelos"),
-    "boule":("Boule · Nine Crowns","Boule · Nueve Coronas"),
-    "stud":("Five-card Stud · Sovereign Court","Stud de cinco cartas · Corte Soberana"),
-    "mines":("Mines · Emerald Vault","Minas · Bóveda Esmeralda"),
-    "limbo":("Limbo · Astral Observatory","Limbo · Observatorio Astral"),
-    "crash":("Crash · Royale Launch","Crash · Despegue Real"),
-    "omaha":("Omaha · Imperial Table","Omaha · Mesa Imperial"),
+    "coin_flip":("Coin Flip · Apricorn Mint","Moneda · Ceca Apricorn"),
+    "hilo":("Hi-Lo · Twin Station","Mayor o menor · Estación doble"),
+    "chuck_a_luck":("Chuck-a-Luck · Magnetic Chamber","Chuck-a-Luck · Cámara magnética"),
+    "red_dog":("Red Dog · Hearth Station","Red Dog · Estación de fuego"),
+    "fan_tan":("Fan-Tan · Thermal Lab","Fan-Tan · Cámara termal"),
+    "andar_bahar":("Andar Bahar · Eclipse Station","Andar Bahar · Estación eclipse"),
+    "boule":("Boule · Harbor Compass","Boule · Brújula marina"),
+    "stud":("Five-card Stud · Aura Academy","Stud de cinco cartas · Academia Aura"),
+    "mines":("Mines · Crystal Excavation","Minas · Excavación cristalina"),
+    "limbo":("Limbo · Bronze Observatory","Limbo · Observatorio de bronce"),
+    "crash":("Crash · Flight Research","Crash · Investigación de vuelo"),
+    "omaha":("Omaha · Psychic Room","Omaha · Sala psíquica"),
 }
 UI={
     "waiting":("Waiting for table","Esperando a la mesa"),
@@ -70,8 +70,8 @@ SPANISH={
 def instrument(name):
     im=Image.new("RGBA",(16,16))
     d=ImageDraw.Draw(im)
-    ink,shade,light,cloth=[rgb(s) for s in ("211c21","93633b","f0dcb2","25483e")]
-    gold,red,jade=[rgb(s) for s in ("ddb269","c44a55","63bb96")]
+    ink,shade,light,cloth=[rgb(s) for s in ("14212b","49646e","f2ebdf","25483e")]
+    gold,red,jade=[rgb(s) for s in ("abd4d5","c95152","74c6a2")]
     if name=="lock":
         d.arc((4,1,11,9),180,360,fill=gold,width=2)
         d.rectangle((3,6,12,13),fill=shade,outline=gold)
@@ -133,10 +133,42 @@ def instrument(name):
 
 
 BOARD_PALETTE=(
-    ("402b23","9c6d47"),("233f46","437a7c"),("462a32","985b46"),("502b37","9d5142"),
-    ("22483d","53917a"),("233f36","64896b"),("4b3037","925f4d"),("213e45","4b7b7d"),
-    ("214639","48866d"),("26364d","58769a"),("203746","506e85"),("253b47","527d89"),
+    ("49352a","ad8261"),("324e59","84b9c9"),("3b4960","7396a8"),("563933","b36f57"),
+    ("50423a","c28e58"),("454258","9a92bd"),("2d4b56","8ebdc0"),("334763","81accc"),
+    ("453956","9874ad"),("294745","7caaa0"),("294252","7399ad"),("453659","ae92bf"),
 )
+
+# Five classics in GameTheme order, followed by the twelve GrandLayout games.
+TERMINAL_ICONS = (
+    ("77b9bd", ((2,11),(6,3),(10,5),(13,12),(2,11)), ((6,3),(7,10),(10,5))),
+    ("92c49d", ((3,12),(5,7),(11,3),(13,7),(10,11),(3,12)), ((4,11),(10,6))),
+    ("ebcb68", ((11,3),(6,3),(3,6),(3,10),(6,13),(11,13),(13,10)), ((11,3),(8,6),(8,9),(13,10))),
+    ("e8e1d5", ((4,3),(11,3),(13,5),(13,10),(11,12),(4,12),(2,10),(2,5),(4,3)), ((4,8),(11,8))),
+    ("f2a5a7", ((4,3),(11,3),(13,5),(13,10),(11,12),(4,12),(2,10),(2,5),(4,3)), ((2,8),(13,8))),
+    ("e7ae68", ((4,4),(11,4),(13,7),(11,11),(4,11),(2,7),(4,4)), ((5,8),(8,6),(11,8))),
+    ("aedbf2", ((2,5),(8,5)), ((5,2),(5,8)), ((8,11),(13,11))),
+    ("f2a5a7", ((3,3),(3,10),(6,13),(10,13),(13,10),(13,3)), ((3,5),(6,5)), ((10,5),(13,5))),
+    ("f2bd69", ((3,12),(6,4),(8,9),(12,3),(13,12),(3,12))),
+    ("f2bd69", ((3,10),(3,7),(6,4),(10,4),(13,7),(13,10),(3,10)), ((4,12),(12,12))),
+    ("e8c8a8", ((8,2),(13,8),(8,13),(3,8),(8,2)), ((8,4),(8,11))),
+    ("acdede", ((8,2),(10,6),(14,8),(10,10),(8,14),(6,10),(2,8),(6,6),(8,2))),
+    ("b6dce6", ((2,6),(6,9),(8,13),(10,9),(14,6)), ((4,4),(8,7),(12,4))),
+    ("76d7c4", ((5,2),(10,2),(13,6),(8,13),(2,6),(5,2)), ((2,6),(13,6)), ((5,2),(6,6),(8,13))),
+    ("95c3ad", ((5,3),(10,3),(13,6),(13,10),(10,13),(5,13),(2,10),(2,6),(5,3)), ((8,11),(8,5),(11,5))),
+    ("f2ad81", ((5,12),(5,6),(8,2),(11,6),(11,12),(5,12)), ((5,8),(2,11)), ((11,8),(14,11))),
+    ("e7bfe3", ((8,2),(12,8),(8,13),(4,8),(8,2)), ((2,8),(4,8)), ((12,8),(14,8))),
+)
+
+
+def terminal_icons():
+    atlas = Image.new("RGBA", (128, 48))
+    draw = ImageDraw.Draw(atlas)
+    for index, (color, *strokes) in enumerate(TERMINAL_ICONS):
+        ox, oy = (index % 8)*16, (index//8)*16
+        for stroke in strokes:
+            draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#182631", width=3)
+            draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#"+color, width=1)
+    return atlas
 
 
 def board_texture(key,index):
@@ -209,6 +241,7 @@ def save_atlases():
     target.mkdir(parents=True,exist_ok=True)
     instruments.save(target/"instruments.png")
     boards.save(target/"baize.png")
+    terminal_icons().save(target/"terminal_icons.png")
 
 
 

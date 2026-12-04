@@ -717,53 +717,31 @@ def build_slot_symbols():
 
 
 def build_marquee():
-    """96x24 physical obsidian/plum/gold marquee with incandescent bulbs & Poké-crown (no baked text)."""
+    """Prismatic terminal header used by the slots cabinet."""
     c = Canvas(96, 24)
-    c.fill_rect(1, 0, 94, 24, OBSIDIAN)
-    c.fill_rect(0, 1, 96, 22, OBSIDIAN)
-    c.fill_rect(1, 1, 94, 22, ANTIQUE_GOLD)
-    c.fill_rect(2, 2, 92, 20, BRIGHT_GOLD)
-    c.fill_rect(3, 3, 90, 18, PLUM_DARK)
-    # Deep velvet gradient bars
-    c.fill_rect(4, 4, 88, 16, PLUM_MID)
-    c.fill_rect(4, 14, 88, 6, PLUM_DARK)
-    # Ornate gold inner filigree rails
-    c.stroke_rect(5, 5, 86, 14, ANTIQUE_GOLD)
-    # Warm perimeter marquee bulbs
-    for x in range(6, 91, 6):
-        c.fill_rect(x, 2, 2, 2, PURE_GOLD)
-        c.fill_rect(x, 20, 2, 2, PURE_GOLD)
-    for y in (6, 11, 16):
-        c.fill_rect(2, y, 2, 2, PURE_GOLD)
-        c.fill_rect(92, y, 2, 2, PURE_GOLD)
-    # Flanking filigree chevrons
-    for side in (-1, 1):
-        base = 48 + side * 26
-        c.fill_rect(base - 8, 11, 16, 2, ANTIQUE_GOLD)
-        c.fill_rect(base - 4, 9, 8, 6, BRIGHT_GOLD)
-        c.fill_rect(base - 2, 10, 4, 4, PLUM_DARK)
-        c.fill_rect(base - 1, 11, 2, 2, PURE_GOLD)
-    # Central Poké-crown crest
-    c.fill_circle(48.0, 12.0, 6.2, OBSIDIAN)
-    c.fill_circle(48.0, 12.0, 5.2, ANTIQUE_GOLD)
-    for py in range(7, 17):
-        for px in range(43, 53):
-            dx = px + 0.5 - 48.0
-            dy = py + 0.5 - 12.0
-            if dx * dx + dy * dy <= 4.1 * 4.1:
-                c.put(px, py, CRIMSON if py < 12 else OBSIDIAN if py == 12 else IVORY)
-    c.fill_rect(47, 11, 2, 2, PURE_GOLD)
+    graphite = (37, 56, 70, 255)
+    steel = (119, 146, 160, 255)
+    cyan = (119, 185, 189, 255)
+    coral = (242, 165, 167, 255)
+    c.fill_rect(2, 0, 92, 24, graphite)
+    c.fill_rect(0, 2, 96, 20, graphite)
+    c.stroke_rect(3, 2, 90, 20, steel)
+    c.fill_rect(6, 4, 26, 2, cyan)
+    c.fill_rect(67, 18, 23, 2, coral)
+    for row in range(11):
+        c.fill_rect(48 - row, 6 + row, 1 + row * 2, 1, cyan)
+        c.fill_rect(48, 6 + row, 1 + row, 1, coral)
     c.save_png(GUI_DIR / "marquee.png")
 
 
 def build_felts():
     """64x64 seamless woven felt & brushed cabinet surfaces tuned to Section 3 palette."""
     specs = {
-        "felt_slots.png": (PLUM_DARK, PLUM_MID, OBSIDIAN, True),
-        "felt_blackjack.png": (FELT_GREEN, DARK_EMERALD, (0x21, 0x62, 0x49, 255), False),
-        "felt_poker.png": (DARK_EMERALD, (0x0B, 0x2D, 0x23, 255), FELT_GREEN, False),
-        "felt_european_roulette.png": ((0x13, 0x48, 0x37, 255), DARK_EMERALD, (0x1D, 0x5D, 0x48, 255), False),
-        "felt_american_roulette.png": ((0x47, 0x16, 0x26, 255), (0x2E, 0x0E, 0x19, 255), BURGUNDY, False),
+        "felt_slots.png": ((41, 71, 91, 255), (24, 42, 55, 255), (119, 185, 189, 255), True),
+        "felt_blackjack.png": ((44, 87, 66, 255), (33, 59, 47, 255), (111, 160, 126, 255), False),
+        "felt_poker.png": ((48, 63, 85, 255), (33, 45, 64, 255), (130, 153, 180, 255), False),
+        "felt_european_roulette.png": ((40, 72, 73, 255), (30, 58, 59, 255), (115, 162, 162, 255), False),
+        "felt_american_roulette.png": ((66, 46, 59, 255), (48, 37, 48, 255), (170, 100, 112, 255), False),
     }
     for filename, (base, dark, hi, diamond_weave) in specs.items():
         c = Canvas(64, 64, base)

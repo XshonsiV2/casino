@@ -95,8 +95,10 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
                 runDir providers.gradleProperty('qaRunDir').getOrElse('run/qa_client')
                 source sourceSets.qa
                 property 'cobbleroyale.qa.mode', providers.gradleProperty('qaMode').getOrElse('gallery')
-                property 'cobbleroyale.qa.out', file('art/runtime_qa/grand_v3.2/08_ingame').absolutePath
-                property 'cobbleroyale.qa.perf', file('art/runtime_qa/grand_v3.2/10_performance').absolutePath
+                property 'cobbleroyale.qa.out', file(providers.gradleProperty('qaGalleryOut')
+                        .getOrElse('art/runtime_qa/grand_v3.2/08_ingame')).absolutePath
+                property 'cobbleroyale.qa.perf', file(providers.gradleProperty('qaPerfOut')
+                        .getOrElse('art/runtime_qa/grand_v3.2/10_performance')).absolutePath
                 property 'cobbleroyale.qa.playthrough', file(providers.gradleProperty('qaPlaythroughOut')
                         .getOrElse('build/qa/full_playthrough')).absolutePath
                 property 'cobbleroyale.qa.games', providers.gradleProperty('qaGames').getOrElse('')
@@ -244,7 +246,7 @@ tasks.register('verifyReleaseJar') {
             ['cards', 'marquee', 'slot_symbols', 'felt_slots', 'felt_blackjack', 'felt_poker',
                 'felt_european_roulette', 'felt_american_roulette',
                 'ui_icons', 'ui_chips', 'ai_avatars',
-                'grand_v3/baize', 'grand_v3/instruments'].each { name ->
+                'grand_v3/baize', 'grand_v3/instruments', 'grand_v3/terminal_icons'].each { name ->
                 requireEntry("assets/cobbleroyale/textures/gui/${name}.png")
             }
             ['slots_grand', 'blackjack_grand', 'poker_grand',

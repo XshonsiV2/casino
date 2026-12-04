@@ -9,18 +9,18 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
                           UiRect meter, List<UiRect> tiles, List<UiRect> controls,
                           List<Caption> captions, UiRect previous, UiRect next) {
     public enum Game {
-        COIN_FLIP("coin_flip", 2, 0x402b23),
-        HILO("hilo", 3, 0x233f46),
-        CHUCK_A_LUCK("chuck_a_luck", 9, 0x462a32),
-        RED_DOG("red_dog", 3, 0x502b37),
-        FAN_TAN("fan_tan", 4, 0x22483d),
-        ANDAR_BAHAR("andar_bahar", 15, 0x233f36),
-        BOULE("boule", 9, 0x4b3037),
-        STUD("stud", 10, 0x213e45),
-        MINES("mines", 25, 0x214639),
-        LIMBO("limbo", 2, 0x26364d),
-        CRASH("crash", 1, 0x203746),
-        OMAHA("omaha", 10, 0x253b47);
+        COIN_FLIP("coin_flip", 2, 0x49352a),
+        HILO("hilo", 3, 0x324e59),
+        CHUCK_A_LUCK("chuck_a_luck", 9, 0x3b4960),
+        RED_DOG("red_dog", 3, 0x563933),
+        FAN_TAN("fan_tan", 4, 0x50423a),
+        ANDAR_BAHAR("andar_bahar", 15, 0x454258),
+        BOULE("boule", 9, 0x2d4b56),
+        STUD("stud", 10, 0x334763),
+        MINES("mines", 25, 0x453956),
+        LIMBO("limbo", 2, 0x294745),
+        CRASH("crash", 1, 0x294252),
+        OMAHA("omaha", 10, 0x453659);
 
         private final String id;
         private final int tiles;
