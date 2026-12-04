@@ -7,6 +7,7 @@ import com.xshonsi.cobbleroyale.client.screen.CasinoTableScreen;
 import com.xshonsi.cobbleroyale.client.screen.grand.GrandTableScreen;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.GrandMinigameBlock;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
@@ -419,9 +420,13 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 runtimeSummary.put("compact_viewport", mc.getWindow().getGuiScaledWidth()
                         + "x" + mc.getWindow().getGuiScaledHeight());
                 runtimeSummary.put("compact_locale", mc.getLanguageManager().getSelected());
-                BlockPos root = placedRoots.get(COMPACT_GAMES.get(compactIndex));
-                teleport(mc, server, root.getX() + 0.5, FLOOR_Y + 2, root.getZ() - 3, 0, 10, 6000L);
+                String gameId = COMPACT_GAMES.get(compactIndex);
+                GameKind kind = java.util.Arrays.stream(GameKind.values())
+                        .filter(game -> game.id().equals(gameId)).findFirst().orElseThrow();
+                BlockPos root = new BlockPos(11 + 4 * compactIndex, FLOOR_Y, 42);
+                teleport(mc, server, root.getX() + 0.5, FLOOR_Y + 1, root.getZ() - 2, 0, 10, 6000L);
                 server.execute(() -> {
+                    server.overworld().setBlock(root, CasinoBlocks.block(kind).defaultBlockState(), 3);
                     ServerPlayer sp = singlePlayer(server);
                     if (sp != null && sp.serverLevel().getBlockEntity(root) instanceof CasinoBlockEntity table) {
                         table.interact(sp, 0);
