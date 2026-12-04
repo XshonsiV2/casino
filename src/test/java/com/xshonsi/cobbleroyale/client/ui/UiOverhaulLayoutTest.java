@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -261,7 +262,13 @@ final class UiOverhaulLayoutTest {
     }
 
     private static Stream<Arguments> resolutionMatrix() {
-        return Stream.of(
+        int[][] requested = {{854, 480}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3440, 1440}};
+        var requestedScales = Stream.of(requested).flatMap(screen -> IntStream.rangeClosed(0, 4).mapToObj(scale -> {
+            int effective = scale == 0 ? Math.min(screen[0] / 320, screen[1] / 240) : scale;
+            String label = screen[0] + "x" + screen[1] + " scale " + (scale == 0 ? "Auto" : scale);
+            return Arguments.of(Math.ceilDiv(screen[0], effective), Math.ceilDiv(screen[1], effective), label);
+        }));
+        return Stream.concat(requestedScales, Stream.of(
                 // 720p (16:9) scales 1..3
                 Arguments.of(1280, 720, "720p scale 1"),
                 Arguments.of(640, 360, "720p scale 2"),
@@ -289,6 +296,6 @@ final class UiOverhaulLayoutTest {
                 Arguments.of(427, 240, "854x480 scale 2"),
                 Arguments.of(284, 160, "854x480 scale 3"),
                 Arguments.of(213, 120, "854x480 scale 4")
-        );
+        ));
     }
 }
