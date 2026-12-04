@@ -93,6 +93,12 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        String mode = System.getProperty("cobbleroyale.qa.mode", "gallery");
+        if ("full_playthrough".equalsIgnoreCase(mode)) {
+            LOGGER.info("Cobble Royale V3.2 Live QA Client dispatching to GrandFullPlaythroughQa");
+            new GrandFullPlaythroughQa().initialize();
+            return;
+        }
         LOGGER.info("Cobble Royale V3.2 Live QA Client initialized (out={}, perf={})", outDir, perfDir);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
         WorldRenderEvents.END.register(ctx -> {
