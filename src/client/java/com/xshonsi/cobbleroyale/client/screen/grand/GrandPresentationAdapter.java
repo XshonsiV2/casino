@@ -85,7 +85,7 @@ public final class GrandPresentationAdapter {
         List<Action> controls = buildControls(game, snap, limboPresetIndex, limboStepDown, limboStepUp, submitAction);
         Meter meter = buildMeter(game, snap, limboPresetIndex, crashTelemetry);
 
-        return new GrandPresentation(conn, true, false, status, points, tiles, controls, meter);
+        return new GrandPresentation(conn, wager == null, false, status, points, tiles, controls, meter);
     }
 
     public static int limboBasisForPreset(int index) {

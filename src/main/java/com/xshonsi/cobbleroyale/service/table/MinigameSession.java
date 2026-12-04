@@ -91,6 +91,7 @@ public final class MinigameSession implements SessionHandle {
     private long revision = initialRevision;
     private UUID roundId;
     private CasinoConfig roundConfig;
+    private BigInteger publishedLobbyWager;
     private FundedRound fundedRound;
     private Map<UUID, BigInteger> receipt = Map.of();
     private long lastDecisionAt;
@@ -254,6 +255,7 @@ public final class MinigameSession implements SessionHandle {
         this.minigameId = table.minigameId();
         this.handler = MinigameRegistry.create(minigameId);
         this.phaseEnteredAt = now();
+        this.publishedLobbyWager = runtime.config().minigameWager(minigameId);
         runtime.registerTable(this);
     }
 
@@ -273,6 +275,7 @@ public final class MinigameSession implements SessionHandle {
         if (closed || !isEligiblePlayer(player)) {
             return;
         }
+        refreshLobbyWager();
         if (!MinigameNetworking.supportsV3(player)) {
             MinigameNetworking.notifyIncompatibleV3(player);
             return;
@@ -334,6 +337,7 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         viewer.lastAction = now;
+        refreshLobbyWager();
         boolean sameFlightStop = minigameId == MinigameId.CRASH && "stop".equals(action.actionId())
                 && MinigamePhase.PLAYING.equals(phase()) && action.revision() >= phaseFirstRevision
                 && action.revision() <= revision;
@@ -417,7 +421,11 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         long now = now();
-        boolean changed = Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0 && pruneViewers();
+        boolean periodicUpdate = Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0;
+        if (periodicUpdate) {
+            refreshLobbyWager();
+        }
+        boolean changed = periodicUpdate && pruneViewers();
         FundedRound round = fundedRound;
         if (round != null && round.state == Settlement.FUNDING && now >= round.fundingDeadline) {
             failRound(round, "wager.cancelled", null);
@@ -436,8 +444,7 @@ public final class MinigameSession implements SessionHandle {
             publishMutation();
         } else if (!settlementPending() && handler.onTelemetryTick(context)) {
             publishToViewers();
-        } else if (wager() != null && !viewers.isEmpty()
-                && Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0) {
+        } else if (periodicUpdate && wager() != null && !viewers.isEmpty()) {
             publishToViewers();
         }
     }
@@ -877,7 +884,17 @@ public final class MinigameSession implements SessionHandle {
                 sitting ? projection.privateCards() : List.of(), lines, controls);
     }
 
+    private void refreshLobbyWager() {
+        if (roundConfig == null && !Objects.equals(publishedLobbyWager, runtime.config().minigameWager(minigameId))) {
+            groupConsent.clear();
+            changed();
+        }
+    }
+
     private void changed() {
+        if (roundConfig == null) {
+            publishedLobbyWager = runtime.config().minigameWager(minigameId);
+        }
         revision++;
         publishToViewers();
     }

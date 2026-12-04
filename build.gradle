@@ -197,7 +197,7 @@ tasks.register('verifyReleaseJar') {
         def expectedDependencies = [
             minecraft: inputs.properties.minecraftVersion.toString(),
             fabricloader: ">=${inputs.properties.loaderMinimum}".toString(),
-            java: '>=21', 'fabric-api': '*', cobblemon: '>=1.8.0', cobbledollars: '*'
+            java: '>=21', 'fabric-api': '>=0.116.6+1.21.1', cobblemon: '>=1.8.0', cobbledollars: '*'
         ]
         new ZipFile(artifact).withCloseable { archive ->
             def requireEntry = { String name ->
@@ -298,7 +298,8 @@ tasks.register('verifyReleaseJar') {
                 }
                 def name = entry.name
                 def modClass = name.startsWith('com/xshonsi/cobbleroyale/') && name.endsWith('.class') &&
-                    !name.startsWith('com/xshonsi/cobbleroyale/gametest/') && !name.endsWith('GameTest.class')
+                    !name.startsWith('com/xshonsi/cobbleroyale/gametest/') &&
+                    !name.startsWith('com/xshonsi/cobbleroyale/qa/') && !name.endsWith('GameTest.class')
                 def modResource = (name.startsWith('assets/cobbleroyale/') || name.startsWith('data/cobbleroyale/')) &&
                     ['.json', '.png', '.ogg', '.mcmeta', '.nbt'].any { name.endsWith(it) }
                 if (!(releaseFiles.contains(name) || modClass || modResource)) {
