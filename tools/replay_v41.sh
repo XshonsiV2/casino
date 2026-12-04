@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Run one disposable client group. Exit 1 for a failed or incomplete playthrough.
+set -euo pipefail
+if [[ $# != 7 ]]; then
+    printf 'Usage: %s OUTPUT LOCALE WIDTH HEIGHT SCALE grand|compact|funded GAME_IDS\n' "$0" >&2
+    exit 2
+fi
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p -- "$1"
+output="$(cd "$1" && pwd)"
+if [[ -e "$output/launcher.log" ]]; then
+    printf 'Use a fresh output directory to preserve each QA attempt.\n' >&2
+    exit 2
+fi
+locale="$2"
+width="$3"
+height="$4"
+scale="$5"
+mode="$6"
+games="$7"
+case "$locale" in en_us|es_es|es_mx) ;; *) exit 2 ;; esac
+case "$mode" in grand|compact|funded) ;; *) exit 2 ;; esac
+
+cd "$repo"
+mkdir -p run
+run="$(mktemp -d run/qa-v41-XXXXXX)"
+mkdir -p "$run/config"
+printf 'lang:%s\nonboardAccessibility:false\npauseOnLostFocus:false\n' "$locale" > "$run/options.txt"
+# Shorter countdowns for disposable worlds. The funded scenario verifies the Coin Flip wallet.
+if [[ "$mode" == funded ]]; then
+    printf '{"schemaVersion":5,"bettingTicks":120,"minigameWagers":{"coin_flip":25}}\n' > "$run/config/cobbleroyale.json"
+else
+    printf '{"schemaVersion":5,"bettingTicks":120}\n' > "$run/config/cobbleroyale.json"
+fi
+cp -- "$run/config/cobbleroyale.json" "$output/fixture.json"
+printf '%s\n' "$run" > "$output/run-directory.txt"
+git rev-parse HEAD > "$output/source-commit.txt"
+
+if [[ -r /sys/fs/cgroup/memory.events ]]; then
+    cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.events > "$output/memory.before.txt"
+fi
+(
+    while true; do
+        printf '%s ' "$(date -u +%FT%TZ)"
+        if [[ -r /sys/fs/cgroup/memory.current ]]; then
+            cat /sys/fs/cgroup/memory.current
+        else
+            printf 'unavailable\n'
+        fi
+        ps -C java -o pid=,ppid=,rss=,comm= || true
+        sleep 2
+    done
+) > "$output/memory-samples.txt" &
+sampler=$!
+trap 'kill "$sampler" 2>/dev/null || true' EXIT
+
+compact=false
+if [[ "$mode" == compact ]]; then
+    compact=true
+fi
+status=0
+./gradlew --no-daemon --max-workers=2 --console=plain '-Dorg.gradle.jvmargs=-Xmx1400m -Dfile.encoding=UTF-8' \
+    -PenableQaClient=true -PqaMode=full_playthrough "-PqaGames=$games" "-PqaRunDir=$run" \
+    "-PqaPlaythroughOut=$output" "-PqaWidth=$width" "-PqaHeight=$height" "-PqaScale=$scale" \
+    "-PqaCompact=$compact" runQaClient 2>&1 | tee "$output/launcher.log" || status=$?
+printf '%s\n' "$status" > "$output/launcher.exit"
+if [[ -r /sys/fs/cgroup/memory.events ]]; then
+    cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.events > "$output/memory.after.txt"
+fi
+python3 - "$output" "$games" "$mode" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+output = Path(sys.argv[1])
+games = list(dict.fromkeys(sys.argv[2].split(",")))
+report = output / "playthrough_log.json"
+data = json.loads(report.read_text()) if report.is_file() else {}
+rows = {value["id"]: value for value in data.get("games", {}).values()}
+results = {}
+for game in games:
+    row = rows.get(game)
+    if row is None:
+        status = "NOT RUN"
+    elif row.get("defects") or not row.get("gui_opened") or row.get("completed_rounds", 0) < 1:
+        status = "FAIL"
+    elif sys.argv[3] == "funded" and game == "06" and row.get("balance_matches") is not True:
+        status = "FAIL"
+    else:
+        status = "PASS"
+    results[game] = status
+complete = (
+    (output / "launcher.exit").read_text().strip() == "0"
+    and data.get("finished") is True and data.get("economy_ready") is True
+)
+summary = dict(games=results, status="PASS" if complete and all(v == "PASS" for v in results.values()) else "FAIL")
+(output / "status.json").write_text(json.dumps(summary, indent=2) + "\n")
+print(json.dumps(summary))
+if summary["status"] != "PASS":
+    sys.exit(1)
+PY
