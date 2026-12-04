@@ -111,6 +111,7 @@ public final class TableSession implements SessionHandle {
     private PokerMode pokerMode = PokerMode.VS_AI;
     private AiProfile pokerAiProfile;
     private boolean practiceRequested;
+    private boolean publishedPractice;
     private boolean roundIsPractice;
     private long aiActAt;
     private final ArrayDeque<TableText> pokerHistoryLog = new ArrayDeque<>(6);
@@ -129,6 +130,7 @@ public final class TableSession implements SessionHandle {
         this.kind = table.kind();
         this.pokerAiProfile = runtime.config().defaultPokerAiProfile();
         this.practiceRequested = table.practiceMode();
+        this.publishedPractice = isPractice();
         this.rouletteLedger = new RouletteBetLedger(table.rouletteHistory());
         this.phaseEnteredAt = now();
         runtime.registerTable(this);
@@ -143,7 +145,7 @@ public final class TableSession implements SessionHandle {
     }
 
     private boolean isPractice() {
-        return practiceRequested || runtime.config().demoOnlyMode();
+        return roundId == null ? practiceRequested || runtime.config().demoOnlyMode() : roundIsPractice;
     }
 
     public void interact(ServerPlayer player) {
@@ -154,6 +156,7 @@ public final class TableSession implements SessionHandle {
         if (closed || !isEligiblePlayer(player)) {
             return;
         }
+        refreshPracticeMode();
         if (CasinoNetworking.isLegacyClient(player)) {
             CasinoNetworking.notifyIncompatible(player);
             return;
@@ -197,6 +200,7 @@ public final class TableSession implements SessionHandle {
             return;
         }
         viewer.lastAction = now;
+        refreshPracticeMode();
         if (revision != action.revision()) {
             sendSnapshot(player, false, true);
             return;
@@ -236,6 +240,7 @@ public final class TableSession implements SessionHandle {
         }
         long now = now();
         if (Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0) {
+            refreshPracticeMode();
             boolean changedSeats = pruneViewers();
             if (changedSeats) {
                 revision++;
@@ -671,6 +676,7 @@ public final class TableSession implements SessionHandle {
             return;
         }
         if (roundId == null) {
+            roundIsPractice = isPractice();
             roundId = UUID.randomUUID();
             rules = current;
         }
@@ -868,6 +874,7 @@ public final class TableSession implements SessionHandle {
 
     private void commitRouletteWager(CasinoConfig current, UUID id, int seatIndex, BigInteger newRoundTotal) {
         if (roundId == null) {
+            roundIsPractice = isPractice();
             roundId = UUID.randomUUID();
             rules = current;
         }
@@ -900,7 +907,6 @@ public final class TableSession implements SessionHandle {
             reset();
             return;
         }
-        roundIsPractice = practice;
         if (practice) {
             startRound();
             return;
@@ -1317,7 +1323,14 @@ public final class TableSession implements SessionHandle {
         return level.getGameTime();
     }
 
+    private void refreshPracticeMode() {
+        if (isPractice() != publishedPractice) {
+            changed();
+        }
+    }
+
     private void changed() {
+        publishedPractice = isPractice();
         revision++;
         publish();
     }
