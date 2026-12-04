@@ -37,6 +37,18 @@ public interface MinigameSessionContext {
 
     void addSessionPoints(UUID playerId, int delta);
 
+    /** Runs the game start after every participant has funded the current round. */
+    default void afterFunding(List<UUID> participants, Runnable start) {
+        start.run();
+    }
+
+    /** Gross return is in thousandths of the server-configured stake. Practice uses its own score. */
+    default void award(UUID playerId, int practicePoints, int grossPermille) {
+        if (practicePoints > 0) {
+            addSessionPoints(playerId, practicePoints);
+        }
+    }
+
     void updateVisual(int visualPhase, int visualResult, int visualAux, int visualDuration);
 
     default void updateVisual(GrandVisualState state) {

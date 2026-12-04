@@ -3,7 +3,7 @@ package com.xshonsi.cobbleroyale.game.v3.core;
 import java.util.UUID;
 
 /**
- * Pluggable server-side handler for a Grand V3 free-points minigame.
+ * Pluggable server-side handler for a Grand minigame.
  * Composed into {@link com.xshonsi.cobbleroyale.service.table.MinigameSession} via {@link MinigameRegistry}
  * so no monolithic switch statement is ever required.
  */

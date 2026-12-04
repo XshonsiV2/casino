@@ -56,26 +56,26 @@ public final class LimboHandler implements MinigameHandler {
         }
         int targetBasis = LimboRound.parseTargetBasis(option);
         ctx.beginNewRound();
-        activePlayer = actorId;
-        lastResult = new LimboRound().launch(targetBasis, ctx.rng());
-        if (lastResult.roundPoints() > 0) {
-            ctx.addSessionPoints(actorId, lastResult.roundPoints());
-        }
-        phase = MinigamePhase.SHOWING;
-        showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        int clampedResult = Math.clamp(lastResult.resultBasis(), 100, 10_000);
-        int normPermille = (int) Math.round(1000.0 * Math.log(clampedResult / 100.0) / Math.log(100.0));
-        ctx.updateVisual(GrandVisualState.builder(MinigameId.LIMBO.id())
-                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
-                        ctx.revision(), 0L)
-                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_LIMBO_RESULT)
-                .legacy(3, lastResult.resultBasis(), lastResult.hit() ? 1 : 0, RESULT_DISPLAY_TICKS)
-                .putInt("target_basis", lastResult.targetBasis())
-                .putInt("result_basis", lastResult.resultBasis())
-                .putInt("hit", lastResult.hit() ? 1 : 0)
-                .putInt("normalized_permille", Math.clamp(normPermille, 0, 1000))
-                .putString("outcome", lastResult.hit() ? "hit" : "miss")
-                .build());
+        ctx.afterFunding(List.of(actorId), () -> {
+            activePlayer = actorId;
+            lastResult = new LimboRound().launch(targetBasis, ctx.rng());
+            ctx.award(actorId, lastResult.roundPoints(), lastResult.hit() ? targetBasis * 97 / 10 : 0);
+            phase = MinigamePhase.SHOWING;
+            showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
+            int clampedResult = Math.clamp(lastResult.resultBasis(), 100, 10_000);
+            int normPermille = (int) Math.round(1000.0 * Math.log(clampedResult / 100.0) / Math.log(100.0));
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.LIMBO.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_LIMBO_RESULT)
+                    .legacy(3, lastResult.resultBasis(), lastResult.hit() ? 1 : 0, RESULT_DISPLAY_TICKS)
+                    .putInt("target_basis", lastResult.targetBasis())
+                    .putInt("result_basis", lastResult.resultBasis())
+                    .putInt("hit", lastResult.hit() ? 1 : 0)
+                    .putInt("normalized_permille", Math.clamp(normPermille, 0, 1000))
+                    .putString("outcome", lastResult.hit() ? "hit" : "miss")
+                    .build());
+        });
         return true;
     }
 

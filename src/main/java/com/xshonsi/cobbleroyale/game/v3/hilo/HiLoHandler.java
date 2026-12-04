@@ -57,12 +57,14 @@ public final class HiLoHandler implements MinigameHandler {
             throw new IllegalArgumentException("Hi-Lo round already in progress");
         }
         ctx.beginNewRound();
-        activePlayer = actorId;
-        round = new HiLoRound(ctx.rng());
-        phase = MinigamePhase.PLAYING;
-        showingUntilTick = 0L;
-        dealStep = 1;
-        emitVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, 0);
+        ctx.afterFunding(List.of(actorId), () -> {
+            activePlayer = actorId;
+            round = new HiLoRound(ctx.rng());
+            phase = MinigamePhase.PLAYING;
+            showingUntilTick = 0L;
+            dealStep = 1;
+            emitVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, 0);
+        });
         return true;
     }
 
@@ -91,9 +93,7 @@ public final class HiLoHandler implements MinigameHandler {
     }
 
     private void concludeRound(MinigameSessionContext ctx) {
-        if (round.currentPoints() > 0 && activePlayer != null) {
-            ctx.addSessionPoints(activePlayer, round.currentPoints());
-        }
+        ctx.award(activePlayer, round.currentPoints(), round.grossPermille());
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         emitVisual(ctx, GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_SHOWDOWN, 3, RESULT_DISPLAY_TICKS);

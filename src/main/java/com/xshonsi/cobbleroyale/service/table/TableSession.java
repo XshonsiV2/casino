@@ -1463,7 +1463,7 @@ public final class TableSession implements SessionHandle {
             if (blackjack != null) {
                 visibleCards = TableSnapshotBuilder.projectBlackjack(blackjack, id, this::name, lines, controls, canAct);
             } else if (holdem != null) {
-                visibleCards = TableSnapshotBuilder.projectPoker(holdem, id, this::name, pokerHistoryLog, lines, controls, canAct);
+                visibleCards = TableSnapshotBuilder.projectPoker(holdem, sitting ? id : null, this::name, pokerHistoryLog, lines, controls, canAct);
             }
         }
         if (phase == Phase.SHOWING && resultLine != null) {

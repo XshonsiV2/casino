@@ -10,6 +10,7 @@ import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.game.v3.omaha.OmahaRound;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteRules;
 import com.xshonsi.cobbleroyale.game.slots.SlotRules;
@@ -25,6 +26,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 public record CasinoConfig(
@@ -56,9 +58,10 @@ public record CasinoConfig(
         boolean v3NaturalGenerationEnabled,
         int adminPermissionLevel,
         int structureAdminPermissionLevel,
-        long maxStructurePlacementVolume
+        long maxStructurePlacementVolume,
+        Map<String, BigInteger> minigameWagers
 ) {
-    public static final int SCHEMA = 5;
+    public static final int SCHEMA = 6;
     public static final int DEFAULT_ADMIN_PERMISSION_LEVEL = 2;
     public static final int DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL = 3;
     public static final long DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME = 300_000L;
@@ -110,6 +113,20 @@ public record CasinoConfig(
         }
         if (maximumRoundTotal.compareTo(minimumWager) < 0 || maximumRoundTotal.toString().length() > 30) {
             throw new IllegalArgumentException("Invalid maximumRoundTotal");
+        }
+        minigameWagers = minigameWagers == null ? Map.of() : Map.copyOf(minigameWagers);
+        for (var entry : minigameWagers.entrySet()) {
+            String id = entry.getKey();
+            BigInteger wager = entry.getValue();
+            if (!MinigameId.isKnown(id) || !MinigameId.byId(id).id().equals(id)
+                    || wager.compareTo(minimumWager) < 0 || wager.compareTo(maximumWager) > 0
+                    || wager.compareTo(maximumRoundTotal) > 0) {
+                throw new IllegalArgumentException("Invalid minigameWagers entry for " + id);
+            }
+            if (id.equals(MinigameId.OMAHA.id())
+                    && wager.remainder(BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS)).signum() != 0) {
+                throw new IllegalArgumentException("Omaha's buy-in must be divisible by its 1000 starting chips");
+            }
         }
         validateTicks("reservationTicks", reservationTicks);
         if (rouletteSeats < 2 || rouletteSeats > 9 || rouletteBetsPerPlayer < 1 || rouletteBetsPerPlayer > 32
@@ -166,7 +183,7 @@ public record CasinoConfig(
                 reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
                 animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
                 v3NaturalGenerationEnabled, DEFAULT_ADMIN_PERMISSION_LEVEL,
-                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME);
+                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, Map.of());
     }
 
     public boolean isGameEnabled(GameKind kind) {
@@ -177,13 +194,17 @@ public record CasinoConfig(
         return !disabledGames.contains(id.id());
     }
 
+    public BigInteger minigameWager(MinigameId id) {
+        return demoOnlyMode ? null : minigameWagers.get(id.id());
+    }
+
     public static CasinoConfig defaults() {
         return new CasinoConfig(SCHEMA, true, DEFAULT_SETTLEMENT_MODE, false, List.of(), 0,
                 AiProfile.BALANCED, true, 0.55F, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER,
                 DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
                 HoldemRound.Rules.defaults(), false, DEFAULT_ADMIN_PERMISSION_LEVEL,
-                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME);
+                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, Map.of());
     }
 
     public static CasinoConfig disabledDefaults() {
@@ -195,7 +216,7 @@ public record CasinoConfig(
                 base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(), base.actionTicks(),
                 base.animationTicks(), base.resultTicks(), base.slots(), base.europeanRoulette(),
                 base.americanRoulette(), base.blackjack(), base.poker(), false,
-                base.adminPermissionLevel(), base.structureAdminPermissionLevel(), base.maxStructurePlacementVolume());
+                base.adminPermissionLevel(), base.structureAdminPermissionLevel(), base.maxStructurePlacementVolume(), Map.of());
     }
 
     public static CasinoConfig load(Path path) throws IOException {

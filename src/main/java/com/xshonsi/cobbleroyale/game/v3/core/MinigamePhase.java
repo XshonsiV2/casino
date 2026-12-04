@@ -4,6 +4,8 @@ package com.xshonsi.cobbleroyale.game.v3.core;
 public final class MinigamePhase {
     public static final String LOBBY = "lobby";
     public static final String STAGING = "staging";
+    public static final String FUNDING = "funding";
+    public static final String SAVING = "saving";
     public static final String PLAYING = "playing";
     public static final String SHOWING = "showing";
 

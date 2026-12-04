@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.config;
 import com.google.gson.JsonParser;
 import com.xshonsi.cobbleroyale.ai.AiProfile;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,6 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,7 +29,7 @@ class CasinoConfigTest {
         CasinoConfig created = CasinoConfig.load(configFile);
 
         assertEquals(CasinoConfig.defaults(), created);
-        assertEquals(5, created.schemaVersion());
+        assertEquals(6, created.schemaVersion());
         assertTrue(created.economyEnabled());
         assertEquals(SettlementMode.INSTANT, created.settlementMode());
         assertFalse(created.demoOnlyMode());
@@ -51,7 +53,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(5, migrated.schemaVersion());
+        assertEquals(6, migrated.schemaVersion());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(12), migrated.minimumWager());
@@ -75,7 +77,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(5, migrated.schemaVersion());
+        assertEquals(6, migrated.schemaVersion());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
@@ -99,7 +101,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(5, migrated.schemaVersion());
+        assertEquals(6, migrated.schemaVersion());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(250_000), migrated.maximumWager());
@@ -109,7 +111,7 @@ class CasinoConfigTest {
     }
 
     @Test
-    void migratesSchemaTwoToSchemaFiveAddingInstantSettlementAndAdminDefaults() throws IOException {
+    void migratesSchemaTwoAddingInstantSettlementAndAdminDefaults() throws IOException {
         Path configFile = temporaryDirectory.resolve("cobbleroyale.json");
         Files.writeString(configFile, """
                 {
@@ -124,7 +126,7 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(5, migrated.schemaVersion());
+        assertEquals(6, migrated.schemaVersion());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertFalse(migrated.demoOnlyMode());
@@ -175,6 +177,30 @@ class CasinoConfigTest {
         strict.addProperty("settlementMode", "UNKNOWN_MODE");
         Files.writeString(configFile, strict.toString());
         assertThrows(IllegalArgumentException.class, () -> CasinoConfig.load(configFile));
+    }
+
+    @Test
+    void migratesPracticeAndOnlyEnablesExplicitMinigameWagers() throws IOException {
+        Path configFile = temporaryDirectory.resolve("v5.json");
+        Files.writeString(configFile, "{\"schemaVersion\":5}");
+        CasinoConfig migrated = CasinoConfig.load(configFile);
+        assertTrue(migrated.minigameWagers().isEmpty());
+
+        var data = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        data.add("minigameWagers", JsonParser.parseString("{\"coin_flip\":25, \"omaha\":1000}"));
+        Files.writeString(configFile, data.toString());
+        assertEquals(BigInteger.valueOf(25), CasinoConfig.load(configFile).minigameWager(MinigameId.COIN_FLIP));
+        assertNull(CasinoConfig.load(configFile).minigameWager(MinigameId.CRASH));
+
+        data.addProperty("demoOnlyMode", true);
+        Files.writeString(configFile, data.toString());
+        assertNull(CasinoConfig.load(configFile).minigameWager(MinigameId.COIN_FLIP));
+
+        for (String invalid : List.of("{\"coin_flip\":0}", "{\"slots\":25}", "{\"omaha\":999}")) {
+            data.add("minigameWagers", JsonParser.parseString(invalid));
+            Files.writeString(configFile, data.toString());
+            assertThrows(RuntimeException.class, () -> CasinoConfig.load(configFile));
+        }
     }
 
     @Test

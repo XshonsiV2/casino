@@ -63,18 +63,20 @@ public final class StudHandler implements MinigameHandler {
             throw new IllegalArgumentException("At least one seated player is required");
         }
         ctx.beginNewRound();
-        round = new StudRound(seated, ctx.rng());
-        phase = MinigamePhase.PLAYING;
-        deadlineTick = ctx.currentTick() + DECISION_TICKS;
-        Card upcard = round.visibleDealerCards().getFirst();
-        ctx.updateVisual(GrandVisualState.builder(MinigameId.STUD.id())
-                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
-                        ctx.revision(), 0L)
-                .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
-                .legacy(1, upcard.rank().highValue(), seated.size(), DECISION_TICKS)
-                .publicCards(List.of(CardCode.encode(upcard)))
-                .putInt("dealer_hidden_count", 4)
-                .build());
+        ctx.afterFunding(seated, () -> {
+            round = new StudRound(seated, ctx.rng());
+            phase = MinigamePhase.PLAYING;
+            deadlineTick = ctx.currentTick() + DECISION_TICKS;
+            Card upcard = round.visibleDealerCards().getFirst();
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.STUD.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
+                    .legacy(1, upcard.rank().highValue(), seated.size(), DECISION_TICKS)
+                    .publicCards(List.of(CardCode.encode(upcard)))
+                    .putInt("dealer_hidden_count", 4)
+                    .build());
+        });
         return true;
     }
 
@@ -91,9 +93,12 @@ public final class StudHandler implements MinigameHandler {
 
     private void conclude(MinigameSessionContext ctx) {
         round.settlements().forEach((pid, settlement) -> {
-            if (settlement.roundPoints() > 0) {
-                ctx.addSessionPoints(pid, settlement.roundPoints());
-            }
+            int gross = switch (settlement.outcome()) {
+                case PUSH, DEALER_NO_QUALIFY -> 1_000;
+                case WIN -> 2_000;
+                case FOLDED, LOSS -> 0;
+            };
+            ctx.award(pid, settlement.roundPoints(), gross);
         });
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
@@ -192,7 +197,7 @@ public final class StudHandler implements MinigameHandler {
             if (round.finished()) {
                 pub.put("dealer_qualified", Boolean.toString(round.dealerQualified()));
                 pub.put("dealer_rank", round.dealerRank().category().name().toLowerCase(Locale.ROOT));
-                StudRound.Settlement ownSettlement = round.settlements().get(viewerId);
+                StudRound.Settlement ownSettlement = viewerId == null ? null : round.settlements().get(viewerId);
                 String ownOutcome = ownSettlement == null ? "spectator" : ownSettlement.outcome().id();
                 if (ownSettlement != null) {
                     priv.put("own_outcome", ownOutcome);

@@ -68,6 +68,8 @@ public final class HiLoRound {
     }
 
     private final Deque<Card> deck = new ArrayDeque<>();
+    private final int[] exposedRanks = new int[15];
+    private int fairGrossPermille = 1_000;
     private Card currentCard;
     private Card previousCard;
     private int streak;
@@ -82,6 +84,7 @@ public final class HiLoRound {
             deck.addLast(shuffled.draw());
         }
         this.currentCard = deck.removeFirst();
+        exposedRanks[currentCard.rank().highValue()]++;
     }
 
     /** Package-private deterministic constructor for unit tests (index 0 drawn first). */
@@ -92,6 +95,7 @@ public final class HiLoRound {
         }
         deck.addAll(orderedCards);
         this.currentCard = deck.removeFirst();
+        exposedRanks[currentCard.rank().highValue()]++;
         if (deck.isEmpty()) {
             this.finished = true;
             this.lastOutcome = StepOutcome.DECK_EXHAUSTED;
@@ -111,6 +115,7 @@ public final class HiLoRound {
         int cmp = Integer.compare(next.rank().highValue(), currentCard.rank().highValue());
         previousCard = currentCard;
         currentCard = next;
+        exposedRanks[next.rank().highValue()]++;
 
         if (cmp == 0) {
             lastOutcome = StepOutcome.TIE;
@@ -125,6 +130,7 @@ public final class HiLoRound {
             finishWithOutcome(StepOutcome.MISS, 0);
             return lastOutcome;
         }
+        growReturn(guess, previousCard.rank().highValue(), next.rank().highValue());
         streak++;
         accumulatedPoints = Math.min(MAX_ROUND_POINTS, accumulatedPoints + POINTS_PER_CORRECT);
         lastOutcome = StepOutcome.CORRECT;
@@ -132,6 +138,31 @@ public final class HiLoRound {
             finishWithOutcome(StepOutcome.DECK_EXHAUSTED, accumulatedPoints);
         }
         return lastOutcome;
+    }
+
+    private void growReturn(DirectionGuess guess, int reference, int revealed) {
+        int lower = 0;
+        int higher = 0;
+        for (int rank = 2; rank <= 14; rank++) {
+            // Exclude ties and restore the just-revealed card when pricing the decision.
+            int unseen = Math.max(0, 4 - exposedRanks[rank] + (rank == revealed ? 1 : 0));
+            if (rank < reference) {
+                lower += unseen;
+            } else if (rank > reference) {
+                higher += unseen;
+            }
+        }
+        int correct = guess == DirectionGuess.HIGHER ? higher : lower;
+        if (correct > 0) {
+            fairGrossPermille = (int) Math.min(100_000L, (long) fairGrossPermille * (higher + lower) / correct);
+        }
+    }
+
+    public int grossPermille() {
+        if (lastOutcome == StepOutcome.MISS) {
+            return 0;
+        }
+        return streak == 0 ? 1_000 : fairGrossPermille * 97 / 100;
     }
 
     public int finishVoluntarily() {

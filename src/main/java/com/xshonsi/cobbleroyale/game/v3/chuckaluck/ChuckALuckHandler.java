@@ -98,12 +98,14 @@ public final class ChuckALuckHandler implements MinigameHandler {
             reset(ctx);
             return;
         }
+        ctx.afterFunding(List.copyOf(selections.keySet()), () -> rollFunded(ctx));
+    }
+
+    private void rollFunded(MinigameSessionContext ctx) {
         ChuckALuckRound round = new ChuckALuckRound();
         lastResult = round.roll(selections, ctx.rng());
         lastResult.outcomes().forEach((pid, out) -> {
-            if (out.roundPoints() > 0) {
-                ctx.addSessionPoints(pid, out.roundPoints());
-            }
+            ctx.award(pid, out.roundPoints(), out.matches() == 0 ? 0 : (out.matches() + 1) * 1_000);
         });
         selections.clear();
         phase = MinigamePhase.SHOWING;
@@ -187,7 +189,7 @@ public final class ChuckALuckHandler implements MinigameHandler {
             }
         } else if (MinigamePhase.SHOWING.equals(phase) && lastResult != null) {
             pub.put("dice", lastResult.die1() + "," + lastResult.die2() + "," + lastResult.die3());
-            ChuckALuckRound.PlayerOutcome own = lastResult.outcomes().get(viewerId);
+            ChuckALuckRound.PlayerOutcome own = viewerId == null ? null : lastResult.outcomes().get(viewerId);
             int matches = own == null ? 0 : own.matches();
             int pts = own == null ? 0 : own.roundPoints();
             pub.put("outcome", "matches_" + matches);

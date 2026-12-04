@@ -56,26 +56,26 @@ public final class CoinFlipHandler implements MinigameHandler {
         }
         CoinFlipRound.Side selected = CoinFlipRound.Side.parse(option);
         ctx.beginNewRound();
-        CoinFlipRound round = new CoinFlipRound();
-        CoinFlipRound.Result outcome = round.flip(selected, ctx.rng());
-        activePlayer = actorId;
-        lastResult = outcome;
-        if (outcome.roundPoints() > 0) {
-            ctx.addSessionPoints(actorId, outcome.roundPoints());
-        }
-        phase = MinigamePhase.SHOWING;
-        showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
-        ctx.updateVisual(GrandVisualState.builder(MinigameId.COIN_FLIP.id())
-                .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
-                        ctx.revision(), 0L)
-                .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_FLIP_RESULT)
-                .legacy(3, outcome.landed().visualCode(), outcome.matched() ? 1 : 0, RESULT_DISPLAY_TICKS)
-                .putInt("side_code", outcome.landed().visualCode())
-                .putInt("matched", outcome.matched() ? 1 : 0)
-                .putString("selected_side", outcome.selected().id())
-                .putString("result_side", outcome.landed().id())
-                .putString("outcome", outcome.matched() ? "win" : "miss")
-                .build());
+        ctx.afterFunding(List.of(actorId), () -> {
+            CoinFlipRound round = new CoinFlipRound();
+            CoinFlipRound.Result outcome = round.flip(selected, ctx.rng());
+            activePlayer = actorId;
+            lastResult = outcome;
+            ctx.award(actorId, outcome.roundPoints(), outcome.matched() ? 2_000 : 0);
+            phase = MinigamePhase.SHOWING;
+            showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
+            ctx.updateVisual(GrandVisualState.builder(MinigameId.COIN_FLIP.id())
+                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                            ctx.revision(), 0L)
+                    .state(GrandVisualState.STATE_SHOWING, GrandVisualState.EVENT_FLIP_RESULT)
+                    .legacy(3, outcome.landed().visualCode(), outcome.matched() ? 1 : 0, RESULT_DISPLAY_TICKS)
+                    .putInt("side_code", outcome.landed().visualCode())
+                    .putInt("matched", outcome.matched() ? 1 : 0)
+                    .putString("selected_side", outcome.selected().id())
+                    .putString("result_side", outcome.landed().id())
+                    .putString("outcome", outcome.matched() ? "win" : "miss")
+                    .build());
+        });
         return true;
     }
 

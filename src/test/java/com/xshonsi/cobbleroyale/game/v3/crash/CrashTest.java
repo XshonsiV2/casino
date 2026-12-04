@@ -17,6 +17,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CrashTest {
     @Test
+    void fundedCashoutUsesTheActualDistributionAndNeverOverpaysItsSurvivalOdds() {
+        for (int elapsed = 0; elapsed <= CrashRound.MAX_CRASH_TICKS; elapsed++) {
+            int survivors = 0;
+            for (int roll = 1; roll <= 1_000; roll++) {
+                if (CrashRound.crashTickForRoll(roll) > elapsed) {
+                    survivors++;
+                }
+            }
+            int gross = CrashRound.grossPermilleAtElapsed(elapsed);
+            assertEquals(survivors == 0 ? 0 : Math.min(100_000, 970_000 / survivors), gross);
+        }
+    }
+
+    @Test
     void injectableTickClockSameTickCrashPrecedenceAndPrivacy() {
         UUID p1 = UUID.randomUUID();
         UUID p2 = UUID.randomUUID();

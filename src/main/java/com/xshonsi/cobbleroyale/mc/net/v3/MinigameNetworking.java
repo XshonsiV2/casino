@@ -29,6 +29,7 @@ public final class MinigameNetworking {
         PayloadTypeRegistry.playC2S().register(MinigameActionPayload.TYPE, MinigameActionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MinigameSnapshotPayload.TYPE, MinigameSnapshotPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MinigameNoticePayload.TYPE, MinigameNoticePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(MinigameEconomySnapshotPayload.TYPE, MinigameEconomySnapshotPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(
                 MinigameActionPayload.TYPE,
@@ -40,6 +41,14 @@ public final class MinigameNetworking {
         return ServerPlayNetworking.canSend(player, MinigameSnapshotPayload.TYPE);
     }
 
+    public static boolean supportsEconomy(ServerPlayer player) {
+        return ServerPlayNetworking.canSend(player, MinigameEconomySnapshotPayload.TYPE);
+    }
+
+    public static void notifyEconomyClientRequired(ServerPlayer player) {
+        player.displayClientMessage(new TableText("casino.cobbleroyale.v3.economy.client_required").component(), true);
+    }
+
     public static void notifyIncompatibleV3(ServerPlayer player) {
         TableText msg = new TableText("casino.cobbleroyale.protocol.incompatible",
                 Integer.toString(PROTOCOL_VERSION_V3));
@@ -47,7 +56,13 @@ public final class MinigameNetworking {
     }
 
     public static void sendSnapshot(ServerPlayer player, MinigameSnapshotPayload snapshot) {
-        if (ServerPlayNetworking.canSend(player, MinigameSnapshotPayload.TYPE)) {
+        if ("cobbledollars".equals(snapshot.publicFields().get("economy_mode"))) {
+            if (supportsEconomy(player)) {
+                ServerPlayNetworking.send(player, new MinigameEconomySnapshotPayload(snapshot));
+            } else if (snapshot.open()) {
+                notifyEconomyClientRequired(player);
+            }
+        } else if (supportsV3(player)) {
             ServerPlayNetworking.send(player, snapshot);
         } else {
             notifyIncompatibleV3(player);

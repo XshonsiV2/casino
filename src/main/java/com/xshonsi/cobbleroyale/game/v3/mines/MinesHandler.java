@@ -62,11 +62,13 @@ public final class MinesHandler implements MinigameHandler {
         }
         int hazards = MinesRound.parseHazardCount(option);
         ctx.beginNewRound();
-        activePlayer = actorId;
-        round = new MinesRound(hazards, ctx.rng());
-        phase = MinigamePhase.PLAYING;
-        showingUntilTick = 0L;
-        emitPlayingVisual(ctx, GrandVisualState.EVENT_ROUND_START);
+        ctx.afterFunding(List.of(actorId), () -> {
+            activePlayer = actorId;
+            round = new MinesRound(hazards, ctx.rng());
+            phase = MinigamePhase.PLAYING;
+            showingUntilTick = 0L;
+            emitPlayingVisual(ctx, GrandVisualState.EVENT_ROUND_START);
+        });
         return true;
     }
 
@@ -109,9 +111,9 @@ public final class MinesHandler implements MinigameHandler {
     }
 
     private void conclude(MinigameSessionContext ctx) {
-        if (round.currentPoints() > 0 && activePlayer != null) {
-            ctx.addSessionPoints(activePlayer, round.currentPoints());
-        }
+        int gross = round.lastOutcome() == MinesRound.Outcome.HAZARD ? 0
+                : MinesRound.grossPermille(round.hazardCount(), round.safeRevealed());
+        ctx.award(activePlayer, round.currentPoints(), gross);
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int code = round.lastOutcome() == MinesRound.Outcome.HAZARD ? 0 : 1;

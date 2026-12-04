@@ -75,7 +75,8 @@ public final class GrandPresentationAdapter {
         if (snap == null) {
             return GrandPresentation.awaiting();
         }
-        Component points = ui("session_points", snap.sessionPoints());
+        String wager = snap.publicFields().get("wager");
+        Component points = wager == null ? ui("session_points", snap.sessionPoints()) : ui("cd_wager", wager);
         Component status = errorOverride != null ? errorOverride : buildStatus(game, snap, crashTelemetry);
         // Keep CONNECTED for in-session server notices so buttons remain interactive instead of locking the UI.
         Connection conn = Connection.CONNECTED;
@@ -105,6 +106,11 @@ public final class GrandPresentationAdapter {
                 return Component.translatable("casino.cobbleroyale.v3.crash.status",
                         LimboRound.formatBasis(displayAlt), tick);
             }
+        }
+        String wallet = snap.privateFields().get("balance");
+        if (wallet != null && MinigamePhase.LOBBY.equals(snap.phase()) && !snap.lines().isEmpty()
+                && snap.lines().getLast().key().equals("casino.cobbleroyale.v3.phase.lobby")) {
+            return ui("cd_balance", wallet);
         }
         if (!snap.lines().isEmpty()) {
             var line = snap.lines().getLast();

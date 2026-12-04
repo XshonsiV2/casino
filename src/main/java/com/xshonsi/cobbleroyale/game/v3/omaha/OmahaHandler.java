@@ -13,6 +13,9 @@ import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 
 import java.util.ArrayDeque;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +33,7 @@ import static com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection.v3Text;
  */
 public final class OmahaHandler implements MinigameHandler {
     public static final UUID OMAHA_AI_ID = UUID.fromString("00000000-0000-4000-8000-00000000a202");
+    private static final Logger LOGGER = LoggerFactory.getLogger(OmahaHandler.class);
     private static final String AI_NAME = "OmahaBot";
     private static final int AI_THINK_TICKS = 10;
     private static final int TURN_TICKS = 400;
@@ -86,7 +90,8 @@ public final class OmahaHandler implements MinigameHandler {
         if (MinigamePhase.PLAYING.equals(phase)) {
             throw new IllegalArgumentException("Omaha hand already active");
         }
-        List<UUID> participants = new ArrayList<>(ctx.seatedPlayers());
+        List<UUID> humans = ctx.seatedPlayers();
+        List<UUID> participants = new ArrayList<>(humans);
         if (participants.isEmpty()) {
             throw new IllegalArgumentException("At least one seated player is required");
         }
@@ -96,17 +101,19 @@ public final class OmahaHandler implements MinigameHandler {
             throw new IllegalArgumentException("Open Omaha table requires at least 2 seated players");
         }
         ctx.beginNewRound();
-        history.clear();
-        aiActAt = 0L;
-        round = new OmahaRound(participants, Math.floorMod(dealerIndex++, participants.size()), ctx.rng());
-        if (round.finished()) {
-            conclude(ctx);
-        } else {
-            phase = MinigamePhase.PLAYING;
-            deadlineTick = ctx.currentTick() + TURN_TICKS;
-            dealStep = 1;
-            emitOmahaVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, TURN_TICKS);
-        }
+        ctx.afterFunding(humans, () -> {
+            history.clear();
+            aiActAt = 0L;
+            round = new OmahaRound(participants, Math.floorMod(dealerIndex++, participants.size()), ctx.rng());
+            if (round.finished()) {
+                conclude(ctx);
+            } else {
+                phase = MinigamePhase.PLAYING;
+                deadlineTick = ctx.currentTick() + TURN_TICKS;
+                dealStep = 1;
+                emitOmahaVisual(ctx, GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL, 1, TURN_TICKS);
+            }
+        });
         return true;
     }
 
@@ -132,9 +139,9 @@ public final class OmahaHandler implements MinigameHandler {
     }
 
     private void conclude(MinigameSessionContext ctx) {
-        round.roundPoints().forEach((pid, pts) -> {
-            if (!OMAHA_AI_ID.equals(pid) && pts > 0) {
-                ctx.addSessionPoints(pid, pts);
+        round.finalStacks().forEach((pid, stack) -> {
+            if (!OMAHA_AI_ID.equals(pid)) {
+                ctx.award(pid, round.roundPoints().getOrDefault(pid, 0), stack);
             }
         });
         phase = MinigamePhase.SHOWING;
@@ -199,6 +206,7 @@ public final class OmahaHandler implements MinigameHandler {
             appendHistory(AI_NAME + ":" + decision.action().id()
                     + (decision.raiseTo() != null ? ":" + decision.raiseTo() : ""));
         } catch (RuntimeException error) {
+            LOGGER.warn("Omaha AI turn failed for round {}; applying the timeout action", ctx.roundId(), error);
             if (!round.finished()) {
                 round.timeout();
             }
@@ -327,7 +335,7 @@ public final class OmahaHandler implements MinigameHandler {
             }
 
             if (round.finished()) {
-                int ownPts = round.roundPoints().getOrDefault(viewerId, 0);
+                int ownPts = viewerId == null ? 0 : round.roundPoints().getOrDefault(viewerId, 0);
                 pub.put("round_points", Integer.toString(ownPts));
                 if (ownPts > 0) {
                     lines.add(v3Text("points.round", Integer.toString(ownPts)));

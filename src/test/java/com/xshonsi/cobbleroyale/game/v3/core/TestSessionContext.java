@@ -13,7 +13,7 @@ import java.util.UUID;
 /**
  * Deterministic in-memory {@link MinigameSessionContext} for pure JUnit testing of V3 handlers.
  */
-public final class TestSessionContext implements MinigameSessionContext {
+public class TestSessionContext implements MinigameSessionContext {
     private final UUID sessionId = UUID.randomUUID();
     private final List<UUID> seats = new ArrayList<>();
     private final Map<UUID, String> names = new LinkedHashMap<>();

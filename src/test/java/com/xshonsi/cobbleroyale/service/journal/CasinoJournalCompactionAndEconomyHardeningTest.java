@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies crash-safe atomic CasinoJournal compaction, interrupted-compaction recovery,
- * strict V3 free-points economy isolation, and V3.1 admin permission & structure limit config bounds.
+ * provider-independent game rules, and V3.1 admin permission & structure limit config bounds.
  */
 final class CasinoJournalCompactionAndEconomyHardeningTest {
     @TempDir
@@ -155,25 +155,21 @@ final class CasinoJournalCompactionAndEconomyHardeningTest {
     }
 
     @Test
-    void twelveFreeV3MinigamesHaveZeroReferencesToCobbleDollarsOrEconomyServices() throws IOException {
+    void minigameRulesRemainIndependentOfWalletAndJournalImplementation() throws IOException {
         Path v3GamesRoot = Path.of("src/main/java/com/xshonsi/cobbleroyale/game/v3");
-        List<Path> extraFiles = List.of(
-                Path.of("src/main/java/com/xshonsi/cobbleroyale/service/table/MinigameSession.java"),
-                Path.of("src/main/java/com/xshonsi/cobbleroyale/mc/block/MinigameBlockEntity.java")
-        );
-        List<String> forbidden = List.of("CasinoEconomy", "CasinoJournal", "CobbleDollarsAdapter", "CobbleDollars");
-        List<Path> targets = new java.util.ArrayList<>(extraFiles);
+        List<String> forbidden = List.of("CasinoEconomy", "CasinoJournal", "CobbleDollarsAdapter");
+        List<Path> targets = new java.util.ArrayList<>();
         try (Stream<Path> walk = Files.walk(v3GamesRoot)) {
             walk.filter(p -> p.toString().endsWith(".java")).forEach(targets::add);
         }
-        assertTrue(targets.size() >= 32, "Expected all 12 V3 game packages + session + block entity");
+        assertTrue(targets.size() >= 32, "Expected all 12 minigame rule packages");
         for (Path file : targets) {
             // Strip /* ... */ and // ... comments so only executable code and imports are inspected
             String raw = Files.readString(file);
             String codeOnly = raw.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("(?m)//.*$", "");
             for (String token : forbidden) {
                 assertFalse(codeOnly.contains(token),
-                        "Free V3 code in " + file + " must never reference " + token);
+                        "Game rule code in " + file + " must never reference " + token);
             }
         }
     }

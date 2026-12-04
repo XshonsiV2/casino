@@ -107,6 +107,10 @@ public final class CrashHandler implements MinigameHandler {
             reset(ctx);
             return;
         }
+        ctx.afterFunding(List.copyOf(boarded), () -> launchFunded(ctx));
+    }
+
+    private void launchFunded(MinigameSessionContext ctx) {
         round = new CrashRound(List.copyOf(boarded), ctx.currentTick(), ctx.rng());
         boarded.clear();
         phase = MinigamePhase.PLAYING;
@@ -134,9 +138,8 @@ public final class CrashHandler implements MinigameHandler {
         boolean stopped = round.manualStop(actorId, ctx.currentTick());
         if (stopped) {
             CrashRound.RiderState st = round.riderState(actorId);
-            if (st != null && st.roundPoints() > 0) {
-                ctx.addSessionPoints(actorId, st.roundPoints());
-            }
+            ctx.award(actorId, st.roundPoints(), CrashRound.grossPermilleAtElapsed(
+                    round.elapsedTicks(st.stoppedTick())));
         }
         if (round.finished()) {
             conclude(ctx);

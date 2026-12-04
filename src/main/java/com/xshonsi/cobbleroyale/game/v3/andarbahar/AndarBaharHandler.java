@@ -105,6 +105,10 @@ public final class AndarBaharHandler implements MinigameHandler {
             reset(ctx);
             return;
         }
+        ctx.afterFunding(List.copyOf(selections.keySet()), () -> dealFunded(ctx));
+    }
+
+    private void dealFunded(MinigameSessionContext ctx) {
         phase = MinigamePhase.PLAYING;
         // Reveal first card immediately so player gets instant authorized feedback
         stepReveal(ctx);
@@ -145,9 +149,8 @@ public final class AndarBaharHandler implements MinigameHandler {
     private void concludeRound(MinigameSessionContext ctx) {
         for (Map.Entry<UUID, AndarBaharRound.Side> entry : selections.entrySet()) {
             int pts = round.pointsFor(entry.getValue());
-            if (pts > 0) {
-                ctx.addSessionPoints(entry.getKey(), pts);
-            }
+            int gross = pts == 0 ? (round.deckExhausted() ? 1_000 : 0) : 1_900;
+            ctx.award(entry.getKey(), pts, gross);
         }
         phase = MinigamePhase.SHOWING;
         nextEventTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;

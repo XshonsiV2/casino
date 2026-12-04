@@ -1,6 +1,8 @@
 package com.xshonsi.cobbleroyale.service.table;
 
+import com.google.gson.Gson;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.common.RngService;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameHandler;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
@@ -16,9 +18,11 @@ import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNetworking;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
+import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,17 +30,42 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Authoritative server-side session orchestrator for Grand V3 free-points minigames.
- * Completely isolated from CobbleDollars / CasinoEconomy; delegates all game rules to
- * a pluggable {@link MinigameHandler} resolved via {@link MinigameRegistry}.
+ * Authoritative session for the Grand minigames. Handlers resolve gameplay and this session
+ * coordinates practice scoring or a journaled round with the world's shared economy.
  */
 public final class MinigameSession implements SessionHandle {
     private static final int ACTION_COOLDOWN_TICKS = 2;
     private static final int INTERACT_COOLDOWN_TICKS = 2;
     private static final int MAX_STALE_ROUND_TICKS = 12_000;
+    private static final BigInteger PERMILLE = BigInteger.valueOf(1_000);
+    private static final Gson GSON = new Gson();
+
+    private enum Settlement { FUNDING, PLAYING, SAVING }
+
+    private static final class FundedRound {
+        final UUID id;
+        final CasinoEconomy economy;
+        final BigInteger wager;
+        final List<UUID> players;
+        final long fundingDeadline;
+        final Map<UUID, BigInteger> payouts = new LinkedHashMap<>();
+        Settlement state = Settlement.FUNDING;
+        GrandVisualState resultVisual;
+
+        FundedRound(UUID id, CasinoEconomy economy, BigInteger wager, List<UUID> players, long fundingDeadline) {
+            this.id = id;
+            this.economy = economy;
+            this.wager = wager;
+            this.players = List.copyOf(players);
+            this.fundingDeadline = fundingDeadline;
+        }
+    }
+
+    private record RecordedResult(String game, String resolution, GrandVisualState visual) {}
 
     private record Occupant(int seatIndex, CasinoSeat mount) {}
 
@@ -59,6 +88,12 @@ public final class MinigameSession implements SessionHandle {
     private final long initialRevision = ThreadLocalRandom.current().nextLong(1L << 58);
     private long revision = initialRevision;
     private UUID roundId;
+    private CasinoConfig roundConfig;
+    private FundedRound fundedRound;
+    private Map<UUID, BigInteger> receipt = Map.of();
+    private long lastDecisionAt;
+    private long showUntil;
+    private long phaseFirstRevision = initialRevision;
     private long phaseEnteredAt;
     private String lastPhase = MinigamePhase.LOBBY;
     private boolean closed;
@@ -78,12 +113,38 @@ public final class MinigameSession implements SessionHandle {
         @Override
         public UUID beginNewRound() {
             roundId = UUID.randomUUID();
+            roundConfig = runtime.config();
+            receipt = Map.of();
+            showUntil = 0L;
             return roundId;
         }
 
         @Override
         public void clearRound() {
             roundId = null;
+            roundConfig = null;
+            receipt = Map.of();
+            showUntil = 0L;
+        }
+
+        @Override
+        public void afterFunding(List<UUID> participants, Runnable start) {
+            fundRound(participants, start);
+        }
+
+        @Override
+        public void award(UUID playerId, int practicePoints, int grossPermille) {
+            FundedRound round = fundedRound;
+            if (round == null) {
+                MinigameSessionContext.super.award(playerId, practicePoints, grossPermille);
+                return;
+            }
+            if (round.state != Settlement.PLAYING || !round.players.contains(playerId)
+                    || grossPermille < 0 || grossPermille > 100_000
+                    || round.payouts.putIfAbsent(playerId, round.wager.multiply(BigInteger.valueOf(grossPermille))
+                            .divide(PERMILLE)) != null) {
+                throw new IllegalStateException("Invalid funded minigame award for round " + round.id);
+            }
         }
 
         @Override
@@ -136,7 +197,7 @@ public final class MinigameSession implements SessionHandle {
 
         @Override
         public void addSessionPoints(UUID playerId, int delta) {
-            if (playerId == null || delta <= 0) {
+            if (!seats.containsKey(playerId) || delta <= 0) {
                 return;
             }
             int current = sessionPoints.getOrDefault(playerId, 0);
@@ -151,7 +212,11 @@ public final class MinigameSession implements SessionHandle {
 
         @Override
         public void updateVisual(GrandVisualState state) {
-            table.updateVisual(state);
+            if (fundedRound != null && MinigamePhase.SHOWING.equals(handler.phase())) {
+                fundedRound.resultVisual = state;
+            } else {
+                table.updateVisual(state);
+            }
         }
 
         @Override
@@ -201,6 +266,10 @@ public final class MinigameSession implements SessionHandle {
         }
         if (!MinigameNetworking.supportsV3(player)) {
             MinigameNetworking.notifyIncompatibleV3(player);
+            return;
+        }
+        if (wager() != null && !MinigameNetworking.supportsEconomy(player)) {
+            MinigameNetworking.notifyEconomyClientRequired(player);
             return;
         }
         UUID id = player.getUUID();
@@ -253,11 +322,13 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         if (viewer.lastAction != Long.MIN_VALUE && now - viewer.lastAction < ACTION_COOLDOWN_TICKS) {
-            sendSnapshot(player, false, true);
             return;
         }
         viewer.lastAction = now;
-        if (revision != action.revision()) {
+        boolean sameFlightStop = minigameId == MinigameId.CRASH && "stop".equals(action.actionId())
+                && MinigamePhase.PLAYING.equals(phase()) && action.revision() >= phaseFirstRevision
+                && action.revision() <= revision;
+        if (revision != action.revision() && !sameFlightStop) {
             sendSnapshot(player, false, true);
             return;
         }
@@ -267,6 +338,14 @@ public final class MinigameSession implements SessionHandle {
             } else {
                 sendSnapshot(player, false, true);
             }
+            return;
+        }
+        if (wager() != null && !MinigameNetworking.supportsEconomy(player)) {
+            MinigameNetworking.notifyEconomyClientRequired(player);
+            return;
+        }
+        if (settlementPending()) {
+            sendSnapshot(player, false, true);
             return;
         }
         if ("join".equals(action.actionId())) {
@@ -281,18 +360,24 @@ public final class MinigameSession implements SessionHandle {
             sendSnapshot(player, false, true);
             return;
         }
-        if (!runtime.config().isMinigameEnabled(minigameId)) {
+        if (!runtime.config().isMinigameEnabled(minigameId) && !MinigamePhase.PLAYING.equals(phase())) {
             fail(player, "game.disabled");
             sendSnapshot(player, false, true);
             return;
         }
         try {
-            boolean mutated = "cancel".equals(action.actionId())
-                    ? handler.cancel(context)
-                    : handler.onAction(context, id, action.actionId(), action.option());
+            boolean mutated;
+            if ("cancel".equals(action.actionId())) {
+                if (wager() != null || !hasSoloDecisions() || !MinigamePhase.PLAYING.equals(handler.phase())) {
+                    throw new IllegalArgumentException("Cancellation is unavailable");
+                }
+                mutated = handler.cancel(context);
+            } else {
+                mutated = handler.onAction(context, id, action.actionId(), action.option());
+            }
             if (mutated) {
-                syncPhaseTracker();
-                changed();
+                lastDecisionAt = now;
+                publishMutation();
             } else {
                 sendSnapshot(player, false, true);
             }
@@ -303,36 +388,209 @@ public final class MinigameSession implements SessionHandle {
     }
 
     public void tick() {
-        if (closed || (MinigamePhase.LOBBY.equals(handler.phase()) && viewers.isEmpty() && seats.isEmpty())) {
+        if (closed || (fundedRound == null && MinigamePhase.LOBBY.equals(handler.phase())
+                && viewers.isEmpty() && seats.isEmpty())) {
             return;
         }
         long now = now();
-        boolean changed = false;
-        if (Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0) {
-            changed |= pruneViewers();
+        boolean changed = Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0 && pruneViewers();
+        FundedRound round = fundedRound;
+        if (round != null && round.state == Settlement.FUNDING && now >= round.fundingDeadline) {
+            failRound(round, "wager.cancelled", null);
+            return;
         }
-        if (handler.onTick(context)) {
-            changed = true;
+        if (round != null && round.state == Settlement.PLAYING && hasSoloDecisions()
+                && now - lastDecisionAt >= roundConfig.actionTicks()) {
+            handler.cancel(context);
+            publishMutation();
+            return;
+        }
+        if (!settlementPending() && now >= showUntil) {
+            changed |= handler.onTick(context);
         }
         if (changed) {
-            syncPhaseTracker();
-            changed();
-        } else if (handler.onTelemetryTick(context)) {
-            publishTelemetry();
+            publishMutation();
+        } else if (!settlementPending() && handler.onTelemetryTick(context)) {
+            publishToViewers();
+        } else if (wager() != null && !viewers.isEmpty()
+                && Math.floorMod(now + table.getBlockPos().asLong(), 20) == 0) {
+            publishToViewers();
         }
     }
 
+    private BigInteger wager() {
+        CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
+        return config.minigameWager(minigameId);
+    }
+
+    private boolean settlementPending() {
+        return fundedRound != null && fundedRound.state != Settlement.PLAYING;
+    }
+
+    private String phase() {
+        if (!settlementPending()) {
+            return handler.phase();
+        }
+        return fundedRound.state == Settlement.FUNDING ? MinigamePhase.FUNDING : MinigamePhase.SAVING;
+    }
+
+    private boolean hasSoloDecisions() {
+        return minigameId == MinigameId.HILO || minigameId == MinigameId.RED_DOG || minigameId == MinigameId.MINES;
+    }
+
+    private void fundRound(List<UUID> participants, Runnable start) {
+        BigInteger stake = wager();
+        if (stake == null) {
+            start.run();
+            return;
+        }
+        if (!runtime.canWager()) {
+            rejectStart(runtime.unavailableReasonKey());
+            return;
+        }
+        if (participants.isEmpty() || stake.multiply(BigInteger.valueOf(participants.size()))
+                .compareTo(roundConfig.maximumRoundTotal()) > 0) {
+            rejectStart("wager.round_limit", roundConfig.maximumRoundTotal().toString());
+            return;
+        }
+        List<ServerPlayer> players = new ArrayList<>(participants.size());
+        for (UUID id : participants) {
+            ServerPlayer player = player(id);
+            if (player == null || !seated(player) || !MinigameNetworking.supportsEconomy(player)) {
+                rejectStart("wager.cancelled");
+                return;
+            }
+            if (runtime.isSessionLimitReached(id)) {
+                rejectStart("session.limit_reached");
+                return;
+            }
+            players.add(player);
+        }
+        FundedRound round = new FundedRound(roundId, runtime.economy(), stake, participants,
+                now() + roundConfig.reservationTicks());
+        fundedRound = round;
+        var requests = players.stream()
+                .map(player -> round.economy.reserve(round.id, UUID.randomUUID(), player, stake))
+                .toList();
+        CompletableFuture.allOf(requests.toArray(CompletableFuture[]::new)).whenComplete((unused, error) ->
+                level.getServer().execute(() -> {
+                    if (closed || fundedRound != round) {
+                        return;
+                    }
+                    if (error != null) {
+                        failRound(round, "economy.failed", error);
+                        return;
+                    }
+                    if (requests.stream().anyMatch(result -> !result.join())) {
+                        failRound(round, "wager.insufficient", null);
+                        return;
+                    }
+                    if (players.stream().anyMatch(player -> player(player.getUUID()) != player || !seated(player))) {
+                        failRound(round, "wager.cancelled", null);
+                        return;
+                    }
+                    round.state = Settlement.PLAYING;
+                    round.players.forEach(runtime::recordRealRound);
+                    lastDecisionAt = now();
+                    try {
+                        start.run();
+                        publishMutation();
+                    } catch (RuntimeException failure) {
+                        failRound(round, "economy.failed", failure);
+                    }
+                }));
+    }
+
+    private void rejectStart(String notice, String... args) {
+        handler.cancel(context);
+        context.clearRound();
+        context.broadcastNotice(notice, args);
+    }
+
+    private void failRound(FundedRound round, String notice, Throwable failure) {
+        if (failure != null) {
+            CobbleRoyale.LOGGER.error("Minigame {} settlement failed for {}", minigameId.id(), round.id, failure);
+        }
+        refund(round);
+        if (fundedRound == round && !closed) {
+            fundedRound = null;
+            rejectStart(notice);
+            syncPhaseTracker();
+            changed();
+        }
+    }
+
+    private void refund(FundedRound round) {
+        round.economy.refund(round.id).whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                CobbleRoyale.LOGGER.error("Minigame refund failed for {}", round.id, failure);
+            }
+        });
+    }
+
+    private void publishMutation() {
+        FundedRound round = fundedRound;
+        if (round != null && round.state == Settlement.PLAYING) {
+            if (MinigamePhase.SHOWING.equals(handler.phase())) {
+                recordResult(round, "completed");
+            } else if (!round.id.equals(roundId)) {
+                recordResult(round, "forfeit");
+            }
+        }
+        syncPhaseTracker();
+        changed();
+    }
+
+    private void recordResult(FundedRound round, String resolution) {
+        round.state = Settlement.SAVING;
+        Map<UUID, BigInteger> gross = Map.copyOf(round.payouts);
+        String result = GSON.toJson(new RecordedResult(minigameId.id(), resolution, round.resultVisual));
+        round.economy.commitResult(round.id, result, gross).whenComplete((ignored, failure) ->
+                level.getServer().execute(() -> {
+                    if (failure != null) {
+                        failRound(round, "economy.failed", failure);
+                        return;
+                    }
+                    if (closed || fundedRound != round) {
+                        return;
+                    }
+                    fundedRound = null;
+                    if (round.id.equals(roundId)) {
+                        Map<UUID, BigInteger> returns = new LinkedHashMap<>();
+                        round.players.forEach(id -> returns.put(id, gross.getOrDefault(id, BigInteger.ZERO)));
+                        receipt = Map.copyOf(returns);
+                        if (round.resultVisual != null) {
+                            showUntil = now() + round.resultVisual.visualDuration();
+                            table.updateVisual(round.resultVisual);
+                        }
+                    }
+                    syncPhaseTracker();
+                    changed();
+                }));
+    }
+
     private void syncPhaseTracker() {
-        String current = handler.phase();
+        String current = phase();
         if (!current.equals(lastPhase)) {
             lastPhase = current;
             phaseEnteredAt = now();
+            phaseFirstRevision = revision + 1;
         }
     }
 
     private boolean canJoinNow() {
-        String phase = handler.phase();
+        String phase = phase();
         return MinigamePhase.LOBBY.equals(phase) || MinigamePhase.STAGING.equals(phase);
+    }
+
+    private void playerLeft(UUID id) {
+        unseat(id);
+        FundedRound round = fundedRound;
+        if (round != null && round.state == Settlement.FUNDING && round.players.contains(id)) {
+            failRound(round, "wager.cancelled", null);
+        } else if (!settlementPending()) {
+            handler.onPlayerLeave(context, id);
+        }
     }
 
     private void join(ServerPlayer player, int preferredSeat, boolean silent) {
@@ -436,8 +694,7 @@ public final class MinigameSession implements SessionHandle {
         }
         if (staleSeats != null) {
             for (UUID id : staleSeats) {
-                unseat(id);
-                handler.onPlayerLeave(context, id);
+                playerLeft(id);
             }
             return true;
         }
@@ -456,10 +713,8 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         if (seats.containsKey(playerId)) {
-            unseat(playerId);
-            handler.onPlayerLeave(context, playerId);
-            syncPhaseTracker();
-            changed();
+            playerLeft(playerId);
+            publishMutation();
         }
     }
 
@@ -468,21 +723,19 @@ public final class MinigameSession implements SessionHandle {
         if (!seats.containsKey(playerId)) {
             return true;
         }
-        unseat(playerId);
-        handler.onPlayerLeave(context, playerId);
-        syncPhaseTracker();
-        changed();
+        playerLeft(playerId);
+        publishMutation();
         return true;
     }
 
     @Override
     public boolean isActiveForDiagnostics() {
-        return !MinigamePhase.LOBBY.equals(handler.phase()) || !seats.isEmpty() || !viewers.isEmpty();
+        return !MinigamePhase.LOBBY.equals(phase()) || !seats.isEmpty() || !viewers.isEmpty();
     }
 
     @Override
     public boolean isStuckForDiagnostics() {
-        if (closed || MinigamePhase.LOBBY.equals(handler.phase())) {
+        if (closed || settlementPending() || MinigamePhase.LOBBY.equals(handler.phase())) {
             return false;
         }
         boolean noOnlineSeats = seats.keySet().stream().noneMatch(id -> player(id) != null);
@@ -496,10 +749,19 @@ public final class MinigameSession implements SessionHandle {
         }
         CobbleRoyale.LOGGER.warn("Admin recovery resetting stuck V3 table {} ({}) at {}",
                 minigameId.id(), handler.phase(), table.getBlockPos());
+        cancelUnsettledRound();
         handler.cancel(context);
         syncPhaseTracker();
         changed();
         return true;
+    }
+
+    private void cancelUnsettledRound() {
+        FundedRound round = fundedRound;
+        fundedRound = null;
+        if (round != null && round.state != Settlement.SAVING) {
+            refund(round);
+        }
     }
 
     @Override
@@ -514,6 +776,7 @@ public final class MinigameSession implements SessionHandle {
         }
         closed = true;
         runtime.unregisterTable(this);
+        cancelUnsettledRound();
         handler.cancel(context);
         for (UUID id : List.copyOf(seats.keySet())) {
             unseat(id);
@@ -527,55 +790,66 @@ public final class MinigameSession implements SessionHandle {
     public MinigameSnapshotPayload snapshotFor(ServerPlayer player, boolean open) {
         UUID id = player.getUUID();
         boolean sitting = seated(player);
-        MinigameProjection projection = handler.project(context, id);
+        BigInteger stake = wager();
+        boolean persistent = stake != null;
+        String phase = phase();
+        MinigameProjection projection = settlementPending()
+                ? new MinigameProjection(phase, Map.of(), Map.of(), List.of(), List.of(),
+                        List.of(MinigameProjection.v3Text("phase." + phase)), List.of())
+                : handler.project(context, sitting ? id : null);
         List<MinigameControl> controls = new ArrayList<>();
         if (sitting) {
             controls.add(MinigameControl.button("leave", new TableText("casino.cobbleroyale.action.leave")));
         } else if (canJoinNow()) {
             controls.add(MinigameControl.button("join", new TableText("casino.cobbleroyale.action.join")));
         }
-        if (sitting && runtime.config().isMinigameEnabled(minigameId)) {
-            controls.addAll(projection.controls());
+        boolean enabled = runtime.config().isMinigameEnabled(minigameId);
+        if (sitting && (enabled || MinigamePhase.PLAYING.equals(phase))) {
+            projection.controls().stream()
+                    .filter(control -> !persistent || !"cancel".equals(control.actionId()))
+                    .filter(control -> !persistent || runtime.canWager() || MinigamePhase.PLAYING.equals(phase))
+                    .forEach(controls::add);
         }
+        int points = persistent ? 0 : sessionPoints.getOrDefault(id, 0);
         List<TableText> lines = new ArrayList<>();
         lines.add(new TableText("casino.cobbleroyale.table.seats",
                 Integer.toString(seats.size()), Integer.toString(minigameId.maxSeats())));
         lines.add(new TableText(sitting ? "casino.cobbleroyale.table.seated" : "casino.cobbleroyale.table.watching"));
-        lines.add(new TableText("casino.cobbleroyale.v3.points.session",
-                Integer.toString(sessionPoints.getOrDefault(id, 0))));
-        if (!runtime.config().isMinigameEnabled(minigameId)) {
+        var publicFields = new LinkedHashMap<>(projection.publicFields());
+        var privateFields = new LinkedHashMap<>(sitting ? projection.privateFields() : Map.<String, String>of());
+        publicFields.put("economy_mode", persistent ? "cobbledollars" : "practice");
+        if (persistent) {
+            publicFields.put("wager", stake.toString());
+            publicFields.remove("round_points");
+            privateFields.remove("own_points");
+            privateFields.remove("own_round_points");
+            if (runtime.economy() != null && runtime.economy().isAvailable()) {
+                String balance = runtime.economy().balance(player).toString();
+                privateFields.put("balance", balance.length() > 30
+                        ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance);
+            }
+            projection.lines().stream().filter(line -> !line.key().equals("casino.cobbleroyale.v3.points.round"))
+                    .forEach(lines::add);
+            if (sitting && receipt.containsKey(id)) {
+                lines.add(MinigameProjection.v3Text("economy.gross", receipt.get(id).toString()));
+            } else if (!runtime.canWager() && canJoinNow()) {
+                lines.add(new TableText("casino.cobbleroyale." + runtime.unavailableReasonKey()));
+            }
+        } else {
+            lines.add(MinigameProjection.v3Text("points.session", Integer.toString(points)));
+            lines.addAll(projection.lines());
+        }
+        if (!enabled && !MinigamePhase.PLAYING.equals(phase)) {
             lines.add(new TableText("casino.cobbleroyale.game.disabled"));
         }
-        lines.addAll(projection.lines());
-
-        return new MinigameSnapshotPayload(
-                table.getBlockPos(),
-                revision,
-                minigameId.id(),
-                sessionId.toString(),
-                roundId == null ? "" : roundId.toString(),
-                projection.phase(),
-                open,
-                sessionPoints.getOrDefault(id, 0),
-                seats.size(),
-                minigameId.maxSeats(),
-                sitting,
-                projection.publicFields(),
-                projection.privateFields(),
-                projection.publicCards(),
-                projection.privateCards(),
-                lines,
-                controls
-        );
+        return new MinigameSnapshotPayload(table.getBlockPos(), revision, minigameId.id(),
+                sessionId.toString(), roundId == null ? "" : roundId.toString(), phase, open, points,
+                seats.size(), minigameId.maxSeats(), sitting, publicFields, privateFields, projection.publicCards(),
+                sitting ? projection.privateCards() : List.of(), lines, controls);
     }
 
     private void changed() {
         revision++;
-        publishToViewers();
-    }
-
-    /** Sends updated server-confirmed telemetry (e.g. Crash flight altitude) without bumping revision. */
-    private void publishTelemetry() {
         publishToViewers();
     }
 

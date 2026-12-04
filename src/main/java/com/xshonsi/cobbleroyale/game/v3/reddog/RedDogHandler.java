@@ -56,25 +56,27 @@ public final class RedDogHandler implements MinigameHandler {
             throw new IllegalArgumentException("Red Dog round already active");
         }
         ctx.beginNewRound();
-        activePlayer = actorId;
-        round = new RedDogRound(ctx.rng());
-        if (round.finished()) {
-            // Immediate consecutive push
-            conclude(ctx);
-        } else {
-            phase = MinigamePhase.PLAYING;
-            showingUntilTick = 0L;
-            ctx.updateVisual(GrandVisualState.builder(MinigameId.RED_DOG.id())
-                    .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
-                            ctx.revision(), 0L)
-                    .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
-                    .legacy(1, round.spread(), round.isPair() ? 1 : 0, 0)
-                    .publicCards(List.of(CardCode.encode(round.lowCard()), CardCode.encode(round.highCard())))
-                    .putInt("spread", round.spread())
-                    .putInt("is_pair", round.isPair() ? 1 : 0)
-                    .putInt("has_third", 0)
-                    .build());
-        }
+        ctx.afterFunding(List.of(actorId), () -> {
+            activePlayer = actorId;
+            round = new RedDogRound(ctx.rng());
+            if (round.finished()) {
+                // Immediate consecutive push
+                conclude(ctx);
+            } else {
+                phase = MinigamePhase.PLAYING;
+                showingUntilTick = 0L;
+                ctx.updateVisual(GrandVisualState.builder(MinigameId.RED_DOG.id())
+                        .session(ctx.sessionId().toString(), ctx.roundId() == null ? "" : ctx.roundId().toString(),
+                                ctx.revision(), 0L)
+                        .state(GrandVisualState.STATE_PLAYING, GrandVisualState.EVENT_CARD_DEAL)
+                        .legacy(1, round.spread(), round.isPair() ? 1 : 0, 0)
+                        .publicCards(List.of(CardCode.encode(round.lowCard()), CardCode.encode(round.highCard())))
+                        .putInt("spread", round.spread())
+                        .putInt("is_pair", round.isPair() ? 1 : 0)
+                        .putInt("has_third", 0)
+                        .build());
+            }
+        });
         return true;
     }
 
@@ -97,9 +99,13 @@ public final class RedDogHandler implements MinigameHandler {
     }
 
     private void conclude(MinigameSessionContext ctx) {
-        if (round.roundPoints() > 0 && activePlayer != null) {
-            ctx.addSessionPoints(activePlayer, round.roundPoints());
-        }
+        int gross = switch (round.outcome()) {
+            case CONSECUTIVE_PUSH, PAIR_PUSH -> 1_000;
+            case PAIR_TRIPLE -> 2_000;
+            case IN_SPREAD -> 12_125 / round.spread();
+            case OUT_OF_SPREAD, PASSED -> 0;
+        };
+        ctx.award(activePlayer, round.roundPoints(), gross);
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int visualCard = round.thirdCard() == null ? -1 : round.thirdCard().rank().highValue();

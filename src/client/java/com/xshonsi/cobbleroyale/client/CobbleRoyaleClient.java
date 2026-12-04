@@ -6,6 +6,7 @@ import com.xshonsi.cobbleroyale.client.screen.grand.GrandClientBridge;
 import com.xshonsi.cobbleroyale.mc.net.TableNotice;
 import com.xshonsi.cobbleroyale.mc.net.TableSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
+import com.xshonsi.cobbleroyale.mc.net.v3.MinigameEconomySnapshotPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNoticePayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -34,6 +35,8 @@ public final class CobbleRoyaleClient implements ClientModInitializer {
         // Grand V3 additive protocol receivers & disconnect cleanup
         ClientPlayNetworking.registerGlobalReceiver(MinigameSnapshotPayload.TYPE,
                 (snapshot, context) -> GrandClientBridge.onSnapshot(context.client(), snapshot));
+        ClientPlayNetworking.registerGlobalReceiver(MinigameEconomySnapshotPayload.TYPE,
+                (payload, context) -> GrandClientBridge.onSnapshot(context.client(), payload.snapshot()));
         ClientPlayNetworking.registerGlobalReceiver(MinigameNoticePayload.TYPE,
                 (notice, context) -> GrandClientBridge.onNotice(context.client(), notice));
         ClientPlayConnectionEvents.DISCONNECT.register(

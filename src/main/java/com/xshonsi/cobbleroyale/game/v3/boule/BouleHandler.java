@@ -102,15 +102,17 @@ public final class BouleHandler implements MinigameHandler {
             reset(ctx);
             return;
         }
+        ctx.afterFunding(List.copyOf(selections.keySet()), () -> spinFunded(ctx));
+    }
+
+    private void spinFunded(MinigameSessionContext ctx) {
         lastResult = new BouleRound().spin(selections, ctx.rng());
         while (history.size() >= MAX_HISTORY) {
             history.removeLast();
         }
         history.addFirst(lastResult.landed().number());
         lastResult.outcomes().forEach((pid, out) -> {
-            if (out.roundPoints() > 0) {
-                ctx.addSessionPoints(pid, out.roundPoints());
-            }
+            ctx.award(pid, out.roundPoints(), out.matched() ? (out.zone().straight() ? 9_000 : 2_000) : 0);
         });
         selections.clear();
         phase = MinigamePhase.SHOWING;
@@ -202,7 +204,7 @@ public final class BouleHandler implements MinigameHandler {
             pub.put("winning_sector", Integer.toString(landed.number()));
             pub.put("winning_index", Integer.toString(landed.wheelIndex()));
             pub.put("winning_color", landed.color().id());
-            BouleRound.PlayerOutcome own = lastResult.outcomes().get(viewerId);
+            BouleRound.PlayerOutcome own = viewerId == null ? null : lastResult.outcomes().get(viewerId);
             int pts = own == null ? 0 : own.roundPoints();
             pub.put("round_points", Integer.toString(pts));
             if (own != null) {

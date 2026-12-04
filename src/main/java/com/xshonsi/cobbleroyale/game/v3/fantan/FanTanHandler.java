@@ -99,11 +99,13 @@ public final class FanTanHandler implements MinigameHandler {
             reset(ctx);
             return;
         }
+        ctx.afterFunding(List.copyOf(selections.keySet()), () -> revealFunded(ctx));
+    }
+
+    private void revealFunded(MinigameSessionContext ctx) {
         lastResult = new FanTanRound().resolve(selections, ctx.rng());
         lastResult.outcomes().forEach((pid, out) -> {
-            if (out.roundPoints() > 0) {
-                ctx.addSessionPoints(pid, out.roundPoints());
-            }
+            ctx.award(pid, out.roundPoints(), out.roundPoints() == 0 ? 0 : 4_000);
         });
         selections.clear();
         phase = MinigamePhase.SHOWING;
@@ -183,7 +185,7 @@ public final class FanTanHandler implements MinigameHandler {
             }
         } else if (MinigamePhase.SHOWING.equals(phase) && lastResult != null) {
             pub.put("winning_sector", Integer.toString(lastResult.winningSector()));
-            FanTanRound.PlayerOutcome own = lastResult.outcomes().get(viewerId);
+            FanTanRound.PlayerOutcome own = viewerId == null ? null : lastResult.outcomes().get(viewerId);
             int pts = own == null ? 0 : own.roundPoints();
             pub.put("outcome", own != null && own.matched() ? "match" : "miss");
             pub.put("round_points", Integer.toString(pts));

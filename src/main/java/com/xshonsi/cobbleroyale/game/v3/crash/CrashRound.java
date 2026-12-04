@@ -23,6 +23,9 @@ public final class CrashRound {
     public static final int MIN_STOP_POINTS = 5;
     public static final int MAX_STOP_POINTS = 150;
 
+    private static final int ROLL_COUNT = 1_000;
+    private static final int[] GROSS_PERMILLE = grossSchedule();
+
     public record RiderState(boolean stopped, long stoppedTick, int stoppedAltitudeBasis, int roundPoints) {}
 
     private final long startTick;
@@ -53,10 +56,30 @@ public final class CrashRound {
     }
 
     private static int drawCrashTickOffset(RngService rng) {
-        // Bounded fair inverse-tail distribution mapped cleanly into [MIN_CRASH_TICKS, MAX_CRASH_TICKS]
-        int u = rng.nextInt(1000) + 1; // 1..1000
-        int raw = (int) Math.min(MAX_CRASH_TICKS, 10L + (12_000L / (u + 25L)));
-        return Math.clamp(raw, MIN_CRASH_TICKS, MAX_CRASH_TICKS);
+        return crashTickForRoll(rng.nextInt(ROLL_COUNT) + 1);
+    }
+
+    static int crashTickForRoll(int roll) {
+        return Math.min(MAX_CRASH_TICKS, 10 + 12_000 / (roll + 25));
+    }
+
+    private static int[] grossSchedule() {
+        int[] crashes = new int[MAX_CRASH_TICKS + 1];
+        for (int roll = 1; roll <= ROLL_COUNT; roll++) {
+            crashes[crashTickForRoll(roll)]++;
+        }
+        int survivors = ROLL_COUNT;
+        int[] gross = new int[crashes.length];
+        for (int tick = 0; tick < gross.length; tick++) {
+            survivors -= crashes[tick];
+            gross[tick] = survivors == 0 ? 0 : Math.min(100_000, 970 * ROLL_COUNT / survivors);
+        }
+        return gross;
+    }
+
+    /** Priced from the distribution of all possible flights and the elapsed server time. */
+    public static int grossPermilleAtElapsed(int elapsed) {
+        return GROSS_PERMILLE[Math.clamp(elapsed, 0, MAX_CRASH_TICKS)];
     }
 
     /** Strictly monotonic, deterministic integer altitude curve (hundredths, 100 = 1.00m .. 10000 = 100.00m). */
