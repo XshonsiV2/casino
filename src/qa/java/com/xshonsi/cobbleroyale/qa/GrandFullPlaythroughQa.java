@@ -1451,6 +1451,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Hi-Lo GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
@@ -1563,6 +1564,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Red Dog GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
@@ -1672,6 +1674,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Andar Bahar GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
@@ -1767,6 +1770,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Stud GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
@@ -1859,6 +1863,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Mines GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
@@ -1992,6 +1997,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Limbo GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
@@ -2075,6 +2081,7 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Omaha GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
                 rec.put("points_initial", pointsBefore);
