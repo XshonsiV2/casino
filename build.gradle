@@ -102,7 +102,13 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
                 property 'cobbleroyale.qa.playthrough', file(providers.gradleProperty('qaPlaythroughOut')
                         .getOrElse('build/qa/full_playthrough')).absolutePath
                 property 'cobbleroyale.qa.games', providers.gradleProperty('qaGames').getOrElse('')
-                vmArg '-Xmx4G'
+                property 'cobbleroyale.qa.transversal', providers.gradleProperty('qaTransversal').getOrElse('false')
+                property 'cobbleroyale.qa.compact', providers.gradleProperty('qaCompact').getOrElse('false')
+                property 'cobbleroyale.qa.width', providers.gradleProperty('qaWidth').getOrElse('1280')
+                property 'cobbleroyale.qa.height', providers.gradleProperty('qaHeight').getOrElse('720')
+                property 'cobbleroyale.qa.scale', providers.gradleProperty('qaScale').getOrElse('2')
+                vmArg "-Xmx${providers.gradleProperty('qaHeap').getOrElse('3G')}"
+                vmArg '-XX:NativeMemoryTracking=summary'
             }
         }
     }

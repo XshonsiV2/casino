@@ -171,6 +171,7 @@ public final class CasinoReservationTest {
         private CompletableFuture<Void> committedResult;
         private Witness payoutWitness;
         private CompletableFuture<Boolean> secondReservation;
+        private CompletableFuture<Void> refund;
 
         private InstantReservationScenario(GameTestHelper test, ServerPlayer player, CompoundTag original) {
             this.test = test;
@@ -219,12 +220,15 @@ public final class CasinoReservationTest {
                     }
                 }
 
-                if (secondReservation != null && secondReservation.isDone()) {
+                if (refund == null && secondReservation != null && secondReservation.isDone()) {
                     test.assertTrue(secondReservation.join(), "Second consecutive round confirmed immediately");
                     BigInteger afterSecondDebit = STARTING_BALANCE.subtract(WAGER).add(PAYOUT).subtract(WAGER);
                     test.assertValueEqual(economy.balance(player), afterSecondDebit, "Live second debit");
                     assertCheckpoint(test, playerFile, afterSecondDebit, witness);
-                    economy.refund(secondRound).join();
+                    refund = economy.refund(secondRound);
+                }
+                if (refund != null && refund.isDone()) {
+                    refund.join();
                     finish();
                     test.succeed();
                 }

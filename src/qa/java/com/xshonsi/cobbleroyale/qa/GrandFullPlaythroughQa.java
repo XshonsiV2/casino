@@ -69,6 +69,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -95,7 +96,13 @@ final class GrandFullPlaythroughQa {
     private final Map<String, Vec3> modelCenters = new LinkedHashMap<>();
     private final Map<String, Object> fullReport = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> gameRecords = new LinkedHashMap<>();
-    private final List<Map<String, Object>> compactSmokeRecords = new ArrayList<>();
+    private final boolean compact = Boolean.getBoolean("cobbleroyale.qa.compact");
+    private final int width = Integer.getInteger("cobbleroyale.qa.width", 1280);
+    private final int height = Integer.getInteger("cobbleroyale.qa.height", 720);
+    private final int scale = Integer.getInteger("cobbleroyale.qa.scale", 2);
+    private final long[] frameTimes = new long[16_384];
+    private int frameSamples;
+    private long lastFrameTime;
     private final Map<String, Object> transversalRecords = new LinkedHashMap<>();
 
     private final List<TaskRunner> tasks = new ArrayList<>();
@@ -129,7 +136,14 @@ final class GrandFullPlaythroughQa {
     void initialize() {
         LOGGER.info("GrandFullPlaythroughQa initialized (outRoot={})", outRoot);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
-        WorldRenderEvents.END.register(context -> renderedFrames++);
+        WorldRenderEvents.END.register(context -> {
+            renderedFrames++;
+            long now = System.nanoTime();
+            if (lastFrameTime != 0L) {
+                frameTimes[frameSamples++ % frameTimes.length] = now - lastFrameTime;
+            }
+            lastFrameTime = now;
+        });
     }
 
     private void onClientTick(Minecraft mc) {
@@ -182,6 +196,7 @@ final class GrandFullPlaythroughQa {
             if (currentTaskIndex >= 0 && currentTaskIndex < tasks.size()) {
                 boolean finished = tasks.get(currentTaskIndex).tick(mc, mc.getSingleplayerServer());
                 if (finished) {
+                    writeReport();
                     advanceToNextTask();
                 }
             } else {
@@ -214,11 +229,11 @@ final class GrandFullPlaythroughQa {
         mc.options.enableVsync().set(false);
         mc.options.framerateLimit().set(120);
         mc.options.renderDistance().set(10);
-        mc.options.guiScale().set(2);
+        mc.options.guiScale().set(scale);
         mc.options.fov().set(70);
         mc.options.hideGui = false;
         mc.options.setCameraType(CameraType.FIRST_PERSON);
-        mc.getWindow().setWindowed(1280, 720);
+        mc.getWindow().setWindowed(width, height);
     }
 
     private void registerAllTasks() {
@@ -243,15 +258,19 @@ final class GrandFullPlaythroughQa {
         games.put("15", this::taskPlayLimbo);
         games.put("17", this::taskPlayOmaha);
         String selection = System.getProperty("cobbleroyale.qa.games", "").trim();
-        List<String> selected = selection.isEmpty() ? List.copyOf(games.keySet())
+        List<String> selected = selection.isEmpty()
+                ? (compact ? List.of("01", "02", "03", "04", "05") : List.copyOf(games.keySet()))
                 : Stream.of(selection.split(",", -1)).map(String::trim).distinct().toList();
         if (!games.keySet().containsAll(selected)) {
             throw new IllegalArgumentException("Unknown QA game in " + selected + "; use IDs 01 through 17");
         }
+        if (compact && selected.stream().anyMatch(id -> Integer.parseInt(id) > 5)) {
+            throw new IllegalArgumentException("Choose games 01–05 for compact playthrough");
+        }
         fullReport.put("selected_games", selected);
+        fullReport.put("compact", compact);
         selected.forEach(id -> tasks.add(games.get(id)));
-        if (selection.isEmpty()) {
-            tasks.add(this::taskCompactClassicSmoke);
+        if (!compact && Boolean.getBoolean("cobbleroyale.qa.transversal")) {
             tasks.add(this::taskTransversalQa);
         }
     }
@@ -269,7 +288,11 @@ final class GrandFullPlaythroughQa {
                 env.put("java_version", System.getProperty("java.version"));
                 env.put("os", System.getProperty("os.name") + " " + System.getProperty("os.arch"));
                 env.put("window_size", mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
-                env.put("gui_scale", mc.options.guiScale().get());
+                if (scale > 0) {
+                    mc.getWindow().setGuiScale(scale);
+                }
+                env.put("gui_scale", scale);
+                env.put("logical_size", mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight());
                 env.put("language", mc.getLanguageManager().getSelected());
                 env.put("world_name", worldName);
                 Map<String, String> mods = new LinkedHashMap<>();
@@ -823,9 +846,9 @@ final class GrandFullPlaythroughQa {
     // TASK 2: 01 — SLOTS (slots_grand, CobbleDollars)
     // =========================================================================
     private boolean taskPlaySlots(Minecraft mc, IntegratedServer server) {
-        final String key = "slots";
-        final String dir = "01_slots";
-        Map<String, Object> rec = recordOf(dir, "01", "Slots", "slots_grand", "CobbleDollars");
+        final String key = classicKey("slots");
+        final String dir = "01_" + key;
+        Map<String, Object> rec = recordOf(dir, "01", "Slots", compact ? "slots" : "slots_grand", "CobbleDollars");
         BlockPos root = placedRoots.get(key);
 
         switch (subStep) {
@@ -842,12 +865,14 @@ final class GrandFullPlaythroughQa {
                 subStep = 2;
             }
             case 2 -> {
-                if (!(mc.screen instanceof CasinoTableScreen)) {
-                    if (++subGuard > 30) {
-                        failGame(rec, "Slots GUI did not open");
+                if (!classicReady(mc, server, key)) {
+                    if (++subGuard > 80) {
+                        rec.put("gui_opened", mc.screen instanceof CasinoTableScreen);
+                        recordClassicTimeout(mc, server, root, rec);
+                        failGame(rec, "Could not open or sit at the table");
                         return cleanupAndFinish(mc, server, key);
                     }
-                    subWait = 2;
+                    subWait = 3;
                     return false;
                 }
                 rec.put("gui_opened", true);
@@ -970,9 +995,9 @@ final class GrandFullPlaythroughQa {
     // TASK 3: 02 — BLACKJACK (blackjack_grand, CobbleDollars)
     // =========================================================================
     private boolean taskPlayBlackjack(Minecraft mc, IntegratedServer server) {
-        final String key = "blackjack";
-        final String dir = "02_blackjack";
-        Map<String, Object> rec = recordOf(dir, "02", "Blackjack", "blackjack_grand", "CobbleDollars");
+        final String key = classicKey("blackjack");
+        final String dir = "02_" + key;
+        Map<String, Object> rec = recordOf(dir, "02", "Blackjack", compact ? "blackjack" : "blackjack_grand", "CobbleDollars");
         BlockPos root = placedRoots.get(key);
 
         switch (subStep) {
@@ -989,12 +1014,14 @@ final class GrandFullPlaythroughQa {
                 subStep = 2;
             }
             case 2 -> {
-                if (!(mc.screen instanceof CasinoTableScreen)) {
-                    if (++subGuard > 30) {
-                        failGame(rec, "Blackjack GUI did not open");
+                if (!classicReady(mc, server, key)) {
+                    if (++subGuard > 80) {
+                        rec.put("gui_opened", mc.screen instanceof CasinoTableScreen);
+                        recordClassicTimeout(mc, server, root, rec);
+                        failGame(rec, "Could not open or sit at the table");
                         return cleanupAndFinish(mc, server, key);
                     }
-                    subWait = 2;
+                    subWait = 3;
                     return false;
                 }
                 rec.put("gui_opened", true);
@@ -1101,9 +1128,9 @@ final class GrandFullPlaythroughQa {
     // TASK 4: 03 — TEXAS HOLD'EM (poker_grand, CobbleDollars vs CobbleBot AI)
     // =========================================================================
     private boolean taskPlayPoker(Minecraft mc, IntegratedServer server) {
-        final String key = "poker";
-        final String dir = "03_poker";
-        Map<String, Object> rec = recordOf(dir, "03", "Texas Hold'em", "poker_grand", "CobbleDollars");
+        final String key = classicKey("poker");
+        final String dir = "03_" + key;
+        Map<String, Object> rec = recordOf(dir, "03", "Texas Hold'em", compact ? "poker" : "poker_grand", "CobbleDollars");
         BlockPos root = placedRoots.get(key);
 
         switch (subStep) {
@@ -1120,12 +1147,14 @@ final class GrandFullPlaythroughQa {
                 subStep = 2;
             }
             case 2 -> {
-                if (!(mc.screen instanceof CasinoTableScreen)) {
-                    if (++subGuard > 30) {
-                        failGame(rec, "Poker GUI did not open");
+                if (!classicReady(mc, server, key)) {
+                    if (++subGuard > 80) {
+                        rec.put("gui_opened", mc.screen instanceof CasinoTableScreen);
+                        recordClassicTimeout(mc, server, root, rec);
+                        failGame(rec, "Could not open or sit at the table");
                         return cleanupAndFinish(mc, server, key);
                     }
-                    subWait = 2;
+                    subWait = 3;
                     return false;
                 }
                 rec.put("gui_opened", true);
@@ -1231,11 +1260,12 @@ final class GrandFullPlaythroughQa {
     // TASKS 5 & 6: 04/05 — EUROPEAN & AMERICAN ROULETTE (CobbleDollars)
     // =========================================================================
     private boolean taskPlayRoulette(Minecraft mc, IntegratedServer server, boolean american) {
-        final String key = american ? "american_roulette" : "european_roulette";
-        final String dir = american ? "05_american_roulette" : "04_european_roulette";
+        final String game = american ? "american_roulette" : "european_roulette";
+        final String key = classicKey(game);
         final String id = american ? "05" : "04";
         final String name = american ? "Ruleta americana" : "Ruleta europea";
-        final String blockId = american ? "american_roulette_grand_v3" : "european_roulette_grand_v3";
+        final String dir = id + "_" + key;
+        final String blockId = compact ? game : game + "_grand_v3";
         Map<String, Object> rec = recordOf(dir, id, name, blockId, "CobbleDollars");
         BlockPos root = placedRoots.get(key);
 
@@ -1253,17 +1283,20 @@ final class GrandFullPlaythroughQa {
                 subStep = 2;
             }
             case 2 -> {
-                if (!(mc.screen instanceof CasinoTableScreen screen)) {
-                    if (++subGuard > 30) {
-                        failGame(rec, name + " GUI did not open");
+                if (!classicReady(mc, server, key)) {
+                    if (++subGuard > 80) {
+                        rec.put("gui_opened", mc.screen instanceof CasinoTableScreen);
+                        recordClassicTimeout(mc, server, root, rec);
+                        failGame(rec, "Could not open or sit at the table");
                         return cleanupAndFinish(mc, server, key);
                     }
-                    subWait = 2;
+                    subWait = 3;
                     return false;
                 }
                 rec.put("gui_opened", true);
                 capture(mc, dir, "01_initial_lobby.png");
                 // Click real board anchor for outside bet + straight bet
+                var screen = (CasinoTableScreen) mc.screen;
                 RouletteBoardGeometry geom = RouletteScreenLayout.fit(screen.width, screen.height).boardGeometry(american);
                 String firstBet = american ? "outside:black" : "outside:red";
                 RouletteBoardGeometry.Anchor a1 = geom.anchor(firstBet);
@@ -2194,6 +2227,25 @@ final class GrandFullPlaythroughQa {
             case 3 -> {
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 GrandVisualState clientVis = clientMinigameVisual(mc, root);
+                if (snap == null || !"showing".equals(snap.phase()) || clientVis == null || !clientVis.isShowing()) {
+                    if (++subGuard > 120) {
+                        failGame(rec, "The authorized result did not reach both client and server");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
+                if ("cobbledollars".equals(snap.publicFields().get("economy_mode"))) {
+                    rec.put("economy", "CobbleDollars");
+                    rec.put("balance_before", balanceBefore.toString());
+                    rec.put("stake", snap.publicFields().get("wager"));
+                    if ("coin_flip".equals(key)) {
+                        BigInteger stake = new BigInteger(snap.publicFields().get("wager"));
+                        BigInteger gross = snap.publicFields().get("outcome").equals("win")
+                                ? stake.multiply(BigInteger.TWO) : BigInteger.ZERO;
+                        rec.put("balance_expected", balanceBefore.subtract(stake).add(gross).toString());
+                    }
+                }
                 capture(mc, dir, "02_terminal_result.png");
                 if (snap != null) {
                     rec.put("terminal_phase", snap.phase());
@@ -2232,55 +2284,23 @@ final class GrandFullPlaythroughQa {
                 capture(mc, dir, "04_reset_lobby.png");
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 rec.put("reset_phase", snap == null ? "null" : snap.phase());
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                BigInteger finalBalance = readBalanceSafe(server);
+                if (rec.get("balance_expected") instanceof String expected) {
+                    rec.put("balance_final", finalBalance.toString());
+                    boolean correct = expected.equals(finalBalance.toString());
+                    rec.put("balance_matches", correct);
+                    if (!correct) {
+                        failGame(rec, "Wallet differs from the authorized result");
+                    }
+                } else if (!finalBalance.equals(balanceBefore)) {
+                    failGame(rec, "Practice changed the CobbleDollars wallet");
+                }
+                rec.put("cobbledollars_untouched", finalBalance.equals(balanceBefore));
+                if (snap == null || !"lobby".equals(snap.phase())) {
+                    failGame(rec, "The table did not reset to the lobby");
+                }
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
-            }
-        }
-        return false;
-    }
-
-    // =========================================================================
-    // TASK 18: COMPACT CLASSIC SMOKE TESTS (5 compact blocks)
-    // =========================================================================
-    private boolean taskCompactClassicSmoke(Minecraft mc, IntegratedServer server) {
-        GameKind[] kinds = {
-                GameKind.SLOTS, GameKind.BLACKJACK, GameKind.POKER,
-                GameKind.EUROPEAN_ROULETTE, GameKind.AMERICAN_ROULETTE
-        };
-        int idx = subStep / 3;
-        int stage = subStep % 3;
-        if (idx >= kinds.length) {
-            fullReport.put("compact_classic_smoke", compactSmokeRecords);
-            return true;
-        }
-        String key = "compact_" + kinds[idx].id();
-        switch (stage) {
-            case 0 -> {
-                approachBlock(mc, server, key);
-                subWait = 8;
-                subStep++;
-            }
-            case 1 -> {
-                rightClickBlock(mc, key);
-                subWait = 10;
-                subStep++;
-            }
-            case 2 -> {
-                boolean opened = mc.screen instanceof CasinoTableScreen;
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("block", kinds[idx].id());
-                row.put("gui_opened", opened);
-                row.put("buttons", visibleButtons(mc));
-                capture(mc, "18_compact_smoke", "compact_" + kinds[idx].id() + ".png");
-                // On compact Slots, also exercise the Join button.
-                if (kinds[idx] == GameKind.SLOTS && opened) {
-                    clickButton(mc, "take a seat", "sentarse");
-                }
-                if (mc.screen != null) mc.screen.onClose();
-                compactSmokeRecords.add(row);
-                subWait = 5;
-                subStep++;
             }
         }
         return false;
@@ -2429,6 +2449,27 @@ final class GrandFullPlaythroughQa {
     // =========================================================================
     // UTILITIES (REAL CLIENT INTERACTION, SCREENSHOTS, LOGGING)
     // =========================================================================
+    private String classicKey(String game) {
+        return compact ? "compact_" + game : game;
+    }
+
+    private boolean classicReady(Minecraft mc, IntegratedServer server, String key) {
+        if (!(mc.screen instanceof CasinoTableScreen)) {
+            if (subGuard % 8 == 0 && mc.level.isLoaded(interactTargets.get(key))
+                    && mc.player.distanceToSqr(Vec3.atCenterOf(interactTargets.get(key))) < 16) {
+                rightClickBlock(mc, key);
+            }
+            return false;
+        }
+        var snapshot = serverCasinoSnap(server, placedRoots.get(key));
+        if (snapshot != null && snapshot.table().lines().stream()
+                .anyMatch(line -> line.key().equals("casino.cobbleroyale.table.seated"))) {
+            return true;
+        }
+        clickButton(mc, "take a seat", "sentarse", "tomar asiento");
+        return false;
+    }
+
     private void approachBlock(Minecraft mc, IntegratedServer server, String key) {
         if (mc.screen != null) {
             mc.screen.onClose();
@@ -2652,54 +2693,42 @@ final class GrandFullPlaythroughQa {
     }
 
     private static BigInteger readBalanceSafe(IntegratedServer server) {
-        try {
-            return server.submit(() -> {
-                ServerPlayer sp = singlePlayer(server);
-                CasinoServer rt = CobbleRoyale.runtime(server);
-                if (sp != null && rt != null && rt.canWager()) {
-                    return rt.economy().balance(sp);
-                }
-                return BigInteger.valueOf(-1);
-            }).join();
-        } catch (Throwable ex) {
-            return BigInteger.valueOf(-1);
-        }
+        return server.submit(() -> {
+            ServerPlayer sp = singlePlayer(server);
+            CasinoServer rt = CobbleRoyale.runtime(server);
+            if (sp == null || rt == null || !rt.canWager()) {
+                throw new IllegalStateException("Cannot read the QA wallet on the server thread");
+            }
+            return rt.economy().balance(sp);
+        }).join();
     }
 
     private static void setCobbleDollars(ServerPlayer sp, BigInteger amount) {
         try {
             sp.getClass().getMethod("cobbleDollars$setCobbleDollars", BigInteger.class).invoke(sp, amount);
-        } catch (Throwable ex) {
-            LOGGER.warn("Unable to set CobbleDollars via reflection: {}", ex.toString());
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot seed the QA wallet", error);
         }
     }
 
     private static MinigameSnapshotPayload serverMinigameSnap(IntegratedServer server, BlockPos root) {
-        try {
-            return server.submit(() -> {
-                ServerPlayer sp = singlePlayer(server);
-                if (sp != null && server.overworld().getBlockEntity(root) instanceof MinigameBlockEntity mbe) {
-                    return mbe.snapshotFor(sp);
-                }
-                return null;
-            }).join();
-        } catch (Throwable ex) {
+        return server.submit(() -> {
+            ServerPlayer sp = singlePlayer(server);
+            if (sp != null && server.overworld().getBlockEntity(root) instanceof MinigameBlockEntity mbe) {
+                return mbe.snapshotFor(sp);
+            }
             return null;
-        }
+        }).join();
     }
 
     private static TableVisualSnapshot serverCasinoSnap(IntegratedServer server, BlockPos root) {
-        try {
-            return server.submit(() -> {
-                ServerPlayer sp = singlePlayer(server);
-                if (sp != null && server.overworld().getBlockEntity(root) instanceof CasinoBlockEntity cbe) {
-                    return cbe.snapshotFor(sp);
-                }
-                return null;
-            }).join();
-        } catch (Throwable ex) {
+        return server.submit(() -> {
+            ServerPlayer sp = singlePlayer(server);
+            if (sp != null && server.overworld().getBlockEntity(root) instanceof CasinoBlockEntity cbe) {
+                return cbe.snapshotFor(sp);
+            }
             return null;
-        }
+        }).join();
     }
 
     private static GrandVisualState serverCasinoVisual(IntegratedServer server, BlockPos root) {
@@ -2808,15 +2837,41 @@ final class GrandFullPlaythroughQa {
         }
     }
 
+    private Map<String, Object> frameReport() {
+        long[] samples = Arrays.copyOf(frameTimes, Math.min(frameSamples, frameTimes.length));
+        if (samples.length == 0) {
+            return Map.of("samples", 0);
+        }
+        Arrays.sort(samples);
+        int slowCount = Math.max(1, samples.length / 100);
+        double worst = Arrays.stream(samples, samples.length - slowCount, samples.length).average().orElseThrow();
+        return Map.of("samples", samples.length, "avg_fps", 1e9 / Arrays.stream(samples).average().orElseThrow(),
+                "one_percent_low_fps", 1e9 / worst, "p50_ms", percentile(samples, 0.50),
+                "p95_ms", percentile(samples, 0.95), "p99_ms", percentile(samples, 0.99));
+    }
+
+    private static double percentile(long[] samples, double fraction) {
+        return samples[(int) Math.ceil(samples.length * fraction) - 1] / 1e6;
+    }
+
+    private void writeReport() throws IOException {
+        Files.createDirectories(outRoot);
+        fullReport.put("games", gameRecords);
+        fullReport.put("total_ticks", globalTick);
+        fullReport.put("frames", frameReport());
+        var gson = new GsonBuilder().setPrettyPrinting().create();
+        Path temporary = outRoot.resolve("playthrough_log.tmp");
+        Files.writeString(temporary, gson.toJson(fullReport) + "\n");
+        Files.move(temporary, outRoot.resolve("playthrough_log.json"),
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+    }
+
     private void finishAndStop(Minecraft mc) {
         if (done) return;
         done = true;
         try {
-            Files.createDirectories(outRoot);
-            fullReport.put("games", gameRecords);
-            fullReport.put("total_ticks", globalTick);
-            var gson = new GsonBuilder().setPrettyPrinting().create();
-            Files.writeString(outRoot.resolve("playthrough_log.json"), gson.toJson(fullReport) + "\n");
+            fullReport.put("finished", !fullReport.containsKey("fatal_error"));
+            writeReport();
             LOGGER.info("Wrote full playthrough log to {}", outRoot.resolve("playthrough_log.json"));
         } catch (IOException ex) {
             LOGGER.error("Failed writing playthrough_log.json", ex);

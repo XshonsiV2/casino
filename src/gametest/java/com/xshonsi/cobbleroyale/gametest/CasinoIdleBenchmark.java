@@ -50,7 +50,7 @@ public final class CasinoIdleBenchmark {
     private static final int TIMEOUT = (WARMUP_TICKS + SAMPLE_TICKS) * IDLE_WINDOWS.size() + 40;
     private static final long MEBIBYTE = 1024L * 1024L;
 
-    private static final int[] SCALING_COUNTS = {1, 10, 50, 100, 250};
+    private static final int[] SCALING_COUNTS = {1, 10, 25, 50, 100, 250};
     private static final int SCALING_PRE_WARMUP = 100;
     private static final int SCALING_WARMUP = 60;
     private static final int SCALING_SAMPLES = 100;
@@ -69,7 +69,7 @@ public final class CasinoIdleBenchmark {
                 new TestFunction("casino_benchmark", "casinoidlebenchmark.paired_ticks",
                         FabricGameTest.EMPTY_STRUCTURE, TIMEOUT, 4, true,
                         test -> new Measurement(test).beginWindow()),
-                new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.scaling_1_10_50_100_250",
+                new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.scaling_1_10_25_50_100_250",
                         FabricGameTest.EMPTY_STRUCTURE, SCALING_TIMEOUT, 4, true,
                         test -> new ScalingMeasurement(test).begin()),
                 new TestFunction("casino_benchmark_active", "casinoidlebenchmark.active_multi_game",
