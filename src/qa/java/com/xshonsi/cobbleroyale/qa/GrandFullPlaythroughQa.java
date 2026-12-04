@@ -1043,7 +1043,7 @@ final class GrandFullPlaythroughQa {
                     subStep = 4;
                     return false;
                 }
-                if (snap != null && hasButton(mc, "stand", "plantarse")) {
+                if (snap != null && hasButton(mc, "stand", "plantarse", "quedarse")) {
                     if (!flagA) {
                         flagA = true;
                         capture(mc, dir, "02_active_hand.png");
@@ -1064,7 +1064,7 @@ final class GrandFullPlaythroughQa {
                         clickButton(mc, "hit", "pedir");
                         rec.put("action_hit_clicked", true);
                     } else {
-                        clickButton(mc, "stand", "plantarse");
+                        clickButton(mc, "stand", "plantarse", "quedarse");
                         rec.put("action_stand_clicked", true);
                     }
                     subWait = 10;
