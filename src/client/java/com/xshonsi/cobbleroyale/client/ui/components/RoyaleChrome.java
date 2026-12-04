@@ -32,18 +32,23 @@ public final class RoyaleChrome {
         int r = area.right();
         int b = area.bottom();
 
-        graphics.fill(x + 2, y + 3, r + 2, b + 3, RoyalePalette.DROP_SHADOW);
-        graphics.fill(x + 2, y, r - 2, b, RoyalePalette.OBSIDIAN);
-        graphics.fill(x, y + 2, r, b - 2, RoyalePalette.OBSIDIAN);
-        graphics.fill(x + 3, y + 1, r - 3, b - 1, trim);
-        graphics.fill(x + 1, y + 3, r - 1, b - 3, trim);
-        graphics.fill(x + 3, y + 2, r - 3, b - 2, fill);
-        graphics.fill(x + 2, y + 3, r - 2, b - 3, fill);
-        if (shell && area.width() >= 32 && area.height() >= 24) {
-            int statusRail = RoyalePalette.brighten(trim, 0.24F);
-            graphics.fill(x + 5, y + 1, x + 17, y + 2, statusRail);
-            graphics.fill(r - 17, b - 2, r - 5, b - 1, statusRail);
+        if (!shell || area.height() < 19 || area.width() < 25) {
+            graphics.fill(x, y, r, b, RoyalePalette.darken(trim, 0.36F));
+            graphics.fill(x + 1, y + 1, r - 1, b - 1, fill);
+            graphics.fill(x + 1, y + 1, Math.min(x + 8, r - 1), y + 2, trim);
+            return;
         }
+
+        graphics.fill(x + 5, y + 3, r + 1, b + 2, RoyalePalette.DROP_SHADOW);
+        graphics.fill(x + 3, y, r - 3, b, RoyalePalette.OBSIDIAN);
+        graphics.fill(x, y + 3, r, b - 3, RoyalePalette.OBSIDIAN);
+        graphics.fill(x + 4, y + 1, r - 4, b - 1, fill);
+        graphics.fill(x + 1, y + 4, r - 1, b - 4, fill);
+        graphics.fill(x + 4, y + 1, r - 4, y + 3, RoyalePalette.darken(trim, 0.45F));
+        graphics.fill(x + 4, y + 1, x + 19, y + 3, trim);
+        graphics.fill(r - 19, b - 3, r - 4, b - 1, trim);
+        graphics.fill(x + 1, y + 4, x + 3, y + 13, trim);
+        graphics.fill(r - 3, b - 13, r - 1, b - 4, trim);
     }
 
     /** Renders a recessed dark well for balances, pots, and numeric readouts. */
@@ -194,15 +199,20 @@ public final class RoyaleChrome {
         int contentW = Math.max(12, area.right() - contentX - 4);
 
         if (area.height() <= 20) {
-            String compact = label.getString() + " " + amount;
-            drawFit(graphics, font, compact, contentX, area.centerY() - font.lineHeight / 2, contentW, valueColor, false);
+            int labelWidth = Math.min(font.width(label), contentW * 2 / 5);
+            drawReadout(graphics, font, label.getString(),
+                    new UiRect(contentX, area.y() + 1, labelWidth, area.height() - 2),
+                    RoyalePalette.TEXT_MUTED, 1.0F);
+            drawReadout(graphics, font, amount,
+                    new UiRect(contentX + labelWidth + 2, area.y() + 1,
+                            contentW - labelWidth - 2, area.height() - 2), valueColor, 1.0F);
             return;
         }
 
         drawFit(graphics, font, label.getString(), contentX, area.y() + 3, contentW, RoyalePalette.TEXT_MUTED, false);
         UiRect well = new UiRect(contentX - 1, area.bottom() - 12, contentW + 2, 10);
         drawWell(graphics, well, RoyalePalette.darken(theme.frameTrim, 0.35F));
-        drawFit(graphics, font, amount, contentX + 2, well.y() + 1, Math.max(8, well.width() - 4), valueColor, false);
+        drawReadout(graphics, font, amount, well.inset(1), valueColor, 1.0F);
     }
 
     /** Renders a compact pill badge (e.g., AI, D, ALL-IN, TURN, PRACTICE). */
@@ -238,6 +248,29 @@ public final class RoyaleChrome {
         return box;
     }
 
+    /** Fit a complete action or value into its bounds, retaining every glyph. */
+    public static void drawReadout(GuiGraphics graphics, Font font, String text, UiRect area,
+                                   int color, float maxScale) {
+        if (text == null || text.isEmpty() || area.isEmpty()) {
+            return;
+        }
+        int textWidth = font.width(text);
+        float scale = Math.min(maxScale, Math.min((float) area.width() / Math.max(1, textWidth),
+                (float) area.height() / font.lineHeight));
+        if (scale == 1.0F) {
+            graphics.drawString(font, text, area.x() + (area.width() - textWidth) / 2,
+                    area.y() + (area.height() - font.lineHeight) / 2, color, false);
+            return;
+        }
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(area.x() + (area.width() - textWidth * scale) / 2,
+                area.y() + (area.height() - font.lineHeight * scale) / 2, 0);
+        pose.scale(scale, scale, 1.0F);
+        graphics.drawString(font, text, 0, 0, color, false);
+        pose.popPose();
+    }
+
     public static void drawFit(GuiGraphics graphics, Font font, String value, int x, int y,
                                int maxWidth, int color, boolean shadow) {
         graphics.drawString(font, fit(font, value, maxWidth), x, y, color, shadow);
@@ -247,10 +280,13 @@ public final class RoyaleChrome {
         if (value == null || value.isEmpty()) {
             return "";
         }
-        if (maxWidth <= 4 || font.width(value) <= maxWidth) {
+        if (maxWidth <= 0) {
+            return "";
+        }
+        if (font.width(value) <= maxWidth) {
             return value;
         }
         int ellipsis = font.width("…");
-        return font.plainSubstrByWidth(value, Math.max(1, maxWidth - ellipsis)) + "…";
+        return maxWidth < ellipsis ? "" : font.plainSubstrByWidth(value, maxWidth - ellipsis) + "…";
     }
 }

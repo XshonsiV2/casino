@@ -99,7 +99,7 @@ public final class RoyaleButton extends Button {
         String text = getMessage().getString();
         boolean hasText = !text.isEmpty();
 
-        if (icon != null && (!hasText || getWidth() >= 30)) {
+        if (icon != null && (!hasText || getWidth() >= font.width(text) + 22)) {
             int iconSize = Math.min(12, Math.max(8, getHeight() - 5));
             if (!hasText) {
                 icon.draw(graphics, getX() + (getWidth() - iconSize) / 2,
@@ -116,8 +116,8 @@ public final class RoyaleButton extends Button {
             return;
         }
 
-        String fitted = RoyaleChrome.fit(font, text, Math.max(6, getWidth() - 6));
-        graphics.drawCenteredString(font, fitted, getX() + getWidth() / 2,
-                getY() + (getHeight() - font.lineHeight) / 2 + yOffset, textColor);
+        RoyaleChrome.drawReadout(graphics, font, text,
+                new UiRect(getX() + 2, getY() + 1 + yOffset, getWidth() - 4, getHeight() - 2),
+                textColor, 1.0F);
     }
 }

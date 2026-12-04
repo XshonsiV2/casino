@@ -220,10 +220,9 @@ public final class GrandTableScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xb0142029);
-        RoyaleChrome.drawOrnateFrame(graphics, layout.shell(), RoyalePalette.CHARCOAL,
-                RoyalePalette.ANTIQUE_GOLD, true);
-        RoyaleChrome.drawOrnateFrame(graphics, layout.stage(), game.tint(), RoyalePalette.ANTIQUE_GOLD, false);
+        graphics.fill(0, 0, width, height, 0xb0101c27);
+        RoyaleChrome.drawOrnateFrame(graphics, layout.shell(), 0xff17232d, game.accent(), true);
+        RoyaleChrome.drawOrnateFrame(graphics, layout.stage(), game.tint(), game.accent(), false);
         drawBaize(graphics);
         drawHeader(graphics);
         drawCaptions(graphics);
@@ -262,9 +261,11 @@ public final class GrandTableScreen extends Screen {
                 titleMaxWidth = Math.max(24, bx - header.x() - 6);
             }
         }
-        int iconSize = 12;
-        int titleX = header.x() + iconSize + 4;
-        RoyaleChrome.drawTerminalIcon(graphics, 5 + game.ordinal(), header.x(), header.y(), iconSize);
+        int iconSize = 11;
+        int titleX = header.x() + iconSize + 7;
+        RoyaleChrome.drawOrnateFrame(graphics, new UiRect(header.x(), header.y(), 14, 13),
+                game.tint(), game.accent(), false);
+        RoyaleChrome.drawTerminalIcon(graphics, 5 + game.ordinal(), header.x() + 1, header.y() + 1, iconSize);
         RoyaleChrome.drawFit(graphics, font, getTitle().getString(), titleX, header.y() + 2,
                 titleMaxWidth - (titleX - header.x()), RoyalePalette.IVORY, false);
     }
@@ -290,15 +291,17 @@ public final class GrandTableScreen extends Screen {
         if (confirmation != null) {
             status = Component.translatable(TEXT + "confirm_action", confirmation.title());
         }
-        String points = RoyaleChrome.fit(font, presentation.points().getString(), area.width() / 2);
-        int right = points.isEmpty() ? 0 : font.width(points) + 8;
+        String points = presentation.points().getString();
+        int right = points.isEmpty() ? 0 : Math.min(font.width(points) + 8, area.width() * 2 / 5);
         int statusColor = presentation.connection() == Connection.ERROR || presentation.connection() == Connection.DISCONNECTED
                 ? RoyalePalette.DANGER : pendingInput || confirmation != null ? RoyalePalette.WARNING : RoyalePalette.TEXT_PRIMARY;
-        RoyaleChrome.drawFit(graphics, font, status.getString(), area.x(), area.y() + 2,
-                area.width() - right, statusColor, false);
+        UiRect live = new UiRect(area.x(), area.y(), area.width() - right - 2, area.height());
+        RoyaleChrome.drawWell(graphics, live, RoyalePalette.darken(game.accent(), 0.5F));
+        RoyaleChrome.drawReadout(graphics, font, status.getString(), live.inset(2), statusColor, 1.0F);
         if (!points.isEmpty()) {
-            graphics.drawString(font, points, area.right() - font.width(points), area.y() + 2,
-                    RoyalePalette.BRIGHT_GOLD, false);
+            UiRect counter = new UiRect(area.right() - right, area.y(), right, area.height());
+            RoyaleChrome.drawWell(graphics, counter, game.accent());
+            RoyaleChrome.drawReadout(graphics, font, points, counter.inset(2), game.accent(), 1.0F);
         }
     }
 
@@ -345,7 +348,7 @@ public final class GrandTableScreen extends Screen {
         Tile hero = tileAt(0);
         boolean crashed = hero != null && hero.state() == TileState.ERROR;
         boolean playerSafe = meter != null && meter.target() != null && !crashed;
-        int border = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : RoyalePalette.ANTIQUE_GOLD;
+        int border = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : game.accent();
         RoyaleChrome.drawWell(graphics, box, border);
 
         int padL = box.width() >= 140 ? 28 : 4;
@@ -417,8 +420,8 @@ public final class GrandTableScreen extends Screen {
 
         List<Double> samples = meter.samples();
         int count = samples.size();
-        int lineColor = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : RoyalePalette.BRIGHT_GOLD;
-        int fillColor = crashed ? 0x44c43b49 : playerSafe ? 0x443ca370 : 0x44d4a94e;
+        int lineColor = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : game.accent();
+        int fillColor = RoyalePalette.withAlpha(lineColor, 55);
 
         // Horizontal span grows smoothly with curve progress while keeping readable slope
         double maxSpan = Math.min(1.0, Math.max(0.24, count / 22.0));
@@ -490,8 +493,18 @@ public final class GrandTableScreen extends Screen {
                 case ERROR -> RoyalePalette.DANGER_BG;
             };
             int rim = isFocused() || (active && isHoveredOrFocused()) ? RoyalePalette.BRIGHT_GOLD
-                    : tile.state() == TileState.REVEALED ? RoyalePalette.TEXT_PRIMARY : RoyalePalette.ANTIQUE_GOLD;
+                    : tile.state() == TileState.REVEALED ? RoyalePalette.TEXT_PRIMARY
+                    : RoyalePalette.darken(game.accent(), 0.28F);
             String label = tile.label().getString();
+            if (game == GrandLayout.Game.CRASH) {
+                RoyaleChrome.drawOrnateFrame(graphics, rect, fill, rim, false);
+                int lead = Math.min(22, rect.height() - 3);
+                drawIcon(graphics, Icon.ROCKET, rect.x() + 4, rect.centerY() - lead / 2, lead);
+                RoyaleChrome.drawReadout(graphics, font, label,
+                        new UiRect(rect.x() + lead + 7, rect.y() + 1, rect.width() - lead - 14, rect.height() - 2),
+                        tile.state() == TileState.ERROR ? RoyalePalette.DANGER : game.accent(), 2.7F);
+                return;
+            }
             boolean card = label.endsWith("♠") || label.endsWith("♣") || label.endsWith("♥") || label.endsWith("♦");
             int notch = switch (game) {
                 case COIN_FLIP, BOULE -> Math.min(5, rect.height()/4);
@@ -520,8 +533,10 @@ public final class GrandTableScreen extends Screen {
                 if (card && rect.width() >= 24 && rect.height() >= 26) {
                     drawCardLabel(graphics, label, rect, color);
                 } else {
-                    graphics.drawCenteredString(font, RoyaleChrome.fit(font, label, rect.width() - 4),
-                            rect.centerX(), y, color);
+                    int labelHeight = Math.min(font.lineHeight + 1, rect.height() - 2);
+                    RoyaleChrome.drawReadout(graphics, font, label,
+                            new UiRect(rect.x() + 2, Math.max(rect.y() + 1, y), rect.width() - 4, labelHeight),
+                            color, 1.0F);
                 }
             }
         }

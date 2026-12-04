@@ -23,6 +23,26 @@ public record PokerOvalLayout(
         UiRect inner = new UiRect(stage.x() + padX, stage.y() + padY,
                 Math.max(40, stage.width() - 2 * padX), Math.max(20, stage.height() - 2 * padY));
 
+        if (inner.height() < 60) {
+            int seatH = 10;
+            List<UiRect> seats = new ArrayList<>(clampedOpponents);
+            for (int i = 0; i < clampedOpponents; i++) {
+                int x = inner.x() + i * inner.width() / clampedOpponents;
+                int right = inner.x() + (i + 1) * inner.width() / clampedOpponents;
+                seats.add(new UiRect(x, inner.y(), right - x - 1, seatH));
+            }
+            int tableY = inner.y() + seatH + 1;
+            int communityWidth = inner.width() * 3 / 5;
+            UiRect oval = new UiRect(inner.x(), tableY, communityWidth, inner.bottom() - tableY);
+            UiRect pot = new UiRect(oval.x() + 2, oval.y() + 1, oval.width() - 4, 9);
+            UiRect shared = new UiRect(oval.x() + 2, pot.bottom(), oval.width() - 4,
+                    oval.bottom() - pot.bottom());
+            UiRect local = new UiRect(oval.right() + 2, tableY,
+                    inner.right() - oval.right() - 2, inner.bottom() - tableY);
+            UiRect own = new UiRect(local.x() + 2, local.y() + 1, local.width() - 4, local.height() - 11);
+            return new PokerOvalLayout(oval, shared, pot, local, own, List.copyOf(seats));
+        }
+
         // Vertical budget: top opponent ring, center oval community + pot, bottom local player
         int oppRowH;
         int localRowH;

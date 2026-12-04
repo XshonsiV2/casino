@@ -62,7 +62,14 @@ final class UiOverhaulLayoutTest {
             int expectedHands = hands;
             assertAll(
                     () -> assertEquals(expectedHands, bj.playerHands().size()),
-                    () -> assertTrue(bj.dealerArea().bottom() <= bj.resultBanner().y(), "Dealer above banner at " + label),
+                    () -> {
+                        if (stage.height() < 80) {
+                            assertTrue(bj.resultBanner().bottom() <= bj.dealerArea().y(), "Compact result above both hands");
+                            assertFalse(bj.dealerArea().overlaps(bj.playerHands().getFirst()), "Compact card rows overlap");
+                        } else {
+                            assertTrue(bj.dealerArea().bottom() <= bj.resultBanner().y(), "Dealer above banner at " + label);
+                        }
+                    },
                     () -> assertTrue(bj.resultBanner().bottom() <= bj.playerHands().getFirst().y(), "Banner above hands at " + label),
                     () -> {
                         for (int i = 0; i < bj.playerHands().size() - 1; i++) {

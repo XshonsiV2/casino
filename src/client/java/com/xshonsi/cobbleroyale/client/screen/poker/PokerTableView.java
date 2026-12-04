@@ -36,23 +36,22 @@ public final class PokerTableView {
                 stage.width() - 6, stage.height() - 6, 0, 0, 64, 64, 64, 64);
 
         // Classic chamfered oval table rail in aged bronze & emerald
-        drawOvalRail(graphics, layout.ovalBounds());
+        drawOvalRail(graphics, layout.ovalBounds(), theme);
 
         // Center Pot + Street + Blinds pill
         UiRect potBox = layout.potBadge();
         String potText = buildPotCaption(uiState);
         RoyaleChrome.drawOrnateFrame(graphics, potBox, RoyalePalette.CHARCOAL, RoyalePalette.ANTIQUE_GOLD, false);
-        int textX = potBox.centerX();
-        if (potBox.width() >= 96) {
-            RoyaleIcons.POT.draw(graphics, potBox.x() + 4, potBox.centerY() - 5, 10);
-            RoyaleChrome.drawFit(graphics, font, potText, potBox.x() + 17,
-                    potBox.centerY() - font.lineHeight / 2, potBox.width() - 21, RoyalePalette.BRIGHT_GOLD, false);
-        } else {
-            graphics.drawCenteredString(font, RoyaleChrome.fit(font, potText, potBox.width() - 8),
-                    textX, potBox.centerY() - font.lineHeight / 2, RoyalePalette.BRIGHT_GOLD);
-        }
+        RoyaleChrome.drawReadout(graphics, font, potText, potBox.inset(1), RoyalePalette.BRIGHT_GOLD, 1.0F);
 
-        // Center 5 Community Cards
+        // Keep the five shared positions visible on a separate inset in the lunar surface.
+        UiRect community = layout.communityBox();
+        if (community.height() >= 28) {
+            int inset = Math.min(22, community.width() / 12);
+            RoyaleChrome.drawWell(graphics,
+                    new UiRect(community.x() + inset, community.y(), community.width() - 2 * inset, community.height()),
+                    theme.secondaryTrim);
+        }
         CardRenderer.drawCardRow(graphics, font, layout.communityBox(), cards.shared(), 5, false,
                 false, RoyalePalette.BRONZE_BRIGHT, motion, false);
 
@@ -84,7 +83,7 @@ public final class PokerTableView {
                 localSeat, cards.own(), uiState, motion);
     }
 
-    private static void drawOvalRail(GuiGraphics graphics, UiRect oval) {
+    private static void drawOvalRail(GuiGraphics graphics, UiRect oval, GameTheme theme) {
         int x = oval.x();
         int y = oval.y();
         int r = oval.right();
@@ -92,19 +91,19 @@ public final class PokerTableView {
         int corner = Math.min(12, Math.min(oval.width() / 8, oval.height() / 4));
 
         // Outer bronze wooden rim (octagonal-oval silhouette in pixel art)
-        graphics.fill(x + corner, y, r - corner, b, RoyalePalette.BRONZE_DARK);
-        graphics.fill(x, y + corner, r, b - corner, RoyalePalette.BRONZE_DARK);
-        graphics.fill(x + corner / 2, y + corner / 2, r - corner / 2, b - corner / 2, RoyalePalette.BRONZE_DARK);
+        graphics.fill(x + corner, y, r - corner, b, theme.secondaryTrim);
+        graphics.fill(x, y + corner, r, b - corner, theme.secondaryTrim);
+        graphics.fill(x + corner / 2, y + corner / 2, r - corner / 2, b - corner / 2, theme.secondaryTrim);
 
         // Bright bronze top inlay
-        graphics.fill(x + corner, y + 1, r - corner, y + 3, RoyalePalette.BRONZE_BRIGHT);
+        graphics.fill(x + corner, y + 1, r - corner, y + 3, theme.accentGold);
         graphics.fill(x + corner, b - 3, r - corner, b - 1, RoyalePalette.OBSIDIAN);
 
         // Inner deep emerald felt well
         int inset = 4;
-        graphics.fill(x + corner + 1, y + inset, r - corner - 1, b - inset, RoyalePalette.FELT_GREEN);
-        graphics.fill(x + inset, y + corner + 1, r - inset, b - corner - 1, RoyalePalette.FELT_GREEN);
-        graphics.fill(x + corner / 2 + 2, y + corner / 2 + 2, r - corner / 2 - 2, b - corner / 2 - 2, RoyalePalette.FELT_GREEN);
+        graphics.fill(x + corner + 1, y + inset, r - corner - 1, b - inset, theme.feltTint);
+        graphics.fill(x + inset, y + corner + 1, r - inset, b - corner - 1, theme.feltTint);
+        graphics.fill(x + corner / 2 + 2, y + corner / 2 + 2, r - corner / 2 - 2, b - corner / 2 - 2, theme.feltTint);
     }
 
     private static void drawWaitingOpponentSlot(GuiGraphics graphics, Font font, UiRect slot, TableUiState uiState) {
@@ -168,7 +167,7 @@ public final class PokerTableView {
                 rightReserve = cw * 2 + 10;
             }
         }
-        if (seat.dealer()) {
+        if (seat.dealer() && slot.height() >= 14 && slot.width() >= 35) {
             int puckSize = Math.min(12, slot.height() - 6);
             ChipRenderer.drawDealerPuck(graphics, slot.right() - rightReserve - puckSize - 1,
                     slot.centerY() - puckSize / 2, puckSize);
@@ -187,7 +186,8 @@ public final class PokerTableView {
             RoyaleChrome.drawFit(graphics, font, sub, cursorX, slot.y() + 14, textW, subColor, false);
         } else {
             String line = seat.name() + " " + seat.stackFormatted();
-            RoyaleChrome.drawFit(graphics, font, line, cursorX, slot.centerY() - font.lineHeight / 2, textW, nameColor, false);
+            RoyaleChrome.drawReadout(graphics, font, line,
+                    new UiRect(cursorX, slot.y() + 1, textW, slot.height() - 2), nameColor, 1.0F);
         }
     }
 
@@ -203,7 +203,7 @@ public final class PokerTableView {
                 isTurn, RoyalePalette.ANTIQUE_GOLD, motion, false);
 
         // Dealer puck beside local seat if local player is button
-        if (localSeat != null && localSeat.dealer()) {
+        if (localSeat != null && localSeat.dealer() && seatBox.width() >= 84) {
             ChipRenderer.drawDealerPuck(graphics, seatBox.x() + 5, seatBox.y() + 4, 12);
         }
 
@@ -227,8 +227,8 @@ public final class PokerTableView {
                     ? Component.translatable("screen.cobbleroyale.your_cards").getString()
                     : uiState.pokerOwnSummary();
         }
-        graphics.drawCenteredString(font, RoyaleChrome.fit(font, caption, seatBox.width() - 14),
-                seatBox.centerX(), seatBox.bottom() - 11, color);
+        RoyaleChrome.drawReadout(graphics, font, caption,
+                new UiRect(seatBox.x() + 3, seatBox.bottom() - 10, seatBox.width() - 6, 9), color, 1.0F);
     }
 
     private static String buildPotCaption(TableUiState uiState) {

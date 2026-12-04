@@ -9,31 +9,34 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
                           UiRect meter, List<UiRect> tiles, List<UiRect> controls,
                           List<Caption> captions, UiRect previous, UiRect next) {
     public enum Game {
-        COIN_FLIP("coin_flip", 2, 0x49352a),
-        HILO("hilo", 3, 0x324e59),
-        CHUCK_A_LUCK("chuck_a_luck", 9, 0x3b4960),
-        RED_DOG("red_dog", 3, 0x563933),
-        FAN_TAN("fan_tan", 4, 0x50423a),
-        ANDAR_BAHAR("andar_bahar", 15, 0x454258),
-        BOULE("boule", 9, 0x2d4b56),
-        STUD("stud", 10, 0x334763),
-        MINES("mines", 25, 0x453956),
-        LIMBO("limbo", 2, 0x294745),
-        CRASH("crash", 1, 0x294252),
-        OMAHA("omaha", 10, 0x453659);
+        COIN_FLIP("coin_flip", 2, 0x49352a, 0xedba75),
+        HILO("hilo", 3, 0x324e59, 0xa7dfef),
+        CHUCK_A_LUCK("chuck_a_luck", 9, 0x3b4960, 0xe9afb8),
+        RED_DOG("red_dog", 3, 0x563933, 0xefae83),
+        FAN_TAN("fan_tan", 4, 0x50423a, 0xffca8e),
+        ANDAR_BAHAR("andar_bahar", 15, 0x454258, 0xcfbaf3),
+        BOULE("boule", 9, 0x2d4b56, 0x97dfd8),
+        STUD("stud", 10, 0x334763, 0x98cbf2),
+        MINES("mines", 25, 0x453956, 0xd2afe6),
+        LIMBO("limbo", 2, 0x294745, 0x9ed5bb),
+        CRASH("crash", 1, 0x294252, 0xffae8c),
+        OMAHA("omaha", 10, 0x453659, 0xe3b9eb);
 
         private final String id;
         private final int tiles;
         private final int tint;
+        private final int accent;
 
-        Game(String id, int tiles, int tint) {
+        Game(String id, int tiles, int tint, int accent) {
             this.id = id;
             this.tiles = tiles;
             this.tint = tint;
+            this.accent = accent;
         }
 
         public String id() { return id; }
         public int tint() { return 0xff000000 | tint; }
+        public int accent() { return 0xff000000 | accent; }
         public int tiles() { return tiles; }
     }
 
@@ -99,15 +102,15 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
             }
             case CRASH -> {
                 int gap = 3;
-                int readingHeight = Math.clamp(board.height() * 28 / 100, 14, 38);
+                int readingHeight = Math.clamp(board.height() / 4, 14, 40);
                 int meterHeight = Math.max(14, board.height() - readingHeight - gap);
                 if (readingHeight + gap + meterHeight > board.height()) {
                     readingHeight = Math.max(8, board.height() - gap - meterHeight);
                 }
-                int meterWidth = Math.min(340, board.width() - 8);
+                int meterWidth = board.width() - 4;
                 UiRect reading = new UiRect(board.x(), board.y(), board.width(), readingHeight);
                 meter = new UiRect(board.centerX() - meterWidth / 2, reading.bottom() + gap, meterWidth, meterHeight);
-                tiles.addAll(row(reading, 1, Math.min(180, meterWidth), readingHeight, 0));
+                tiles.addAll(row(reading, 1, meterWidth, readingHeight, 0));
             }
         }
 

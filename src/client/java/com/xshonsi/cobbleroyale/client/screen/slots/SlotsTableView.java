@@ -51,8 +51,8 @@ public final class SlotsTableView {
         int topDecorH = stage.height() >= 140 ? 28 : stage.height() >= 96 ? 18 : 6;
         int availH = Math.max(24, stage.height() - topDecorH - 12);
         int reelHeight = Math.min(168, availH);
-        int symbolSize = Math.max(12, Math.min(44, (reelHeight - 16) / 3));
-        int rowStride = symbolSize + Math.max(2, (reelHeight - 8 - symbolSize * 3) / 3);
+        int rowStride = (reelHeight - 4) / 3;
+        int symbolSize = Math.min(44, rowStride - 2);
         int railWidth = stage.width() >= 260 ? 18 : 13;
         int leverSpace = stage.width() >= 240 ? 28 : 18;
         int maxReelsW = Math.max(48, stage.width() - 2 * railWidth - leverSpace - 24);
@@ -100,7 +100,7 @@ public final class SlotsTableView {
         }
 
         // Physical cabinet casing & recessed gold reel bezel
-        RoyaleChrome.drawOrnateFrame(graphics, m.cabinetBox(), RoyalePalette.SLOTS_PLUM_MID, RoyalePalette.SLOTS_PLUM_TRIM, true);
+        RoyaleChrome.drawOrnateFrame(graphics, m.cabinetBox(), 0xFF24475D, 0xFFF29D9C, true);
         graphics.fill(m.reelLeft() - 3, m.reelTop() - 3, m.reelRight() + 3, m.reelTop() + m.reelHeight() + 3, RoyalePalette.OBSIDIAN);
         graphics.fill(m.reelLeft() - 2, m.reelTop() - 2, m.reelRight() + 2, m.reelTop() + m.reelHeight() + 2, brassTrim);
 
@@ -244,65 +244,70 @@ public final class SlotsTableView {
 
     private static void drawPaylineLamp(GuiGraphics graphics, Font font, int x, int centerY,
                                         int width, int number, boolean lit) {
-        int h = 11;
+        int h = width < 14 ? 6 : 9;
         int y = centerY - h / 2;
         int border = lit ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.SLOTS_PLUM_TRIM;
         int bg = lit ? RoyalePalette.ACTION_PRIMARY : RoyalePalette.OBSIDIAN;
         int fg = lit ? RoyalePalette.OBSIDIAN : RoyalePalette.TEXT_MUTED;
         graphics.fill(x, y, x + width, y + h, border);
         graphics.fill(x + 1, y + 1, x + width - 1, y + h - 1, bg);
-        graphics.drawCenteredString(font, Integer.toString(number), x + width / 2, y + 2, fg);
+        RoyaleChrome.drawReadout(graphics, font, Integer.toString(number),
+                new UiRect(x + 1, y + 1, width - 2, h - 2), fg, 1.0F);
     }
 
     private static void drawServerPaytableModal(GuiGraphics graphics, Font font, UiRect stage,
                                                 TableUiState uiState, float alpha) {
-        UiRect box = RoyaleChrome.drawModal(graphics, font, stage,
-                Component.translatable("screen.cobbleroyale.slots.paytable_title"),
-                RoyalePalette.ANTIQUE_GOLD, alpha);
-
-        int cx = box.centerX();
+        UiRect box = stage.inset(2);
+        RoyaleChrome.drawOrnateFrame(graphics, box,
+                RoyalePalette.withAlpha(0xFF172831, Math.round(255 * alpha)), 0xFF83CFCD, true);
         List<TableUiState.SlotPaytableRow> rows = uiState.slotPaytable();
+        String title = Component.translatable("screen.cobbleroyale.slots.paytable_title").getString();
+        RoyaleChrome.drawReadout(graphics, font, title,
+                new UiRect(box.x() + 6, box.y() + 2, box.width() - 12, 10), RoyalePalette.TEXT_PRIMARY, 1.0F);
         if (rows.isEmpty()) {
-            // Never fabricate SlotRules.defaults() — explicitly indicate server rules haven't synced
-            graphics.drawCenteredString(font,
-                    RoyaleChrome.fit(font, Component.translatable("screen.cobbleroyale.slots.rule_unavailable").getString(),
-                            box.width() - 20),
-                    cx, box.centerY(), RoyalePalette.WARNING);
+            RoyaleChrome.drawReadout(graphics, font,
+                    Component.translatable("screen.cobbleroyale.slots.rule_unavailable").getString(),
+                    box.inset(8), RoyalePalette.WARNING, 1.0F);
         } else {
-            Component maxTriple = Component.translatable("screen.cobbleroyale.slots.paytable_lines",
-                    uiState.slotMaxTripleMultiplier());
-            graphics.drawCenteredString(font, RoyaleChrome.fit(font, maxTriple.getString(), box.width() - 16),
-                    cx, box.y() + 20, RoyalePalette.TEXT_MUTED);
-            int startY = box.y() + 34;
-            int rowH = Math.max(14, Math.min(22, (box.height() - 50) / rows.size()));
-            int iconSize = Math.min(16, rowH - 2);
-            int leftCol = box.x() + 14;
+            boolean compact = box.height() < 112;
+            int colCount = compact ? 2 : 1;
+            int rowCount = (rows.size() + colCount - 1) / colCount;
+            int rowH = Math.min(20, (box.height() - 25) / rowCount);
+            int columnsW = (box.width() - 12) / colCount;
+            int y0 = box.y() + 12 + Math.max(0, (box.height() - 24 - rowCount * rowH) / 2);
             for (int i = 0; i < rows.size(); i++) {
                 TableUiState.SlotPaytableRow row = rows.get(i);
-                int y = startY + i * rowH;
-                if (y + rowH > box.bottom() - 14) {
-                    break;
+                int y = y0 + i % rowCount * rowH;
+                int x = box.x() + 6 + i / rowCount * columnsW;
+                int size = Math.min(16, rowH - 1);
+                int repeats = compact ? 1 : 3;
+                for (int j = 0; j < repeats; j++) {
+                    drawSymbol(graphics, row.symbol().ordinal(), x + j * (size + 1), y, size);
                 }
-                for (int k = 0; k < 3; k++) {
-                    drawSymbol(graphics, row.symbol().ordinal(), leftCol + k * (iconSize + 2), y, iconSize);
-                }
-                Component symName = Component.translatable("casino.cobbleroyale.symbol." + row.symbol().id());
-                int textY = y + (iconSize - font.lineHeight) / 2;
-                int nameX = leftCol + 3 * (iconSize + 2) + 8;
-                String payoutTxt = "×" + row.tripleMultiplier();
-                int payoutW = font.width(payoutTxt);
-                RoyaleChrome.drawFit(graphics, font, symName.getString(), nameX, textY,
-                        Math.max(16, box.right() - payoutW - 22 - nameX), RoyalePalette.TEXT_PRIMARY, false);
-                graphics.drawString(font, payoutTxt, box.right() - payoutW - 14, textY,
+                String name = Component.translatable("casino.cobbleroyale.symbol." + row.symbol().id()).getString();
+                int nameX = x + repeats * (size + 1) + 2;
+                int payoutW = Math.min(48, columnsW / 3);
+                RoyaleChrome.drawReadout(graphics, font, name,
+                        new UiRect(nameX, y, x + columnsW - payoutW - nameX, rowH),
+                        RoyalePalette.TEXT_PRIMARY, 1.0F);
+                RoyaleChrome.drawReadout(graphics, font, "×" + row.tripleMultiplier(),
+                        new UiRect(x + columnsW - payoutW, y, payoutW - 2, rowH),
                         row.tripleMultiplier() == uiState.slotMaxTripleMultiplier()
-                                ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.TEXT_PRIMARY, false);
+                                ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.TEXT_PRIMARY, 1.0F);
             }
         }
-
-        String footerTxt = Component.translatable("screen.cobbleroyale.slots.paytable_footer",
+        String footer = Component.translatable("screen.cobbleroyale.slots.paytable_footer",
                 uiState.wagerRangeLabel()).getString();
-        graphics.drawCenteredString(font, RoyaleChrome.fit(font, footerTxt, box.width() - 16),
-                cx, box.bottom() - 12, RoyalePalette.TEXT_MUTED);
+        int half = (box.width() - 14) / 2;
+        RoyaleChrome.drawReadout(graphics, font, footer,
+                new UiRect(box.x() + 5, box.bottom() - 12, rows.isEmpty() ? box.width() - 10 : half, 10),
+                RoyalePalette.TEXT_MUTED, 1.0F);
+        if (!rows.isEmpty()) {
+            String maxTriple = Component.translatable("screen.cobbleroyale.slots.paytable_lines",
+                    uiState.slotMaxTripleMultiplier()).getString();
+            RoyaleChrome.drawReadout(graphics, font, maxTriple,
+                    new UiRect(box.centerX() + 2, box.bottom() - 12, half, 10), RoyalePalette.BRIGHT_GOLD, 1.0F);
+        }
     }
 
     private static void drawSymbol(GuiGraphics graphics, int symbolIndex, int x, int y, int size) {

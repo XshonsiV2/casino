@@ -54,6 +54,17 @@ public final class BlackjackTableView {
             }
         }
 
+        // Distinct wells keep the public cards and private hands apart from the controls.
+        UiRect dealerArea = layout.dealerArea();
+        drawHandBay(graphics, dealerArea, 0xFF1F3D37, 0xFF829A78);
+        for (UiRect hand : layout.playerHands()) {
+            drawHandBay(graphics, hand, 0xFF213E2C, 0xFF82B38A);
+        }
+        if (stage.height() >= 80) {
+            int bayX = dealerArea.right() + 3;
+            UiRect actionBay = new UiRect(bayX, stage.y() + 3, stage.right() - bayX - 3, stage.height() - 6);
+            RoyaleChrome.drawOrnateFrame(graphics, actionBay, 0xFF182C2A, 0xFF87A88E, true);
+        }
         // Right flank: stacked dealing shoe above stable action buttons
         if (!layout.deckShoeZone().isEmpty()) {
             UiRect dz = layout.deckShoeZone();
@@ -62,14 +73,13 @@ public final class BlackjackTableView {
             CardRenderer.drawDeckShoe(graphics, dz.centerX() - cardW / 2 - 2, dz.y(), cardW, cardH);
         }
 
-        // 1. Dealer Hand (top)
-        UiRect dealerArea = layout.dealerArea();
         String dealerTag = Component.translatable("screen.cobbleroyale.blackjack.dealer_hand",
                 uiState.dealerScore().isEmpty() ? "?" : uiState.dealerScore()).getString();
         CardRenderer.drawHandTag(graphics, font, dealerArea.centerX(), dealerArea.y(),
                 dealerTag, dealerArea.width(), false, RoyalePalette.ANTIQUE_GOLD);
-        UiRect dealerCardsRect = new UiRect(dealerArea.x(), dealerArea.y() + 13,
-                dealerArea.width(), Math.max(12, dealerArea.height() - 13));
+        int labelHeight = stage.height() < 80 ? 11 : 13;
+        UiRect dealerCardsRect = new UiRect(dealerArea.x(), dealerArea.y() + labelHeight,
+                dealerArea.width(), dealerArea.height() - labelHeight);
         CardRenderer.drawCardRow(graphics, font, dealerCardsRect, cards.shared(), 2,
                 cards.hiddenDealerCard(), false, RoyalePalette.ANTIQUE_GOLD, motion, true);
 
@@ -98,9 +108,10 @@ public final class BlackjackTableView {
             case LOSE -> RoyalePalette.IVORY;
             case NONE -> RoyalePalette.ANTIQUE_GOLD;
         };
-        RoyaleChrome.drawOrnateFrame(graphics, banner, bannerBg, bannerBorder, false);
-        graphics.drawCenteredString(font, RoyaleChrome.fit(font, bannerLabel, banner.width() - 12),
-                banner.centerX(), banner.centerY() - font.lineHeight / 2, bannerText);
+        if (hasResult || (cards.own().isEmpty() && stage.height() >= 80)) {
+            RoyaleChrome.drawOrnateFrame(graphics, banner, bannerBg, bannerBorder, false);
+            RoyaleChrome.drawReadout(graphics, font, bannerLabel, banner.inset(2), bannerText, 1.0F);
+        }
 
         // 3. Player Hand(s) (bottom) — gracefully splits side-by-side without hiding elements
         List<TableUiState.BlackjackHandState> splitHands = uiState.blackjackOwnHands();
@@ -112,7 +123,7 @@ public final class BlackjackTableView {
                 String label = "#" + (i + 1) + " · " + hand.scoreLabel();
                 CardRenderer.drawHandTag(graphics, font, hb.centerX(), hb.y(),
                         label, hb.width(), hand.active(), RoyalePalette.ANTIQUE_GOLD);
-                UiRect cr = new UiRect(hb.x(), hb.y() + 13, hb.width(), Math.max(12, hb.height() - 13));
+                UiRect cr = new UiRect(hb.x(), hb.y() + labelHeight, hb.width(), hb.height() - labelHeight);
                 CardRenderer.drawCardRow(graphics, font, cr, hand.cards(), 2, false,
                         hand.active(), RoyalePalette.ANTIQUE_GOLD, motion, false);
             }
@@ -122,9 +133,15 @@ public final class BlackjackTableView {
             String ownTag = Component.translatable("screen.cobbleroyale.blackjack.player_hand", ownScore).getString();
             CardRenderer.drawHandTag(graphics, font, hb.centerX(), hb.y(),
                     ownTag, hb.width(), !cards.own().isEmpty(), RoyalePalette.ANTIQUE_GOLD);
-            UiRect cr = new UiRect(hb.x(), hb.y() + 13, hb.width(), Math.max(12, hb.height() - 13));
+            UiRect cr = new UiRect(hb.x(), hb.y() + labelHeight, hb.width(), hb.height() - labelHeight);
             CardRenderer.drawCardRow(graphics, font, cr, cards.own(), 2, false,
                     !cards.own().isEmpty() && !hasResult, RoyalePalette.ANTIQUE_GOLD, motion, false);
         }
     }
+    private static void drawHandBay(GuiGraphics graphics, UiRect box, int fill, int edge) {
+        if (box.width() >= 28 && box.height() >= 24) {
+            RoyaleChrome.drawOrnateFrame(graphics, box, fill, edge, box.height() >= 54);
+        }
+    }
+
 }

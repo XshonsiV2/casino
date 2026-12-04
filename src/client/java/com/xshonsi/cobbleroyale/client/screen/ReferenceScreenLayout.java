@@ -34,7 +34,8 @@ public record ReferenceScreenLayout(
 
         int headerH = micro ? 14 : tight ? 18 : 22;
         int buttonH = micro ? 13 : tight ? 16 : 19;
-        int topBarH = micro ? 15 : tight ? 18 : 22;
+        boolean stackedPoker = kind == GameKind.POKER && !micro && innerW < 365;
+        int topBarH = stackedPoker ? buttonH * 2 + 3 : micro ? 15 : tight ? 18 : 22;
         int footerH = micro ? 16 : tight ? 20 : 26;
 
         TableStage.Area panel = new TableStage.Area(left, top, panelW, panelH);
@@ -57,10 +58,10 @@ public record ReferenceScreenLayout(
             int stageH = Math.max(20, footer.y() - gap - stageTop);
             TableStage.Area stage = new TableStage.Area(innerX, stageTop, innerW, stageH);
             int actionColW = micro ? Math.min(62, innerW / 3) : tight ? Math.min(82, innerW / 4) : Math.min(104, innerW / 4);
-            int deckReserve = micro ? 4 : tight ? 22 : 34;
+            int deckReserve = stageH < 100 ? 2 : stageH < 148 ? 22 : 34;
             int actionX = stage.right() - actionColW - 6;
             int actionY = stage.y() + deckReserve;
-            int actionH = Math.max(16, stage.bottom() - actionY - 6);
+            int actionH = stage.bottom() - actionY - (micro ? 2 : 5);
             TableStage.Area actionBox = new TableStage.Area(actionX, actionY, actionColW, actionH);
             return new ReferenceScreenLayout(panel, header, topBar, stage, actionBox, footer, gap, buttonH, tight);
         }

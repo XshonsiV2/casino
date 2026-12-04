@@ -92,18 +92,18 @@ public final class CardRenderer {
                                    List<Card> faces, int minSlots, boolean hiddenHole,
                                    boolean activeHighlight, int trimColor, UiMotion motion,
                                    boolean isDealerRow) {
-        if (bounds.height() < 12 || bounds.width() < 16) {
+        if (bounds.height() < 8 || bounds.width() < 12) {
             return;
         }
         int totalSlots = Math.max(minSlots, faces.size() + (hiddenHole ? 1 : 0));
-        int h = Math.min(bounds.height() - 4, 54);
-        int w = Math.max(12, h * RoyaleTextures.CARD_W / RoyaleTextures.CARD_H);
+        int h = Math.min(bounds.height() - 2, 68);
+        int w = Math.min(bounds.width() - 2, Math.max(6, h * RoyaleTextures.CARD_W / RoyaleTextures.CARD_H));
         int maxStride = w + 5;
         int stride = totalSlots <= 1 ? 0
-                : Math.min(maxStride, Math.max(10, (bounds.width() - w - 6) / (totalSlots - 1)));
+                : Math.min(maxStride, Math.max(0, (bounds.width() - w - 2) / (totalSlots - 1)));
         int totalW = w + (totalSlots - 1) * stride;
         int startX = bounds.x() + (bounds.width() - totalW) / 2;
-        int cardY = bounds.y() + Math.max(2, (bounds.height() - h) / 2);
+        int cardY = bounds.y() + (bounds.height() - h) / 2;
 
         if (activeHighlight) {
             int pad = 3;
@@ -128,7 +128,8 @@ public final class CardRenderer {
                 continue;
             }
             float dealT = motion == null ? 1.0F : motion.cardDealProgress(idx);
-            int slideY = Math.round((1.0F - dealT) * (isDealerRow ? -10 : 10));
+            int slide = Math.min(10, Math.max(0, (bounds.height() - h) / 2));
+            int slideY = Math.round((1.0F - dealT) * (isDealerRow ? -slide : slide));
             float flipScale = (isDealerRow && idx == 1 && !hiddenHole && motion != null)
                     ? motion.dealerRevealScale()
                     : 1.0F;
@@ -139,8 +140,7 @@ public final class CardRenderer {
     /** Renders a compact score pill right beside or above a hand. */
     public static void drawHandTag(GuiGraphics graphics, Font font, int centerX, int y,
                                    String text, int maxW, boolean highlighted, int trimColor) {
-        String fitted = RoyaleChrome.fit(font, text, Math.max(16, maxW - 10));
-        int w = Math.min(maxW, font.width(fitted) + 12);
+        int w = Math.min(maxW, font.width(text) + 12);
         int x = centerX - w / 2;
         int bg = highlighted ? RoyalePalette.mix(RoyalePalette.CHARCOAL, RoyalePalette.ANTIQUE_GOLD, 0.25F)
                 : RoyalePalette.withAlpha(RoyalePalette.OBSIDIAN, 210);
@@ -148,7 +148,7 @@ public final class CardRenderer {
         int fg = highlighted ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.TEXT_PRIMARY;
         graphics.fill(x, y, x + w, y + 11, border);
         graphics.fill(x + 1, y + 1, x + w - 1, y + 10, bg);
-        graphics.drawCenteredString(font, fitted, centerX, y + 2, fg);
+        RoyaleChrome.drawReadout(graphics, font, text, new UiRect(x + 1, y + 1, w - 2, 9), fg, 1.0F);
     }
 
     private static void drawFaceOverlay(GuiGraphics graphics, Font font, Card card,
@@ -157,8 +157,15 @@ public final class CardRenderer {
         boolean red = card.suit() == Card.Suit.DIAMONDS || card.suit() == Card.Suit.HEARTS;
         int ink = red ? CRIMSON_INK : OBSIDIAN_INK;
         int suitU = card.suit().ordinal() * 8;
-        int pipSize = Math.max(6, Math.min(16, height * 34 / 100));
+        int pipSize = Math.min(width - 1, Math.max(3, Math.min(16, height * 34 / 100)));
 
+        if (height <= 15) {
+            int rankWidth = Math.max(1, width - pipSize - 1);
+            RoyaleChrome.drawReadout(graphics, font, rank, new UiRect(x + 1, y, rankWidth, height), ink, 1.0F);
+            graphics.blit(RoyaleTextures.CARDS, x + width - pipSize, y + (height - pipSize) / 2, pipSize, pipSize,
+                    suitU, 32, 8, 8, RoyaleTextures.CARDS_ATLAS_W, RoyaleTextures.CARDS_ATLAS_H);
+            return;
+        }
         if (height < 26) {
             var pose = graphics.pose();
             pose.pushPose();

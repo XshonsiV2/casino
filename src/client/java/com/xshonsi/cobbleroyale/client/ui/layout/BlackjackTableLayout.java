@@ -25,6 +25,20 @@ public record BlackjackTableLayout(
         int centerX = stage.x() + leftReserve;
         int centerW = Math.max(76, stage.width() - leftReserve - rightReserve);
 
+        if (stage.height() < 80) {
+            int gap = 3;
+            int half = (centerW - gap) / 2;
+            int handY = stage.y() + 14;
+            int handH = stage.bottom() - handY - 3;
+            UiRect banner = new UiRect(centerX, stage.y() + 1, centerW, 12);
+            UiRect dealer = new UiRect(centerX, handY, half, handH);
+            List<UiRect> player = new ArrayList<>(hands);
+            int each = Math.max(1, (centerW - half - gap * hands) / hands);
+            for (int i = 0; i < hands; i++) {
+                player.add(new UiRect(centerX + half + gap + i * (each + gap), handY, each, handH));
+            }
+            return new BlackjackTableLayout(dealer, banner, List.copyOf(player), UiRect.EMPTY, UiRect.EMPTY);
+        }
         int bannerH = stage.height() >= 130 ? 18 : 14;
         int vPad = 6;
         int availH = Math.max(28, stage.height() - bannerH - vPad * 2 - 8);

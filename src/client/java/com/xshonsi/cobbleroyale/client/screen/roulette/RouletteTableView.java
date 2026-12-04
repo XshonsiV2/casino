@@ -262,21 +262,27 @@ public final class RouletteTableView {
     }
 
     private static void drawBoardLabels(GuiGraphics graphics, Font font, RouletteBoardGeometry geometry) {
-        // Keep outcomes and the 0/00 distinction legible above all chip and focus markers.
+        // Reserve each label the same pixel bounds used by the board hit geometry.
         for (RouletteLayout.CellRect cell : geometry.layout().cells()) {
-            int x = (int) Math.round(geometry.pixelX((cell.x0() + cell.x1()) / 2));
-            int y = (int) Math.round(geometry.pixelY((cell.y0() + cell.y1()) / 2));
-            graphics.drawCenteredString(font, cell.pocket().uiLabel(), x, y - font.lineHeight / 2,
-                    RoyalePalette.TEXT_PRIMARY);
+            RoyaleChrome.drawReadout(graphics, font, cell.pocket().uiLabel(),
+                    labelBounds(geometry, cell.x0(), cell.y0(), cell.x1(), cell.y1()),
+                    RoyalePalette.TEXT_PRIMARY, 1.0F);
         }
         for (RouletteBoardGeometry.OutsideBox box : geometry.outsideBoxes()) {
-            int x = (int) Math.round(geometry.pixelX(box.centerX()));
-            int y = (int) Math.round(geometry.pixelY(box.centerY()));
-            int width = (int) Math.round(geometry.pixelX(box.x1()) - geometry.pixelX(box.x0()));
-            String label = RoyaleChrome.fit(font, shortOutsideLabel(box.outside()), Math.max(4, width - 4));
-            graphics.drawCenteredString(font, label, x, y - font.lineHeight / 2, RoyalePalette.TEXT_PRIMARY);
+            RoyaleChrome.drawReadout(graphics, font, shortOutsideLabel(box.outside()),
+                    labelBounds(geometry, box.x0(), box.y0(), box.x1(), box.y1()),
+                    RoyalePalette.TEXT_PRIMARY, 1.0F);
         }
     }
+
+    private static UiRect labelBounds(RouletteBoardGeometry geometry, double x0, double y0, double x1, double y1) {
+        int left = (int) Math.round(geometry.pixelX(x0));
+        int top = (int) Math.round(geometry.pixelY(y0));
+        int right = (int) Math.round(geometry.pixelX(x1));
+        int bottom = (int) Math.round(geometry.pixelY(y1));
+        return new UiRect(left + 1, top, right - left - 2, bottom - top);
+    }
+
 
     private static int markerX(RouletteBoardGeometry geometry, RouletteBoardGeometry.Anchor anchor,
                                int inset, boolean right) {
@@ -322,7 +328,12 @@ public final class RouletteTableView {
                 int spreadX = zoneChips.size() > 1 ? (idx - (zoneChips.size() - 1) / 2) * 5 : 0;
                 int cx = chipLane + spreadX;
                 int cy = (int) Math.round(anchor.py()) + nudgeY;
-                ChipRenderer.drawBoardChipStack(graphics, font, cx, cy, chip.amount(), chip.colorIndex(), winningZone);
+                if (geometry.cellHeight() < 14) {
+                    int ink = winningZone ? RoyalePalette.BRIGHT_GOLD : ChipRenderer.CHIP_COLORS[chip.colorIndex()];
+                    graphics.fill(cx - 1, cy, cx + 2, cy + 2, ink);
+                } else {
+                    ChipRenderer.drawBoardChipStack(graphics, font, cx, cy, chip.amount(), chip.colorIndex(), winningZone);
+                }
             }
         }
     }

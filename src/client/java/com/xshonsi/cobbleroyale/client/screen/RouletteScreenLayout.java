@@ -44,10 +44,10 @@ public record RouletteScreenLayout(
         int innerWidth = panelWidth - 2 * pad;
 
         int headerH = micro ? 13 : ultraTight ? 16 : tight ? 18 : 22;
-        int historyH = micro ? 10 : ultraTight ? 12 : 14;
+        int historyH = micro ? 13 : ultraTight ? 12 : 14;
         int footerH = micro ? 15 : ultraTight ? 18 : tight ? 20 : 24;
         int buttonH = micro ? 13 : ultraTight ? 14 : tight ? 16 : 18;
-        boolean twoRowControls = innerWidth < 470 && !micro;
+        boolean twoRowControls = innerWidth < 470;
         int controlH = twoRowControls ? buttonH * 2 + 2 : buttonH + 2;
 
         TableStage.Area panel = new TableStage.Area(left, top, panelWidth, panelHeight);
@@ -94,7 +94,7 @@ public record RouletteScreenLayout(
         }
 
         // Tabbed mode (Board / Wheel tabs): wheel fills the full stage height so it is NEVER shrunk below 45%!
-        int tabBarH = micro ? 12 : ultraTight ? 14 : 16;
+        int tabBarH = micro ? 0 : ultraTight ? 14 : 16;
         int tabContentTop = stage.y() + tabBarH + 2;
         int tabContentH = Math.max(10, stage.bottom() - tabContentTop);
         int wheelDiam = Math.max(10, Math.min(stage.width() - 6, tabContentH - 2));

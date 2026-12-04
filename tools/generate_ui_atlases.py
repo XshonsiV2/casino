@@ -735,36 +735,51 @@ def build_marquee():
 
 
 def build_felts():
-    """64x64 seamless woven felt & brushed cabinet surfaces tuned to Section 3 palette."""
+    """Author quiet regional surfaces with visible framing at the edge of the playfield."""
     specs = {
-        "felt_slots.png": ((41, 71, 91, 255), (24, 42, 55, 255), (119, 185, 189, 255), True),
-        "felt_blackjack.png": ((44, 87, 66, 255), (33, 59, 47, 255), (111, 160, 126, 255), False),
-        "felt_poker.png": ((48, 63, 85, 255), (33, 45, 64, 255), (130, 153, 180, 255), False),
-        "felt_european_roulette.png": ((40, 72, 73, 255), (30, 58, 59, 255), (115, 162, 162, 255), False),
-        "felt_american_roulette.png": ((66, 46, 59, 255), (48, 37, 48, 255), (170, 100, 112, 255), False),
+        "slots": ((30, 57, 73, 255), (18, 36, 49, 255), (119, 185, 189, 255)),
+        "blackjack": ((37, 73, 55, 255), (24, 47, 38, 255), (129, 169, 124, 255)),
+        "poker": ((37, 48, 73, 255), (24, 30, 51, 255), (164, 155, 204, 255)),
+        "european_roulette": ((34, 61, 65, 255), (22, 43, 49, 255), (111, 174, 173, 255)),
+        "american_roulette": ((66, 42, 54, 255), (42, 28, 38, 255), (213, 121, 110, 255)),
     }
-    for filename, (base, dark, hi, diamond_weave) in specs.items():
+    for design, (base, dark, edge) in specs.items():
         c = Canvas(64, 64, base)
-        for y in range(64):
-            for x in range(64):
-                # Deterministic micro-cloth grain (no random noise spikes)
-                h = ((x * 73856093) ^ (y * 19349663)) & 31
-                if diamond_weave:
-                    # Subtle royal diamond brocade for slots cabinet backing
-                    d = abs((x % 16) - 8) + abs((y % 16) - 8)
-                    if d == 7:
-                        c.put(x, y, mix_rgb(base, dark, 0.45))
-                    elif d == 8:
-                        c.put(x, y, mix_rgb(base, hi, 0.25))
-                    elif h < 4:
-                        c.put(x, y, mix_rgb(base, dark, 0.2))
-                else:
-                    # Fine woven casino baize texture
-                    if (x + y) % 4 == 0 and h < 12:
-                        c.put(x, y, mix_rgb(base, dark, 0.22))
-                    elif (x - y) % 8 == 0 and h > 24:
-                        c.put(x, y, mix_rgb(base, hi, 0.16))
-        c.save_png(GUI_DIR / filename)
+        seam = mix_rgb(base, edge, .14)
+        dark_seam = mix_rgb(base, dark, .56)
+        top = mix_rgb(base, edge, .05)
+        c.fill_rect(0, 0, 64, 31, top)
+        c.stroke_rect(1, 1, 62, 62, dark_seam)
+        for i in range(4, 60, 8):
+            c.fill_rect(i, 3, 3, 1, seam)
+            c.fill_rect(60-i, 60, 3, 1, seam)
+        if design == "slots":
+            for offset in (0, 1, 2):
+                for y in range(7, 15):
+                    for x in (5+offset*4, 58-offset*4):
+                        c.put(x+(y-7)//2, y, seam if offset == 1 else dark_seam)
+            for y in range(46, 56, 2):
+                c.fill_rect(6, y, 12, 1, dark_seam)
+                c.fill_rect(46, y, 12, 1, dark_seam)
+        elif design == "blackjack":
+            for x, direction in ((6, 1), (57, -1)):
+                for y in range(13, 51):
+                    c.put(x+direction*((y-13)//9), y, seam)
+                for y in (17, 26, 35, 44):
+                    for i in range(5):
+                        c.put(x+direction*(i+1+(y-13)//9), y + i//2, dark_seam)
+        elif design == "poker":
+            for x in (5, 58):
+                for y in (10, 16, 24, 35, 46, 53):
+                    c.put(x, y, seam)
+                    c.put(x+1, y, dark_seam)
+        else:
+            for x in (6, 53):
+                for y in range(10, 55, 7):
+                    c.fill_rect(x, y, 5, 1, seam)
+                    if design == "american_roulette":
+                        c.fill_rect(x+3, y+1, 2, 1, dark_seam)
+        c.save_png(GUI_DIR / ("felt_" + design + ".png"))
 
 
 def main():

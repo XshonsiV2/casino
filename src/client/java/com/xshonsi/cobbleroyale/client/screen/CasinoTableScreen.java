@@ -247,22 +247,28 @@ public final class CasinoTableScreen extends Screen {
 
     private void initHeaderControls(UiRect header, int btnH, boolean includePaytable) {
         int cursorRight = header.right();
-
-        int closeW = Math.max(44, font.width(text("close")) + 20);
-        Button close = new RoyaleButton(cursorRight - closeW, header.y(), closeW, btnH,
-                text("close"), ignored -> onClose(), RoyalePalette.DANGER_BG, RoyaleIcons.CLOSE, motion);
-        registerWidget("close", close);
-        cursorRight = close.getX() - 4;
-
+        boolean narrow = header.width() < 300;
         TableControl seatCtrl = findControl("leave");
         if (seatCtrl == null) {
             seatCtrl = findControl("join");
         }
+        TableControl practiceCtrl = findControl("practice_toggle");
+        int count = 1 + (seatCtrl != null ? 1 : 0) + (practiceCtrl != null ? 1 : 0)
+                + (includePaytable ? 1 : 0);
+        int buttonLimit = narrow ? (header.width() - 62 - count * 3) / count : 96;
+
+        int closeW = Math.min(buttonLimit, Math.max(44, font.width(text("close")) + 20));
+        Button close = new RoyaleButton(cursorRight - closeW, header.y(), closeW, btnH,
+                text("close"), ignored -> onClose(), RoyalePalette.DANGER_BG, RoyaleIcons.CLOSE, motion);
+        registerWidget("close", close);
+        cursorRight = close.getX() - 3;
+
+        setLabelTooltip(close, text("close"));
         if (seatCtrl != null) {
             TableControl resolved = seatCtrl;
             Component label = resolved.label().component();
             boolean leaving = resolved.action().equals("leave");
-            int seatW = Math.min(96, Math.max(52, font.width(label) + 20));
+            int seatW = Math.min(buttonLimit, Math.max(52, font.width(label) + 20));
             Button btn = new RoyaleButton(cursorRight - seatW, header.y(), seatW, btnH, label,
                     ignored -> send(resolved),
                     leaving ? RoyalePalette.DANGER_BG : RoyalePalette.POSITIVE_BG,
@@ -270,13 +276,12 @@ public final class CasinoTableScreen extends Screen {
                     .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
             setLabelTooltip(btn, label);
             seatButton = registerWidget("action." + resolved.action(), btn);
-            cursorRight = seatButton.getX() - 4;
+            cursorRight = seatButton.getX() - 3;
         }
 
-        TableControl practiceCtrl = findControl("practice_toggle");
         if (practiceCtrl != null) {
             Component pLabel = text(uiState.practiceMode() ? "practice.on" : "practice.off");
-            int pw = Math.min(76, Math.max(46, font.width(pLabel) + 12));
+            int pw = Math.min(Math.min(76, buttonLimit), Math.max(46, font.width(pLabel) + 12));
             RoyaleButton btn = new RoyaleButton(cursorRight - pw, header.y(), pw, btnH, pLabel,
                     ignored -> send(practiceCtrl),
                     uiState.practiceMode() ? RoyalePalette.INFO_BG : RoyalePalette.CHARCOAL,
@@ -284,12 +289,12 @@ public final class CasinoTableScreen extends Screen {
                     .withStateOverride(() -> uiState.practiceMode() ? ControlVisualState.SELECTED : null);
             btn.setTooltip(Tooltip.create(text("practice.tooltip")));
             practiceButton = registerWidget("action.practice_toggle", btn);
-            cursorRight = practiceButton.getX() - 4;
+            cursorRight = practiceButton.getX() - 3;
         }
 
         if (includePaytable) {
             Component lbl = text(showPaytable ? "slots.back" : "slots.paytable");
-            int iw = Math.min(76, Math.max(46, font.width(lbl) + 20));
+            int iw = Math.min(Math.min(76, buttonLimit), Math.max(46, font.width(lbl) + 20));
             RoyaleButton btn = new RoyaleButton(cursorRight - iw, header.y(), iw, btnH, lbl,
                     ignored -> { showPaytable = !showPaytable; init(); },
                     RoyalePalette.CHARCOAL,
@@ -297,7 +302,7 @@ public final class CasinoTableScreen extends Screen {
                     .withStateOverride(() -> showPaytable ? ControlVisualState.SELECTED : null);
             setLabelTooltip(btn, lbl);
             paytableButton = registerWidget("slots_paytable", btn);
-            cursorRight = paytableButton.getX() - 4;
+            cursorRight = paytableButton.getX() - 3;
         }
 
         headerStatusRight = cursorRight - 2;
@@ -317,7 +322,8 @@ public final class CasinoTableScreen extends Screen {
         // Top Bar: Poker mode + AI profile pills & wager input stepper
         UiRect topBar = toRect(refLayout.topBar());
         int barBtnH = Math.min(topBar.height() - 2, refLayout.buttonHeight());
-        int barY = topBar.y() + (topBar.height() - barBtnH) / 2;
+        boolean stackedPoker = theme.game == GameKind.POKER && topBar.height() > barBtnH * 2;
+        int barY = stackedPoker ? topBar.y() + 1 : topBar.y() + (topBar.height() - barBtnH) / 2;
         int leftEdge = topBar.x() + 4;
 
         if (theme.game == GameKind.POKER && findControl("poker_mode_ai") != null) {
@@ -325,8 +331,8 @@ public final class CasinoTableScreen extends Screen {
             int modeGap = 2;
             TableControl aiCtrl = findControl("poker_ai_cycle");
             int pillCount = aiCtrl != null ? 4 : 3;
-            int maxBudget = Math.min(254, topBar.width() * 52 / 100);
-            int pillW = Math.max(30, (maxBudget - (pillCount - 1) * modeGap) / pillCount);
+            int maxBudget = stackedPoker ? topBar.width() - 8 : Math.min(254, topBar.width() * 52 / 100);
+            int pillW = (maxBudget - (pillCount - 1) * modeGap) / pillCount;
             for (String modeId : modeIds) {
                 TableControl ctrl = findControl(modeId);
                 if (ctrl == null) continue;
@@ -341,7 +347,7 @@ public final class CasinoTableScreen extends Screen {
             }
             if (aiCtrl != null) {
                 Component aiLbl = Component.translatable(uiState.pokerAiProfileKey());
-                pokerAiButton = new RoyaleButton(leftEdge, barY, Math.max(pillW, 46), barBtnH, aiLbl,
+                pokerAiButton = new RoyaleButton(leftEdge, barY, pillW, barBtnH, aiLbl,
                         ignored -> send(aiCtrl), RoyalePalette.BRONZE_DARK, null, motion);
                 pokerAiButton.setTooltip(Tooltip.create(text("poker.ai_cycle_tip")));
                 registerWidget("action.poker_ai_cycle", pokerAiButton);
@@ -350,14 +356,20 @@ public final class CasinoTableScreen extends Screen {
             leftEdge += 4;
         }
 
-        int stepW = refLayout.compact() ? 16 : 19;
-        int labelW = font.width(wagerLabel()) + 6;
+        if (stackedPoker) {
+            leftEdge = topBar.x() + 4;
+            barY += barBtnH + 1;
+        }
+        int stepW = refLayout.compact() ? 13 : 19;
+        int labelW = refLayout.compact() ? Math.min(33, font.width(wagerLabel()) + 4)
+                : font.width(wagerLabel()) + 6;
         int availBarW = topBar.right() - leftEdge - 4;
-        int fieldW = Math.max(44, Math.min(106, availBarW - labelW - 2 * stepW - 60));
+        int meterReserve = availBarW >= 190 ? 48 : 0;
+        int fieldW = Math.max(30, Math.min(106, availBarW - labelW - 2 * stepW - 4 - meterReserve));
         int totalControlW = labelW + stepW + 2 + fieldW + 2 + stepW;
-        int startX = theme.game == GameKind.POKER && !pokerModeButtons.isEmpty()
-                ? Math.max(leftEdge, topBar.right() - totalControlW - 4)
-                : topBar.x() + Math.max(4, (topBar.width() - totalControlW - 56) / 2);
+        int startX = theme.game == GameKind.POKER && !pokerModeButtons.isEmpty() && !stackedPoker
+                ? leftEdge
+                : topBar.x() + Math.max(4, (topBar.width() - totalControlW - meterReserve) / 2);
 
         int minusX = startX + labelW;
         wagerMinus = new RoyaleButton(minusX, barY, stepW, barBtnH,
@@ -425,8 +437,8 @@ public final class CasinoTableScreen extends Screen {
             List<String> bjIds = findControl("split") != null
                     ? List.of("play_or_deal", "hit", "stand", "double", "split")
                     : List.of("play_or_deal", "hit", "stand", "double");
-            int btnGap = col.height() >= 100 ? 4 : 2;
-            int eachH = Math.max(13, Math.min(24, (col.height() - (bjIds.size() - 1) * btnGap) / bjIds.size()));
+            int btnGap = col.height() >= 100 ? 4 : col.height() >= 68 ? 2 : 1;
+            int eachH = Math.min(24, (col.height() - (bjIds.size() - 1) * btnGap) / bjIds.size());
             int totalH = bjIds.size() * eachH + (bjIds.size() - 1) * btnGap;
             int y = col.y() + Math.max(0, (col.height() - totalH) / 2);
 
@@ -468,7 +480,7 @@ public final class CasinoTableScreen extends Screen {
             if (!pokerActionControls.isEmpty()) {
                 int actGap = 4;
                 int count = pokerActionControls.size();
-                int eachW = Math.max(40, (bar.width() - (count - 1) * actGap) / count);
+                int eachW = (bar.width() - (count - 1) * actGap) / count;
                 int actH = Math.min(bar.height(), refLayout.buttonHeight());
                 int actY = bar.y() + (bar.height() - actH) / 2;
                 for (int i = 0; i < count; i++) {
@@ -504,13 +516,15 @@ public final class CasinoTableScreen extends Screen {
 
         if (rouletteLayout.tabbed()) {
             UiRect stage = toRect(rouletteLayout.stage());
-            int tabH = rouletteLayout.panel().height() < 170 ? 14 : 16;
-            int tabW = Math.min(84, (stage.width() - 12) / 2);
-            int tabX = stage.x() + (stage.width() - tabW * 2 - 4) / 2;
-            tabBoardButton = new RoyaleButton(tabX, stage.y() + 1, tabW, tabH, TAB_BOARD,
+            boolean micro = rouletteLayout.buttonHeight() == 13;
+            int tabH = micro ? 12 : rouletteLayout.panel().height() < 170 ? 14 : 16;
+            int tabW = micro ? 38 : Math.min(84, (stage.width() - 12) / 2);
+            int tabX = micro ? stage.right() - tabW * 2 - 4 : stage.x() + (stage.width() - tabW * 2 - 4) / 2;
+            int tabY = micro ? rouletteLayout.historyBar().y() : stage.y() + 1;
+            tabBoardButton = new RoyaleButton(tabX, tabY, tabW, tabH, TAB_BOARD,
                     ignored -> { rouletteWheelTab = false; refreshActions(); }, theme.buttonFill, null, motion)
                     .withStateOverride(() -> !rouletteWheelTab ? ControlVisualState.SELECTED : null);
-            tabWheelButton = new RoyaleButton(tabX + tabW + 4, stage.y() + 1, tabW, tabH, TAB_WHEEL,
+            tabWheelButton = new RoyaleButton(tabX + tabW + 4, tabY, tabW, tabH, TAB_WHEEL,
                     ignored -> { rouletteWheelTab = true; refreshActions(); }, theme.buttonFill, null, motion)
                     .withStateOverride(() -> rouletteWheelTab ? ControlVisualState.SELECTED : null);
             registerWidget("tab_board", tabBoardButton);
@@ -531,7 +545,7 @@ public final class CasinoTableScreen extends Screen {
         int chipsBudget = twoRows
                 ? bar.width() - (2 * stepW + wagerBoxW + 8)
                 : Math.min(224, (int) (bar.width() * 0.40));
-        int chipW = Math.max(16, (chipsBudget - (chipCount - 1) * chipGap) / chipCount);
+        int chipW = Math.max(12, (chipsBudget - (chipCount - 1) * chipGap) / chipCount);
 
         int cursorX = bar.x();
         for (int index = 0; index < chipCount; index++) {
@@ -556,7 +570,7 @@ public final class CasinoTableScreen extends Screen {
         registerWidget("wager_minus", wagerMinus);
         cursorX += stepW + 1;
 
-        int actualWagerW = twoRows ? Math.max(36, bar.right() - stepW - 1 - cursorX) : wagerBoxW;
+        int actualWagerW = twoRows ? bar.right() - stepW - 1 - cursorX : wagerBoxW;
         wager = new EditBox(font, cursorX, chipRowY, actualWagerW, rowH, wagerLabel());
         wager.setTextColor(RoyalePalette.TEXT_PRIMARY);
         wager.setMaxLength(TableAction.MAX_AMOUNT_LENGTH);
@@ -745,11 +759,10 @@ public final class CasinoTableScreen extends Screen {
         RoyaleChrome.drawOrnateFrame(graphics, topBar, theme.barSurface, theme.secondaryTrim, false);
         if (wagerMinus != null && wager != null) {
             Component lbl = wagerLabel();
-            int lx = wagerMinus.getX() - font.width(lbl) - 4;
-            int ly = wager.getY() + (wager.getHeight() - font.lineHeight) / 2;
-            if (lx >= topBar.x() + 3) {
-                graphics.drawString(font, lbl, lx, ly, RoyalePalette.TEXT_MUTED, false);
-            }
+            int labelWidth = refLayout.compact() ? Math.min(33, font.width(lbl) + 4) : font.width(lbl) + 6;
+            RoyaleChrome.drawReadout(graphics, font, lbl.getString(),
+                    new UiRect(wagerMinus.getX() - labelWidth, wager.getY(), labelWidth - 2, wager.getHeight()),
+                    RoyalePalette.TEXT_MUTED, 1.0F);
             if (wagerPlus != null) {
                 String compactInput = cachedCompactWagerInput();
                 int rx = wagerPlus.getRight() + 5;
@@ -805,8 +818,11 @@ public final class CasinoTableScreen extends Screen {
                 displayedTitle, statusText, activeNotice != null || uiState.headerIsError(),
                 bridge.isPending(), connected, headerStatusRight, motion);
 
-        RouletteTableView.drawHistory(graphics, font, toRect(rouletteLayout.historyBar()),
-                rouletteState.history(), theme);
+        UiRect history = toRect(rouletteLayout.historyBar());
+        if (rouletteLayout.tabbed() && rouletteLayout.buttonHeight() == 13) {
+            history = new UiRect(history.x(), history.y(), tabBoardButton.getX() - history.x() - 3, history.height());
+        }
+        RouletteTableView.drawHistory(graphics, font, history, rouletteState.history(), theme);
 
         RouletteBoardGeometry.Anchor hovered = (!rouletteLayout.tabbed() || !rouletteWheelTab)
                 && stageMotion.phase() != 1 ? rouletteGeometry.hitTest(mouseX, mouseY) : null;

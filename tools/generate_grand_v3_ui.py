@@ -171,6 +171,9 @@ def terminal_icons():
     draw = ImageDraw.Draw(atlas)
     for index, (color, *strokes) in enumerate(TERMINAL_ICONS):
         ox, oy = (index % 8)*16, (index//8)*16
+        draw.polygon([(ox+x, oy+y) for x, y in ((4, 0), (13, 0), (15, 3), (15, 12),
+                      (12, 15), (3, 15), (0, 12), (0, 4))], fill="#172a35")
+        draw.point((ox + 12, oy + 13), fill="#" + color)
         for stroke in strokes:
             draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#182631", width=3)
             draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#"+color, width=1)
@@ -183,15 +186,17 @@ def board_texture(key,index):
     d=ImageDraw.Draw(im)
     faint=tuple((a*5+b)//6 for a,b in zip(base,accent))
     frame=tuple((a+b)//2 for a,b in zip(base,accent))
-    for x in range(2,64,4):
-        for y in range(2+(x%8)//2,64,4):
-            if min(x,y,63-x,63-y)<14:
-                d.point((x,y),fill=faint)
-    d.rectangle((2,2,61,61),outline=frame)
-    d.rectangle((5,5,58,58),outline=faint)
-    for x,y in ((3,3),(56,3),(3,56),(56,56)):
-        d.line((x,y,x+4,y),fill=accent)
-        d.line((x,y,x,y+4),fill=accent)
+    shade = tuple(max(0, value-16) for value in base)
+    d.rectangle((0, 0, 63, 63), fill=shade)
+    d.polygon(((5, 2), (58, 2), (62, 6), (62, 57), (57, 62), (6, 62),
+               (2, 58), (2, 6)), fill=base)
+    d.line(((58, 3), (61, 7), (61, 55)), fill=frame)
+    d.line(((2, 56), (6, 61), (55, 61)), fill=frame)
+    d.line((7, 4, 28, 4), fill=accent)
+    d.line((38, 59, 55, 59), fill=accent)
+    for x in range(6, 58, 6):
+        d.point((x, 7), fill=faint)
+        d.point((63-x, 56), fill=faint)
     if key in ("coin_flip","chuck_a_luck","boule","limbo"):
         if key=="coin_flip":
             centers=((32,32),)
