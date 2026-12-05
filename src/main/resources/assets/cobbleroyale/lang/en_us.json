@@ -223,6 +223,8 @@
   "block.cobbleroyale.art_deco_lamp": "Art Deco Casino Lamp",
   "block.cobbleroyale.casino_counter": "Casino Reception Counter",
   "block.cobbleroyale.royale_automaton": "Cobble Royale Automaton",
+  "casino.cobbleroyale.command.diagnostics_log": "See the server log",
+  "casino.cobbleroyale.command.economy_metrics": "Journal queue=%s · Refunds=%s · Checkpoints in progress=%s · Immediate saves=%s · Mean=%s µs · Max=%s µs",
   "casino.cobbleroyale.command.diagnostics": "Tables=%s (active=%s, stuck=%s) · Seats=%s · Viewers=%s · Economy=%s · PendingOps=%s · Committed=%s · Refunded=%s · LastError=%s",
   "casino.cobbleroyale.command.recover": "Recovered %s stuck casino table(s).",
   "casino.cobbleroyale.v3.points.session": "Session points: %s (free, non-transferable)",

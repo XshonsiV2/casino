@@ -224,7 +224,11 @@ public final class CasinoJournal implements AutoCloseable {
                 pendingByPlayer.size(),
                 statisticsByPlayer.size(),
                 failure == null ? null : failure.getMessage()
-        ));
+        ), false, true);
+    }
+
+    public int admittedActions() {
+        return MAX_ACTIONS - actionSlots.availablePermits();
     }
 
     public CompletableFuture<Operation> prepareReservation(UUID round, UUID request, UUID player, BigInteger amount) {
@@ -416,7 +420,11 @@ public final class CasinoJournal implements AutoCloseable {
         return submit(action, false);
     }
 
-    private synchronized <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement) {
+    private <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement) {
+        return submit(action, settlement, false);
+    }
+
+    private synchronized <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement, boolean diagnostic) {
         if (closing) {
             return CompletableFuture.failedFuture(new IllegalStateException("Casino journal is closing"));
         }
@@ -435,7 +443,7 @@ public final class CasinoJournal implements AutoCloseable {
                 T result = null;
                 Throwable cause = null;
                 try {
-                    if (failure != null) {
+                    if (failure != null && !diagnostic) {
                         throw failure;
                     }
                     result = action.run();

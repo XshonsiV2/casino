@@ -181,6 +181,10 @@ public final class CasinoServer {
     }
 
     public void onDisconnect(ServerPlayer player) {
+        ServerPlayer current = server.getPlayerList().getPlayer(player.getUUID());
+        if (current != null && current != player) {
+            return;
+        }
         onPlayerLeave(player.getUUID());
         if (economy != null) {
             economy.onDisconnect(player.getUUID());

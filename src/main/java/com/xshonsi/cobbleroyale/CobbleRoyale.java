@@ -170,7 +170,8 @@ public final class CobbleRoyale implements ModInitializer {
                                     int pendingOps = eco != null && eco.journal() != null ? eco.journal().pendingOperations() : 0;
                                     int committed = eco != null && eco.journal() != null ? eco.journal().committedRounds() : 0;
                                     int refunded = eco != null && eco.journal() != null ? eco.journal().refundedRounds() : 0;
-                                    String lastErr = eco == null || eco.lastFailure() == null ? "-" : eco.lastFailure();
+                                    Component lastErr = eco == null || eco.lastFailure() == null
+                                            ? Component.literal("-") : message("command.diagnostics_log");
                                     context.getSource().sendSuccess(() -> message("command.diagnostics",
                                             Integer.toString(diag.registeredTables()),
                                             Integer.toString(diag.activeTables()),
@@ -182,6 +183,13 @@ public final class CobbleRoyale implements ModInitializer {
                                             Integer.toString(committed),
                                             Integer.toString(refunded),
                                             lastErr), false);
+                                    if (eco != null) {
+                                        var timing = eco.instantSaves();
+                                        long meanMicros = timing.count() == 0 ? 0 : timing.totalNanos() / timing.count() / 1000;
+                                        context.getSource().sendSuccess(() -> message("command.economy_metrics",
+                                                eco.admittedJournalActions(), eco.pendingRefunds(), eco.updatingPlayers(),
+                                                timing.count(), meanMicros, timing.maxNanos() / 1000), false);
+                                    }
                                 }));
                                 return Command.SINGLE_SUCCESS;
                             }))

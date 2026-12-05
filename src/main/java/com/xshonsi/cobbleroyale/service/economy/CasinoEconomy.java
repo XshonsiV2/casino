@@ -58,9 +58,14 @@ public final class CasinoEconomy implements AutoCloseable {
             long operationsApplied,
             long checkpointsConfirmed,
             long reservationsCancelled,
+            int admittedJournalActions,
+            int pendingRefunds,
+            SaveTiming instantSaves,
             String lastFailure,
             CasinoJournal.Diagnostics journal
     ) {}
+
+    public record SaveTiming(long count, long totalNanos, long maxNanos) {}
 
     enum RecoveryAction { IDLE, CONFIRM, CANCEL, APPLY }
 
@@ -84,6 +89,9 @@ public final class CasinoEconomy implements AutoCloseable {
     private long operationsApplied;
     private long checkpointsConfirmed;
     private long reservationsCancelled;
+    private long instantSaveCount;
+    private long instantSaveNanos;
+    private long instantSaveMaxNanos;
     private volatile String lastFailureReason;
     private volatile boolean failed;
     private volatile boolean closed;
@@ -203,15 +211,18 @@ public final class CasinoEconomy implements AutoCloseable {
         long applied = operationsApplied;
         long confirmed = checkpointsConfirmed;
         long cancelled = reservationsCancelled;
+        int admitted = journal == null ? 0 : journal.admittedActions();
+        int pendingRefunds = refunds.size();
+        SaveTiming timing = new SaveTiming(instantSaveCount, instantSaveNanos, instantSaveMaxNanos);
         String failureReason = lastFailureReason;
         if (journal == null || closed) {
             return CompletableFuture.completedFuture(new Diagnostics(
                     currentAvailability, mode, inFlight, updatingCount,
-                    applied, confirmed, cancelled, failureReason, null));
+                    applied, confirmed, cancelled, admitted, pendingRefunds, timing, failureReason, null));
         }
         return journal.diagnostics().handle((jDiag, err) -> new Diagnostics(
                 currentAvailability, mode, inFlight, updatingCount,
-                applied, confirmed, cancelled,
+                applied, confirmed, cancelled, admitted, pendingRefunds, timing,
                 failureReason != null ? failureReason : (err == null ? null : underlying(err).getMessage()),
                 jDiag));
     }
@@ -471,7 +482,15 @@ public final class CasinoEconomy implements AutoCloseable {
         witnessHolder.cobbleroyale$setWitness(applied);
         operationsApplied++;
         if (settlementMode == SettlementMode.INSTANT) {
-            savePlayerCheckpoint(player);
+            long start = System.nanoTime();
+            try {
+                savePlayerCheckpoint(player);
+            } finally {
+                long elapsed = System.nanoTime() - start;
+                instantSaveCount++;
+                instantSaveNanos += elapsed;
+                instantSaveMaxNanos = Math.max(instantSaveMaxNanos, elapsed);
+            }
         }
         confirmAfterCheckpoint(player, next, applied);
     }
