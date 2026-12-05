@@ -76,18 +76,26 @@ if [[ "$mode" == compact ]]; then
     compact=true
 fi
 status=0
-profile=()
+gradle_options=()
 if [[ -n "${COBBLE_ROYALE_QA_PROFILE:-}" ]]; then
-    profile+=("-Pcobbledollars_release=$COBBLE_ROYALE_QA_PROFILE")
+    gradle_options+=("-Pcobbledollars_release=$COBBLE_ROYALE_QA_PROFILE")
+fi
+if [[ "${COBBLE_ROYALE_QA_TRANSVERSAL:-}" == true ]]; then
+    gradle_options+=(-PqaTransversal=true)
 fi
 ./gradlew --no-daemon --max-workers=2 --console=plain '-Dorg.gradle.jvmargs=-Xmx1400m -Dfile.encoding=UTF-8' \
-    "${profile[@]}" \
+    "${gradle_options[@]}" \
     -PenableQaClient=true -PqaMode=full_playthrough "-PqaGames=$games" "-PqaRunDir=$run" \
     "-PqaPlaythroughOut=$output" "-PqaWidth=$width" "-PqaHeight=$height" "-PqaScale=$scale" \
     "-PqaCompact=$compact" runQaClient 2>&1 | tee "$output/launcher.log" || status=$?
 printf '%s\n' "$status" > "$output/launcher.exit"
 if [[ -r /sys/fs/cgroup/memory.events ]]; then
     cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.events > "$output/memory.after.txt"
+fi
+if [[ "$mode" == funded ]]; then
+    wallet_status=0
+    python3 tools/verify_v42_wallets.py "$output" || wallet_status=$?
+    printf '%s\n' "$wallet_status" > "$output/wallet-verification.exit"
 fi
 python3 - "$output" "$games" "$mode" <<'PY'
 import json
@@ -126,14 +134,11 @@ complete = (
     and data.get("finished") is True and data.get("economy_ready") is True
 )
 if sys.argv[3] == "funded":
-    complete = complete and data.get("wallet_restart", {}).get("matches") is True
+    complete = (complete and data.get("wallet_restart", {}).get("matches") is True
+                and (output / "wallet-verification.exit").read_text().strip() == "0")
 summary = dict(games=results, status="PASS" if complete and all(v == "PASS" for v in results.values()) else "FAIL")
 (output / "status.json").write_text(json.dumps(summary, indent=2) + "\n")
 print(json.dumps(summary))
 if summary["status"] != "PASS":
     sys.exit(1)
 PY
-
-if [[ "$mode" == funded ]]; then
-    python3 tools/verify_v42_wallets.py "$output"
-fi
