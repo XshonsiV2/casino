@@ -40,7 +40,6 @@ public final class CasinoEconomy implements AutoCloseable {
     private static final int POLL_INTERVAL_TICKS = 20;
     private static final int PLAYERS_PER_POLL = 32;
     private static final int MAX_CHECKPOINTS_IN_FLIGHT = 32;
-    private static final int MAX_BALANCE_BITS = 8192;
 
     public enum Availability {
         AVAILABLE,
@@ -329,6 +328,11 @@ public final class CasinoEconomy implements AutoCloseable {
         pollDelay = 0;
     }
 
+    public void onDisconnect(UUID player) {
+        requireServerThread();
+        joinVerificationPending.remove(player);
+    }
+
     public void tick() {
         requireServerThread();
         if (!closed && refunds.size() > activeRefunds.size()) {
@@ -417,7 +421,7 @@ public final class CasinoEconomy implements AutoCloseable {
                 && !refunds.containsKey(next.round()) && reservations.containsKey(next.request());
         switch (recoveryAction(journal.identity(), player.getUUID(), witness, account.confirmedOperation(), next, currentReservation)) {
             case IDLE -> { }
-            case CONFIRM -> confirmAfterCheckpoint(next, witness);
+            case CONFIRM -> confirmAfterCheckpoint(player, next, witness);
             case CANCEL -> cancel(next);
             case APPLY -> applyOperation(player, witnessHolder, next);
         }
@@ -454,7 +458,7 @@ public final class CasinoEconomy implements AutoCloseable {
             return;
         }
         BigInteger after = next.kind() == Kind.RESERVATION ? before.subtract(next.amount()) : before.add(next.amount());
-        if (after.signum() < 0 || after.bitLength() > MAX_BALANCE_BITS) {
+        if (after.signum() < 0 || after.bitLength() > PlayerCheckpoint.MAX_BALANCE_BITS) {
             throw new IllegalStateException("Authorized balance mutation is outside supported bounds for " + player.getUUID());
         }
         Witness applied = new Witness(journal.identity(), next.id(), false);
@@ -469,7 +473,7 @@ public final class CasinoEconomy implements AutoCloseable {
         if (settlementMode == SettlementMode.INSTANT) {
             savePlayerCheckpoint(player);
         }
-        confirmAfterCheckpoint(next, applied);
+        confirmAfterCheckpoint(player, next, applied);
     }
 
     private void savePlayerCheckpoint(ServerPlayer player) {
@@ -486,11 +490,14 @@ public final class CasinoEconomy implements AutoCloseable {
         }
     }
 
-    private void confirmAfterCheckpoint(Operation operation, Witness witness) {
+    private void confirmAfterCheckpoint(ServerPlayer player, Operation operation, Witness witness) {
+        boolean integratedOwner = server.isSingleplayerOwner(player.getGameProfile());
+        Path worldDirectory = server.getWorldPath(LevelResource.ROOT);
         updating.add(operation.player());
         CompletableFuture.supplyAsync(() -> {
             try {
-                return PlayerCheckpoint.isDurable(playerData, operation.player(), witness);
+                return PlayerCheckpoint.isDurable(playerData, operation.player(), witness)
+                    && (!integratedOwner || PlayerCheckpoint.isOwnerDurable(worldDirectory, witness));
             } catch (IOException error) {
                 throw new UncheckedIOException(error);
             }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness.Witness;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -40,6 +41,35 @@ final class PlayerCheckpointTest {
         assertThrows(IOException.class, () -> PlayerCheckpoint.isDurable(directory, player, latest));
         replacePlayerData(player, latest, "invalid");
         assertThrows(IOException.class, () -> PlayerCheckpoint.isDurable(directory, player, latest));
+        replacePlayerData(player, latest, "-1");
+        assertThrows(IOException.class, () -> PlayerCheckpoint.isDurable(directory, player, latest));
+        replacePlayerData(player, latest, BigInteger.ONE.shiftLeft(PlayerCheckpoint.MAX_BALANCE_BITS).toString());
+        assertThrows(IOException.class, () -> PlayerCheckpoint.isDurable(directory, player, latest));
+    }
+
+    @Test
+    void integratedOwnerMustReachTheSameOperationInLevelData() throws IOException {
+        UUID player = UUID.randomUUID();
+        UUID journal = UUID.randomUUID();
+        Witness previous = new Witness(journal, 12, false);
+        Witness current = new Witness(journal, 13, false);
+        replacePlayerData(player, current, "100");
+        replaceLevelData(previous, "125");
+        assertTrue(PlayerCheckpoint.isDurable(directory, player, current));
+        assertFalse(PlayerCheckpoint.isOwnerDurable(directory, current));
+        replaceLevelData(current, "100");
+        assertTrue(PlayerCheckpoint.isOwnerDurable(directory, current));
+    }
+
+    private void replaceLevelData(Witness witness, String balance) throws IOException {
+        CompoundTag player = new CompoundTag();
+        witness.write(player);
+        player.putString("CobbleDollars", balance);
+        CompoundTag data = new CompoundTag();
+        data.put("Player", player);
+        CompoundTag root = new CompoundTag();
+        root.put("Data", data);
+        NbtIo.writeCompressed(root, directory.resolve("level.dat"));
     }
 
     private void replacePlayerData(UUID player, Witness witness, String balance) throws IOException {

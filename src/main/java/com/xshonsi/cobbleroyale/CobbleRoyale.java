@@ -83,7 +83,12 @@ public final class CobbleRoyale implements ModInitializer {
                 runtime.onJoin(listener.player);
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> onPlayerLeave(listener.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
+            CasinoServer runtime = runtime(server);
+            if (runtime != null) {
+                runtime.onDisconnect(listener.player);
+            }
+        });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> onPlayerLeave(player));
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> GrandMultiblockCleanupLedger.onChunkLoad(world, chunk.getPos()));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
@@ -317,14 +322,10 @@ public final class CobbleRoyale implements ModInitializer {
     }
 
     private static void onAction(ServerPlayer player, TableAction action) {
-        if (!player.isAlive() || player.isRemoved() || player.isSpectator()) {
+        if (!canAct(player)) {
             return;
         }
         var level = player.serverLevel();
-        CasinoServer runtime = runtime(level.getServer());
-        if (runtime != null && !runtime.allowPlayerAction(player.getUUID(), level.getGameTime())) {
-            return;
-        }
         if (!level.isLoaded(action.pos()) || !CasinoBlockEntity.inRange(player, action.pos())) {
             return;
         }
@@ -334,20 +335,26 @@ public final class CobbleRoyale implements ModInitializer {
     }
 
     private static void onMinigameAction(ServerPlayer player, MinigameActionPayload action) {
-        if (!player.isAlive() || player.isRemoved() || player.isSpectator()) {
+        if (!canAct(player)) {
             return;
         }
         var level = player.serverLevel();
-        CasinoServer runtime = runtime(level.getServer());
-        if (runtime != null && !runtime.allowPlayerAction(player.getUUID(), level.getGameTime())) {
-            return;
-        }
         if (!level.isLoaded(action.pos()) || !MinigameBlockEntity.inRange(player, action.pos())) {
             return;
         }
         if (level.getBlockEntity(action.pos()) instanceof MinigameBlockEntity table) {
             table.onAction(player, action);
         }
+    }
+
+    private static boolean canAct(ServerPlayer player) {
+        if (!player.isAlive() || player.isRemoved() || player.isSpectator()) {
+            return false;
+        }
+        MinecraftServer server = player.serverLevel().getServer();
+        CasinoServer runtime = runtime(server);
+        return runtime != null && server.getPlayerList().getPlayer(player.getUUID()) == player
+                && runtime.allowPlayerAction(player.getUUID(), server.getTickCount());
     }
 
     private static CasinoConfig readConfig(Path path) {

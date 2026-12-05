@@ -180,6 +180,13 @@ public final class CasinoServer {
         }
     }
 
+    public void onDisconnect(ServerPlayer player) {
+        onPlayerLeave(player.getUUID());
+        if (economy != null) {
+            economy.onDisconnect(player.getUUID());
+        }
+    }
+
     void registerTable(SessionHandle table) {
         registeredTables.add(table);
     }

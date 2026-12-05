@@ -21,6 +21,7 @@ import net.minecraft.nbt.Tag;
 /** Checks the Minecraft-created checkpoint; this class never changes its contents. */
 final class PlayerCheckpoint {
     private static final long NBT_HEAP_LIMIT = 64L * 1024 * 1024;
+    static final int MAX_BALANCE_BITS = 8192;
 
     private PlayerCheckpoint() {}
 
@@ -33,7 +34,14 @@ final class PlayerCheckpoint {
     }
 
     static boolean isDurable(Path directory, UUID player, Witness expected) throws IOException {
-        Path path = directory.resolve(player + ".dat");
+        return isDurable(directory.resolve(player + ".dat"), expected, false);
+    }
+
+    static boolean isOwnerDurable(Path worldDirectory, Witness expected) throws IOException {
+        return isDurable(worldDirectory.resolve("level.dat"), expected, true);
+    }
+
+    private static boolean isDurable(Path path, Witness expected, boolean owner) throws IOException {
         try {
             BasicFileAttributes before = Files.readAttributes(path, BasicFileAttributes.class);
             if (!before.isRegularFile()) {
@@ -46,6 +54,9 @@ final class PlayerCheckpoint {
                     public void close() {}
                 };
                 CompoundTag tag = NbtIo.readCompressed(input, NbtAccounter.create(NBT_HEAP_LIMIT));
+                if (owner) {
+                    tag = tag.getCompound("Data").getCompound("Player");
+                }
                 if (!expected.equals(Witness.read(tag))) {
                     return false;
                 }
@@ -53,7 +64,10 @@ final class PlayerCheckpoint {
                     throw new IOException("Checkpoint witness has no CobbleDollars balance");
                 }
                 try {
-                    new BigInteger(tag.getString("CobbleDollars"));
+                    BigInteger amount = new BigInteger(tag.getString("CobbleDollars"));
+                    if (amount.signum() < 0 || amount.bitLength() > MAX_BALANCE_BITS) {
+                        throw new IOException("Checkpoint has a CobbleDollars balance outside supported bounds");
+                    }
                 } catch (NumberFormatException error) {
                     throw new IOException("Checkpoint witness has an invalid CobbleDollars balance", error);
                 }
@@ -61,7 +75,7 @@ final class PlayerCheckpoint {
                     return false;
                 }
                 channel.force(true);
-                forceDirectory(directory);
+                forceDirectory(path.getParent());
                 return sameFile(before, Files.readAttributes(path, BasicFileAttributes.class));
             }
         } catch (NoSuchFileException error) {
