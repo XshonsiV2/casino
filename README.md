@@ -1,17 +1,17 @@
 # Cobble Royale Casino
 
-Cobble Royale V4.1 es un candidato Fabric para Minecraft 1.21.1 y Java 21. Incluye 17 juegos, 14 muebles, cinco variantes compactas y dos edificios. El arte, los identificadores y las plantillas V4 siguen cargándose bajo `cobbleroyale`. [Galería V4](GALERIA_V4.md)
+Cobble Royale 4.2.0 es un mod Fabric para Minecraft 1.21.1 y Java 21. Incluye 17 juegos, 14 muebles, cinco variantes compactas y dos edificios. El arte, los identificadores y las plantillas V4 siguen cargándose bajo `cobbleroyale`. [Galería V4](GALERIA_V4.md)
 
 Los cinco clásicos ofrecen CobbleDollars virtuales y práctica. Las doce mesas adicionales usan práctica de sesión por defecto. Un administrador puede asignar una entrada en CobbleDollars a cada juego mediante `minigameWagers`. Las rondas se autorizan en el servidor y la moneda permanece dentro de Minecraft. [Contrato económico](ECONOMY_V41_REPORT.md)
 
-Las interfaces están traducidas a inglés, español de España y español de México. [Instalación](INSTALACION.md) · [Compatibilidad](COMPATIBILITY_V41.md) · [Verificación](ENGINEERING_V41_REPORT.md)
+Las interfaces están traducidas a inglés, español de España y español de México. [Instalación](INSTALACION.md) · [Compatibilidad](COMPATIBILITY_V42.md) · [Verificación V4.2](ENGINEERING_V42_REPORT.md) · [Pruebas pendientes](KNOWN_ISSUES_V42.md)
 
 ---
 
 ## Catálogo de 17 juegos
 
 ### 5 juegos clásicos (economía virtual CobbleDollars o modo Práctica · Protocolo v2)
-Disponibles en versión compacta y en montajes monumentales **Grand V3** (`slots_grand`, `blackjack_grand`, `poker_grand`, `european_roulette_grand_v3`, `american_roulette_grand_v3`, más las ruletas grandes `5×2` heredadas):
+Disponibles en versión compacta y en montajes monumentales **Grand** (`slots_grand`, `blackjack_grand`, `poker_grand`, `european_roulette_grand_v3`, `american_roulette_grand_v3`, más las ruletas grandes `5×2` heredadas):
 
 - **Tragamonedas 3×3 (5 líneas)**: gabinete físico con palanca, 5 líneas premiadas autorizadas por el servidor y tabla de pagos sincronizada.
 - **Blackjack**: 6 mazos, crupier planta en 17 blando, Blackjack natural `3:2`, `Pedir`, `Plantarse`, `Doblar` y `Dividir`.
@@ -38,8 +38,8 @@ La modalidad se configura por juego y la interfaz muestra el tipo de saldo.
 
 ## 31 modelos Grand, mobiliario y 2 edificios
 
-- **31 montajes multibloque Grand V3**: 17 mesas/máquinas monumentales y 14 piezas de mobiliario sin coste de `BlockEntity` ni ticker (`royale_automaton_grand`, `royale_carpet`, `royale_chandelier`, `royale_column`, `royale_floor_lamp`, `royale_reception`, `royale_screen`, `royale_settee`, `royale_sign_cards`, `royale_sign_classic`, `royale_sign_mechanisms`, `royale_sign_royale`, `royale_table_perch`, `royale_vitrine`).
-- **Integridad multibloque V3.1**: protección contra pistones (`PushReaction.BLOCK`), colisiones rotadas por bloque desde manifiestos, colocación atómica con rollback y reembolso en supervivencia, prevención de asientos duplicados y reconciliación persistente al cargar chunks (`GrandMultiblockCleanupLedger`) para evitar piezas huérfanas sin escaneos por tick.
+- **31 montajes multibloque Grand**: 17 mesas/máquinas monumentales y 14 piezas de mobiliario sin coste de `BlockEntity` ni ticker (`royale_automaton_grand`, `royale_carpet`, `royale_chandelier`, `royale_column`, `royale_floor_lamp`, `royale_reception`, `royale_screen`, `royale_settee`, `royale_sign_cards`, `royale_sign_classic`, `royale_sign_mechanisms`, `royale_sign_royale`, `royale_table_perch`, `royale_vitrine`).
+- **Integridad multibloque**: protección contra pistones (`PushReaction.BLOCK`), colisiones rotadas por bloque desde manifiestos, colocación atómica con rollback y reembolso en supervivencia, prevención de asientos duplicados y reconciliación persistente al cargar chunks (`GrandMultiblockCleanupLedger`) para evitar piezas huérfanas sin escaneos por tick.
 - **2 edificios segmentados (13 plantillas NBT Java 1.21.1, DataVersion 3955)**:
   - **Grand Royale Palace** (`grand_royale_palace`): `96×96×28`, 9 segmentos, 180 anclajes amueblados.
   - **Salón Royale** (`salon_royale`): `48×56×23`, 4 segmentos, 69 anclajes amueblados.
@@ -50,21 +50,21 @@ La modalidad se configura por juego y la interfaz muestra el tipo de saldo.
 
 ## Seguridad, persistencia y contratos
 
-- **Contrato visual versionado V3.1**: [`V3.1_VISUAL_CONTRACT.md`](V3.1_VISUAL_CONTRACT.md) (`GrandVisualState` v2) y fixtures compartidos en `docs/v3.1/fixtures/`.
-- **Red segura**: protocolo v2 intacto para juegos clásicos; protocolo v3.1 (`version = 4`) con vinculación estricta por `sessionId` en acciones y avisos para impedir que paquetes obsoletos de una sesión cerrada afecten a una nueva sesión en la misma posición, además de validación de dimensión, distancia y limitador global por jugador.
+- **Contrato visual versionado**: [`V3.1_VISUAL_CONTRACT.md`](V3.1_VISUAL_CONTRACT.md) (`GrandVisualState` v2) y fixtures compartidos en `docs/v3.1/fixtures/`.
+- **Red segura**: protocolo v2 intacto para juegos clásicos; tramas Grand (`version = 4`) con vinculación estricta por `sessionId` en acciones y avisos para impedir que paquetes obsoletos de una sesión cerrada afecten a una nueva sesión en la misma posición, además de validación de dimensión, distancia y limitador global por jugador.
 - **Economía CobbleDollars y compactación segura del journal**: reservas, liquidaciones y reembolsos atómicos con checkpoints durables (`INSTANT` o `STRICT`), más compactación atómica segura (`CasinoJournal.compactIfSafe()`) que se rechaza incondicionalmente si existen rondas abiertas u operaciones pendientes.
 
 ---
 
 ## Requisitos y dependencias
 
-El mod requiere Fabric API, Cobblemon y CobbleDollars en servidor y cliente. Las versiones probadas y la cobertura de cada entorno figuran en la [matriz de compatibilidad](COMPATIBILITY_V41.md).
+El mod requiere Fabric API, Cobblemon y CobbleDollars en servidor y cliente. Las versiones probadas y la cobertura de cada entorno figuran en la [matriz de compatibilidad](COMPATIBILITY_V42.md).
 
 ## Configuración (`config/cobbleroyale.json`)
 
 Opciones de configuración
 - `economyEnabled`, `settlementMode` (`INSTANT` | `STRICT`), `demoOnlyMode`, `disabledGames`, `maxRoundsPerSession`.
-- `minigameWagers` asigna la entrada fija en CobbleDollars por juego. Las mesas sin entrada configurada usan práctica. [Operación](docs/ADMIN_V41.md)
+- `minigameWagers` asigna la entrada fija en CobbleDollars por juego. Las mesas sin entrada configurada usan práctica. [Operación](docs/ADMIN_V42.md)
 - `adminPermissionLevel` (por defecto `2`, rango `2..4`): nivel OP para comandos administrativos generales.
 - `structureAdminPermissionLevel` (por defecto `3`, rango `2..4`): nivel OP para colocación/confirmación de edificios.
 - `maxStructurePlacementVolume` (por defecto `300000`, rango `10000..1000000`): volumen máximo permitido en colocación administrativa.
@@ -98,9 +98,9 @@ python3 tools/verify_casino_art.py
 python3 tools/verify_grand_v3.py
 ```
 
-- Contrato visual V3.1 y fixtures: [`V3.1_VISUAL_CONTRACT.md`](V3.1_VISUAL_CONTRACT.md), [`docs/v3.1/fixtures/`](docs/v3.1/fixtures/visual_states.json).
-- Reglas V3: [`RULES_V3.md`](RULES_V3.md) y [`V3_CONTRACT.md`](V3_CONTRACT.md).
-- Borradores históricos de publicación [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
+- Contrato visual y fixtures: [`V3.1_VISUAL_CONTRACT.md`](V3.1_VISUAL_CONTRACT.md), [`docs/v3.1/fixtures/`](docs/v3.1/fixtures/visual_states.json).
+- Reglas y contratos de los motores. [`RULES_V3.md`](RULES_V3.md) y [`V3_CONTRACT.md`](V3_CONTRACT.md).
+- Descripciones de distribución [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
 
 ## Licencia
 

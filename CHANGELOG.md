@@ -1,5 +1,13 @@
 # Cambios
 
+## 4.2.0
+
+- Bloqueo estable del diario, rechazo de cabeceras incompletas y diagnóstico de almacenamiento durante una pausa.
+- Verificación del testigo del propietario del mundo integrado y protección de saldos guardados inválidos.
+- Validación de la conexión activa, manejo de desconexión y diagnóstico de la cola y del tiempo de guardado inmediato.
+- Ensayos de interrupción antes de registrar la reserva y antes de publicar el archivo de jugador.
+- Arnés para recorridos financiados con reinicio de mundo, dos clientes Fabric y resistencia de diario. [Verificación V4.2](ENGINEERING_V42_REPORT.md)
+
 ## 4.1.0-rc.1
 
 - Modo optativo de CobbleDollars en los doce juegos Grand adicionales mediante el diario compartido. La práctica conserva sus puntos temporales.
