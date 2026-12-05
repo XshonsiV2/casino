@@ -76,6 +76,12 @@ loom {
     }
 }
 
+if (providers.gradleProperty('qaServerDir').isPresent()) {
+    tasks.named('runServer') {
+        standardInput = System.in
+    }
+}
+
 if (providers.gradleProperty('enableQaClient').isPresent()) {
     sourceSets {
         qa {

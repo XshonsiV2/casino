@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Install the pinned Temurin JDK
         env:
@@ -54,9 +55,12 @@ jobs:
           java -version
           ./gradlew --version
 
-      - name: Validate casino art and resource integrity
+      - name: Validate preserved V4 assets and game contracts
         shell: bash
-        run: python3 tools/verify_casino_art.py
+        run: |
+          git diff --exit-code 6bff7ccc18213fa54be3085826fb88f3238353da HEAD -- art src/main/resources/assets/cobbleroyale/{models,textures,blockstates} src/main/resources/data
+          python3 tools/verify_casino_art.py
+          python3 tools/verify_grand_v3.py
 
       - name: Build, run JUnit, dedicated GameTests (CobbleDollars Beta-5.1), and verify release JAR
         shell: bash
@@ -65,6 +69,19 @@ jobs:
       - name: Run dedicated GameTests on CobbleDollars Beta-6.1 compatibility profile
         shell: bash
         run: ./gradlew --no-daemon --console=plain -Pcobbledollars_release=NQdxKsW7 runGameTest |& tee "$RUNNER_TEMP/cobble-royale-beta61.log"
+
+      - name: Verify reproducible remapping and executable V4 art
+        shell: bash
+        run: |
+          mapfile -t jars < <(find build/libs -maxdepth 1 -name 'cobble-royale-casino-*.jar' ! -name '*-sources.jar')
+          test "${#jars[@]}" = 1
+          jar="${jars[0]}"
+          cp "$jar" "$RUNNER_TEMP/original.jar"
+          ./gradlew --no-daemon --console=plain --rerun-tasks verifyReleaseJar -x runGameTest |& tee "$RUNNER_TEMP/reproducibility.log"
+          cmp "$RUNNER_TEMP/original.jar" "$jar"
+          (cd build/libs && sha256sum --check --strict "$(basename "$jar").sha256")
+          git worktree add --detach "$RUNNER_TEMP/v33" 47e423dc45539ba66da555a11afaac1dbcaa0e2c
+          python3 tools/verify_grand_v4.py "$RUNNER_TEMP/v33" --report "$RUNNER_TEMP/assets-v42.json" --jar "$jar" |& tee "$RUNNER_TEMP/v4-art.log"
 
       - name: Publish test summary
         if: always()
@@ -82,7 +99,9 @@ jobs:
           print(f"- **JUnit**: {total} tests ({fails} failures, {errs} errors)")
           for f in sorted(glob.glob("build/run/gameTest/*/reports/results.xml")):
               r = ET.parse(f).getroot()
-              print(f"- **GameTest (`{f}`)**: {r.attrib.get('tests', '?')} tests ({r.attrib.get('failures', '0')} failures, {r.attrib.get('errors', '0')} errors)")
+              cases = list(r.iter("testcase"))
+              failed = sum(c.find("failure") is not None or c.find("error") is not None for c in cases)
+              print(f"- **GameTest (`{f}`)**: {len(cases)} tests ({failed} failures or errors)")
           PY
 
       - name: Upload the verified distribution
@@ -103,6 +122,9 @@ jobs:
           path: |
             ${{ runner.temp }}/cobble-royale-build.log
             ${{ runner.temp }}/cobble-royale-beta61.log
+            ${{ runner.temp }}/reproducibility.log
+            ${{ runner.temp }}/assets-v42.json
+            ${{ runner.temp }}/v4-art.log
             build/test-results/test/TEST-*.xml
             build/run/gameTest/*/reports/results.xml
             build/run/gameTest/*/crash-reports/*.txt
