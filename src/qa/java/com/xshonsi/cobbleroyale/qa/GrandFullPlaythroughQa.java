@@ -226,6 +226,7 @@ final class GrandFullPlaythroughQa {
         reopeningWallet = true;
         restartDeadline = globalTick + 1600;
         LOGGER.info("Stopping and reopening the funded QA world with wallet witness {}", expectedRestartWitness.operation());
+        mc.level.disconnect();
         mc.disconnect(new TitleScreen());
         mc.createWorldOpenFlows().openWorld(worldName, () -> {
             fullReport.put("fatal_error", "The saved funded QA world failed to reopen");

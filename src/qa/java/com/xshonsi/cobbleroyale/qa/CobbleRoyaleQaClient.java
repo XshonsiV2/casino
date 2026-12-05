@@ -95,6 +95,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private int structureViewIndex;
     private int nextStructurePhase;
     private int sectionWaits;
+    private VenueBounds captureVenue;
+    private String venueImage;
+    private boolean structureCapture;
+    private final Map<String, Object> venueReadiness = new LinkedHashMap<>();
     private boolean v4Supplement;
     private boolean v4CompactOnly;
     private int compactIndex;
@@ -104,6 +108,8 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private record StructureView(String file, double x, double y, double z,
                                  double targetX, double targetY, double targetZ, long time) {}
 
+    private record VenueBounds(int x, int width, int depth, int height) {}
+
     @Override
     public void onInitializeClient() {
         String mode = System.getProperty("cobbleroyale.qa.mode", "gallery");
@@ -112,8 +118,13 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new GrandFullPlaythroughQa().initialize();
             return;
         }
+        if ("dedicated_roulette".equalsIgnoreCase(mode)) {
+            new DedicatedRouletteQa().initialize();
+            return;
+        }
         v4Supplement = "v4_supplement".equalsIgnoreCase(mode);
         if ("structures".equalsIgnoreCase(mode)) {
+            structureCapture = true;
             phase = 39;
         }
         v4CompactOnly = "v4_compact".equalsIgnoreCase(mode);
@@ -202,7 +213,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         mc.options.fullscreen().set(false);
         mc.options.enableVsync().set(false);
         mc.options.framerateLimit().set(260);
-        mc.options.renderDistance().set(10);
+        mc.options.renderDistance().set(structureCapture ? 12 : 10);
+        if (structureCapture) {
+            mc.smartCull = false;
+        }
         mc.options.guiScale().set(2);
         mc.options.fov().set(70);
         mc.options.hideGui = true;
@@ -483,6 +497,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             case 38 -> {
                 if (waitingForVenueChunks(mc, 110, 48, 56)) return;
+                captureVenue = new VenueBounds(110, 48, 56, 23);
                 BlockPos origin = new BlockPos(110, FLOOR_Y, 0);
                 server.execute(() -> {
                     var result = GrandStructurePlacer.place(server.overworld(), origin, "salon_royale");
@@ -513,6 +528,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             case 43 -> {
                 if (waitingForVenueChunks(mc, 210, 96, 96)) return;
+                captureVenue = new VenueBounds(210, 96, 96, 28);
                 BlockPos origin = new BlockPos(210, FLOOR_Y, 0);
                 server.execute(() -> {
                     var result = GrandStructurePlacer.place(server.overworld(), origin, "grand_royale_palace");
@@ -567,13 +583,21 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                         centerX, FLOOR_Y + 2.5, centerZ, 6000L),
                 new StructureView(nightFile, centerX, FLOOR_Y + 2, 13,
                         centerX, FLOOR_Y + 2.5, centerZ, 18000L)));
-        if (v4Supplement && building.equals("grand_royale_palace")) {
+        if (structureCapture) {
+            extraStructureViews.add(new StructureView(building + "_roof_day.png", centerX, exteriorY + 65, centerZ + 6,
+                    centerX, FLOOR_Y + height, centerZ, 6000L));
+            extraStructureViews.add(new StructureView(building + "_aerial_day.png", x + width + 36, exteriorY + 36, -36,
+                    centerX, targetY, centerZ, 6000L));
+        }
+        if ((v4Supplement || structureCapture) && building.equals("grand_royale_palace")) {
             extraStructureViews.add(interior(building, "classics", x, 18, 1, 33, 18, 35));
             extraStructureViews.add(interior(building, "mechanisms", x, 76, 1, 39, 76, 41));
             extraStructureViews.add(interior(building, "cards", x, 47, 1, 74, 27, 82));
             extraStructureViews.add(interior(building, "stairs", x, 48, 1, 46, 48, 57));
             extraStructureViews.add(interior(building, "gallery", x, 48, 10, 64, 67, 76));
             extraStructureViews.add(interior(building, "exit", x, 48, 1, 20, 48, 1));
+            extraStructureViews.add(new StructureView(building + "_entrance_day.png", centerX, FLOOR_Y + 5, -17,
+                    centerX, FLOOR_Y + 4, 8, 6000L));
         } else if (v4Supplement) {
             extraStructureViews.add(interior(building, "west_room", x, 13, 1, 26, 8, 38));
             extraStructureViews.add(interior(building, "east_room", x, 36, 1, 27, 34, 40));
@@ -598,6 +622,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) Math.toDegrees(Math.atan2(view.y() + 1.62 - view.targetY(), Math.hypot(dx, dz)));
         teleport(mc, server, view.x(), view.y(), view.z(), yaw, pitch, view.time());
+        venueImage = view.file();
         sectionWaits = 0;
         waitTicks = 70;
     }
@@ -618,6 +643,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     }
 
     private boolean waitingForRenderedSections(Minecraft mc) {
+        if (structureCapture && captureVenue != null) {
+            return waitForVisibleVenue(mc);
+        }
         if (mc.levelRenderer.hasRenderedAllSections()) return false;
         if (sectionWaits++ == (v4Supplement ? 24 : 12)) {
             LOGGER.warn("Screenshot phase {} reached the section rendering timeout", phase);
@@ -625,6 +653,39 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         }
         waitTicks = 10;
         return true;
+    }
+
+    private boolean waitForVisibleVenue(Minecraft mc) {
+        VenueBounds venue = captureVenue;
+        int visible = 0;
+        int missing = 0;
+        var frustum = mc.levelRenderer.cullingFrustum;
+        if (frustum != null) {
+            for (int x = venue.x() >> 4; x <= (venue.x() + venue.width() - 1) >> 4; x++) {
+                for (int z = 0; z <= (venue.depth() - 1) >> 4; z++) {
+                    for (int y = FLOOR_Y >> 4; y <= (FLOOR_Y + venue.height() - 1) >> 4; y++) {
+                        BlockPos start = new BlockPos(x * 16, y * 16, z * 16);
+                        if (frustum.isVisible(new net.minecraft.world.phys.AABB(start, start.offset(16, 16, 16)))) {
+                            visible++;
+                            if (!mc.level.hasChunk(x, z) || !mc.levelRenderer.isSectionCompiled(start)) {
+                                missing++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        boolean ready = visible > 0 && missing == 0 && (venue.x() == 110 ? salonPlaced : palacePlaced);
+        if (!ready && sectionWaits++ < 90) {
+            waitTicks = 10;
+            return true;
+        }
+        venueReadiness.put(venueImage, Map.of("status", ready ? "PASS" : "FAIL",
+                "visible_sections", visible, "missing_sections", missing));
+        if (!ready) {
+            LOGGER.warn("Venue image {} had {} unavailable sections out of {}", venueImage, missing, visible);
+        }
+        return false;
     }
 
     private void buildShowcaseGallery(IntegratedServer server) {
@@ -859,6 +920,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             runtimeSummary.put("salon_royale_placed", salonPlaced);
             runtimeSummary.put("grand_royale_palace_placed", palacePlaced);
             runtimeSummary.put("screenshots_captured", screenshotsCaptured);
+            runtimeSummary.put("venue_capture_readiness", venueReadiness);
 
             var gson = new GsonBuilder().setPrettyPrinting().create();
             Files.writeString(outDir.resolve("qa_runtime_summary.json"), gson.toJson(runtimeSummary) + "\n");

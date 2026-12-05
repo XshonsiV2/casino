@@ -68,7 +68,10 @@ loom {
         }
         server {
             programArg '--nogui'
-            runDir 'run/server'
+            runDir providers.gradleProperty('qaServerDir').getOrElse('run/server')
+            if (providers.gradleProperty('qaServerDir').isPresent()) {
+                vmArg '-Xmx1400m'
+            }
         }
     }
 }
@@ -108,6 +111,9 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
                 property 'cobbleroyale.qa.height', providers.gradleProperty('qaHeight').getOrElse('720')
                 property 'cobbleroyale.qa.scale', providers.gradleProperty('qaScale').getOrElse('2')
                 vmArg "-Xmx${providers.gradleProperty('qaHeap').getOrElse('3G')}"
+                if (providers.gradleProperty('qaUsername').isPresent()) {
+                    programArgs '--username', providers.gradleProperty('qaUsername').get()
+                }
                 vmArg '-XX:NativeMemoryTracking=summary'
             }
         }
