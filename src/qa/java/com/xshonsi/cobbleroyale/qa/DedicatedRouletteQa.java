@@ -33,6 +33,7 @@ final class DedicatedRouletteQa {
     private final Map<String, Object> result = new LinkedHashMap<>();
     private Field snapshotField;
     private boolean connecting;
+    private boolean settled;
     private boolean done;
     private int ticks;
 
@@ -80,6 +81,13 @@ final class DedicatedRouletteQa {
                 finish(client, "FAIL", "Dedicated QA must use practice mode");
                 return;
             }
+            if (settled) {
+                boolean freshSeat = line(snap, "table.watching") != null && !client.player.isPassenger();
+                result.put("reconnected_as_viewer", freshSeat);
+                finish(client, freshSeat ? "PASS" : "FAIL",
+                        freshSeat ? "Settled with two seats and reopened after reconnecting" : "Rejoined with a stale seat");
+                return;
+            }
             if (line(snap, "table.seated") == null) {
                 send(snap, "join", "", "");
                 return;
@@ -93,7 +101,10 @@ final class DedicatedRouletteQa {
             if (line(snap, "phase.showing") != null && line(snap, "wager.total") != null) {
                 result.put("pocket", line(snap, "result.roulette").args().getFirst());
                 result.put("wager", line(snap, "wager.total").args().getFirst());
-                finish(client, "PASS", "Both seats held during a settled practice spin");
+                settled = true;
+                client.level.disconnect();
+                client.disconnect(new TitleScreen());
+                connecting = false;
                 return;
             }
             if (line(snap, "wager.proposed") == null
