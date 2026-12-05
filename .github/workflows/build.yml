@@ -70,6 +70,15 @@ jobs:
         shell: bash
         run: ./gradlew --no-daemon --console=plain -Pcobbledollars_release=NQdxKsW7 runGameTest |& tee "$RUNNER_TEMP/cobble-royale-beta61.log"
 
+      - name: Install the art verification tools
+        shell: bash
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/art-venv"
+          "$RUNNER_TEMP/art-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r /dev/stdin <<'REQUIREMENTS'
+          numpy==2.3.5 --hash=sha256:0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28
+          Pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+          REQUIREMENTS
+
       - name: Verify reproducible remapping and executable V4 art
         shell: bash
         run: |
@@ -81,7 +90,7 @@ jobs:
           cmp "$RUNNER_TEMP/original.jar" "$jar"
           (cd build/libs && sha256sum --check --strict "$(basename "$jar").sha256")
           git worktree add --detach "$RUNNER_TEMP/v33" 47e423dc45539ba66da555a11afaac1dbcaa0e2c
-          python3 tools/verify_grand_v4.py "$RUNNER_TEMP/v33" --report "$RUNNER_TEMP/assets-v42.json" --jar "$jar" |& tee "$RUNNER_TEMP/v4-art.log"
+          "$RUNNER_TEMP/art-venv/bin/python" tools/verify_grand_v4.py "$RUNNER_TEMP/v33" --report "$RUNNER_TEMP/assets-v42.json" --jar "$jar" |& tee "$RUNNER_TEMP/v4-art.log"
 
       - name: Publish test summary
         if: always()
