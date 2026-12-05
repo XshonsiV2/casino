@@ -108,6 +108,8 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private boolean structureCapture;
     private final Map<String, Object> venueReadiness = new LinkedHashMap<>();
     private final Set<BlockPos> requestedVenueRebuilds = new HashSet<>();
+    private long capturedRenderFrames;
+    private long venueReadyFrame = -1;
     private boolean v4Supplement;
     private boolean v4CompactOnly;
     private int compactIndex;
@@ -143,6 +145,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         LOGGER.info("Cobble Royale live QA client initialized (out={}, perf={})", outDir, perfDir);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
         WorldRenderEvents.END.register(ctx -> {
+            capturedRenderFrames++;
             long now = System.nanoTime();
             if (recordingFrames && lastFrameNs != 0L) {
                 double dtMs = (now - lastFrameNs) / 1_000_000.0;
@@ -649,6 +652,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         }
         venueImage = view.file();
         requestedVenueRebuilds.clear();
+        venueReadyFrame = -1;
         sectionWaits = 0;
         waitTicks = 70;
     }
@@ -709,6 +713,18 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         int missing = absentChunks + missingMeshes.size();
         boolean placed = venue.x() == 110 ? salonPlaced : palacePlaced;
         boolean ready = visible > 0 && missing == 0 && placed;
+        if (ready) {
+            if (venueReadyFrame < 0) {
+                venueReadyFrame = capturedRenderFrames;
+            }
+            // The screenshot reads the previous render target, so allow freshly uploaded meshes to be drawn first.
+            if (capturedRenderFrames - venueReadyFrame < 3) {
+                waitTicks = 2;
+                return true;
+            }
+        } else {
+            venueReadyFrame = -1;
+        }
         if (!ready && sectionWaits++ < 90) {
             if (placed && sectionWaits >= 5 && !missingMeshes.isEmpty()) {
                 rebuildVenueMeshes(mc.levelRenderer, missingMeshes);
