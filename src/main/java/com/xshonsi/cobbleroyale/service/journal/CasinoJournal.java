@@ -11,6 +11,7 @@ import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -29,6 +30,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -175,6 +177,7 @@ public final class CasinoJournal implements AutoCloseable {
     private int committedRoundCount;
     private int refundedRoundCount;
     private Path journalPath;
+    private FileChannel ownershipChannel;
     private FileChannel channel;
     private boolean closing;
     private UUID identity;
@@ -193,11 +196,12 @@ public final class CasinoJournal implements AutoCloseable {
                 journal.append(Entry.refund(round));
             }
             return journal;
-        }).whenComplete((result, error) -> {
-            if (error != null) {
-                journal.close();
+        }).exceptionallyCompose(error -> journal.closeAsync().handle((ignored, closeError) -> {
+            if (closeError != null) {
+                error.addSuppressed(closeError);
             }
-        });
+            throw new CompletionException(error);
+        }));
     }
 
     public UUID identity() {
@@ -471,13 +475,27 @@ public final class CasinoJournal implements AutoCloseable {
         if (createDirectory) {
             forceDirectory(directory.getParent());
         }
-        channel = FileChannel.open(journalPath, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        // Acquire ownership before opening a path whose inode can change during compaction.
+        Path lockPath = directory.resolve(journalPath.getFileName() + ".lock");
+        ownershipChannel = FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+        if (ownershipChannel.tryLock() == null) {
+            throw new IOException("Casino journal is already open");
+        }
+        boolean created = false;
+        try {
+            channel = FileChannel.open(journalPath, StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.READ, StandardOpenOption.WRITE);
+            created = true;
+        } catch (FileAlreadyExistsException existing) {
+            channel = FileChannel.open(journalPath, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        }
+        // Keep the data-file lock for older releases using the same world.
         FileLock lock = channel.tryLock();
         if (lock == null) {
             throw new IOException("Casino journal is already open");
         }
         Files.deleteIfExists(directory.resolve(journalPath.getFileName().toString() + ".compact.tmp"));
-        if (channel.size() == 0) {
+        if (created) {
             identity = UUID.randomUUID();
             ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);
             header.putLong(MAGIC).putLong(identity.getMostSignificantBits()).putLong(identity.getLeastSignificantBits()).flip();
@@ -485,6 +503,10 @@ public final class CasinoJournal implements AutoCloseable {
             channel.force(true);
             forceDirectory(directory);
             return;
+        }
+
+        if (channel.size() < HEADER_SIZE) {
+            throw new IOException("Existing casino journal has an incomplete header");
         }
 
         ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);
@@ -782,14 +804,13 @@ public final class CasinoJournal implements AutoCloseable {
         if (!closing) {
             closing = true;
             worker.execute(() -> {
-                try {
-                    if (channel != null) {
-                        channel.close();
-                    }
-                    termination.complete(null);
+                try (FileChannel ownership = ownershipChannel; FileChannel data = channel) {
+                    // Release the stable lock after the active data descriptor.
                 } catch (IOException error) {
                     termination.completeExceptionally(error);
+                    return;
                 }
+                termination.complete(null);
             });
             worker.shutdown();
         }

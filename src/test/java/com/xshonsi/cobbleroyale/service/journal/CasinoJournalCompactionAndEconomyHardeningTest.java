@@ -134,6 +134,31 @@ final class CasinoJournalCompactionAndEconomyHardeningTest {
     }
 
     @Test
+    void ownershipLockAppliesBeforeTheDataFileExists() throws IOException {
+        Path path = tempDir.resolve("not-created.journal");
+        Path lock = tempDir.resolve("not-created.journal.lock");
+        try (var channel = java.nio.channels.FileChannel.open(lock, java.nio.file.StandardOpenOption.CREATE_NEW,
+                java.nio.file.StandardOpenOption.WRITE); var ignored = channel.lock()) {
+            assertThrows(CompletionException.class, () -> CasinoJournal.open(path).join());
+            assertFalse(Files.exists(path));
+        }
+        CasinoJournal journal = CasinoJournal.open(path).join();
+        journal.closeAsync().join();
+        assertTrue(Files.exists(lock));
+    }
+
+    @Test
+    void refusesToInitializeAnExistingTruncatedHeader() throws IOException {
+        Path path = tempDir.resolve("truncated-header.journal");
+        for (byte[] contents : List.of(new byte[0], new byte[] {1, 2, 3, 4})) {
+            Files.write(path, contents);
+            var failure = assertThrows(CompletionException.class, () -> CasinoJournal.open(path).join());
+            assertTrue(failure.getMessage().contains("incomplete header"));
+            org.junit.jupiter.api.Assertions.assertArrayEquals(contents, Files.readAllBytes(path));
+        }
+    }
+
+    @Test
     void lockedJournalKeepsItsCompactionTemporaryFileOnCompetingOpen() throws IOException {
         Path path = tempDir.resolve("locked.journal");
         Path temporary = tempDir.resolve("locked.journal.compact.tmp");

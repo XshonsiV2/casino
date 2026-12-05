@@ -313,11 +313,18 @@ public final class CasinoServer {
             if (economy != null) {
                 economy.setSettlementMode(loaded.settlementMode());
             }
-            if (loaded.economyEnabled() && (economy == null || !economy.isAvailable())) {
+            if (loaded.economyEnabled() && canReopenEconomy()) {
                 openEconomy(loaded);
             }
             source.sendSuccess(() -> CobbleRoyale.message("command.reload_success"), false);
         }));
+    }
+
+    private boolean canReopenEconomy() {
+        return economy == null || switch (economy.availability()) {
+            case DISABLED, PROVIDER_UNAVAILABLE, STORAGE_FAILED -> true;
+            case AVAILABLE, PAUSED, CLOSED -> false;
+        };
     }
 
     public void close() {

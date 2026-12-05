@@ -135,7 +135,9 @@ public final class CasinoEconomy implements AutoCloseable {
             })
             .exceptionally(error -> {
                 LOGGER.error("Cobble Royale cannot verify its journal or player checkpoint directory", error);
-                return new CasinoEconomy(server, playerData, null, null, mode, Availability.STORAGE_FAILED);
+                CasinoEconomy unavailable = new CasinoEconomy(server, playerData, null, null, mode, Availability.STORAGE_FAILED);
+                unavailable.lastFailureReason = underlying(error).getMessage();
+                return unavailable;
             });
     }
 
@@ -186,7 +188,11 @@ public final class CasinoEconomy implements AutoCloseable {
             return CompletableFuture.completedFuture(new CasinoJournal.CompactionResult(
                     false, "Cannot compact while reservations or checkpoints are in flight", 0L, 0L));
         }
-        return journal.compactIfSafe();
+        return journal.compactIfSafe().whenComplete((result, error) -> {
+            if (error != null) {
+                server.execute(() -> reportJournalFailure(error));
+            }
+        });
     }
 
     public CompletableFuture<Diagnostics> diagnostics() {
@@ -552,7 +558,10 @@ public final class CasinoEconomy implements AutoCloseable {
     }
 
     private static Throwable underlying(Throwable error) {
-        return error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+        while (error instanceof CompletionException && error.getCause() != null) {
+            error = error.getCause();
+        }
+        return error;
     }
 
     private void fail(Throwable error) {
