@@ -62,9 +62,9 @@ jobs:
           python3 tools/verify_casino_art.py
           python3 tools/verify_grand_v3.py
 
-      - name: Build, run JUnit, dedicated GameTests (CobbleDollars Beta-5.1), and verify release JAR
+      - name: Build, compile the client QA harness, run JUnit and dedicated GameTests, and verify the JAR
         shell: bash
-        run: ./gradlew --no-daemon --console=plain clean build |& tee "$RUNNER_TEMP/cobble-royale-build.log"
+        run: ./gradlew --no-daemon --console=plain -PenableQaClient=true clean build compileQaJava |& tee "$RUNNER_TEMP/cobble-royale-build.log"
 
       - name: Run dedicated GameTests on CobbleDollars Beta-6.1 compatibility profile
         shell: bash
