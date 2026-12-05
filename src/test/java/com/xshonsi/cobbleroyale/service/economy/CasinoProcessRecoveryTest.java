@@ -32,10 +32,12 @@ import net.minecraft.nbt.NbtIo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 @Timeout(60)
 final class CasinoProcessRecoveryTest {
-    private enum StopAt { PREPARED, DEBIT_CHECKPOINT, REFUND_CHECKPOINT, RESULT_COMMITTED }
+    private enum StopAt { BEFORE_RESERVE, PREPARED, TEMPORARY_DEBIT, DEBIT_CHECKPOINT, REFUND_CHECKPOINT, RESULT_COMMITTED }
 
     private static final Duration CHILD_TIMEOUT = Duration.ofSeconds(15);
     private static final UUID ROUND = UUID.fromString("c3fcb90e-06e9-4172-840b-b15f7ccf13c6");
@@ -48,9 +50,10 @@ final class CasinoProcessRecoveryTest {
     @TempDir
     private Path directory;
 
-    @Test
-    void aKilledProcessWithOnlyPreparationLeavesTheSavedBalanceIntact() throws Exception {
-        killChildAt(StopAt.PREPARED);
+    @ParameterizedTest
+    @EnumSource(value = StopAt.class, names = {"PREPARED", "TEMPORARY_DEBIT"})
+    void aKilledProcessBeforePublishingThePlayerFileLeavesTheSavedBalanceIntact(StopAt phase) throws Exception {
+        killChildAt(phase);
         CasinoJournal journal = reopen();
         try {
             var account = journal.nextOperations(List.of(PLAYER)).join().accounts().get(PLAYER);
@@ -63,6 +66,19 @@ final class CasinoProcessRecoveryTest {
             journal.cancelReservation(debit.id()).join();
             assertEquals(STARTING_BALANCE, balance(readPlayer()));
             assertTrue(journal.snapshot(List.of(PLAYER)).join().accounts().get(PLAYER).pending().isEmpty());
+        } finally {
+            journal.closeAsync().join();
+        }
+    }
+
+    @Test
+    void interruptionBeforeReservationLeavesNoFinancialWork() throws Exception {
+        killChildAt(StopAt.BEFORE_RESERVE);
+        CasinoJournal journal = reopen();
+        try {
+            assertEquals(0, journal.diagnostics().join().totalRounds());
+            assertEquals(Witness.NONE, Witness.read(readPlayer()));
+            assertEquals(STARTING_BALANCE, balance(readPlayer()));
         } finally {
             journal.closeAsync().join();
         }
@@ -204,13 +220,18 @@ final class CasinoProcessRecoveryTest {
     }
 
     private static void writePlayer(Path directory, Witness witness, BigInteger balance) throws IOException {
+        Path temporary = writeTemporaryPlayer(directory, witness, balance);
+        Files.move(temporary, directory.resolve(PLAYER + ".dat"), StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static Path writeTemporaryPlayer(Path directory, Witness witness, BigInteger balance) throws IOException {
         CompoundTag tag = new CompoundTag();
         witness.write(tag);
         tag.putString("CobbleDollars", balance.toString());
         Path temporary = Files.createTempFile(directory, "player-", ".dat");
         NbtIo.writeCompressed(tag, temporary);
-        Files.move(temporary, directory.resolve(PLAYER + ".dat"), StandardCopyOption.ATOMIC_MOVE,
-            StandardCopyOption.REPLACE_EXISTING);
+        return temporary;
     }
 
     public static final class Worker {
@@ -237,13 +258,18 @@ final class CasinoProcessRecoveryTest {
                 if (!PlayerCheckpoint.isDurable(directory, PLAYER, Witness.NONE)) {
                     throw new IllegalStateException("Expected the initial wallet to be durable");
                 }
-                Operation debit = journal.prepareReservation(ROUND, REQUEST, PLAYER, STAKE).join();
-                if (phase != StopAt.PREPARED) {
-                    saveCheckpoint(directory, journal, debit, STARTING_BALANCE.subtract(STAKE));
-                }
-                if (phase == StopAt.RESULT_COMMITTED) {
-                    journal.confirm(debit.id()).join();
-                    journal.commitResult(ROUND, "durable-result", Map.of(PLAYER, PAYOUT)).join();
+                if (phase != StopAt.BEFORE_RESERVE) {
+                    Operation debit = journal.prepareReservation(ROUND, REQUEST, PLAYER, STAKE).join();
+                    BigInteger debited = STARTING_BALANCE.subtract(STAKE);
+                    if (phase == StopAt.TEMPORARY_DEBIT) {
+                        writeTemporaryPlayer(directory, witness(journal, debit), debited);
+                    } else if (phase != StopAt.PREPARED) {
+                        saveCheckpoint(directory, journal, debit, debited);
+                    }
+                    if (phase == StopAt.RESULT_COMMITTED) {
+                        journal.confirm(debit.id()).join();
+                        journal.commitResult(ROUND, "durable-result", Map.of(PLAYER, PAYOUT)).join();
+                    }
                 }
             }
             Path temporary = Files.writeString(directory.resolve("ready.tmp"), phase.name());

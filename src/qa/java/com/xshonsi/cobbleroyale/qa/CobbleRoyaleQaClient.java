@@ -665,7 +665,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 for (int z = 0; z <= (venue.depth() - 1) >> 4; z++) {
                     for (int y = FLOOR_Y >> 4; y <= (FLOOR_Y + venue.height() - 1) >> 4; y++) {
                         BlockPos start = new BlockPos(x * 16, y * 16, z * 16);
-                        if (frustum.isVisible(new net.minecraft.world.phys.AABB(start, start.offset(16, 16, 16)))) {
+                        if (frustum.isVisible(new net.minecraft.world.phys.AABB(
+                                start.getX(), start.getY(), start.getZ(),
+                                start.getX() + 16, start.getY() + 16, start.getZ() + 16))) {
                             visible++;
                             if (!mc.level.hasChunk(x, z) || !mc.levelRenderer.isSectionCompiled(start)) {
                                 missing++;
