@@ -5,6 +5,7 @@ import com.xshonsi.cobbleroyale.config.SettlementMode;
 import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness.Witness;
+import com.xshonsi.cobbleroyale.service.journal.CasinoJournal;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Semaphore;
 
 public final class CasinoReservationTest {
     private static final int ASSERTION_DEADLINE = 200;
@@ -170,6 +172,7 @@ public final class CasinoReservationTest {
         private CompletableFuture<Boolean> firstReservation;
         private CompletableFuture<Void> committedResult;
         private Witness payoutWitness;
+        private Witness secondDebitWitness;
         private CompletableFuture<Boolean> secondReservation;
         private CompletableFuture<Void> refund;
 
@@ -224,13 +227,20 @@ public final class CasinoReservationTest {
                     test.assertTrue(secondReservation.join(), "Second consecutive round confirmed immediately");
                     BigInteger afterSecondDebit = STARTING_BALANCE.subtract(WAGER).add(PAYOUT).subtract(WAGER);
                     test.assertValueEqual(economy.balance(player), afterSecondDebit, "Live second debit");
-                    assertCheckpoint(test, playerFile, afterSecondDebit, witness);
-                    refund = economy.refund(secondRound);
+                    secondDebitWitness = witness;
+                    assertCheckpoint(test, playerFile, afterSecondDebit, secondDebitWitness);
+                    refund = requestRefundWithJournalFull(test, economy, secondRound);
                 }
                 if (refund != null && refund.isDone()) {
                     refund.join();
-                    finish();
-                    test.succeed();
+                    BigInteger restored = STARTING_BALANCE.subtract(WAGER).add(PAYOUT);
+                    if (economy.balance(player).equals(restored)) {
+                        test.assertValueEqual(witness.operation(), secondDebitWitness.operation() + 1,
+                                "One refund operation restored the original round debit");
+                        assertCheckpoint(test, playerFile, restored, witness);
+                        finish();
+                        test.succeed();
+                    }
                 }
             } catch (RuntimeException failure) {
                 finish();
@@ -241,6 +251,29 @@ public final class CasinoReservationTest {
         private void finish() {
             player.load(original);
             server.getPlayerList().remove(player);
+        }
+    }
+
+    private static CompletableFuture<Void> requestRefundWithJournalFull(
+            GameTestHelper test, CasinoEconomy economy, UUID round) {
+        try {
+            // Exhaust the journal's admission permits without relying on disk timing or a live load spike.
+            var journalField = CasinoEconomy.class.getDeclaredField("journal");
+            journalField.setAccessible(true);
+            var slotsField = CasinoJournal.class.getDeclaredField("actionSlots");
+            slotsField.setAccessible(true);
+            Semaphore slots = (Semaphore) slotsField.get(journalField.get(economy));
+            int permits = slots.drainPermits();
+            try {
+                var refund = economy.refund(round);
+                test.assertFalse(refund.isDone(), "Full journal keeps the refund pending for retry");
+                test.assertValueEqual(economy.refund(round), refund, "Duplicate refund shares its pending result");
+                return refund;
+            } finally {
+                slots.release(permits);
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot inject journal saturation in GameTest", error);
         }
     }
 

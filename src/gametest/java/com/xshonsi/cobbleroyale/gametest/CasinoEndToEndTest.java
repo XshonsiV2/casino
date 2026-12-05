@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.gametest;
 
+import com.google.gson.JsonParser;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
@@ -11,6 +12,7 @@ import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,7 +30,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -472,6 +478,59 @@ public final class CasinoEndToEndTest {
         });
     }
 
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "e2e_live_mode_reload", timeoutTicks = 600)
+    public void practiceBetKeepsItsCurrencyAfterLiveConfigReload(GameTestHelper test) throws IOException {
+        BlockPos origin = new BlockPos(6, 1, 3);
+        GrandRouletteBlock block = CasinoBlocks.grandRoulette(false);
+        test.setBlock(origin, block.defaultBlockState()
+                .setValue(GrandRouletteBlock.FACING, Direction.NORTH)
+                .setValue(GrandRouletteBlock.PART, GrandRoulettePart.WHEEL_FL));
+        block.placeMultiblockParts(test.getLevel(), test.absolutePos(origin), Direction.NORTH);
+        CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(origin);
+        var server = test.getLevel().getServer();
+        CasinoServer runtime = CobbleRoyale.runtime(server);
+        Path config = FabricLoader.getInstance().getConfigDir().resolve("cobbleroyale.json");
+        String original = Files.readString(config);
+        var practice = JsonParser.parseString(original).getAsJsonObject();
+        practice.addProperty("demoOnlyMode", true);
+        practice.addProperty("bettingTicks", 80);
+        BigInteger starting = BigInteger.valueOf(1_000);
+
+        ServerPlayer player = spawnWithBalance(test, origin, starting);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(runtime.canWager(), "Funded configuration and economy are ready"))
+                .thenExecute(() -> reloadFixture(runtime, server, config, practice.toString()))
+                .thenWaitUntil(() -> test.assertTrue(runtime.config().demoOnlyMode(), "Demo configuration loaded"))
+                .thenExecute(() -> {
+                    try {
+                        table.interact(player, 0);
+                        table.onAction(player, act(table.snapshotFor(player), "roulette_bet", "50", "outside:red"));
+                        test.assertTrue(hasLine(table.snapshotFor(player), "phase.betting"), "Practice wager accepted");
+                    } finally {
+                        reloadFixture(runtime, server, config, original);
+                    }
+                })
+                .thenWaitUntil(() -> test.assertTrue(runtime.canWager(), "Restored configuration loaded"))
+                .thenExecute(() -> {
+                    TableVisualSnapshot snapshot = table.snapshotFor(player);
+                    test.assertTrue(hasLine(snapshot, "phase.betting"), "Reload completed while bets were still open");
+                    test.assertTrue(hasLine(snapshot, "practice.active"), "The accepted wager remains in practice");
+                })
+                .thenWaitUntil(() -> test.assertValueEqual(table.visualPhase(), 2, "Practice spin showed its result"))
+                .thenExecute(() -> test.assertValueEqual(runtime.economy().balance(player), starting,
+                        "Finishing the practice spin preserves the persistent wallet"))
+                .thenWaitUntil(() -> test.assertValueEqual(table.visualPhase(), 0, "Next roulette lobby opened"))
+                .thenExecute(() -> {
+                    try {
+                        test.assertFalse(hasLine(table.snapshotFor(player), "practice.active"),
+                                "The next round uses the restored configuration");
+                    } finally {
+                        cleanupPlayer(test, player);
+                    }
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void legacyMainWorldNbtLoadsCleanlyWithoutLoss(GameTestHelper test) {
         BlockPos pos = new BlockPos(2, 1, 2);
@@ -617,5 +676,18 @@ public final class CasinoEndToEndTest {
 
     private static boolean hasControl(TableVisualSnapshot snap, String actionId) {
         return snap.table().controls().stream().anyMatch(c -> c.action().equals(actionId));
+    }
+
+    private static boolean hasLine(TableVisualSnapshot snapshot, String key) {
+        return snapshot.table().lines().stream().anyMatch(line -> line.key().equals("casino.cobbleroyale." + key));
+    }
+
+    private static void reloadFixture(CasinoServer runtime, MinecraftServer server, Path path, String json) {
+        try {
+            Files.writeString(path, json);
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+        runtime.reload(server.createCommandSourceStack());
     }
 }
