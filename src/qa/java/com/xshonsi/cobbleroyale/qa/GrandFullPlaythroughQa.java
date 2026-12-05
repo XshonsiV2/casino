@@ -75,6 +75,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 /**
@@ -131,6 +132,8 @@ final class GrandFullPlaythroughQa {
     private int restartDeadline;
     private BigInteger expectedRestartBalance;
     private PlayerWitness.Witness expectedRestartWitness;
+    private CompletableFuture<Void> languageReload;
+    private long languageReloadStarted;
     private final List<Map<String, Object>> scratchSamples = new ArrayList<>();
 
     @FunctionalInterface
@@ -2477,16 +2480,24 @@ final class GrandFullPlaythroughQa {
             case 10 -> {
                 mc.getLanguageManager().setSelected("es_es");
                 mc.options.languageCode = "es_es";
-                mc.reloadResourcePacks();
-                subGuard = 0;
+                languageReloadStarted = System.nanoTime();
+                LOGGER.info("Starting instrumented es_es resource reload after {} captured frames", renderedFrames);
+                languageReload = mc.reloadResourcePacks();
                 subWait = 20;
                 subStep = 11;
             }
             case 11 -> {
-                if (mc.getOverlay() != null && ++subGuard < 200) {
+                if (!languageReload.isDone() || mc.getOverlay() != null) {
+                    if (System.nanoTime() - languageReloadStarted > 120_000_000_000L) {
+                        throw new IllegalStateException("Spanish resource reload did not complete within 120 seconds");
+                    }
                     subWait = 4;
                     return false;
                 }
+                languageReload.join();
+                long elapsedMs = (System.nanoTime() - languageReloadStarted) / 1_000_000L;
+                transversalRecords.put("language_reload_ms", elapsedMs);
+                LOGGER.info("Completed instrumented es_es resource reload in {} ms", elapsedMs);
                 transversalRecords.put("spanish_locale_active", mc.getLanguageManager().getSelected());
                 subCounter = 0;
                 subStep = 12;

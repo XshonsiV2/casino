@@ -90,6 +90,10 @@ def reconcile(group, world_override):
     owner = read_nbt(owner_file)['Data']['Player']
     require(owner['CobbleRoyaleEconomy'] == witness and int(owner['CobbleDollars']) == previous,
             'The integrated server owner checkpoint differs from the player file')
+    restart = report['wallet_restart']
+    require(restart['matches'] is True and int(restart['balance']) == previous
+            and restart['witness_operation'] == operation_count and restart['journal_identity'] == identity,
+            'The restarted world differs from the journal and saved wallet')
     if world_override is None:
         for source in (player_file, journal, owner_file):
             target = group / 'wallet-fixture' / source.relative_to(world)
