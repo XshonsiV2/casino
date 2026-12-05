@@ -10,8 +10,11 @@ Fabric requiere CobbleDollars incluso para mesas de práctica. Con la dependenci
 | Beta 5.1, cliente integrado | PASS | Once recorridos financiados cotejados antes y después de reabrir el mundo. |
 | Beta 6.1, servidor dedicado | PASS | 31 GameTests. |
 | Beta 6.1, cliente integrado | PASS | Cinco ciclos compactos en `es_mx` a 854×480. Los saldos, apuestas y retornos están cotejados. |
+| Beta 6.1, Coin Flip financiado | PASS | `es_es`, 1920×1080 y escala 3. El saldo y el testigo del diario coincidieron al volver a abrir el mundo. |
 | CobbleDollars ausente | PASS | En un arranque con el proveedor retirado, Fabric detectó la dependencia y detuvo el inicio. `logs/provider-absent.log`. |
 | CobbleDollars instalado con economía desactivada | PASS | Dos clientes en servidor dedicado completaron una ronda de práctica y volvieron a entrar. |
+| Sodium 0.6.13 e Iris 1.8.8 | PASS | Ambos mods cargaron y Coin Flip completó el ciclo en `es_es` con llvmpipe. Iris indicó que los shaders estaban desactivados. |
+| Shaders activos y GPU física | NOT RUN | El perfil de renderizado se ejecutó con OpenGL por software. |
 | Otras versiones de CobbleDollars o Cobblemon | NOT RUN | Los mínimos de carga del descriptor y las firmas verificadas por el adaptador acotan el perfil. |
 
-La matriz publicada indica los resultados para Sodium, Iris, GPU física y otros perfiles. Las versiones mínimas del descriptor representan los requisitos de carga. La validación de cada entorno figura en el informe de V4.2. [Instalación](INSTALACION.md)
+Las versiones mínimas del descriptor representan los requisitos de carga. La matriz por juego identifica la cobertura funcional. [Instalación](INSTALACION.md) · [Matriz de juegos](QA_V42_MATRIX.csv)
