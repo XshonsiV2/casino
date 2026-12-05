@@ -843,7 +843,7 @@ final class GrandFullPlaythroughQa {
                 mc.options.hideGui = false;
                 BigInteger balAfter = readBalanceSafe(server);
                 rec.put("cobbledollars_after", balAfter.toString());
-                rec.put("cobbledollars_untouched", balAfter.equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, balAfter);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 rec.put("points_final", snap == null ? pointsBefore : snap.sessionPoints());
                 rec.put("final_phase", snap == null ? "null" : snap.phase());
@@ -1533,7 +1533,7 @@ final class GrandFullPlaythroughQa {
             case 8 -> {
                 capture(mc, dir, "04_reset_lobby.png");
                 rec.put("reset_start_ready", hasButton(mc, "start round", "iniciar ronda"));
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -1643,7 +1643,7 @@ final class GrandFullPlaythroughQa {
             case 7 -> {
                 capture(mc, dir, "04_reset_lobby.png");
                 rec.put("reset_start_ready", hasButton(mc, "start round", "iniciar ronda"));
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1 + subCounter);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -1739,7 +1739,7 @@ final class GrandFullPlaythroughQa {
             case 6 -> {
                 capture(mc, dir, "04_reset_lobby.png");
                 rec.put("reset_ready", hasButton(mc, "andar"));
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -1840,7 +1840,7 @@ final class GrandFullPlaythroughQa {
             case 7 -> {
                 capture(mc, dir, "04_reset_lobby.png");
                 rec.put("reset_start_ready", hasButton(mc, "start round", "iniciar ronda"));
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -1974,7 +1974,7 @@ final class GrandFullPlaythroughQa {
             case 10 -> {
                 capture(mc, dir, "04_reset_lobby.png");
                 rec.put("reset_start_ready", hasButton(mc, "start round 3", "iniciar ronda 3"));
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -2058,7 +2058,7 @@ final class GrandFullPlaythroughQa {
                 capture(mc, dir, "04_reset_lobby.png");
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 rec.put("reset_phase", snap == null ? "null" : snap.phase());
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -2185,7 +2185,7 @@ final class GrandFullPlaythroughQa {
             case 7 -> {
                 capture(mc, dir, "04_reset_lobby.png");
                 rec.put("reset_start_ready", hasButton(mc, "start round", "iniciar ronda"));
-                rec.put("cobbledollars_untouched", readBalanceSafe(server).equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, readBalanceSafe(server));
                 rec.put("completed_rounds", 1);
                 return cleanupAndFinish(mc, server, key);
             }
@@ -2311,10 +2311,8 @@ final class GrandFullPlaythroughQa {
                     if (!correct) {
                         failGame(rec, "Wallet differs from the authorized result");
                     }
-                } else if (!finalBalance.equals(balanceBefore)) {
-                    failGame(rec, "Practice changed the CobbleDollars wallet");
                 }
-                rec.put("cobbledollars_untouched", finalBalance.equals(balanceBefore));
+                recordMinigameWallet(rec, server, key, finalBalance);
                 if (snap == null || !"lobby".equals(snap.phase())) {
                     failGame(rec, "The table did not reset to the lobby");
                 }
@@ -2709,6 +2707,19 @@ final class GrandFullPlaythroughQa {
     private static ServerPlayer singlePlayer(IntegratedServer server) {
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         return players.isEmpty() ? null : players.getFirst();
+    }
+
+    private void recordMinigameWallet(Map<String, Object> record, IntegratedServer server, String key, BigInteger after) {
+        BigInteger stake = server.submit(() -> CobbleRoyale.runtime(server).config().minigameWager(MinigameId.byId(key))).join();
+        record.put("balance_before", balanceBefore.toString());
+        record.put("balance_final", after.toString());
+        if (stake == null) {
+            record.put("cobbledollars_untouched", after.equals(balanceBefore));
+        } else {
+            record.put("economy", "CobbleDollars");
+            record.put("economy_game_id", key);
+            record.put("stake", stake.toString());
+        }
     }
 
     private static BigInteger readBalanceSafe(IntegratedServer server) {

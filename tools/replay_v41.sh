@@ -27,9 +27,21 @@ mkdir -p run
 run="$(mktemp -d run/qa-v41-XXXXXX)"
 mkdir -p "$run/config"
 printf 'lang:%s\nonboardAccessibility:false\npauseOnLostFocus:false\n' "$locale" > "$run/options.txt"
-# Shorter countdowns for disposable worlds. The funded scenario verifies the Coin Flip wallet.
+# Shorter countdowns for disposable worlds. Fund only the selected Grand minigames.
 if [[ "$mode" == funded ]]; then
-    printf '{"schemaVersion":5,"bettingTicks":120,"minigameWagers":{"coin_flip":25}}\n' > "$run/config/cobbleroyale.json"
+    python3 - "$games" > "$run/config/cobbleroyale.json" <<'PY'
+import json
+import sys
+
+ids = ('coin_flip', 'hilo', 'chuck_a_luck', 'red_dog', 'fan_tan', 'andar_bahar',
+       'boule', 'stud', 'mines', 'limbo', 'crash', 'omaha')
+games = {str(i).zfill(2): name for i, name in enumerate(ids, 6)}
+wagers = {games[game]: 1000 if games[game] == 'omaha' else 25
+          for game in sys.argv[1].split(',') if game in games}
+if not wagers:
+    raise SystemExit('Select at least one funded Grand minigame (06–17).')
+print(json.dumps(dict(schemaVersion=6, bettingTicks=120, minigameWagers=wagers)))
+PY
 else
     printf '{"schemaVersion":5,"bettingTicks":120}\n' > "$run/config/cobbleroyale.json"
 fi
@@ -87,6 +99,8 @@ for game in games:
         status = "FAIL"
     elif sys.argv[3] == "funded" and game == "06" and row.get("balance_matches") is not True:
         status = "FAIL"
+    elif sys.argv[3] == "funded" and int(game) >= 6 and row.get("economy") != "CobbleDollars":
+        status = "FAIL"
     elif row.get("economy") == "Puntos gratuitos" and row.get("cobbledollars_untouched") is not True:
         status = "FAIL"
     elif any(row.get(key) is False for key in ("privacy_ok", "active_privacy_ok", "bit27_valid")):
@@ -108,3 +122,7 @@ print(json.dumps(summary))
 if summary["status"] != "PASS":
     sys.exit(1)
 PY
+
+if [[ "$mode" == funded ]]; then
+    python3 tools/verify_v42_wallets.py "$output"
+fi
