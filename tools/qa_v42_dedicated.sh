@@ -69,6 +69,10 @@ run_client() {
     local role="$1"
     mkdir -p "$work/$role" "$out/$role"
     printf 'lang:en_us\nonboardAccessibility:false\npauseOnLostFocus:false\n' > "$work/$role/options.txt"
+    if [[ -n "${COBBLE_ROYALE_DIRECT_QA_CLIENT:-}" ]]; then
+        timeout 330 "$COBBLE_ROYALE_DIRECT_QA_CLIENT" "$work/$role" "$out/$role" "$role" > "$out/$role.log" 2>&1
+        return
+    fi
     timeout 330 "${launcher[@]}" -PenableQaClient=true -PqaMode=dedicated_roulette -PqaHeap=1800m \
         "-PqaUsername=$role" "-PqaRunDir=$work/$role" "-PqaPlaythroughOut=$out/$role" runQaClient > "$out/$role.log" 2>&1
 }

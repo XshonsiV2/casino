@@ -521,6 +521,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                         "13_salon_royale_interior_night.png", 42);
             }
             case 42 -> {
+                mc.setCameraEntity(mc.player);
                 teleport(mc, server, 258, FLOOR_Y + 38, 48, 0f, 50f, 6000L);
                 sectionWaits = 0;
                 waitTicks = 60;
@@ -620,8 +621,23 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         double dx = view.targetX() - view.x();
         double dz = view.targetZ() - view.z();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        float pitch = (float) Math.toDegrees(Math.atan2(view.y() + 1.62 - view.targetY(), Math.hypot(dx, dz)));
-        teleport(mc, server, view.x(), view.y(), view.z(), yaw, pitch, view.time());
+        if (structureCapture && captureVenue != null) {
+            // Keep the server's chunk stream centred on the venue while the local camera changes angle.
+            var venue = captureVenue;
+            teleport(mc, server, venue.x() + venue.width() / 2.0, FLOOR_Y + venue.height() + 8,
+                    venue.depth() / 2.0, 0, 0, view.time());
+            ArmorStand camera = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
+            camera.setPos(view.x(), view.y(), view.z());
+            float pitch = (float) Math.toDegrees(Math.atan2(camera.getEyeY() - view.targetY(), Math.hypot(dx, dz)));
+            camera.setYRot(yaw);
+            camera.setXRot(pitch);
+            camera.setYHeadRot(yaw);
+            camera.setOldPosAndRot();
+            mc.setCameraEntity(camera);
+        } else {
+            float pitch = (float) Math.toDegrees(Math.atan2(view.y() + 1.62 - view.targetY(), Math.hypot(dx, dz)));
+            teleport(mc, server, view.x(), view.y(), view.z(), yaw, pitch, view.time());
+        }
         venueImage = view.file();
         sectionWaits = 0;
         waitTicks = 70;
