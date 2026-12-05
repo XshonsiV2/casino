@@ -26,6 +26,10 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.ViewArea;
+import net.minecraft.client.renderer.chunk.RenderRegionCache;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,10 +58,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Dev-only live Minecraft 1.21.1 Runtime QA, Screenshot & Benchmark Harness.
@@ -101,6 +107,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private String venueImage;
     private boolean structureCapture;
     private final Map<String, Object> venueReadiness = new LinkedHashMap<>();
+    private final Set<BlockPos> requestedVenueRebuilds = new HashSet<>();
     private boolean v4Supplement;
     private boolean v4CompactOnly;
     private int compactIndex;
@@ -125,9 +132,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             return;
         }
         v4Supplement = "v4_supplement".equalsIgnoreCase(mode);
-        if ("structures".equalsIgnoreCase(mode)) {
+        if ("structures".equalsIgnoreCase(mode) || "structures_palace".equalsIgnoreCase(mode)) {
             structureCapture = true;
-            phase = 39;
+            phase = "structures_palace".equalsIgnoreCase(mode) ? 42 : 39;
         }
         v4CompactOnly = "v4_compact".equalsIgnoreCase(mode);
         if (v4CompactOnly) {
@@ -641,6 +648,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             teleport(mc, server, view.x(), view.y(), view.z(), yaw, pitch, view.time());
         }
         venueImage = view.file();
+        requestedVenueRebuilds.clear();
         sectionWaits = 0;
         waitTicks = 70;
     }
@@ -676,7 +684,8 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private boolean waitForVisibleVenue(Minecraft mc) {
         VenueBounds venue = captureVenue;
         int visible = 0;
-        int missing = 0;
+        int absentChunks = 0;
+        List<BlockPos> missingMeshes = new ArrayList<>();
         var frustum = mc.levelRenderer.cullingFrustum;
         if (frustum != null) {
             for (int x = venue.x() >> 4; x <= (venue.x() + venue.width() - 1) >> 4; x++) {
@@ -687,25 +696,61 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                                 start.getX(), start.getY(), start.getZ(),
                                 start.getX() + 16, start.getY() + 16, start.getZ() + 16))) {
                             visible++;
-                            if (!mc.level.hasChunk(x, z) || !mc.levelRenderer.isSectionCompiled(start)) {
-                                missing++;
+                            if (!mc.level.hasChunk(x, z)) {
+                                absentChunks++;
+                            } else if (!mc.levelRenderer.isSectionCompiled(start)) {
+                                missingMeshes.add(start);
                             }
                         }
                     }
                 }
             }
         }
-        boolean ready = visible > 0 && missing == 0 && (venue.x() == 110 ? salonPlaced : palacePlaced);
+        int missing = absentChunks + missingMeshes.size();
+        boolean placed = venue.x() == 110 ? salonPlaced : palacePlaced;
+        boolean ready = visible > 0 && missing == 0 && placed;
         if (!ready && sectionWaits++ < 90) {
+            if (placed && sectionWaits >= 5 && !missingMeshes.isEmpty()) {
+                rebuildVenueMeshes(mc.levelRenderer, missingMeshes);
+            }
             waitTicks = 10;
             return true;
         }
         venueReadiness.put(venueImage, Map.of("status", ready ? "PASS" : "FAIL",
-                "visible_sections", visible, "missing_sections", missing));
+                "visible_sections", visible, "missing_sections", missing,
+                "absent_chunk_sections", absentChunks, "missing_meshes", missingMeshes.size(),
+                "explicit_rebuilds", requestedVenueRebuilds.size()));
         if (!ready) {
             LOGGER.warn("Venue image {} had {} unavailable sections out of {}", venueImage, missing, visible);
         }
         return false;
+    }
+
+    private void rebuildVenueMeshes(LevelRenderer renderer, List<BlockPos> missingMeshes) {
+        try {
+            // The development capture harness can request a mesh for a loaded section beyond the normal draw queue.
+            var viewArea = LevelRenderer.class.getDeclaredField("viewArea");
+            var getSection = ViewArea.class.getDeclaredMethod("getRenderSectionAt", BlockPos.class);
+            viewArea.setAccessible(true);
+            getSection.setAccessible(true);
+            Object area = viewArea.get(renderer);
+            var cache = new RenderRegionCache();
+            int requested = 0;
+            for (BlockPos position : missingMeshes) {
+                var section = (SectionRenderDispatcher.RenderSection) getSection.invoke(area, position);
+                if (section != null && requestedVenueRebuilds.add(position)) {
+                    section.compileSync(cache);
+                    if (++requested == 4) {
+                        break;
+                    }
+                }
+            }
+            if (requested > 0) {
+                renderer.getSectionRenderDispatcher().uploadAllPendingUploads();
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Unable to request capture-only venue meshes", error);
+        }
     }
 
     private void buildShowcaseGallery(IntegratedServer server) {
