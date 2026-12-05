@@ -166,6 +166,8 @@ public final class CasinoIdleBenchmark {
         private long startSnapshots;
         private long startOpsApplied;
         private long startCheckpoints;
+        private long startInstantSaves;
+        private long startInstantSaveNanos;
         private long actionsSubmitted;
 
         private ActiveMeasurement(GameTestHelper test) {
@@ -211,6 +213,8 @@ public final class CasinoIdleBenchmark {
                     var diag = runtime.economy().diagnostics().join();
                     startOpsApplied = diag.operationsApplied();
                     startCheckpoints = diag.checkpointsConfirmed();
+                    startInstantSaves = diag.instantSaves().count();
+                    startInstantSaveNanos = diag.instantSaves().totalNanos();
                 }
                 test.runAfterDelay(1, this::tickSample);
             });
@@ -287,21 +291,26 @@ public final class CasinoIdleBenchmark {
             long snapshotsDelta = runtime == null ? 0L : runtime.totalSnapshotsSent() - startSnapshots;
             long opsDelta = 0L;
             long checkpointsDelta = 0L;
+            long savesDelta = 0L;
+            long saveNanosDelta = 0L;
             if (runtime != null && runtime.economy() != null) {
                 var diag = runtime.economy().diagnostics().join();
                 opsDelta = diag.operationsApplied() - startOpsApplied;
                 checkpointsDelta = diag.checkpointsConfirmed() - startCheckpoints;
+                savesDelta = diag.instantSaves().count() - startInstantSaves;
+                saveNanosDelta = diag.instantSaves().totalNanos() - startInstantSaveNanos;
             }
             long[] aiNanos = measureAdvancedAiDecisions(40);
             Arrays.sort(aiNanos);
             LOGGER.info(String.format(Locale.ROOT,
                     "Casino active tables=%d players=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f"
                             + " heap_used_mib=%d gc=%d gc_ms=%d snapshots=%d actions=%d eco_ops=%d checkpoints=%d"
-                            + " ai_adv_p50_us=%.1f ai_adv_p95_us=%.1f",
+                            + " saves=%d save_mean_ms=%.4f ai_adv_p50_us=%.1f ai_adv_p95_us=%.1f",
                     tables.size(), players.size(), samples.length,
                     percentile(samples, 50), percentile(samples, 95), percentile(samples, 99),
                     percentile(samples, 100), effectiveTps(avgMs), heap, deltaGc, deltaGcMs,
                     snapshotsDelta, actionsSubmitted, opsDelta, checkpointsDelta,
+                    savesDelta, savesDelta == 0 ? 0.0 : saveNanosDelta / (savesDelta * 1_000_000.0),
                     aiNanos[aiNanos.length / 2] / 1_000.0,
                     aiNanos[(aiNanos.length * 95 + 99) / 100 - 1] / 1_000.0));
             cleanup();

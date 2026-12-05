@@ -45,6 +45,9 @@ cleanup() {
     fi
 }
 trap cleanup EXIT
+if [[ -r /sys/class/net/lo/statistics/rx_bytes ]]; then
+    cat /sys/class/net/lo/statistics/rx_bytes > "$out/loopback.before.bytes"
+fi
 if [[ -r /sys/fs/cgroup/memory.events ]]; then
     cp /sys/fs/cgroup/memory.events "$out/memory.before.txt"
     (
@@ -84,6 +87,9 @@ wait "$first" || first_status=$?
 wait "$second" || second_status=$?
 printf 'stop\n' >&"$console"
 wait "$server_pid" || true
+if [[ -r /sys/class/net/lo/statistics/rx_bytes ]]; then
+    cat /sys/class/net/lo/statistics/rx_bytes > "$out/loopback.after.bytes"
+fi
 python3 - "$out" "$first_status" "$second_status" <<'PY'
 import json
 from pathlib import Path
