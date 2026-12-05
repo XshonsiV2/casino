@@ -36,3 +36,12 @@ Las apuestas canceladas antes del inicio se devuelven. Abandonar una ronda finan
 | Omaha | Retorno proporcional a la pila final de 1.000 fichas iniciales. La entrada se configura en múltiplos de 1.000 para convertir sin redondeo. La mesa contra IA usa la pila virtual del bot y emite créditos sólo a participantes humanos |
 
 La fórmula de liquidación general es `entrada × retorno_en_milésimas ÷ 1000`, redondeada hacia abajo. El esquema de almacenamiento y los identificadores de mundos y bloques se conservan.
+
+
+## Evidencia
+
+- PASS. Los doce controladores tienen una prueba parametrizada que demora el inicio, valida una liquidación acotada por participante y conserva el contador de práctica aislado.
+- PASS. La ejecución financiada de Coin Flip comprobó el saldo desde la GUI hasta el diario y el archivo de jugador. La entrada de 25 desde 10.000 produjo un retorno de 50 y un saldo guardado de 10.025. La repetición del candidato confirmó la pérdida en el guardado de 9.975 desde 10.000. Se incluyen los archivos sintéticos para verificar ambos saldos.
+- PASS. GameTests en ambas versiones de CobbleDollars verificaron reserva, liquidación, insuficiencia, confirmación y lectura del guardado. JUnit comprobó recuperación de proceso.
+- PASS. Diez partidas de los cinco clásicos, Grand y compactas, verificaron `saldo inicial − apuesta + retorno = saldo final`. `qa/classic-wallet-checks.json` conserva las cantidades de cada partida.
+- PARTIAL. La prueba financiada en cliente se concentra en Coin Flip. Las demás rutas financiadas y la concurrencia real se indican en la matriz.
