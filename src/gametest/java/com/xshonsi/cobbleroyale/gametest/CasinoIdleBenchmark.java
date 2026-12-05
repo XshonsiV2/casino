@@ -176,9 +176,11 @@ public final class CasinoIdleBenchmark {
         }
 
         private void start() {
-            for (int i = 0; i < MIX.length; i++) {
+            int activeTables = Integer.getInteger("cobbleroyale.benchmark.activeTables", MIX.length);
+            test.assertTrue(activeTables > 0 && activeTables <= 20, "Active table count is outside the benchmark fixture");
+            for (int i = 0; i < activeTables; i++) {
                 BlockPos rel = new BlockPos(1 + (i % 4) * 3, 1, 1 + (i / 4) * 3);
-                test.setBlock(rel, CasinoBlocks.block(MIX[i]));
+                test.setBlock(rel, CasinoBlocks.block(MIX[i % MIX.length]));
                 CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(rel);
                 tables.add(table);
 

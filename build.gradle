@@ -144,6 +144,7 @@ loom.runs.named('gameTest') {
     if (providers.gradleProperty('casinoBenchmark').isPresent()) {
         runDir "build/run/gameTest/benchmark/${profile}"
         property 'cobbleroyale.benchmark', 'true'
+        property 'cobbleroyale.benchmark.activeTables', providers.gradleProperty('casinoActiveTables').getOrElse('12')
     } else {
         runDir "build/run/gameTest/${profile}"
     }
