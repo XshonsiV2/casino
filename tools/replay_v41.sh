@@ -40,7 +40,7 @@ wagers = {games[game]: 1000 if games[game] == 'omaha' else 25
           for game in sys.argv[1].split(',') if game in games}
 if not wagers:
     raise SystemExit('Select at least one funded Grand minigame (06–17).')
-print(json.dumps(dict(schemaVersion=6, bettingTicks=120, minigameWagers=wagers)))
+print(json.dumps(dict(schemaVersion=5, bettingTicks=120, minigameWagers=wagers)))
 PY
 else
     printf '{"schemaVersion":5,"bettingTicks":120}\n' > "$run/config/cobbleroyale.json"
@@ -116,6 +116,8 @@ complete = (
     (output / "launcher.exit").read_text().strip() == "0"
     and data.get("finished") is True and data.get("economy_ready") is True
 )
+if sys.argv[3] == "funded":
+    complete = complete and data.get("wallet_restart", {}).get("matches") is True
 summary = dict(games=results, status="PASS" if complete and all(v == "PASS" for v in results.values()) else "FAIL")
 (output / "status.json").write_text(json.dumps(summary, indent=2) + "\n")
 print(json.dumps(summary))

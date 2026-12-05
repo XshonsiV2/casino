@@ -24,6 +24,7 @@ import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
+import com.xshonsi.cobbleroyale.service.economy.PlayerWitness;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -126,6 +127,10 @@ final class GrandFullPlaythroughQa {
     private int pointsBefore;
     private boolean flagA;
     private boolean flagB;
+    private boolean reopeningWallet;
+    private int restartDeadline;
+    private BigInteger expectedRestartBalance;
+    private PlayerWitness.Witness expectedRestartWitness;
     private final List<Map<String, Object>> scratchSamples = new ArrayList<>();
 
     @FunctionalInterface
@@ -152,6 +157,10 @@ final class GrandFullPlaythroughQa {
         }
         globalTick++;
         try {
+            if (reopeningWallet) {
+                verifyReopenedWallet(mc);
+                return;
+            }
             if (!worldLaunchStarted) {
                 if (mc.screen instanceof TitleScreen) {
                     worldLaunchStarted = true;
@@ -199,6 +208,8 @@ final class GrandFullPlaythroughQa {
                     writeReport();
                     advanceToNextTask();
                 }
+            } else if (gameRecords.values().stream().anyMatch(game -> game.containsKey("economy_game_id"))) {
+                reopenWallet(mc, mc.getSingleplayerServer());
             } else {
                 finishAndStop(mc);
             }
@@ -207,6 +218,51 @@ final class GrandFullPlaythroughQa {
             fullReport.put("fatal_error", t.toString());
             finishAndStop(mc);
         }
+    }
+
+    private void reopenWallet(Minecraft mc, IntegratedServer server) {
+        expectedRestartBalance = readBalanceSafe(server);
+        expectedRestartWitness = server.submit(() -> ((PlayerWitness) singlePlayer(server)).cobbleroyale$getWitness()).join();
+        reopeningWallet = true;
+        restartDeadline = globalTick + 1600;
+        LOGGER.info("Stopping and reopening the funded QA world with wallet witness {}", expectedRestartWitness.operation());
+        mc.disconnect(new TitleScreen());
+        mc.createWorldOpenFlows().openWorld(worldName, () -> {
+            fullReport.put("fatal_error", "The saved funded QA world failed to reopen");
+            finishAndStop(mc);
+        });
+    }
+
+    private void verifyReopenedWallet(Minecraft mc) {
+        if (globalTick >= restartDeadline) {
+            fullReport.put("fatal_error", "The funded QA world's economy did not become ready after restart");
+            finishAndStop(mc);
+            return;
+        }
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (server == null || mc.level == null || mc.player == null) {
+            return;
+        }
+        CasinoServer runtime = CobbleRoyale.runtime(server);
+        if (runtime == null || !runtime.canWager()) {
+            return;
+        }
+        var stats = server.submit(() -> runtime.economy().diagnostics()).thenCompose(future -> future).join();
+        if (stats.journal() == null || stats.journal().openRounds() != 0 || stats.journal().pendingOperations() != 0) {
+            fullReport.put("fatal_error", "The reopened journal still has unresolved rounds or operations");
+            finishAndStop(mc);
+            return;
+        }
+        var witness = server.submit(() -> ((PlayerWitness) singlePlayer(server)).cobbleroyale$getWitness()).join();
+        BigInteger balance = readBalanceSafe(server);
+        boolean matches = balance.equals(expectedRestartBalance) && witness.equals(expectedRestartWitness)
+                && stats.journal().identity().equals(witness.journal());
+        fullReport.put("wallet_restart", Map.of("matches", matches, "balance", balance.toString(),
+                "witness_operation", witness.operation(), "journal_identity", stats.journal().identity().toString()));
+        if (!matches) {
+            fullReport.put("fatal_error", "The reloaded wallet or witness differs from the pre-restart value");
+        }
+        finishAndStop(mc);
     }
 
     private void advanceToNextTask() {
