@@ -159,6 +159,24 @@ final class CasinoJournalCompactionAndEconomyHardeningTest {
     }
 
     @Test
+    void compactionIoFailurePreservesDataAndKeepsDiagnosticsAvailable() throws IOException {
+        Path path = tempDir.resolve("compaction-io.journal");
+        CasinoJournal journal = CasinoJournal.open(path).join();
+        try {
+            byte[] original = Files.readAllBytes(path);
+            Path replacement = Files.createDirectory(tempDir.resolve("compaction-io.journal.compact.tmp"));
+            Files.writeString(replacement.resolve("occupied"), "fixture");
+            assertThrows(CompletionException.class, () -> journal.compactIfSafe().join());
+            assertTrue(journal.diagnostics().join().lastFailure() != null);
+            assertThrows(CompletionException.class, () -> journal.prepareReservation(
+                    UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), BigInteger.ONE).join());
+            org.junit.jupiter.api.Assertions.assertArrayEquals(original, Files.readAllBytes(path));
+        } finally {
+            journal.closeAsync().join();
+        }
+    }
+
+    @Test
     void lockedJournalKeepsItsCompactionTemporaryFileOnCompetingOpen() throws IOException {
         Path path = tempDir.resolve("locked.journal");
         Path temporary = tempDir.resolve("locked.journal.compact.tmp");

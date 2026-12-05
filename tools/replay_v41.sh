@@ -26,6 +26,10 @@ cd "$repo"
 mkdir -p run
 run="$(mktemp -d run/qa-v41-XXXXXX)"
 mkdir -p "$run/config"
+if [[ -n "${COBBLE_ROYALE_QA_MODS_DIR:-}" ]]; then
+    mkdir -p "$run/mods"
+    cp -- "$COBBLE_ROYALE_QA_MODS_DIR"/*.jar "$run/mods/"
+fi
 printf 'lang:%s\nonboardAccessibility:false\npauseOnLostFocus:false\n' "$locale" > "$run/options.txt"
 # Shorter countdowns for disposable worlds. Fund only the selected Grand minigames.
 if [[ "$mode" == funded ]]; then
@@ -72,7 +76,12 @@ if [[ "$mode" == compact ]]; then
     compact=true
 fi
 status=0
+profile=()
+if [[ -n "${COBBLE_ROYALE_QA_PROFILE:-}" ]]; then
+    profile+=("-Pcobbledollars_release=$COBBLE_ROYALE_QA_PROFILE")
+fi
 ./gradlew --no-daemon --max-workers=2 --console=plain '-Dorg.gradle.jvmargs=-Xmx1400m -Dfile.encoding=UTF-8' \
+    "${profile[@]}" \
     -PenableQaClient=true -PqaMode=full_playthrough "-PqaGames=$games" "-PqaRunDir=$run" \
     "-PqaPlaythroughOut=$output" "-PqaWidth=$width" "-PqaHeight=$height" "-PqaScale=$scale" \
     "-PqaCompact=$compact" runQaClient 2>&1 | tee "$output/launcher.log" || status=$?
