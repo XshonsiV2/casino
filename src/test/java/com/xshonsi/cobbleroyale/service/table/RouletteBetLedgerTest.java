@@ -93,4 +93,50 @@ final class RouletteBetLedgerTest {
         }
         assertEquals(RouletteBetLedger.MAX_REMEMBERED_PLAYERS, ledger.rememberedPlayerCount());
     }
+
+    @Test
+    void randomizedPlaceDoubleUndoAndRepeatStayConsistentWithStakeTotal() {
+        RouletteBetLedger ledger = new RouletteBetLedger(List.of());
+        RouletteGame game = new RouletteGame(b -> 0, RouletteRules.european());
+        UUID player = UUID.randomUUID();
+        List<Bet> bets = List.of(
+                Bet.fromId("outside:red"),
+                Bet.fromId("outside:black"),
+                Bet.fromId("straight:0"),
+                Bet.fromId("straight:17"),
+                Bet.fromId("corner:17-18-20-21")
+        );
+        BigInteger min = BigInteger.ONE;
+        BigInteger maxZone = BigInteger.valueOf(1_000_000L);
+        BigInteger maxRound = BigInteger.valueOf(5_000_000L);
+        BigInteger stake = BigInteger.ZERO;
+        var rng = new java.util.Random(0x201E77EL);
+
+        for (int step = 0; step < 250; step++) {
+            int action = rng.nextInt(10);
+            if (action < 6) {
+                Bet target = bets.get(rng.nextInt(bets.size()));
+                BigInteger amt = BigInteger.valueOf(1 + rng.nextInt(500));
+                var res = ledger.place(player, target, amt, stake, min, maxZone, maxRound, 32, null);
+                if (res.success()) {
+                    stake = res.newRoundTotal();
+                }
+            } else if (action < 8) {
+                var res = ledger.doubleBets(player, min, maxZone, maxRound, null);
+                if (res.success()) {
+                    stake = res.newRoundTotal();
+                }
+            } else {
+                BigInteger rem = ledger.undo(player, stake);
+                if (rem != null) {
+                    stake = rem;
+                }
+            }
+            // Sum of world chips must always equal tracked stake total!
+            BigInteger chipSum = ledger.toWorldChips(id -> 0).stream()
+                    .map(c -> c.amount())
+                    .reduce(BigInteger.ZERO, BigInteger::add);
+            assertEquals(stake, chipSum, "Ledger chip sum diverged from tracked stake at step " + step);
+        }
+    }
 }
