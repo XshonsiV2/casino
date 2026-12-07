@@ -29,6 +29,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -40,6 +41,7 @@ public final class CasinoEconomy implements AutoCloseable {
     private static final int POLL_INTERVAL_TICKS = 20;
     private static final int PLAYERS_PER_POLL = 32;
     private static final int MAX_CHECKPOINTS_IN_FLIGHT = 32;
+    private static final long CLOSE_TIMEOUT_SECONDS = 5L;
 
     public enum Availability {
         AVAILABLE,
@@ -82,6 +84,7 @@ public final class CasinoEconomy implements AutoCloseable {
     private final Set<UUID> activeRefunds = new HashSet<>();
     private final Set<UUID> updating = new HashSet<>();
     private final Set<UUID> joinVerificationPending = new HashSet<>();
+    private final Set<UUID> instantResaveNeeded = new HashSet<>();
     private volatile SettlementMode settlementMode;
     private boolean polling;
     private int pollDelay;
@@ -113,8 +116,14 @@ public final class CasinoEconomy implements AutoCloseable {
     }
 
     public static CompletableFuture<CasinoEconomy> open(MinecraftServer server, boolean enabled, SettlementMode settlementMode) {
-        SettlementMode mode = Objects.requireNonNull(settlementMode, "settlementMode");
         Path playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
+        Path journalFile = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("cobbleroyale-economy.journal");
+        return open(server, playerData, journalFile, enabled, settlementMode);
+    }
+
+    static CompletableFuture<CasinoEconomy> open(MinecraftServer server, Path playerData, Path journalFile,
+                                                 boolean enabled, SettlementMode settlementMode) {
+        SettlementMode mode = Objects.requireNonNull(settlementMode, "settlementMode");
         if (!enabled) {
             LOGGER.info("Cobble Royale economy is disabled in config/cobbleroyale.json (set economyEnabled=true to enable wagers).");
             return CompletableFuture.completedFuture(
@@ -128,7 +137,6 @@ public final class CasinoEconomy implements AutoCloseable {
             return CompletableFuture.completedFuture(
                 new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_UNAVAILABLE));
         }
-        Path journalFile = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("cobbleroyale-economy.journal");
         return CompletableFuture.runAsync(() -> {
             try {
                 PlayerCheckpoint.requireSupportedDirectory(playerData);
@@ -232,7 +240,7 @@ public final class CasinoEconomy implements AutoCloseable {
         Objects.requireNonNull(round);
         Objects.requireNonNull(request);
         Objects.requireNonNull(amount);
-        if (!isAvailable() || refunds.size() > activeRefunds.size() || amount.signum() <= 0
+        if (!isAvailable() || refunds.containsKey(round) || refunds.size() > activeRefunds.size() || amount.signum() <= 0
                 || server.getPlayerList().getPlayer(player.getUUID()) != player) {
             return CompletableFuture.completedFuture(false);
         }
@@ -294,6 +302,9 @@ public final class CasinoEconomy implements AutoCloseable {
         if (closed) {
             return CompletableFuture.failedFuture(new IllegalStateException("Cobble Royale economy is closing"));
         }
+        if (failed) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Cobble Royale economy is paused"));
+        }
         CompletableFuture<Void> result = new CompletableFuture<>();
         refunds.put(round, result);
         submitRefund(round, result);
@@ -303,7 +314,7 @@ public final class CasinoEconomy implements AutoCloseable {
     private void submitRefund(UUID round, CompletableFuture<Void> result) {
         activeRefunds.add(round);
         journal.refund(round).whenComplete((ignored, error) -> {
-            boolean retry = error != null && underlying(error) instanceof BusyException && !closed;
+            boolean retry = error != null && underlying(error) instanceof BusyException && !closed && !failed;
             server.execute(() -> {
                 activeRefunds.remove(round);
                 if (retry) {
@@ -342,11 +353,12 @@ public final class CasinoEconomy implements AutoCloseable {
     public void onDisconnect(UUID player) {
         requireServerThread();
         joinVerificationPending.remove(player);
+        instantResaveNeeded.remove(player);
     }
 
     public void tick() {
         requireServerThread();
-        if (!closed && refunds.size() > activeRefunds.size()) {
+        if (!closed && !failed && refunds.size() > activeRefunds.size()) {
             var queued = refunds.entrySet().stream()
                     .filter(entry -> !activeRefunds.contains(entry.getKey())).limit(8).toList();
             queued.forEach(entry -> submitRefund(entry.getKey(), entry.getValue()));
@@ -376,7 +388,7 @@ public final class CasinoEconomy implements AutoCloseable {
                 UUID candidate = iterator.next();
                 if (server.getPlayerList().getPlayer(candidate) == null) {
                     iterator.remove();
-                } else {
+                } else if (!updating.contains(candidate)) {
                     playerIds.add(candidate);
                 }
             }
@@ -399,7 +411,6 @@ public final class CasinoEconomy implements AutoCloseable {
             if (error != null) {
                 failUnlessBusy(error);
             } else if (isAvailable()) {
-                playerIds.forEach(joinVerificationPending::remove);
                 advance(snapshot);
             }
         }));
@@ -412,9 +423,14 @@ public final class CasinoEconomy implements AutoCloseable {
             }
             UUID id = entry.getKey();
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player == null || updating.contains(id)) {
+            if (player == null) {
+                joinVerificationPending.remove(id);
                 continue;
             }
+            if (updating.contains(id)) {
+                continue;
+            }
+            joinVerificationPending.remove(id);
             try {
                 advancePlayer(player, entry.getValue(), snapshot);
             } catch (RuntimeException error) {
@@ -431,9 +447,17 @@ public final class CasinoEconomy implements AutoCloseable {
         boolean currentReservation = next != null && !snapshot.roundClosed(next.round())
                 && !refunds.containsKey(next.round()) && reservations.containsKey(next.request());
         switch (recoveryAction(journal.identity(), player.getUUID(), witness, account.confirmedOperation(), next, currentReservation)) {
-            case IDLE -> { }
-            case CONFIRM -> confirmAfterCheckpoint(player, next, witness);
-            case CANCEL -> cancel(next);
+            case IDLE -> instantResaveNeeded.remove(player.getUUID());
+            case CONFIRM -> {
+                if (instantResaveNeeded.remove(player.getUUID()) && settlementMode == SettlementMode.INSTANT) {
+                    savePlayerCheckpointWithTiming(player);
+                }
+                confirmAfterCheckpoint(player, next, witness);
+            }
+            case CANCEL -> {
+                instantResaveNeeded.remove(player.getUUID());
+                cancel(next);
+            }
             case APPLY -> applyOperation(player, witnessHolder, next);
         }
     }
@@ -482,17 +506,21 @@ public final class CasinoEconomy implements AutoCloseable {
         witnessHolder.cobbleroyale$setWitness(applied);
         operationsApplied++;
         if (settlementMode == SettlementMode.INSTANT) {
-            long start = System.nanoTime();
-            try {
-                savePlayerCheckpoint(player);
-            } finally {
-                long elapsed = System.nanoTime() - start;
-                instantSaveCount++;
-                instantSaveNanos += elapsed;
-                instantSaveMaxNanos = Math.max(instantSaveMaxNanos, elapsed);
-            }
+            savePlayerCheckpointWithTiming(player);
         }
         confirmAfterCheckpoint(player, next, applied);
+    }
+
+    private void savePlayerCheckpointWithTiming(ServerPlayer player) {
+        long start = System.nanoTime();
+        try {
+            savePlayerCheckpoint(player);
+        } finally {
+            long elapsed = System.nanoTime() - start;
+            instantSaveCount++;
+            instantSaveNanos += elapsed;
+            instantSaveMaxNanos = Math.max(instantSaveMaxNanos, elapsed);
+        }
     }
 
     private void savePlayerCheckpoint(ServerPlayer player) {
@@ -531,9 +559,20 @@ public final class CasinoEconomy implements AutoCloseable {
             if (error != null) {
                 failUnlessBusy(error);
             } else if (Boolean.TRUE.equals(confirmed)) {
+                instantResaveNeeded.remove(operation.player());
                 checkpointsConfirmed++;
                 completeReservation(operation.request(), true, null);
                 pollDelay = 0;
+            } else if (isAvailable()) {
+                if (settlementMode == SettlementMode.INSTANT) {
+                    ServerPlayer online = server.getPlayerList().getPlayer(operation.player());
+                    if (online != null && witness.equals(((PlayerWitness) online).cobbleroyale$getWitness())) {
+                        instantResaveNeeded.add(operation.player());
+                    }
+                }
+                if (joinVerificationPending.contains(operation.player())) {
+                    pollDelay = 0;
+                }
             }
         }));
     }
@@ -595,10 +634,18 @@ public final class CasinoEconomy implements AutoCloseable {
             return;
         }
         failed = true;
+        instantResaveNeeded.clear();
         lastFailureReason = error == null ? "Unknown error" : error.getClass().getSimpleName() + ": " + error.getMessage();
         LOGGER.error("Cobble Royale paused its economy because a durable settlement cannot be verified", error);
+        Throwable pauseError = error != null ? error : new IllegalStateException("Cobble Royale economy is paused");
+        for (Map.Entry<UUID, CompletableFuture<Void>> entry : new ArrayList<>(refunds.entrySet())) {
+            if (!activeRefunds.contains(entry.getKey())) {
+                refunds.remove(entry.getKey(), entry.getValue());
+                entry.getValue().completeExceptionally(pauseError);
+            }
+        }
         for (UUID request : new ArrayList<>(reservations.keySet())) {
-            completeReservation(request, false, error);
+            completeReservation(request, false, pauseError);
         }
     }
 
@@ -614,6 +661,7 @@ public final class CasinoEconomy implements AutoCloseable {
             return;
         }
         closed = true;
+        instantResaveNeeded.clear();
         for (var result : refunds.values()) {
             result.completeExceptionally(new IllegalStateException("Cobble Royale economy is closing"));
         }
@@ -622,9 +670,31 @@ public final class CasinoEconomy implements AutoCloseable {
             completeReservation(request, false, new IllegalStateException("Casino economy is closing"));
         }
         if (checkpointWorker != null) {
+            CompletableFuture<Void> journalClosed = new CompletableFuture<>();
             // Already accepted checkpoint work may still enqueue its journal confirmation.
-            checkpointWorker.execute(journal::close);
+            checkpointWorker.execute(() -> journal.closeAsync().whenComplete((ignored, error) -> {
+                if (error == null) {
+                    journalClosed.complete(null);
+                } else {
+                    journalClosed.completeExceptionally(error);
+                }
+            }));
             checkpointWorker.shutdown();
+            boolean interrupted = false;
+            try {
+                if (!checkpointWorker.awaitTermination(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                    LOGGER.warn("Timed out waiting for Cobble Royale player checkpoint worker to shut down");
+                }
+                journalClosed.get(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            } catch (InterruptedException error) {
+                interrupted = true;
+            } catch (Exception error) {
+                LOGGER.warn("Cobble Royale journal shutdown did not finish cleanly", error);
+            } finally {
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
     }
 }

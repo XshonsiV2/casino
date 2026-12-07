@@ -18,8 +18,12 @@ public interface PlayerWitness {
             if (!playerData.contains(KEY)) {
                 return NONE;
             }
+            if (!playerData.contains(KEY, Tag.TAG_COMPOUND)) {
+                return MALFORMED;
+            }
             CompoundTag tag = playerData.getCompound(KEY);
-            if (!tag.hasUUID("journal") || !tag.contains("operation", Tag.TAG_LONG) || tag.getLong("operation") < 1) {
+            if (!tag.hasUUID("journal") || !tag.contains("operation", Tag.TAG_LONG) || tag.getLong("operation") < 1
+                    || !tag.contains("ambiguous", Tag.TAG_BYTE)) {
                 return MALFORMED;
             }
             return new Witness(tag.getUUID("journal"), tag.getLong("operation"), tag.getBoolean("ambiguous"));
