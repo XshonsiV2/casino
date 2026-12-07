@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -128,6 +129,42 @@ final class BouleTest {
             handler.onAction(ctx, alice, "select_zone", "number:5");
             handler.onAction(ctx, bob, "select_zone", "outside:red");
         }
+    }
+
+    @Test
+    void expiresStagingWithoutARewardForAPlayerWhoLeft() {
+        UUID alice = new UUID(3, 1);
+        UUID bob = new UUID(3, 2);
+        UUID carol = new UUID(3, 3);
+        var draws = new AtomicInteger();
+        var ctx = new TestSessionContext(bound -> {
+            draws.incrementAndGet();
+            return 0;
+        });
+        ctx.seat(alice, "Alice");
+        ctx.seat(bob, "Bob");
+        ctx.seat(carol, "Carol");
+        var handler = new BouleHandler();
+        handler.onAction(ctx, alice, "select_zone", "number:1");
+        handler.onAction(ctx, bob, "select_zone", "outside:red");
+        ctx.unseat(bob);
+        assertTrue(handler.onPlayerLeave(ctx, bob));
+        ctx.advanceTicks(199);
+        assertFalse(handler.onTick(ctx));
+        assertEquals(0, draws.get());
+
+        ctx.advanceTicks(1);
+        assertTrue(handler.onTick(ctx));
+        assertEquals(1, draws.get());
+        assertEquals(40, ctx.sessionPoints(alice));
+        assertEquals(0, ctx.sessionPoints(bob));
+        assertEquals(0, ctx.sessionPoints(carol));
+        assertEquals("1", handler.project(ctx, bob).publicFields().get("history"));
+
+        ctx.advanceTicks(100);
+        assertTrue(handler.onTick(ctx));
+        assertEquals(MinigamePhase.LOBBY, handler.phase());
+        assertFalse(handler.project(ctx, alice).publicFields().containsKey("winning_sector"));
     }
 
     @Test
