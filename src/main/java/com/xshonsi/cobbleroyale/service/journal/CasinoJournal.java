@@ -3,6 +3,8 @@ package com.xshonsi.cobbleroyale.service.journal;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.xshonsi.cobbleroyale.service.stats.PlayerStatistics;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.math.BigInteger;
@@ -13,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -36,7 +39,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.zip.CRC32C;
 
 /** The journal's single worker owns both the file and the replayed index. */
 public final class CasinoJournal implements AutoCloseable {
@@ -133,16 +135,29 @@ public final class CasinoJournal implements AutoCloseable {
             return new Entry(Event.REFUND, round, null, null, null, 0, null, null, null);
         }
 
-        private static Entry checkpoint(CheckpointData data) {
-            return new Entry(Event.CHECKPOINT, null, null, null, null, 0, null, null, data);
-        }
     }
 
     private static final class Round {
-        private Map<UUID, BigInteger> reservations = new TreeMap<>();
+        private Map<UUID, BigInteger> reservations;
         private int pendingReservations;
-        private RoundStatus status = RoundStatus.OPEN;
+        private RoundStatus status;
         private byte[] resultFingerprint;
+
+        private Round(RoundStatus status) {
+            this.status = status;
+            reservations = status == RoundStatus.OPEN ? new TreeMap<>() : Map.of();
+        }
+    }
+
+    enum IoStage {
+        BEFORE_APPEND, DURING_APPEND, BEFORE_APPEND_FORCE, AFTER_APPEND_FORCE,
+        AFTER_CHECKPOINT_FORCE, BEFORE_REPLACE, AFTER_REPLACE, AFTER_DIRECTORY_FORCE
+    }
+
+    @FunctionalInterface
+    interface IoProbe {
+        IoProbe NONE = stage -> {};
+        void at(IoStage stage) throws IOException;
     }
 
     @FunctionalInterface
@@ -151,16 +166,25 @@ public final class CasinoJournal implements AutoCloseable {
     }
 
     private static final Gson GSON = new Gson();
-    private static final long MAGIC = 0x43524F59414C4531L;
+    private static final long LEGACY_MAGIC = 0x43524F59414C4531L;
+    private static final long SEGMENTED_MAGIC = 0x43524F59414C4532L;
     private static final int HEADER_SIZE = 3 * Long.BYTES;
-    private static final int FRAME_HEADER_SIZE = 2 * Integer.BYTES;
-    private static final int MAX_FRAME_SIZE = 2 * 1024 * 1024;
+    private static final int RESULT_FINGERPRINT_BYTES = 32;
+    private static final int MAX_AMOUNT_BITS = 8192;
+    // An aggregate can sum up to Long.MAX_VALUE individual amounts, plus the sign bit.
+    private static final int MAX_AGGREGATE_BYTES = (MAX_AMOUNT_BITS + Long.SIZE) / Byte.SIZE;
+    private static final int REFUNDED = 1;
+    private static final int COMMITTED_WITHOUT_FINGERPRINT = 2;
+    private static final int COMMITTED_WITH_FINGERPRINT = 3;
+    private static final int CONFIRMED_RESERVATION = 1;
+    private static final int CANCELLED_RESERVATION = 2;
+    private static final int CONFIRMED_CREDIT = 3;
     private static final int MAX_OUTCOME_LENGTH = 256 * 1024;
     private static final int MAX_PAYOUT_RECIPIENTS = 64;
-    private static final int MAX_AMOUNT_BITS = 8192;
     private static final int MAX_ACTIONS = 1024;
     private static final int RESERVED_SETTLEMENT_ACTIONS = 128;
 
+    private final IoProbe probe;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task ->
         Thread.ofPlatform().name("Cobble Royale journal").unstarted(task));
     private final Semaphore actionSlots = new Semaphore(MAX_ACTIONS);
@@ -184,10 +208,16 @@ public final class CasinoJournal implements AutoCloseable {
     private long nextOperation = 1;
     private IOException failure;
 
-    private CasinoJournal() {}
+    private CasinoJournal(IoProbe probe) {
+        this.probe = probe;
+    }
 
     public static CompletableFuture<CasinoJournal> open(Path path) {
-        CasinoJournal journal = new CasinoJournal();
+        return open(path, IoProbe.NONE);
+    }
+
+    static CompletableFuture<CasinoJournal> open(Path path, IoProbe probe) {
+        CasinoJournal journal = new CasinoJournal(probe);
         return journal.submit(() -> {
             journal.openFile(path);
             List<UUID> interrupted = journal.rounds.entrySet().stream()
@@ -332,49 +362,18 @@ public final class CasinoJournal implements AutoCloseable {
         return submit(() -> statisticsByPlayer.getOrDefault(player, PlayerStatistics.EMPTY));
     }
 
-    /**
-     * Crash-safe atomic journal compaction.
-     * Refuses unconditionally if ANY open round or pending operation exists so no uncommitted or
-     * unconfirmed player funds can ever be dropped. Preserves journal {@code identity}, monotonic
-     * {@code nextOperation}, per-player {@code confirmedByPlayer} watermarks, {@code statisticsByPlayer},
-     * and closed round idempotency sets in a single fsynced CRC32C-verified {@code CHECKPOINT} frame.
-     */
+    /** Replaces a quiescent journal with a durable, segmented checkpoint. */
     public CompletableFuture<CompactionResult> compactIfSafe() {
         return submit(() -> {
+            long bytesBefore = channel.size();
             if (openRoundCount > 0 || pendingOperationCount.get() > 0 || !pendingByPlayer.isEmpty()) {
-                long size = channel.size();
                 return new CompactionResult(false,
                         "Cannot compact while open rounds (" + openRoundCount
                                 + ") or pending operations (" + pendingOperationCount.get() + ") exist",
-                        size, size);
-            }
-            long bytesBefore = channel.size();
-            Set<UUID> committedIds = new HashSet<>();
-            Set<UUID> refundedIds = new HashSet<>();
-            for (Map.Entry<UUID, Round> e : rounds.entrySet()) {
-                if (e.getValue().status == RoundStatus.COMMITTED) {
-                    committedIds.add(e.getKey());
-                } else if (e.getValue().status == RoundStatus.REFUNDED) {
-                    refundedIds.add(e.getKey());
-                }
-            }
-            CheckpointData data = new CheckpointData(
-                    nextOperation,
-                    committedRoundCount,
-                    refundedRoundCount,
-                    new LinkedHashMap<>(confirmedByPlayer),
-                    new LinkedHashMap<>(statisticsByPlayer),
-                    committedIds,
-                    refundedIds
-            );
-            byte[] content = GSON.toJson(Entry.checkpoint(data)).getBytes(StandardCharsets.UTF_8);
-            if (content.length > MAX_FRAME_SIZE) {
-                return new CompactionResult(false,
-                        "Checkpoint frame exceeds MAX_FRAME_SIZE (" + content.length + " bytes); skipping compaction",
                         bytesBefore, bytesBefore);
             }
-            Path directory = journalPath.toAbsolutePath().getParent();
-            Path tempPath = directory.resolve(journalPath.getFileName().toString() + ".compact.tmp");
+            Path directory = journalPath.getParent();
+            Path tempPath = compactionPath();
             Files.deleteIfExists(tempPath);
             FileChannel replacement = FileChannel.open(tempPath,
                     StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, StandardOpenOption.READ);
@@ -382,22 +381,18 @@ public final class CasinoJournal implements AutoCloseable {
                 if (replacement.tryLock() == null) {
                     throw new IOException("Could not lock the casino journal replacement");
                 }
-                ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);
-                header.putLong(MAGIC)
-                        .putLong(identity.getMostSignificantBits())
-                        .putLong(identity.getLeastSignificantBits())
-                        .flip();
-                writeFullyTo(replacement, header);
-                ByteBuffer frame = ByteBuffer.allocate(FRAME_HEADER_SIZE);
-                frame.putInt(content.length).putInt(checksum(content)).flip();
-                writeFullyTo(replacement, frame);
-                writeFullyTo(replacement, ByteBuffer.wrap(content));
+                writeSegmentedCheckpoint(replacement);
                 replacement.force(true);
+                probe.at(IoStage.AFTER_CHECKPOINT_FORCE);
                 long bytesAfter = replacement.size();
                 try {
                     // Readers of either inode must wait until the active journal owns the new file.
+                    probe.at(IoStage.BEFORE_REPLACE);
                     Files.move(tempPath, journalPath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
                 } catch (AtomicMoveNotSupportedException unsupported) {
+                    replacement.close();
+                    replacement = null;
+                    Files.deleteIfExists(tempPath);
                     return new CompactionResult(false, "Filesystem does not support atomic journal replacement",
                             bytesBefore, bytesBefore);
                 }
@@ -405,12 +400,13 @@ public final class CasinoJournal implements AutoCloseable {
                 channel = replacement;
                 replacement = null;
                 previous.close();
+                probe.at(IoStage.AFTER_REPLACE);
                 forceDirectory(directory);
+                probe.at(IoStage.AFTER_DIRECTORY_FORCE);
                 return new CompactionResult(true, "Compacted journal safely", bytesBefore, bytesAfter);
             } finally {
                 if (replacement != null) {
                     replacement.close();
-                    Files.deleteIfExists(tempPath);
                 }
             }
         }, true);
@@ -489,12 +485,19 @@ public final class CasinoJournal implements AutoCloseable {
         if (ownershipChannel.tryLock() == null) {
             throw new IOException("Casino journal is already open");
         }
+        Path temporary = compactionPath();
         boolean created = false;
-        try {
-            channel = FileChannel.open(journalPath, StandardOpenOption.CREATE_NEW,
-                    StandardOpenOption.READ, StandardOpenOption.WRITE);
-            created = true;
-        } catch (FileAlreadyExistsException existing) {
+        if (ownershipChannel.size() == 0 && Files.notExists(temporary, LinkOption.NOFOLLOW_LINKS)) {
+            try {
+                channel = FileChannel.open(journalPath, StandardOpenOption.CREATE_NEW,
+                        StandardOpenOption.READ, StandardOpenOption.WRITE);
+                created = true;
+            } catch (FileAlreadyExistsException existing) {
+                // The journal already exists. Open it without CREATE below.
+            }
+        }
+        if (!created) {
+            // A temporary replacement is never sufficient to establish a new identity.
             channel = FileChannel.open(journalPath, StandardOpenOption.READ, StandardOpenOption.WRITE);
         }
         // Keep the data-file lock for older releases using the same world.
@@ -502,14 +505,11 @@ public final class CasinoJournal implements AutoCloseable {
         if (lock == null) {
             throw new IOException("Casino journal is already open");
         }
-        Files.deleteIfExists(directory.resolve(journalPath.getFileName().toString() + ".compact.tmp"));
         if (created) {
             identity = UUID.randomUUID();
-            ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);
-            header.putLong(MAGIC).putLong(identity.getMostSignificantBits()).putLong(identity.getLeastSignificantBits()).flip();
-            writeFully(header);
+            JournalFrames.writeFully(channel, ByteBuffer.wrap(encodeHeader(LEGACY_MAGIC)));
             channel.force(true);
-            forceDirectory(directory);
+            markInitialized(directory);
             return;
         }
 
@@ -518,35 +518,39 @@ public final class CasinoJournal implements AutoCloseable {
         }
 
         ByteBuffer header = ByteBuffer.allocate(HEADER_SIZE);
-        readFully(header);
-        if (header.getLong() != MAGIC) {
+        JournalFrames.readFully(channel, header);
+        long magic = header.getLong();
+        if (magic != LEGACY_MAGIC && magic != SEGMENTED_MAGIC) {
             throw new IOException("Invalid casino journal header");
         }
         identity = new UUID(header.getLong(), header.getLong());
-        while (channel.position() < channel.size()) {
+        if (magic == SEGMENTED_MAGIC) {
+            JournalCheckpoint.read(channel, header.array(), this::readCheckpoint);
+        }
+        replayEvents(magic == LEGACY_MAGIC);
+        markInitialized(directory);
+        // Discard a stale candidate only after validating the authoritative journal.
+        Files.deleteIfExists(temporary);
+    }
+
+    private void replayEvents(boolean legacy) throws IOException {
+        long end = channel.size();
+        while (channel.position() < end) {
             long start = channel.position();
-            if (channel.size() - start < FRAME_HEADER_SIZE) {
-                truncateTail(start);
+            boolean legacyPrefix = legacy && start == HEADER_SIZE;
+            byte[] content;
+            try {
+                content = JournalFrames.read(channel, JournalFrames.MAX_PAYLOAD_BYTES);
+            } catch (EOFException incomplete) {
+                channel.truncate(start);
+                channel.force(true);
                 break;
-            }
-            ByteBuffer frame = ByteBuffer.allocate(FRAME_HEADER_SIZE);
-            readFully(frame);
-            int length = frame.getInt();
-            int checksum = frame.getInt();
-            if (length <= 0 || length > MAX_FRAME_SIZE) {
-                throw new IOException("Invalid casino journal frame length at " + start);
-            }
-            if (channel.size() - channel.position() < length) {
-                truncateTail(start);
-                break;
-            }
-            byte[] content = new byte[length];
-            readFully(ByteBuffer.wrap(content));
-            if (checksum != checksum(content)) {
-                throw new IOException("Invalid casino journal checksum at " + start);
             }
             try {
                 Entry entry = GSON.fromJson(new String(content, StandardCharsets.UTF_8), Entry.class);
+                if (entry != null && entry.event() == Event.CHECKPOINT && !legacyPrefix) {
+                    throw new IllegalStateException("Legacy checkpoint must be the first journal frame");
+                }
                 validate(entry);
                 apply(entry);
             } catch (RuntimeException error) {
@@ -555,53 +559,214 @@ public final class CasinoJournal implements AutoCloseable {
         }
     }
 
+    private void markInitialized(Path directory) throws IOException {
+        if (ownershipChannel.size() == 0) {
+            // Historical lock files are empty. This marker prevents creation of a new
+            // identity if the established primary later disappears.
+            JournalFrames.writeFully(ownershipChannel, ByteBuffer.wrap(new byte[]{1}));
+            ownershipChannel.force(true);
+            forceDirectory(directory);
+        }
+    }
+
+    private Path compactionPath() {
+        return journalPath.resolveSibling(journalPath.getFileName() + ".compact.tmp");
+    }
+
     private static void forceDirectory(Path directory) throws IOException {
         try (FileChannel directoryChannel = FileChannel.open(directory, StandardOpenOption.READ)) {
             directoryChannel.force(true);
         }
     }
 
-    private void truncateTail(long start) throws IOException {
-        channel.truncate(start);
-        channel.force(true);
-    }
-
     private void append(Entry entry) throws IOException {
         validate(entry);
         byte[] content = GSON.toJson(entry).getBytes(StandardCharsets.UTF_8);
-        if (content.length > MAX_FRAME_SIZE) {
+        if (content.length > JournalFrames.MAX_PAYLOAD_BYTES) {
             throw new IllegalArgumentException("Casino journal event is too large");
         }
-        ByteBuffer frame = ByteBuffer.allocate(FRAME_HEADER_SIZE + content.length);
-        frame.putInt(content.length).putInt(checksum(content)).put(content).flip();
-        writeFully(frame);
+        probe.at(IoStage.BEFORE_APPEND);
+        ByteBuffer frame = JournalFrames.encode(content);
+        if (probe != IoProbe.NONE) {
+            int split = JournalFrames.HEADER_BYTES + content.length / 2;
+            JournalFrames.writeFully(channel, frame.slice(0, split));
+            frame.position(split);
+            probe.at(IoStage.DURING_APPEND);
+        }
+        JournalFrames.writeFully(channel, frame);
+        probe.at(IoStage.BEFORE_APPEND_FORCE);
         channel.force(true);
+        probe.at(IoStage.AFTER_APPEND_FORCE);
         apply(entry);
     }
 
-    private void readFully(ByteBuffer buffer) throws IOException {
-        while (buffer.hasRemaining()) {
-            if (channel.read(buffer) == -1) {
-                throw new EOFException("Unexpected end of casino journal");
+    private void writeSegmentedCheckpoint(FileChannel target) throws IOException {
+        byte[] header = encodeHeader(SEGMENTED_MAGIC);
+        JournalFrames.writeFully(target, ByteBuffer.wrap(header));
+        JournalCheckpoint.write(target, header, this::writeCheckpoint);
+    }
+
+    private byte[] encodeHeader(long magic) {
+        return ByteBuffer.allocate(HEADER_SIZE).putLong(magic)
+                .putLong(identity.getMostSignificantBits()).putLong(identity.getLeastSignificantBits()).array();
+    }
+
+    private void writeCheckpoint(DataOutputStream output) throws IOException {
+        output.writeLong(nextOperation);
+        output.writeInt(rounds.size());
+        output.writeInt(confirmedByPlayer.size());
+        output.writeInt(statisticsByPlayer.size());
+        output.writeInt(operations.size());
+
+        for (var entry : rounds.entrySet()) {
+            writeUuid(output, entry.getKey());
+            Round round = entry.getValue();
+            switch (round.status) {
+                case OPEN -> throw new IOException("Cannot checkpoint an open casino round");
+                case REFUNDED -> output.writeByte(REFUNDED);
+                case COMMITTED -> {
+                    if (round.resultFingerprint == null) {
+                        output.writeByte(COMMITTED_WITHOUT_FINGERPRINT);
+                    } else {
+                        output.writeByte(COMMITTED_WITH_FINGERPRINT);
+                        output.write(round.resultFingerprint);
+                    }
+                }
             }
         }
-        buffer.flip();
-    }
-
-    private void writeFully(ByteBuffer buffer) throws IOException {
-        writeFullyTo(channel, buffer);
-    }
-
-    private static void writeFullyTo(FileChannel target, ByteBuffer buffer) throws IOException {
-        while (buffer.hasRemaining()) {
-            target.write(buffer);
+        for (var entry : confirmedByPlayer.entrySet()) {
+            writeUuid(output, entry.getKey());
+            output.writeLong(entry.getValue());
+        }
+        for (var entry : statisticsByPlayer.entrySet()) {
+            writeUuid(output, entry.getKey());
+            PlayerStatistics stats = entry.getValue();
+            output.writeLong(stats.rounds());
+            writeAmount(output, stats.wagered());
+            writeAmount(output, stats.paid());
+        }
+        for (Operation operation : operations.values()) {
+            if (operation.status() == Status.PENDING) {
+                throw new IOException("Cannot checkpoint a pending casino operation");
+            }
+            output.writeLong(operation.id());
+            writeUuid(output, operation.round());
+            writeUuid(output, operation.player());
+            writeAmount(output, operation.amount());
+            if (operation.kind() == Kind.CREDIT) {
+                output.writeByte(CONFIRMED_CREDIT);
+            } else {
+                output.writeByte(operation.status() == Status.CONFIRMED ? CONFIRMED_RESERVATION : CANCELLED_RESERVATION);
+                writeUuid(output, operation.request());
+            }
         }
     }
 
-    private static int checksum(byte[] content) {
-        CRC32C checksum = new CRC32C();
-        checksum.update(content);
-        return (int) checksum.getValue();
+    private void readCheckpoint(DataInputStream input) throws IOException {
+        long next = input.readLong();
+        int roundCount = input.readInt();
+        int watermarkCount = input.readInt();
+        int statCount = input.readInt();
+        int operationCount = input.readInt();
+        if (next < 1 || roundCount < 0 || watermarkCount < 0 || statCount < 0
+                || operationCount < 0 || operationCount >= next) {
+            throw new IOException("Invalid casino checkpoint counts");
+        }
+        for (int i = 0; i < roundCount; i++) {
+            UUID id = readUuid(input);
+            int type = input.readUnsignedByte();
+            Round round;
+            switch (type) {
+                case REFUNDED -> {
+                    round = new Round(RoundStatus.REFUNDED);
+                    refundedRoundCount++;
+                }
+                case COMMITTED_WITH_FINGERPRINT, COMMITTED_WITHOUT_FINGERPRINT -> {
+                    round = new Round(RoundStatus.COMMITTED);
+                    committedRoundCount++;
+                    if (type == COMMITTED_WITH_FINGERPRINT) {
+                        round.resultFingerprint = new byte[RESULT_FINGERPRINT_BYTES];
+                        input.readFully(round.resultFingerprint);
+                    }
+                }
+                default -> throw new IOException("Invalid casino checkpoint round type");
+            }
+            if (rounds.putIfAbsent(id, round) != null) {
+                throw new IOException("Duplicate casino checkpoint round");
+            }
+        }
+        for (int i = 0; i < watermarkCount; i++) {
+            UUID id = readUuid(input);
+            long watermark = input.readLong();
+            if (watermark < 0 || watermark >= next || confirmedByPlayer.putIfAbsent(id, watermark) != null) {
+                throw new IOException("Invalid or duplicate casino checkpoint watermark");
+            }
+        }
+        for (int i = 0; i < statCount; i++) {
+            UUID id = readUuid(input);
+            long count = input.readLong();
+            var stats = new PlayerStatistics(count, readAmount(input), readAmount(input));
+            if (count < 0 || statisticsByPlayer.putIfAbsent(id, stats) != null) {
+                throw new IOException("Invalid or duplicate casino checkpoint statistics");
+            }
+        }
+        for (int i = 0; i < operationCount; i++) {
+            readCheckpointOperation(input, next);
+        }
+        nextOperation = next;
+    }
+
+    private void readCheckpointOperation(DataInputStream input, long next) throws IOException {
+        long id = input.readLong();
+        UUID round = readUuid(input);
+        UUID player = readUuid(input);
+        BigInteger amount = readAmount(input);
+        int type = input.readUnsignedByte();
+        if (type < CONFIRMED_RESERVATION || type > CONFIRMED_CREDIT
+                || id <= 0 || id >= next || !rounds.containsKey(round) || amount.signum() <= 0) {
+            throw new IOException("Invalid casino checkpoint operation");
+        }
+        Kind kind = type == CONFIRMED_CREDIT ? Kind.CREDIT : Kind.RESERVATION;
+        Status status = type == CANCELLED_RESERVATION ? Status.CANCELLED : Status.CONFIRMED;
+        UUID request = kind == Kind.RESERVATION ? readUuid(input) : null;
+        if ((kind == Kind.RESERVATION && amount.bitLength() > MAX_AMOUNT_BITS)
+                || (status == Status.CONFIRMED && confirmedByPlayer.getOrDefault(player, 0L) < id)
+                || (request != null && requests.putIfAbsent(request, id) != null)
+                || operations.putIfAbsent(id, new Operation(id, round, request, player, amount, kind, status)) != null) {
+            throw new IOException("Invalid or duplicate casino checkpoint operation receipt");
+        }
+    }
+
+    private static void writeUuid(DataOutputStream output, UUID id) throws IOException {
+        output.writeLong(id.getMostSignificantBits());
+        output.writeLong(id.getLeastSignificantBits());
+    }
+
+    private static UUID readUuid(DataInputStream input) throws IOException {
+        return new UUID(input.readLong(), input.readLong());
+    }
+
+    private static void writeAmount(DataOutputStream output, BigInteger amount) throws IOException {
+        byte[] bytes = amount.toByteArray();
+        if (amount.signum() < 0 || bytes.length > MAX_AGGREGATE_BYTES) {
+            throw new IOException("Invalid casino checkpoint amount");
+        }
+        output.writeShort(bytes.length);
+        output.write(bytes);
+    }
+
+    private static BigInteger readAmount(DataInputStream input) throws IOException {
+        int length = input.readUnsignedShort();
+        if (length < 1 || length > MAX_AGGREGATE_BYTES) {
+            throw new IOException("Invalid casino checkpoint amount length");
+        }
+        byte[] bytes = new byte[length];
+        input.readFully(bytes);
+        BigInteger amount = new BigInteger(bytes);
+        if (amount.signum() < 0) {
+            throw new IOException("Invalid negative casino checkpoint amount");
+        }
+        return amount;
     }
 
     private void validate(Entry entry) {
@@ -615,6 +780,7 @@ public final class CasinoJournal implements AutoCloseable {
                 Objects.requireNonNull(entry.request());
                 requirePositive(entry.amount());
                 requireOpen(entry.round());
+                requireOperationCapacity(1);
                 if (requests.containsKey(entry.request())) {
                     throw new IllegalStateException("Duplicate reservation ID");
                 }
@@ -630,6 +796,10 @@ public final class CasinoJournal implements AutoCloseable {
                 if (entry.event() == Event.CANCEL && operation.kind() != Kind.RESERVATION) {
                     throw new IllegalStateException("An authorized credit cannot be cancelled");
                 }
+                if (entry.event() == Event.CONFIRM && operation.kind() == Kind.RESERVATION
+                        && rounds.get(operation.round()).status == RoundStatus.REFUNDED) {
+                    requireOperationCapacity(1);
+                }
             }
             case RESULT -> {
                 Objects.requireNonNull(entry.round());
@@ -638,6 +808,7 @@ public final class CasinoJournal implements AutoCloseable {
                 if (round == null || round.pendingReservations != 0 || round.reservations.isEmpty()) {
                     throw new IllegalStateException("A result requires confirmed stakes and no pending reservation");
                 }
+                requireOperationCapacity(entry.payouts().size());
                 for (Map.Entry<UUID, BigInteger> payout : entry.payouts().entrySet()) {
                     requirePositive(payout.getValue());
                     if (!round.reservations.containsKey(payout.getKey())) {
@@ -647,13 +818,18 @@ public final class CasinoJournal implements AutoCloseable {
             }
             case REFUND -> {
                 Objects.requireNonNull(entry.round());
-                requireOpen(entry.round());
+                Round round = requireOpen(entry.round());
+                if (round != null) {
+                    requireOperationCapacity(round.reservations.size());
+                }
             }
             case CHECKPOINT -> {
                 CheckpointData cp = entry.checkpoint();
                 if (cp == null || cp.nextOperation() < 1L || cp.committedRoundCount() < 0
                         || cp.refundedRoundCount() < 0 || cp.confirmedByPlayer() == null
-                        || cp.statisticsByPlayer() == null) {
+                        || cp.statisticsByPlayer() == null
+                        || (cp.committedRounds() == null ? 0 : cp.committedRounds().size()) != cp.committedRoundCount()
+                        || (cp.refundedRounds() == null ? 0 : cp.refundedRounds().size()) != cp.refundedRoundCount()) {
                     throw new IllegalStateException("Malformed casino journal checkpoint frame");
                 }
                 for (Map.Entry<UUID, Long> confirmed : cp.confirmedByPlayer().entrySet()) {
@@ -687,6 +863,12 @@ public final class CasinoJournal implements AutoCloseable {
         }
     }
 
+    private void requireOperationCapacity(int count) {
+        if (count > Long.MAX_VALUE - nextOperation) {
+            throw new IllegalStateException("Casino journal operation IDs are exhausted");
+        }
+    }
+
     private Round requireOpen(UUID id) {
         Round round = rounds.get(id);
         if (round != null && round.status != RoundStatus.OPEN) {
@@ -700,7 +882,7 @@ public final class CasinoJournal implements AutoCloseable {
             case RESERVE -> {
                 Round round = rounds.get(entry.round());
                 if (round == null) {
-                    round = new Round();
+                    round = new Round(RoundStatus.OPEN);
                     rounds.put(entry.round(), round);
                     openRoundCount++;
                 }
@@ -745,7 +927,7 @@ public final class CasinoJournal implements AutoCloseable {
             case REFUND -> {
                 Round round = rounds.get(entry.round());
                 if (round == null) {
-                    round = new Round();
+                    round = new Round(RoundStatus.REFUNDED);
                     rounds.put(entry.round(), round);
                 } else if (round.status == RoundStatus.OPEN) {
                     openRoundCount--;
@@ -758,25 +940,19 @@ public final class CasinoJournal implements AutoCloseable {
             }
             case CHECKPOINT -> {
                 CheckpointData cp = entry.checkpoint();
-                nextOperation = Math.max(nextOperation, cp.nextOperation());
-                committedRoundCount = Math.max(committedRoundCount, cp.committedRoundCount());
-                refundedRoundCount = Math.max(refundedRoundCount, cp.refundedRoundCount());
+                nextOperation = cp.nextOperation();
+                committedRoundCount = cp.committedRoundCount();
+                refundedRoundCount = cp.refundedRoundCount();
                 confirmedByPlayer.putAll(cp.confirmedByPlayer());
                 statisticsByPlayer.putAll(cp.statisticsByPlayer());
                 if (cp.committedRounds() != null) {
                     for (UUID rid : cp.committedRounds()) {
-                        Round r = new Round();
-                        r.status = RoundStatus.COMMITTED;
-                        r.reservations = Map.of();
-                        rounds.put(rid, r);
+                        rounds.put(rid, new Round(RoundStatus.COMMITTED));
                     }
                 }
                 if (cp.refundedRounds() != null) {
                     for (UUID rid : cp.refundedRounds()) {
-                        Round r = new Round();
-                        r.status = RoundStatus.REFUNDED;
-                        r.reservations = Map.of();
-                        rounds.put(rid, r);
+                        rounds.put(rid, new Round(RoundStatus.REFUNDED));
                     }
                 }
             }
