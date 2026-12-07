@@ -190,21 +190,19 @@ public final class ChuckALuckHandler implements MinigameHandler {
         } else if (MinigamePhase.SHOWING.equals(phase) && lastResult != null) {
             pub.put("dice", lastResult.die1() + "," + lastResult.die2() + "," + lastResult.die3());
             ChuckALuckRound.PlayerOutcome own = viewerId == null ? null : lastResult.outcomes().get(viewerId);
-            int matches = own == null ? 0 : own.matches();
-            int pts = own == null ? 0 : own.roundPoints();
-            pub.put("outcome", "matches_" + matches);
-            pub.put("round_points", Integer.toString(pts));
             if (own != null) {
+                pub.put("outcome", "matches_" + own.matches());
+                pub.put("round_points", Integer.toString(own.roundPoints()));
                 priv.put("own_selection", Integer.toString(own.selectedFace()));
                 priv.put("own_matches", Integer.toString(own.matches()));
-            }
-            lines.add(v3Text("chuck_a_luck.result",
-                    Integer.toString(lastResult.die1()),
-                    Integer.toString(lastResult.die2()),
-                    Integer.toString(lastResult.die3()),
-                    Integer.toString(matches)));
-            if (pts > 0) {
-                lines.add(v3Text("points.round", Integer.toString(pts)));
+                lines.add(v3Text("chuck_a_luck.result",
+                        Integer.toString(lastResult.die1()),
+                        Integer.toString(lastResult.die2()),
+                        Integer.toString(lastResult.die3()),
+                        Integer.toString(own.matches())));
+                if (own.roundPoints() > 0) {
+                    lines.add(v3Text("points.round", Integer.toString(own.roundPoints())));
+                }
             }
         }
 
