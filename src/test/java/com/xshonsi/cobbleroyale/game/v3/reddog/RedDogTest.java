@@ -1,22 +1,73 @@
 package com.xshonsi.cobbleroyale.game.v3.reddog;
 
 import com.xshonsi.cobbleroyale.game.cards.Card;
+import com.xshonsi.cobbleroyale.game.cards.Deck;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.TestSessionContext;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static com.xshonsi.cobbleroyale.game.cards.Card.Rank.*;
 import static com.xshonsi.cobbleroyale.game.cards.Card.Suit.*;
+import static com.xshonsi.cobbleroyale.game.cards.ScriptedDeck.draws;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class RedDogTest {
+    @Test
+    void enumeratesEveryThreeCardDealAndSpreadPayoutTier() {
+        Deck deck = Deck.shuffled(1, bound -> bound - 1);
+        List<Card> cards = new ArrayList<>();
+        while (!deck.isEmpty()) {
+            cards.add(deck.draw());
+        }
+        var counts = new EnumMap<RedDogRound.Outcome, Integer>(RedDogRound.Outcome.class);
+        int[] winsBySpread = new int[12];
+        int[] pointsBySpread = {0, 40, 30, 20, 10, 10, 10, 10, 10, 10, 10, 10};
+        for (Card first : cards) {
+            for (Card second : cards) {
+                if (first.equals(second)) {
+                    continue;
+                }
+                for (Card third : cards) {
+                    if (third.equals(first) || third.equals(second)) {
+                        continue;
+                    }
+                    RedDogRound round = new RedDogRound(List.of(first, second, third));
+                    RedDogRound.Outcome outcome = round.finished() ? round.outcome() : round.drawThird();
+                    counts.merge(outcome, 1, Integer::sum);
+                    switch (outcome) {
+                        case IN_SPREAD -> {
+                            winsBySpread[round.spread()]++;
+                            assertEquals(pointsBySpread[round.spread()], round.roundPoints());
+                        }
+                        case PAIR_TRIPLE -> assertEquals(50, round.roundPoints());
+                        default -> assertEquals(0, round.roundPoints());
+                    }
+                }
+            }
+        }
+        assertEquals(Map.of(
+                RedDogRound.Outcome.CONSECUTIVE_PUSH, 19_200,
+                RedDogRound.Outcome.PAIR_TRIPLE, 312,
+                RedDogRound.Outcome.PAIR_PUSH, 7_488,
+                RedDogRound.Outcome.IN_SPREAD, 36_608,
+                RedDogRound.Outcome.OUT_OF_SPREAD, 68_992), counts);
+        for (int spread = 1; spread <= 11; spread++) {
+            // (12 - spread) rank pairs, 2 orders, 16 suit pairs and 4 cards per interior rank.
+            assertEquals(128 * spread * (12 - spread), winsBySpread[spread]);
+        }
+    }
+
     @Test
     void consecutiveRanksIncludingKingAcePushImmediately() {
         RedDogRound ka = new RedDogRound(List.of(
@@ -45,6 +96,31 @@ final class RedDogTest {
         ));
         assertEquals(RedDogRound.Outcome.PAIR_PUSH, push.drawThird());
         assertEquals(0, push.roundPoints());
+    }
+
+    @Test
+    void pairRejectsPassAndKeepsItsThirdCardHiddenUntilDraw() {
+        UUID player = UUID.randomUUID();
+        UUID spectator = UUID.randomUUID();
+        TestSessionContext ctx = new TestSessionContext(draws("AC", "AH", "AS"));
+        ctx.seat(player, "Alice");
+        RedDogHandler handler = new RedDogHandler();
+        handler.onAction(ctx, player, "start_round", "");
+
+        assertEquals(MinigamePhase.PLAYING, handler.phase());
+        MinigameProjection playing = handler.project(ctx, player);
+        assertFalse(playing.controls().stream().anyMatch(control -> control.actionId().equals("pass")));
+        assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, player, "pass", ""));
+        assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, spectator, "draw_third", ""));
+        assertEquals(playing, handler.project(ctx, player));
+        assertEquals(List.of("AC", "AH"), handler.project(ctx, spectator).publicCards());
+        assertEquals(List.of("AC", "AH"), ctx.lastVisualState().publicCards());
+
+        handler.onAction(ctx, player, "draw_third", "");
+        assertEquals(MinigamePhase.SHOWING, handler.phase());
+        assertEquals(List.of("AC", "AH", "AS"), ctx.lastVisualState().publicCards());
+        assertEquals(List.of("AC", "AH", "AS"), handler.project(ctx, spectator).publicCards());
+        assertEquals(50, ctx.sessionPoints(player));
     }
 
     @Test
@@ -80,22 +156,31 @@ final class RedDogTest {
     }
 
     @Test
-    void handlerHidesThirdCardUntilAction() {
+    void spreadShowsTheThirdCardOnlyAfterDrawAndClearsTheResultOnTime() {
         UUID player = UUID.randomUUID();
-        TestSessionContext ctx = new TestSessionContext(TestSessionContext.sequenceRng(0, 10, 20, 30));
+        TestSessionContext ctx = new TestSessionContext(draws("9S", "7C", "8H"));
         ctx.seat(player, "Alice");
         RedDogHandler handler = new RedDogHandler();
 
         assertTrue(handler.onAction(ctx, player, "start_round", ""));
-        if (MinigamePhase.PLAYING.equals(handler.phase())) {
-            MinigameProjection playingProj = handler.project(ctx, player);
-            assertEquals(2, playingProj.publicCards().size());
-            assertFalse(playingProj.publicFields().containsKey("third_card"));
-            assertTrue(handler.onAction(ctx, player, "draw_third", ""));
-            assertEquals(MinigamePhase.SHOWING, handler.phase());
-            assertEquals(3, handler.project(ctx, player).publicCards().size());
-        } else {
-            assertEquals(MinigamePhase.SHOWING, handler.phase());
-        }
+        assertEquals(MinigamePhase.PLAYING, handler.phase());
+        MinigameProjection playing = handler.project(ctx, player);
+        assertEquals(List.of("7C", "9S"), playing.publicCards());
+        assertFalse(playing.publicFields().containsKey("third_card"));
+        assertEquals(0, ctx.lastVisualState().ints().get("has_third"));
+        assertTrue(playing.controls().stream().anyMatch(control -> control.actionId().equals("pass")));
+
+        assertTrue(handler.onAction(ctx, player, "draw_third", ""));
+        assertEquals(MinigamePhase.SHOWING, handler.phase());
+        assertEquals(List.of("7C", "9S", "8H"), handler.project(ctx, player).publicCards());
+        assertEquals("8H", handler.project(ctx, player).publicFields().get("third_card"));
+        assertEquals(1, ctx.lastVisualState().ints().get("has_third"));
+        ctx.advanceTicks(99);
+        assertFalse(handler.onTick(ctx));
+        ctx.advanceTicks(1);
+        assertTrue(handler.onTick(ctx));
+        assertEquals(MinigamePhase.LOBBY, handler.phase());
+        assertTrue(handler.project(ctx, player).publicCards().isEmpty());
+        assertTrue(ctx.lastVisualState().publicCards().isEmpty());
     }
 }

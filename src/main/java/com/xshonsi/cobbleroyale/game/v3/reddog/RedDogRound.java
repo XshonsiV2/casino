@@ -128,6 +128,9 @@ public final class RedDogRound {
         if (finished) {
             throw new IllegalStateException("Red Dog round is already finished");
         }
+        if (pair) {
+            throw new IllegalArgumentException("Red Dog requires drawing a third card for a pair");
+        }
         outcome = Outcome.PASSED;
         roundPoints = 0;
         finished = true;
