@@ -1,23 +1,53 @@
 package com.xshonsi.cobbleroyale.game.blackjack;
 
 import static com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound.Action.DOUBLE;
+import static com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound.Action.HIT;
 import static com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound.Action.SPLIT;
 import static com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound.Action.STAND;
+import static com.xshonsi.cobbleroyale.game.cards.ScriptedDeck.card;
 import static com.xshonsi.cobbleroyale.game.cards.ScriptedDeck.draws;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.xshonsi.cobbleroyale.game.cards.Card;
+import com.xshonsi.cobbleroyale.game.cards.Deck;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class BlackjackRoundTest {
     private static final UUID ALICE = new UUID(0, 1);
     private static final UUID BOB = new UUID(0, 2);
+
+    @Test
+    void defaultRoundShufflesSixCompleteDecksWithoutReplacement() {
+        BlackjackRound.Rules rules = BlackjackRound.Rules.defaults();
+        List<Integer> bounds = new ArrayList<>();
+        Random random = new Random(11);
+        new BlackjackRound(rules, Map.of(ALICE, BigInteger.TEN), bound -> {
+            bounds.add(bound);
+            return random.nextInt(bound);
+        });
+        assertEquals(IntStream.iterate(312, bound -> bound > 1, bound -> bound - 1).boxed().toList(), bounds);
+
+        Deck shoe = Deck.shuffled(rules.decks(), random::nextInt);
+        Map<Card, Integer> copies = new HashMap<>();
+        while (!shoe.isEmpty()) {
+            copies.merge(shoe.draw(), 1, Integer::sum);
+        }
+        assertEquals(52, copies.size());
+        assertTrue(copies.values().stream().allMatch(count -> count == 6));
+        assertThrows(IllegalStateException.class, shoe::draw);
+    }
 
     @Test
     void paysNaturalWithExactIntegerRoundingAndPushesSimultaneousNaturals() {
@@ -52,6 +82,23 @@ class BlackjackRoundTest {
     }
 
     @Test
+    void multipleAcesBecomeHardBeforeAnOrdinaryPush() {
+        BlackjackRound round = new BlackjackRound(rules(false), Map.of(ALICE, BigInteger.TEN),
+            draws("AC", "TD", "AD", "8S", "5C", "JC", "AH"));
+        assertScore(round, 12, true);
+        round.act(ALICE, HIT);
+        assertScore(round, 17, true);
+        round.act(ALICE, HIT);
+        assertScore(round, 17, false);
+        round.act(ALICE, HIT);
+        assertScore(round, 18, false);
+        round.timeout();
+
+        assertTrue(round.finished());
+        assertEquals(Map.of(ALICE, BigInteger.TEN), round.payouts());
+    }
+
+    @Test
     void splitAndDoubleAdvanceAcrossHandsAndSeats() {
         Map<UUID, BigInteger> wagers = new LinkedHashMap<>();
         wagers.put(ALICE, BigInteger.TEN);
@@ -60,18 +107,28 @@ class BlackjackRoundTest {
             draws("8C", "TC", "6C", "8D", "6D", "TD", "3C", "TS", "KC", "TH"));
 
         assertEquals(ALICE, round.currentPlayer());
+        assertTrue(round.view(BOB).actions().isEmpty());
+        assertTrue(round.view(null).actions().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> round.act(BOB, STAND));
+        assertThrows(IllegalArgumentException.class, () -> round.requiredAdditionalWager(BOB, SPLIT));
         assertEquals(BigInteger.TEN, round.requiredAdditionalWager(ALICE, SPLIT));
         round.act(ALICE, SPLIT);
         assertEquals(2, round.view(ALICE).players().getFirst().hands().size());
         assertEquals(BigInteger.TEN, round.requiredAdditionalWager(ALICE, DOUBLE));
         round.act(ALICE, DOUBLE);
         assertEquals(1, round.view(ALICE).players().getFirst().activeHand());
-        round.act(ALICE, STAND);
+        assertEquals(BigInteger.valueOf(20), round.view(ALICE).players().getFirst().hands().getFirst().wager());
+        assertEquals(BigInteger.TEN, round.view(ALICE).players().getFirst().hands().getLast().wager());
+        round.timeout();
         assertEquals(BOB, round.currentPlayer());
+        assertEquals(List.of(card("6C")), round.view(ALICE).dealerCards());
+        assertEquals(List.of(card("6C")), round.view(BOB).dealerCards());
+        assertEquals(List.of(card("6C")), round.view(null).dealerCards());
+        assertTrue(round.payouts().isEmpty());
         round.timeout();
 
         assertTrue(round.finished());
+        assertEquals(List.of(card("6C"), card("TD"), card("TH")), round.view(null).dealerCards());
         assertEquals(Map.of(ALICE, BigInteger.valueOf(60), BOB, BigInteger.valueOf(20)), round.payouts());
     }
 
@@ -96,9 +153,10 @@ class BlackjackRoundTest {
 
         BlackjackRound.Rules noDas = new BlackjackRound.Rules(1, 7, false, 3, 2, true, 2, false, true);
         BlackjackRound active = new BlackjackRound(noDas, Map.of(ALICE, BigInteger.TEN),
-            draws("8C", "5C", "8D", "9D", "2S", "3S", "8H", "8S"));
+            draws("8C", "5C", "8D", "9D", "8H", "3S"));
         active.act(ALICE, SPLIT);
         assertFalse(active.actions(ALICE).contains(DOUBLE), "Double after split disabled");
+        assertFalse(active.actions(ALICE).contains(SPLIT), "A pair cannot split past the hand limit");
         assertThrows(IllegalArgumentException.class, () -> active.act(ALICE, DOUBLE));
         assertThrows(IllegalArgumentException.class, () -> active.act(BOB, STAND));
         assertEquals(ALICE, active.currentPlayer(), "Rejected actions must not mutate active turn");
@@ -111,26 +169,27 @@ class BlackjackRoundTest {
         for (int i = 1; i <= 7; i++) {
             wagers.put(new UUID(0, i), BigInteger.TEN);
         }
-        java.util.Random rng = new java.util.Random(4242L);
-        BlackjackRound round = new BlackjackRound(rules(true), wagers, rng::nextInt);
-        int safety = 0;
-        while (!round.finished() && ++safety < 200) {
+        // This deal reaches card 53 when each pair is split and every active hand hits.
+        Random random = new Random(28308);
+        List<Integer> bounds = new ArrayList<>();
+        BlackjackRound round = new BlackjackRound(rules(true), wagers, bound -> {
+            bounds.add(bound);
+            return random.nextInt(bound);
+        });
+        for (int action = 0; action < 60 && !round.finished(); action++) {
             UUID current = round.currentPlayer();
-            var legal = round.actions(current);
-            if (legal.contains(SPLIT)) {
-                round.act(current, SPLIT);
-            } else if (legal.contains(BlackjackRound.Action.HIT)
-                    && round.view(current).players().stream().filter(p -> p.player().equals(current)).findFirst().orElseThrow()
-                    .hands().get(round.view(current).players().stream().filter(p -> p.player().equals(current)).findFirst().orElseThrow().activeHand())
-                    .total() < 16) {
-                round.act(current, BlackjackRound.Action.HIT);
-            } else {
-                round.act(current, STAND);
-            }
+            round.act(current, round.actions(current).contains(SPLIT) ? SPLIT : HIT);
         }
         assertTrue(round.finished());
-        assertEquals(7, round.payouts().size());
-        assertTrue(round.payouts().values().stream().allMatch(v -> v.signum() >= 0));
+        assertEquals(102, bounds.size());
+        assertEquals(52, bounds.getFirst());
+        assertEquals(52, bounds.get(51));
+        var result = round.view(null);
+        List<Card> dealt = new ArrayList<>(result.dealerCards());
+        result.players().forEach(player -> player.hands().forEach(hand -> dealt.addAll(hand.cards())));
+        assertEquals(54, dealt.size());
+        assertEquals(52, dealt.stream().distinct().count());
+        assertEquals(wagers.keySet(), round.payouts().keySet());
     }
 
     @Test
@@ -138,6 +197,12 @@ class BlackjackRoundTest {
         assertThrows(IllegalArgumentException.class, () -> new BlackjackRound.Rules(6, 7, false, 0, 2, true, 4, true, true));
         assertThrows(IllegalArgumentException.class, () -> new BlackjackRound.Rules(6, 7, false, 1001, 2, true, 4, true, true));
         assertThrows(IllegalArgumentException.class, () -> new BlackjackRound.Rules(6, 7, false, 3, 2, true, 5, true, true));
+    }
+
+    private static void assertScore(BlackjackRound round, int total, boolean soft) {
+        var hand = round.view(ALICE).players().getFirst().hands().getFirst();
+        assertEquals(total, hand.total());
+        assertEquals(soft, hand.soft());
     }
 
     private static BlackjackRound.Rules rules(boolean hitSoftSeventeen) {
