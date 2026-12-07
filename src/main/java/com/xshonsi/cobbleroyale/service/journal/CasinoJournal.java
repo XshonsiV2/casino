@@ -21,6 +21,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -38,7 +39,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /** The journal's single worker owns both the file and the replayed index. */
 public final class CasinoJournal implements AutoCloseable {
@@ -165,6 +165,41 @@ public final class CasinoJournal implements AutoCloseable {
         T run() throws IOException;
     }
 
+    private enum WorkKind { MUTATION, BARRIER, DIAGNOSTIC }
+
+    private static final class Work<T> {
+        private final JournalAction<T> action;
+        private final WorkKind kind;
+        private final boolean settlement;
+        private final CompletableFuture<T> future = new CompletableFuture<>();
+        private T result;
+        private RuntimeException rejected;
+
+        private Work(JournalAction<T> action, WorkKind kind, boolean settlement) {
+            this.action = action;
+            this.kind = kind;
+            this.settlement = settlement;
+        }
+
+        private void run() throws IOException {
+            try {
+                result = action.run();
+            } catch (RuntimeException invalid) {
+                rejected = invalid;
+            }
+        }
+
+        private void complete(IOException storageFailure) {
+            if (storageFailure != null) {
+                future.completeExceptionally(storageFailure);
+            } else if (rejected != null) {
+                future.completeExceptionally(rejected);
+            } else {
+                future.complete(result);
+            }
+        }
+    }
+
     private static final Gson GSON = new Gson();
     private static final long LEGACY_MAGIC = 0x43524F59414C4531L;
     private static final long SEGMENTED_MAGIC = 0x43524F59414C4532L;
@@ -183,10 +218,15 @@ public final class CasinoJournal implements AutoCloseable {
     private static final int MAX_PAYOUT_RECIPIENTS = 64;
     private static final int MAX_ACTIONS = 1024;
     private static final int RESERVED_SETTLEMENT_ACTIONS = 128;
+    private static final int MAX_COMMIT_GROUP = 32;
 
     private final IoProbe probe;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task ->
         Thread.ofPlatform().name("Cobble Royale journal").unstarted(task));
+    private final ArrayDeque<Work<?>> queue = new ArrayDeque<>();
+    private boolean draining;
+    private boolean grouping;
+    private boolean unforcedAppends;
     private final Semaphore actionSlots = new Semaphore(MAX_ACTIONS);
     private final Semaphore routineSlots = new Semaphore(MAX_ACTIONS - RESERVED_SETTLEMENT_ACTIONS);
     private final CompletableFuture<Void> termination = new CompletableFuture<>();
@@ -196,7 +236,8 @@ public final class CasinoJournal implements AutoCloseable {
     private final Map<UUID, LinkedHashMap<Long, Operation>> pendingByPlayer = new HashMap<>();
     private final Map<UUID, Long> confirmedByPlayer = new HashMap<>();
     private final Map<UUID, PlayerStatistics> statisticsByPlayer = new HashMap<>();
-    private final AtomicInteger pendingOperationCount = new AtomicInteger();
+    private int pendingOperationCount;
+    private volatile int durablePendingOperationCount;
     private int openRoundCount;
     private int committedRoundCount;
     private int refundedRoundCount;
@@ -207,6 +248,7 @@ public final class CasinoJournal implements AutoCloseable {
     private UUID identity;
     private long nextOperation = 1;
     private IOException failure;
+    private Diagnostics failureDiagnostics;
 
     private CasinoJournal(IoProbe probe) {
         this.probe = probe;
@@ -240,21 +282,21 @@ public final class CasinoJournal implements AutoCloseable {
 
     /** Wait-free check used by the server tick loop to skip idle journal polling. */
     public boolean hasPendingOperations() {
-        return pendingOperationCount.get() > 0;
+        return durablePendingOperationCount > 0;
     }
 
     public CompletableFuture<Diagnostics> diagnostics() {
-        return submit(() -> new Diagnostics(
+        return submit(() -> failureDiagnostics != null ? failureDiagnostics : new Diagnostics(
                 identity,
                 rounds.size(),
                 openRoundCount,
                 committedRoundCount,
                 refundedRoundCount,
-                pendingOperationCount.get(),
+                durablePendingOperationCount,
                 pendingByPlayer.size(),
                 statisticsByPlayer.size(),
                 failure == null ? null : failure.getMessage()
-        ), false, true);
+        ), false, WorkKind.DIAGNOSTIC);
     }
 
     public int admittedActions() {
@@ -266,7 +308,7 @@ public final class CasinoJournal implements AutoCloseable {
         Objects.requireNonNull(request);
         Objects.requireNonNull(player);
         requirePositive(amount);
-        return submit(() -> {
+        return submitMutation(() -> {
             Long prior = requests.get(request);
             if (prior != null) {
                 Operation operation = operations.get(prior);
@@ -277,7 +319,7 @@ public final class CasinoJournal implements AutoCloseable {
             }
             append(Entry.reservation(round, request, player, amount));
             return operations.get(requests.get(request));
-        });
+        }, false);
     }
 
     public CompletableFuture<Void> commitResult(UUID round, String outcome, Map<UUID, BigInteger> payouts) {
@@ -287,7 +329,7 @@ public final class CasinoJournal implements AutoCloseable {
         positivePayouts.values().removeIf(BigInteger.ZERO::equals);
         Map<UUID, BigInteger> immutablePayouts = Map.copyOf(positivePayouts);
         immutablePayouts.values().forEach(CasinoJournal::requirePositive);
-        return submit(() -> {
+        return submitMutation(() -> {
             Round prior = rounds.get(round);
             if (prior != null && prior.status == RoundStatus.COMMITTED
                 && Arrays.equals(prior.resultFingerprint, fingerprint(outcome, immutablePayouts))) {
@@ -300,7 +342,7 @@ public final class CasinoJournal implements AutoCloseable {
 
     public CompletableFuture<Void> refund(UUID round) {
         Objects.requireNonNull(round);
-        return submit(() -> {
+        return submitMutation(() -> {
             Round prior = rounds.get(round);
             if (prior == null || prior.status != RoundStatus.REFUNDED) {
                 append(Entry.refund(round));
@@ -318,7 +360,7 @@ public final class CasinoJournal implements AutoCloseable {
     }
 
     private CompletableFuture<Void> finishOperation(Event event, long id, Status status) {
-        return submit(() -> {
+        return submitMutation(() -> {
             Operation operation = operations.get(id);
             if (operation == null || operation.status() != status) {
                 append(Entry.operation(event, id));
@@ -366,10 +408,10 @@ public final class CasinoJournal implements AutoCloseable {
     public CompletableFuture<CompactionResult> compactIfSafe() {
         return submit(() -> {
             long bytesBefore = channel.size();
-            if (openRoundCount > 0 || pendingOperationCount.get() > 0 || !pendingByPlayer.isEmpty()) {
+            if (openRoundCount > 0 || durablePendingOperationCount > 0 || !pendingByPlayer.isEmpty()) {
                 return new CompactionResult(false,
                         "Cannot compact while open rounds (" + openRoundCount
-                                + ") or pending operations (" + pendingOperationCount.get() + ") exist",
+                                + ") or pending operations (" + durablePendingOperationCount + ") exist",
                         bytesBefore, bytesBefore);
             }
             Path directory = journalPath.getParent();
@@ -413,14 +455,18 @@ public final class CasinoJournal implements AutoCloseable {
     }
 
     private <T> CompletableFuture<T> submit(JournalAction<T> action) {
-        return submit(action, false);
+        return submit(action, false, WorkKind.BARRIER);
     }
 
     private <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement) {
-        return submit(action, settlement, false);
+        return submit(action, settlement, WorkKind.BARRIER);
     }
 
-    private synchronized <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement, boolean diagnostic) {
+    private <T> CompletableFuture<T> submitMutation(JournalAction<T> action, boolean settlement) {
+        return submit(action, settlement, WorkKind.MUTATION);
+    }
+
+    private synchronized <T> CompletableFuture<T> submit(JournalAction<T> action, boolean settlement, WorkKind kind) {
         if (closing) {
             return CompletableFuture.failedFuture(new IllegalStateException("Casino journal is closing"));
         }
@@ -433,35 +479,75 @@ public final class CasinoJournal implements AutoCloseable {
             }
             return CompletableFuture.failedFuture(new BusyException());
         }
-        CompletableFuture<T> future = new CompletableFuture<>();
-        try {
-            worker.execute(() -> {
-                T result = null;
-                Throwable cause = null;
+
+        var work = new Work<>(action, kind, settlement);
+        queue.addLast(work);
+        if (!draining) {
+            draining = true;
+            worker.execute(this::drain);
+        }
+        return work.future;
+    }
+
+    private synchronized Work<?> takeWork(List<Work<?>> followers) {
+        Work<?> first = queue.pollFirst();
+        if (first == null) {
+            draining = false;
+        } else if (first.kind == WorkKind.MUTATION) {
+            while (followers.size() < MAX_COMMIT_GROUP - 1 && !queue.isEmpty()
+                    && queue.getFirst().kind == WorkKind.MUTATION) {
+                followers.add(queue.removeFirst());
+            }
+        }
+        return first;
+    }
+
+    private void drain() {
+        List<Work<?>> followers = new ArrayList<>(MAX_COMMIT_GROUP - 1);
+        Work<?> first;
+        while ((first = takeWork(followers)) != null) {
+            grouping = !followers.isEmpty();
+            IOException groupFailure = first.kind == WorkKind.DIAGNOSTIC ? null : failure;
+            if (groupFailure == null) {
+                int priorRounds = rounds.size();
+                int priorOpen = openRoundCount;
+                int priorCommitted = committedRoundCount;
+                int priorRefunded = refundedRoundCount;
+                int priorPendingPlayers = pendingByPlayer.size();
+                int priorTracked = statisticsByPlayer.size();
                 try {
-                    if (failure != null && !diagnostic) {
-                        throw failure;
+                    // Mutations see earlier frames in the group. Queries and acknowledgements wait
+                    // until the entire written prefix has been forced.
+                    first.run();
+                    for (Work<?> work : followers) {
+                        work.run();
                     }
-                    result = action.run();
+                    if (unforcedAppends) {
+                        forceAppends();
+                    }
+                    if (failure == null) {
+                        durablePendingOperationCount = pendingOperationCount;
+                    }
                 } catch (IOException error) {
                     failure = error;
-                    cause = error;
-                } catch (RuntimeException error) {
-                    cause = error;
-                } finally {
-                    releaseSlot(settlement);
+                    groupFailure = error;
+                    failureDiagnostics = new Diagnostics(identity, priorRounds, priorOpen, priorCommitted, priorRefunded,
+                            durablePendingOperationCount, priorPendingPlayers, priorTracked, error.getMessage());
                 }
-                if (cause == null) {
-                    future.complete(result);
-                } else {
-                    future.completeExceptionally(cause);
-                }
-            });
-        } catch (RejectedExecutionException error) {
-            releaseSlot(settlement);
-            future.completeExceptionally(error);
+            }
+            grouping = false;
+            unforcedAppends = false;
+            finishWork(first, groupFailure);
+            for (Work<?> work : followers) {
+                finishWork(work, groupFailure);
+            }
+            followers.clear();
         }
-        return future;
+    }
+
+    private void finishWork(Work<?> work, IOException error) {
+        releaseSlot(work.settlement);
+        work.complete(error);
     }
 
     private void releaseSlot(boolean settlement) {
@@ -594,10 +680,22 @@ public final class CasinoJournal implements AutoCloseable {
             probe.at(IoStage.DURING_APPEND);
         }
         JournalFrames.writeFully(channel, frame);
+        if (grouping) {
+            unforcedAppends = true;
+        } else {
+            forceAppends();
+        }
+        try {
+            apply(entry);
+        } catch (RuntimeException error) {
+            throw new IOException("Could not apply a written casino journal frame", error);
+        }
+    }
+
+    private void forceAppends() throws IOException {
         probe.at(IoStage.BEFORE_APPEND_FORCE);
         channel.force(true);
         probe.at(IoStage.AFTER_APPEND_FORCE);
-        apply(entry);
     }
 
     private void writeSegmentedCheckpoint(FileChannel target) throws IOException {
@@ -896,7 +994,7 @@ public final class CasinoJournal implements AutoCloseable {
                 operations.put(operation.id(), operation.withStatus(confirm ? Status.CONFIRMED : Status.CANCELLED));
                 LinkedHashMap<Long, Operation> pending = pendingByPlayer.get(operation.player());
                 pending.remove(operation.id());
-                pendingOperationCount.decrementAndGet();
+                pendingOperationCount--;
                 if (pending.isEmpty()) {
                     pendingByPlayer.remove(operation.player());
                 }
@@ -975,7 +1073,7 @@ public final class CasinoJournal implements AutoCloseable {
         Operation operation = new Operation(nextOperation++, round, request, player, amount, kind, Status.PENDING);
         operations.put(operation.id(), operation);
         pendingByPlayer.computeIfAbsent(player, ignored -> new LinkedHashMap<>()).put(operation.id(), operation);
-        pendingOperationCount.incrementAndGet();
+        pendingOperationCount++;
         return operation;
     }
 

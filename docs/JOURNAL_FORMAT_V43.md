@@ -24,6 +24,10 @@ El flujo de datos empieza con el siguiente ID de operación (64 bits) y cuatro c
 
 Los importes usan longitud de 16 bits y bytes en complemento a dos, con signo no negativo. El límite de una reserva es 8.192 bits. Los agregados permiten 1.032 bytes para la suma de importes a lo largo del rango de IDs. Los UUID, marcas, estadísticas y recibos duplicados se rechazan. Los recibos aportan idempotencia de reserva y confirmación también después del reinicio. La huella conserva la respuesta idempotente para un resultado idéntico cuyo resultado original era conocido.
 
+## Confirmación agrupada
+
+El worker puede forzar juntas hasta 32 mutaciones consecutivas que ya llegaron a su cola. Se escribe cada trama con su límite y CRC propios, en orden FIFO. Las consultas y reemplazos son barreras. Un grupo no publica futuros de éxito ni el indicador de operaciones pendientes antes del `force(true)`. Si se interrumpe una escritura o falla el forzado, las operaciones afectadas fallan, el archivo conserva la evidencia y el diagnóstico muestra los contadores previos a ese grupo. La apertura vuelve a validar las tramas completas y concilia lo recuperado con los testigos.
+
 ## Orden de escrituras y recuperación
 
 1. El worker rehúsa compactar mientras exista una ronda abierta o una operación pendiente, incluidos créditos de jugadores desconectados.
