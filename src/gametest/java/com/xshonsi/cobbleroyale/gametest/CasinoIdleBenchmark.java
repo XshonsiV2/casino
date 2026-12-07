@@ -4,6 +4,7 @@ import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.ai.AiProfile;
 import com.xshonsi.cobbleroyale.ai.PokerAgent;
 import com.xshonsi.cobbleroyale.ai.ProfilePokerAgent;
+import com.xshonsi.cobbleroyale.config.SettlementMode;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
@@ -65,6 +66,14 @@ public final class CasinoIdleBenchmark {
         if (!Boolean.getBoolean("cobbleroyale.benchmark")) {
             return List.of();
         }
+        String counts = System.getProperty("cobbleroyale.benchmark.counts", "");
+        if (!counts.isBlank()) {
+            SettlementMode mode = SettlementMode.valueOf(System.getProperty("cobbleroyale.benchmark.mode", "INSTANT"));
+            return Arrays.stream(counts.split(",")).mapToInt(Integer::parseInt).distinct().mapToObj(count ->
+                    new TestFunction("casino_measure_" + count, "casinoidlebenchmark.active_" + count,
+                            FabricGameTest.EMPTY_STRUCTURE, ACTIVE_TIMEOUT, 4, true,
+                            test -> new ActiveMeasurement(test, count, mode).start())).toList();
+        }
         return List.of(
                 new TestFunction("casino_benchmark", "casinoidlebenchmark.paired_ticks",
                         FabricGameTest.EMPTY_STRUCTURE, TIMEOUT, 4, true,
@@ -74,7 +83,8 @@ public final class CasinoIdleBenchmark {
                         test -> new ScalingMeasurement(test).begin()),
                 new TestFunction("casino_benchmark_active", "casinoidlebenchmark.active_multi_game",
                         FabricGameTest.EMPTY_STRUCTURE, ACTIVE_TIMEOUT, 4, true,
-                        test -> new ActiveMeasurement(test).start())
+                        test -> new ActiveMeasurement(test, Integer.getInteger("cobbleroyale.benchmark.activeTables", ActiveMeasurement.MIX.length),
+                                SettlementMode.INSTANT).start())
         );
     }
 
@@ -169,17 +179,29 @@ public final class CasinoIdleBenchmark {
         private long startInstantSaves;
         private long startInstantSaveNanos;
         private long actionsSubmitted;
+        private int peakAdmitted;
+        private int peakPending;
+        private long vanillaSaveNanos;
+        private long vanillaSaves;
+        private final int activeTables;
+        private final SettlementMode mode;
+        private SettlementMode previousMode;
 
-        private ActiveMeasurement(GameTestHelper test) {
+        private ActiveMeasurement(GameTestHelper test, int activeTables, SettlementMode mode) {
             this.test = test;
             this.server = test.getLevel().getServer();
+            this.activeTables = activeTables;
+            this.mode = mode;
         }
 
         private void start() {
-            int activeTables = Integer.getInteger("cobbleroyale.benchmark.activeTables", MIX.length);
-            test.assertTrue(activeTables > 0 && activeTables <= 20, "Active table count is outside the benchmark fixture");
+            test.assertTrue(activeTables > 0 && activeTables <= 100, "Active table count is outside the benchmark fixture");
+            var economy = CobbleRoyale.runtime(server).economy();
+            previousMode = economy.diagnostics().join().settlementMode();
+            economy.setSettlementMode(mode);
+            int width = activeTables <= 20 ? 4 : 10;
             for (int i = 0; i < activeTables; i++) {
-                BlockPos rel = new BlockPos(1 + (i % 4) * 3, 1, 1 + (i / 4) * 3);
+                BlockPos rel = new BlockPos(1 + (i % width) * 3, 1, 1 + (i / width) * 3);
                 test.setBlock(rel, CasinoBlocks.block(MIX[i % MIX.length]));
                 CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(rel);
                 tables.add(table);
@@ -227,6 +249,20 @@ public final class CasinoIdleBenchmark {
                 // Drive realistic player actions every 4 ticks across all active tables
                 if ((sampleIndex & 3) == 0) {
                     driveActiveTables();
+                }
+                if (sampleIndex % 20 == 0) {
+                    if (mode == SettlementMode.STRICT) {
+                        // Accelerated GameTests do not reach the vanilla autosave interval in one sample.
+                        long saveStarted = System.nanoTime();
+                        server.getPlayerList().saveAll();
+                        vanillaSaveNanos += System.nanoTime() - saveStarted;
+                        vanillaSaves++;
+                    }
+                    var diagnostics = CobbleRoyale.runtime(server).economy().diagnostics().join();
+                    peakAdmitted = Math.max(peakAdmitted, diagnostics.admittedJournalActions());
+                    if (diagnostics.journal() != null) {
+                        peakPending = Math.max(peakPending, diagnostics.journal().pendingOperations());
+                    }
                 }
                 long[] ring = server.getTickTimesNanos();
                 samples[sampleIndex++] = ring[Math.floorMod(server.getTickCount() - 1, ring.length)];
@@ -305,16 +341,18 @@ public final class CasinoIdleBenchmark {
             long[] aiNanos = measureAdvancedAiDecisions(40);
             Arrays.sort(aiNanos);
             LOGGER.info(String.format(Locale.ROOT,
-                    "Casino active tables=%d players=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f"
+                    "Casino active mode=%s tables=%d players=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f"
                             + " heap_used_mib=%d gc=%d gc_ms=%d snapshots=%d actions=%d eco_ops=%d checkpoints=%d"
-                            + " saves=%d save_mean_ms=%.4f ai_adv_p50_us=%.1f ai_adv_p95_us=%.1f",
-                    tables.size(), players.size(), samples.length,
+                            + " saves=%d save_mean_ms=%.4f ai_adv_p50_us=%.1f ai_adv_p95_us=%.1f queue_peak_sample=%d"
+                            + " pending_peak_sample=%d vanilla_save_batches=%d vanilla_save_total_ms=%.4f",
+                    mode, tables.size(), players.size(), samples.length,
                     percentile(samples, 50), percentile(samples, 95), percentile(samples, 99),
                     percentile(samples, 100), effectiveTps(avgMs), heap, deltaGc, deltaGcMs,
                     snapshotsDelta, actionsSubmitted, opsDelta, checkpointsDelta,
                     savesDelta, savesDelta == 0 ? 0.0 : saveNanosDelta / (savesDelta * 1_000_000.0),
                     aiNanos[aiNanos.length / 2] / 1_000.0,
-                    aiNanos[(aiNanos.length * 95 + 99) / 100 - 1] / 1_000.0));
+                    aiNanos[(aiNanos.length * 95 + 99) / 100 - 1] / 1_000.0,
+                    peakAdmitted, peakPending, vanillaSaves, vanillaSaveNanos / 1_000_000.0));
             cleanup();
             test.succeed();
         }
@@ -345,6 +383,10 @@ public final class CasinoIdleBenchmark {
         }
 
         private void cleanup() {
+            var runtime = CobbleRoyale.runtime(server);
+            if (runtime != null && runtime.economy() != null && previousMode != null) {
+                runtime.economy().setSettlementMode(previousMode);
+            }
             for (ServerPlayer player : players) {
                 if (player.isPassenger()) {
                     player.stopRiding();

@@ -142,9 +142,16 @@ fabricApi {
 loom.runs.named('gameTest') {
     def profile = "${project.cobblemon_release}-${project.cobbledollars_release}"
     if (providers.gradleProperty('casinoBenchmark').isPresent()) {
-        runDir "build/run/gameTest/benchmark/${profile}"
+        runDir providers.gradleProperty('casinoBenchmarkRunDir').getOrElse("build/run/gameTest/benchmark/${profile}")
         property 'cobbleroyale.benchmark', 'true'
         property 'cobbleroyale.benchmark.activeTables', providers.gradleProperty('casinoActiveTables').getOrElse('12')
+        if (providers.gradleProperty('casinoBenchmarkCounts').isPresent()) {
+            property 'cobbleroyale.benchmark.counts', providers.gradleProperty('casinoBenchmarkCounts').get()
+            property 'cobbleroyale.benchmark.mode', providers.gradleProperty('casinoBenchmarkMode').getOrElse('INSTANT')
+        }
+        if (providers.gradleProperty('casinoBenchmarkJfr').isPresent()) {
+            vmArg "-XX:StartFlightRecording=settings=profile,filename=${providers.gradleProperty('casinoBenchmarkJfr').get()},dumponexit=true,maxsize=128m"
+        }
     } else {
         runDir "build/run/gameTest/${profile}"
     }
