@@ -3,16 +3,79 @@ package com.xshonsi.cobbleroyale.game.v3.coinflip;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.TestSessionContext;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CoinFlipTest {
+    @ParameterizedTest
+    @CsvSource({
+            "crown, 0, crown, win, 10, 2000",
+            "crown, 1, crest, miss, 0, 0",
+            "crest, 0, crown, miss, 0, 0",
+            "crest, 1, crest, win, 10, 2000"
+    })
+    void projectsAndAwardsOneFundedToss(String choice, int draw, String landed, String outcome, int points, int gross) {
+        UUID player = UUID.randomUUID();
+        AtomicInteger draws = new AtomicInteger();
+        AtomicReference<Runnable> funded = new AtomicReference<>();
+        List<Integer> awards = new ArrayList<>();
+        TestSessionContext ctx = new TestSessionContext(bound -> {
+            assertEquals(2, bound);
+            draws.incrementAndGet();
+            return draw;
+        }) {
+            @Override
+            public void afterFunding(List<UUID> participants, Runnable start) {
+                assertEquals(List.of(player), participants);
+                funded.set(start);
+            }
+
+            @Override
+            public void award(UUID participant, int practicePoints, int grossPermille) {
+                assertEquals(player, participant);
+                awards.add(practicePoints);
+                awards.add(grossPermille);
+            }
+        };
+        ctx.seat(player, "Alice");
+        CoinFlipHandler handler = new CoinFlipHandler();
+
+        assertTrue(handler.onAction(ctx, player, "flip", choice));
+        assertEquals(0, draws.get());
+        assertTrue(awards.isEmpty());
+        assertNull(ctx.lastVisualState());
+        assertTrue(handler.project(ctx, null).publicFields().isEmpty());
+
+        funded.get().run();
+
+        assertEquals(1, draws.get());
+        assertEquals(List.of(points, gross), awards);
+        assertEquals(MinigamePhase.SHOWING, handler.phase());
+        GrandVisualState visual = ctx.lastVisualState();
+        assertEquals(GrandVisualState.EVENT_FLIP_RESULT, visual.event());
+        assertEquals(draw, visual.visualResult());
+        assertEquals(landed, visual.stringField("result_side", ""));
+        assertEquals(outcome, visual.stringField("outcome", ""));
+        var projection = handler.project(ctx, null);
+        assertEquals(landed, projection.publicFields().get("result_side"));
+        assertEquals(outcome, projection.publicFields().get("outcome"));
+        assertEquals("0", projection.privateFields().get("own_points"));
+    }
+
     @Test
     void supportsBothSidesWithDeterministicOutcomeAndRejectsInvalidInput() {
         CoinFlipRound r1 = new CoinFlipRound();
