@@ -5,7 +5,11 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.TestSessionContext;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +49,85 @@ final class BouleTest {
         assertThrows(IllegalArgumentException.class, () -> BouleRound.Zone.parse("number:0"));
         assertThrows(IllegalArgumentException.class, () -> BouleRound.Zone.parse("number:37"));
         assertThrows(IllegalArgumentException.class, () -> BouleRound.Zone.parse("outside:dozen1"));
+    }
+
+    @Test
+    void exhaustsAllSectorsForEveryStraightAndOutsideZone() {
+        List<Integer> wheel = List.of(1, 4, 7, 2, 5, 8, 3, 6, 9);
+        var cover = new HashMap<String, Set<Integer>>();
+        for (int i = 1; i <= 9; i++) {
+            cover.put("number:" + i, Set.of(i));
+        }
+        cover.put("outside:red", Set.of(1, 3, 6, 8));
+        cover.put("outside:black", Set.of(2, 4, 7, 9));
+        cover.put("outside:odd", Set.of(1, 3, 7, 9));
+        cover.put("outside:even", Set.of(2, 4, 6, 8));
+        cover.put("outside:low", Set.of(1, 2, 3, 4));
+        cover.put("outside:high", Set.of(6, 7, 8, 9));
+        UUID player = new UUID(1, 1);
+        for (int i = 0; i < wheel.size(); i++) {
+            int draw = i;
+            int number = wheel.get(i);
+            cover.forEach((id, expected) -> {
+                var result = new BouleRound().spin(Map.of(player, BouleRound.Zone.parse(id)), bound -> {
+                    assertEquals(9, bound);
+                    return draw;
+                });
+                assertEquals(number, result.landed().number());
+                var outcome = result.outcomes().get(player);
+                assertEquals(expected.contains(number), outcome.matched());
+                int award = id.startsWith("number:") ? 40 : 15;
+                assertEquals(expected.contains(number) ? award : 0, outcome.roundPoints());
+            });
+        }
+    }
+
+    @Test
+    void keepsSelectionsPrivateAndHistoryAlignedWithEachFundedSettlement() {
+        UUID alice = new UUID(2, 1);
+        UUID bob = new UUID(2, 2);
+        UUID carol = new UUID(2, 3);
+        Map<UUID, Integer> gross = new HashMap<>();
+        var ctx = new TestSessionContext(bound -> 0) {
+            @Override
+            public void award(UUID player, int points, int multiplierMilli) {
+                gross.put(player, multiplierMilli);
+                super.award(player, points, multiplierMilli);
+            }
+        };
+        ctx.seat(alice, "Alice");
+        ctx.seat(bob, "Bob");
+        ctx.seat(carol, "Carol");
+        BouleHandler handler = new BouleHandler();
+
+        handler.onAction(ctx, alice, "select_zone", "number:5");
+        handler.onAction(ctx, bob, "select_zone", "outside:red");
+        assertEquals(MinigamePhase.STAGING, handler.phase());
+        assertFalse(handler.project(ctx, null).privateFields().containsKey("own_zone"));
+        assertEquals("outside:red", handler.project(ctx, bob).privateFields().get("own_zone"));
+        assertFalse(handler.project(ctx, carol).publicFields().containsKey("winning_sector"));
+
+        List<Integer> history = new ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            int index = (i + 4) % 9;
+            ctx.setRng(bound -> index);
+            handler.onAction(ctx, carol, "select_zone", "outside:low");
+            int number = BouleSector.atWheelIndex(index).number();
+            assertEquals(number, ctx.visualResult());
+            assertEquals(index, ctx.visualAux());
+            assertEquals(number == 5 ? 9_000 : 0, gross.get(alice));
+            assertEquals(Set.of(1, 3, 6, 8).contains(number) ? 2_000 : 0, gross.get(bob));
+            assertEquals(number < 5 ? 2_000 : 0, gross.get(carol));
+            history.addFirst(number);
+            if (history.size() > 12) {
+                history.removeLast();
+            }
+            assertEquals(String.join(",", history.stream().map(String::valueOf).toList()),
+                    handler.project(ctx, null).publicFields().get("history"));
+            handler.onAction(ctx, alice, "new_round", "");
+            handler.onAction(ctx, alice, "select_zone", "number:5");
+            handler.onAction(ctx, bob, "select_zone", "outside:red");
+        }
     }
 
     @Test
