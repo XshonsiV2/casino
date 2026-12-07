@@ -24,12 +24,16 @@ import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * End-to-end Fabric GameTests against real Minecraft ServerPlayer saves and real CobbleDollars
@@ -40,6 +44,9 @@ import java.util.concurrent.CompletionException;
 @SuppressWarnings("removal")
 public final class CasinoEconomyIntegrityGameTest {
     private static final int DEADLINE = 240;
+    private static final Map<MinecraftServer, PollingIsolation> ISOLATED = new IdentityHashMap<>();
+
+    private record PollingIsolation(Path owner, CasinoEconomy economy) {}
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_eco_paused", timeoutTicks = DEADLINE + 20)
     public void pausedEconomySuspendsRefundAndCommitAndImmediateReopenSucceeds(GameTestHelper test) {
@@ -59,7 +66,7 @@ public final class CasinoEconomyIntegrityGameTest {
             try {
                 test.assertTrue(test.getTick() < DEADLINE, "Paused economy test timed out at step " + step[0]);
                 if (ecoRef[0] == null) {
-                    if (!waitForSharedEconomyIdle(server)) {
+                    if (!waitForSharedEconomyIdle(server, journalFile)) {
                         return;
                     }
                     players[0] = spawnPlayer(test, BigInteger.valueOf(1_000));
@@ -94,19 +101,22 @@ public final class CasinoEconomyIntegrityGameTest {
                         test.assertValueEqual(eco.availability(), Availability.CLOSED, "Economy closed cleanly");
 
                         // Reopening the same journal immediately must succeed (no lock contention) and auto-refund roundA
-                        try (CasinoJournal reopened = CasinoJournal.open(journalFile).join()) {
+                        CasinoJournal reopened = CasinoJournal.open(journalFile).join();
+                        try {
                             var snapA = reopened.snapshot(List.of(players[0].getUUID())).join();
                             test.assertTrue(snapA.roundClosed(roundA), "Open roundA auto-refunded on controlled restart");
                             test.assertValueEqual(snapA.accounts().get(players[0].getUUID()).pending().size(), 1,
                                     "Exactly one pending refund credit for Player A");
                             test.assertValueEqual(snapA.accounts().get(players[0].getUUID()).pending().getFirst().amount(),
                                     BigInteger.valueOf(100), "Refund amount matches confirmed stake");
+                        } finally {
+                            reopened.closeAsync().join();
                         }
                         cleanup(test, ecoRef[0], journalFile, players);
                         test.succeed();
                     }
                 }
-            } catch (RuntimeException ex) {
+            } catch (RuntimeException | AssertionError ex) {
                 cleanup(test, ecoRef[0], journalFile, players);
                 throw ex;
             }
@@ -129,7 +139,7 @@ public final class CasinoEconomyIntegrityGameTest {
             try {
                 test.assertTrue(test.getTick() < DEADLINE, "Join verification test timed out at step " + step[0]);
                 if (ecoRef[0] == null) {
-                    if (!waitForSharedEconomyIdle(server)) {
+                    if (!waitForSharedEconomyIdle(server, journalFile)) {
                         return;
                     }
                     playerRef[0] = spawnPlayer(test, BigInteger.valueOf(500));
@@ -164,7 +174,7 @@ public final class CasinoEconomyIntegrityGameTest {
                         test.succeed();
                     }
                 }
-            } catch (RuntimeException ex) {
+            } catch (RuntimeException | AssertionError ex) {
                 cleanup(test, ecoRef[0], journalFile, playerRef);
                 throw ex;
             }
@@ -187,7 +197,7 @@ public final class CasinoEconomyIntegrityGameTest {
             try {
                 test.assertTrue(test.getTick() < DEADLINE, "STRICT->INSTANT switch test timed out at step " + step[0]);
                 if (ecoRef[0] == null) {
-                    if (!waitForSharedEconomyIdle(server)) {
+                    if (!waitForSharedEconomyIdle(server, journalFile)) {
                         return;
                     }
                     playerRef[0] = spawnPlayer(test, starting);
@@ -218,7 +228,7 @@ public final class CasinoEconomyIntegrityGameTest {
                     cleanup(test, ecoRef[0], journalFile, playerRef);
                     test.succeed();
                 }
-            } catch (RuntimeException ex) {
+            } catch (RuntimeException | AssertionError ex) {
                 cleanup(test, ecoRef[0], journalFile, playerRef);
                 throw ex;
             }
@@ -244,7 +254,7 @@ public final class CasinoEconomyIntegrityGameTest {
             try {
                 test.assertTrue(test.getTick() < DEADLINE, "External mutation test timed out at step " + step[0]);
                 if (ecoRef[0] == null) {
-                    if (!waitForSharedEconomyIdle(server)) {
+                    if (!waitForSharedEconomyIdle(server, journalFile)) {
                         return;
                     }
                     playerRef[0] = spawnPlayer(test, starting);
@@ -290,7 +300,7 @@ public final class CasinoEconomyIntegrityGameTest {
                         test.succeed();
                     }
                 }
-            } catch (RuntimeException ex) {
+            } catch (RuntimeException | AssertionError ex) {
                 cleanup(test, ecoRef[0], journalFile, playerRef);
                 throw ex;
             }
@@ -317,7 +327,7 @@ public final class CasinoEconomyIntegrityGameTest {
             try {
                 test.assertTrue(test.getTick() < DEADLINE, "Offline credit test timed out at step " + step[0]);
                 if (ecoRef[0] == null) {
-                    if (!waitForSharedEconomyIdle(server)) {
+                    if (!waitForSharedEconomyIdle(server, journalFile)) {
                         return;
                     }
                     activePlayer[0] = spawnPlayer(test, starting);
@@ -373,7 +383,7 @@ public final class CasinoEconomyIntegrityGameTest {
                         test.succeed();
                     }
                 }
-            } catch (RuntimeException ex) {
+            } catch (RuntimeException | AssertionError ex) {
                 cleanup(test, ecoRef[0], journalFile, activePlayer[0]);
                 throw ex;
             }
@@ -405,7 +415,7 @@ public final class CasinoEconomyIntegrityGameTest {
             try {
                 test.assertTrue(test.getTick() < DEADLINE, "Concurrent MP test timed out at step " + step[0]);
                 if (ecoRef[0] == null) {
-                    if (!waitForSharedEconomyIdle(server)) {
+                    if (!waitForSharedEconomyIdle(server, journalFile)) {
                         return;
                     }
                     players[0] = spawnPlayer(test, startA);
@@ -460,16 +470,59 @@ public final class CasinoEconomyIntegrityGameTest {
                         test.succeed();
                     }
                 }
-            } catch (RuntimeException ex) {
+            } catch (RuntimeException | AssertionError ex) {
                 cleanup(test, ecoRef[0], journalFile, players);
                 throw ex;
             }
         });
     }
 
-    private static boolean waitForSharedEconomyIdle(MinecraftServer server) {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_eco_shutdown_budget")
+    public void closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked(GameTestHelper test) {
+        MinecraftServer server = test.getLevel().getServer();
+        Path path = tempJournal(server, "shutdown-budget");
+        Path playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
+        CasinoEconomy economy = CasinoEconomy.open(server, playerData, path, true, SettlementMode.INSTANT).join();
+        var blocker = new CountDownLatch(1);
+        try {
+            var workerField = CasinoEconomy.class.getDeclaredField("checkpointWorker");
+            workerField.setAccessible(true);
+            var worker = (ExecutorService) workerField.get(economy);
+            worker.execute(() -> {
+                try {
+                    blocker.await(15, TimeUnit.SECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            long started = System.nanoTime();
+            economy.close();
+            long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+            test.assertTrue(elapsedMillis < 7_500, "Expected a single five-second close budget, got " + elapsedMillis + " ms");
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        } finally {
+            blocker.countDown();
+            economy.close();
+            journal(economy).closeAsync().join();
+            cleanup(test, null, path);
+        }
+        test.succeed();
+    }
+
+    private static CasinoJournal journal(CasinoEconomy economy) {
+        try {
+            var field = CasinoEconomy.class.getDeclaredField("journal");
+            field.setAccessible(true);
+            return (CasinoJournal) field.get(economy);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private static boolean waitForSharedEconomyIdle(MinecraftServer server, Path owner) {
         var runtime = com.xshonsi.cobbleroyale.CobbleRoyale.runtime(server);
-        if (runtime == null || runtime.economy() == null) {
+        if (runtime == null || runtime.economy() == null || ISOLATED.containsKey(server)) {
             return false;
         }
         CasinoEconomy shared = runtime.economy();
@@ -480,22 +533,25 @@ public final class CasinoEconomyIntegrityGameTest {
                 return false;
             }
             pollingField.setBoolean(shared, true);
+            ISOLATED.put(server, new PollingIsolation(owner, shared));
             return true;
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
     }
 
-    private static void releaseSharedIsolation(MinecraftServer server) {
-        var runtime = com.xshonsi.cobbleroyale.CobbleRoyale.runtime(server);
-        if (runtime == null || runtime.economy() == null) {
+    private static void releaseSharedIsolation(MinecraftServer server, Path owner) {
+        PollingIsolation isolation = ISOLATED.get(server);
+        if (isolation == null || !isolation.owner().equals(owner)) {
             return;
         }
         try {
             var pollingField = CasinoEconomy.class.getDeclaredField("polling");
             pollingField.setAccessible(true);
-            pollingField.setBoolean(runtime.economy(), false);
-        } catch (ReflectiveOperationException ignored) {
+            pollingField.setBoolean(isolation.economy(), false);
+            ISOLATED.remove(server);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
         }
     }
 
@@ -570,29 +626,33 @@ public final class CasinoEconomyIntegrityGameTest {
     }
 
     private static void cleanup(GameTestHelper test, CasinoEconomy eco, Path journalFile, ServerPlayer... players) {
-        if (eco != null) {
-            eco.close();
-        }
         MinecraftServer server = test.getLevel().getServer();
-        Path playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
-        for (ServerPlayer player : players) {
-            if (player != null) {
-                ((PlayerWitness) player).cobbleroyale$setWitness(Witness.NONE);
-                server.getPlayerList().remove(player);
-                try {
-                    Files.deleteIfExists(playerData.resolve(player.getUUID() + ".dat"));
-                    Files.deleteIfExists(playerData.resolve(player.getUUID() + ".dat_old"));
-                } catch (IOException ignored) {
+        try {
+            if (eco != null) {
+                eco.close();
+                CasinoJournal journal = journal(eco);
+                if (journal != null) {
+                    journal.closeAsync().join();
                 }
             }
-        }
-        try {
+            Path playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
+            for (ServerPlayer player : players) {
+                if (player != null) {
+                    ((PlayerWitness) player).cobbleroyale$setWitness(Witness.NONE);
+                    server.getPlayerList().remove(player);
+                    try {
+                        Files.deleteIfExists(playerData.resolve(player.getUUID() + ".dat"));
+                        Files.deleteIfExists(playerData.resolve(player.getUUID() + ".dat_old"));
+                    } catch (IOException ignored) {
+                    }
+                }
+            }
             Files.deleteIfExists(journalFile);
             Files.deleteIfExists(journalFile.resolveSibling(journalFile.getFileName() + ".lock"));
             Files.deleteIfExists(journalFile.resolveSibling(journalFile.getFileName() + ".compact.tmp"));
         } catch (IOException ignored) {
         } finally {
-            releaseSharedIsolation(server);
+            releaseSharedIsolation(server, journalFile);
         }
     }
 }

@@ -682,9 +682,6 @@ public final class CasinoEconomy implements AutoCloseable {
             checkpointWorker.shutdown();
             boolean interrupted = false;
             try {
-                if (!checkpointWorker.awaitTermination(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                    LOGGER.warn("Timed out waiting for Cobble Royale player checkpoint worker to shut down");
-                }
                 journalClosed.get(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             } catch (InterruptedException error) {
                 interrupted = true;
