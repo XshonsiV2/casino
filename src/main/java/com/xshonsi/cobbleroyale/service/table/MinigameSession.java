@@ -26,6 +26,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class MinigameSession implements SessionHandle {
     private static final int ACTION_COOLDOWN_TICKS = 2;
     private static final int INTERACT_COOLDOWN_TICKS = 2;
+    private static final int MIN_SAVING_WATCHDOG_TICKS = 600;
     private static final int MAX_STALE_ROUND_TICKS = 12_000;
     private static final BigInteger PERMILLE = BigInteger.valueOf(1_000);
     private static final Gson GSON = new Gson();
@@ -55,6 +57,7 @@ public final class MinigameSession implements SessionHandle {
         final long fundingDeadline;
         final Map<UUID, BigInteger> payouts = new LinkedHashMap<>();
         Settlement state = Settlement.FUNDING;
+        long savingStartedAt;
         GrandVisualState resultVisual;
 
         FundedRound(UUID id, CasinoEconomy economy, BigInteger wager, List<UUID> players, long fundingDeadline) {
@@ -348,7 +351,10 @@ public final class MinigameSession implements SessionHandle {
         }
         if ("leave".equals(action.actionId())) {
             if (seated(player)) {
-                tryReleaseSeat(id);
+                if (!tryReleaseSeat(id)) {
+                    fail(player, "wager.pending");
+                    sendSnapshot(player, false, true);
+                }
             } else {
                 sendSnapshot(player, false, true);
             }
@@ -428,8 +434,23 @@ public final class MinigameSession implements SessionHandle {
         }
         boolean changed = periodicUpdate && pruneViewers();
         FundedRound round = fundedRound;
-        if (round != null && round.state == Settlement.FUNDING && now >= round.fundingDeadline) {
-            failRound(round, "wager.cancelled", null);
+        if (round != null && round.state == Settlement.FUNDING) {
+            if (isEconomyUnavailable(round.economy)) {
+                failRound(round, "economy.failed", null);
+                return;
+            }
+            if (now >= round.fundingDeadline) {
+                failRound(round, "wager.cancelled", null);
+                return;
+            }
+        }
+        if (round != null && round.state == Settlement.SAVING) {
+            int watchdog = Math.max(effectiveReservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
+            if (isEconomyUnavailable(round.economy) || now - round.savingStartedAt >= watchdog) {
+                CobbleRoyale.LOGGER.warn("Minigame {} {} exceeded SAVING watchdog or economy unavailable; recovering round {}",
+                        minigameId.id(), table.getBlockPos(), round.id);
+                failRound(round, "economy.failed", null);
+            }
             return;
         }
         if (round != null && round.state == Settlement.PLAYING && hasSoloDecisions()
@@ -476,11 +497,18 @@ public final class MinigameSession implements SessionHandle {
             start.run();
             return;
         }
+        if (roundId == null || fundedRound != null) {
+            throw new IllegalStateException("Cannot fund minigame round while another funded round is active");
+        }
         if (!runtime.canWager()) {
             rejectStart(runtime.unavailableReasonKey());
             return;
         }
-        if (participants.isEmpty() || stake.multiply(BigInteger.valueOf(participants.size()))
+        if (participants.isEmpty() || new HashSet<>(participants).size() != participants.size()) {
+            rejectStart("wager.cancelled");
+            return;
+        }
+        if (stake.multiply(BigInteger.valueOf(participants.size()))
                 .compareTo(roundConfig.maximumRoundTotal()) > 0) {
             rejectStart("wager.round_limit", roundConfig.maximumRoundTotal().toString());
             return;
@@ -553,11 +581,27 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private void refund(FundedRound round) {
+        if (round == null || round.economy == null
+                || round.economy.availability() == CasinoEconomy.Availability.CLOSED
+                || round.economy.availability() == CasinoEconomy.Availability.PAUSED) {
+            return;
+        }
         round.economy.refund(round.id).whenComplete((ignored, failure) -> {
             if (failure != null) {
                 CobbleRoyale.LOGGER.error("Minigame refund failed for {}", round.id, failure);
             }
         });
+    }
+
+    private boolean isEconomyUnavailable(CasinoEconomy economy) {
+        return economy == null
+                || economy.availability() == CasinoEconomy.Availability.CLOSED
+                || economy.availability() == CasinoEconomy.Availability.PAUSED;
+    }
+
+    private int effectiveReservationTicks() {
+        CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
+        return config.reservationTicks();
     }
 
     private void publishMutation() {
@@ -575,15 +619,19 @@ public final class MinigameSession implements SessionHandle {
 
     private void recordResult(FundedRound round, String resolution) {
         round.state = Settlement.SAVING;
+        round.savingStartedAt = now();
         Map<UUID, BigInteger> gross = Map.copyOf(round.payouts);
         String result = GSON.toJson(new RecordedResult(minigameId.id(), resolution, round.resultVisual));
         round.economy.commitResult(round.id, result, gross).whenComplete((ignored, failure) ->
                 level.getServer().execute(() -> {
-                    if (failure != null) {
-                        failRound(round, "economy.failed", failure);
+                    if (closed || fundedRound != round) {
+                        if (failure != null && !closed) {
+                            refund(round);
+                        }
                         return;
                     }
-                    if (closed || fundedRound != round) {
+                    if (failure != null) {
+                        failRound(round, "economy.failed", failure);
                         return;
                     }
                     fundedRound = null;
@@ -757,6 +805,9 @@ public final class MinigameSession implements SessionHandle {
         if (!seats.containsKey(playerId)) {
             return true;
         }
+        if (fundedRound != null && fundedRound.state == Settlement.FUNDING && fundedRound.players.contains(playerId)) {
+            return false;
+        }
         playerLeft(playerId);
         publishMutation();
         return true;
@@ -769,7 +820,14 @@ public final class MinigameSession implements SessionHandle {
 
     @Override
     public boolean isStuckForDiagnostics() {
-        if (closed || settlementPending() || MinigamePhase.LOBBY.equals(handler.phase())) {
+        if (closed) {
+            return false;
+        }
+        if (settlementPending()) {
+            long entered = fundedRound.state == Settlement.SAVING ? fundedRound.savingStartedAt : phaseEnteredAt;
+            return now() - entered >= Math.max(effectiveReservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
+        }
+        if (MinigamePhase.LOBBY.equals(handler.phase())) {
             return false;
         }
         boolean noOnlineSeats = seats.keySet().stream().noneMatch(id -> player(id) != null);
@@ -782,8 +840,12 @@ public final class MinigameSession implements SessionHandle {
             return false;
         }
         CobbleRoyale.LOGGER.warn("Admin recovery resetting stuck V3 table {} ({}) at {}",
-                minigameId.id(), handler.phase(), table.getBlockPos());
-        cancelUnsettledRound();
+                minigameId.id(), phase(), table.getBlockPos());
+        FundedRound round = fundedRound;
+        fundedRound = null;
+        if (round != null) {
+            refund(round);
+        }
         handler.cancel(context);
         syncPhaseTracker();
         changed();

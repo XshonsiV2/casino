@@ -249,21 +249,21 @@ public final class TableSession implements SessionHandle {
                 publish();
             }
         }
-        boolean interruptedBatch = phase == Phase.FUNDING && (now >= deadline
+        CasinoEconomy eco = runtime.economy();
+        boolean ecoDown = !roundIsPractice && (eco == null || eco.availability() == CasinoEconomy.Availability.CLOSED
+                || eco.availability() == CasinoEconomy.Availability.PAUSED);
+        boolean interruptedBatch = phase == Phase.FUNDING && (ecoDown || now >= deadline
                 || fundingRequests.entrySet().stream().anyMatch(entry -> !entry.getValue().isDone()
-                && level.getServer().getPlayerList().getPlayer(entry.getKey()) == null));
-        if (interruptedBatch || (pending && (player(fundingPlayer) == null
+                && player(entry.getKey()) == null));
+        if (interruptedBatch || (pending && (ecoDown || player(fundingPlayer) == null
                 || now - fundingStarted >= effectiveRules().reservationTicks()))) {
-            publishNotice("wager.cancelled");
+            publishNotice(ecoDown ? "economy.failed" : "wager.cancelled");
             refund(roundId);
             reset();
             return;
         }
         if (phase == Phase.SAVING) {
             int watchdog = Math.max(effectiveRules().reservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
-            CasinoEconomy eco = runtime.economy();
-            boolean ecoDown = !roundIsPractice && (eco == null || eco.availability() == CasinoEconomy.Availability.CLOSED
-                    || eco.availability() == CasinoEconomy.Availability.PAUSED);
             if (ecoDown || now - phaseEnteredAt >= watchdog) {
                 CobbleRoyale.LOGGER.warn("Table {} {} exceeded SAVING watchdog or economy unavailable; recovering round {}",
                         level.dimension().location(), table.getBlockPos(), roundId);
@@ -933,6 +933,7 @@ public final class TableSession implements SessionHandle {
                         if (!Boolean.TRUE.equals(request.getValue().getNow(false))) {
                             UUID id = request.getKey();
                             stakes.remove(id);
+                            stakedSeats.remove(id);
                             ServerPlayer player = player(id);
                             if (player != null) {
                                 fail(player, "wager.insufficient");
@@ -1132,9 +1133,15 @@ public final class TableSession implements SessionHandle {
             applyRoundResult(summary, humanPayouts, result);
             return;
         }
+        CasinoEconomy eco = runtime.economy();
+        if (eco == null) {
+            publishNotice("economy.failed");
+            reset();
+            return;
+        }
         String outcome = GSON.toJson(new RecordedOutcome(kind.id(), projection));
         advance(Phase.SAVING, 0);
-        runtime.economy().commitResult(expected, outcome, Map.copyOf(humanPayouts)).whenComplete((ignored, failure) ->
+        eco.commitResult(expected, outcome, Map.copyOf(humanPayouts)).whenComplete((ignored, failure) ->
                 level.getServer().execute(() -> {
                     if (failure != null) {
                         CobbleRoyale.LOGGER.error("Could not commit result for round {}", expected, failure);
@@ -1249,7 +1256,8 @@ public final class TableSession implements SessionHandle {
 
     private void refund(UUID round) {
         if (roundIsPractice || round == null || runtime.economy() == null
-                || runtime.economy().availability() == CasinoEconomy.Availability.CLOSED) {
+                || runtime.economy().availability() == CasinoEconomy.Availability.CLOSED
+                || runtime.economy().availability() == CasinoEconomy.Availability.PAUSED) {
             return;
         }
         runtime.economy().refund(round).exceptionally(failure -> {
