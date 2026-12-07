@@ -1,0 +1,18 @@
+id,juego,motor_determinista,matematica,servidor_economia,cliente_grafico,evidencia,limites
+01,Slots,PASS,PASS,NOT RUN,NOT RUN,SlotGameTest; ReelAnimationTest; CasinoEndToEndTest.slotsEndToEndFlow,Máscara y par pagado comprobados con proyección determinista
+02,Blackjack,PASS,PASS,NOT RUN,NOT RUN,BlackjackRoundTest; CasinoEndToEndTest.blackjackEndToEndFlow,Split y double financiados se verifican en capas separadas
+03,Ruleta europea,PASS,PASS,NOT RUN,NOT RUN,EuropeanRouletteAuditTest; RouletteGameTest; RouletteBetLedgerTest,37 índices y 157 apuestas; cliente actual pendiente
+04,Ruleta americana,PASS,PASS,NOT RUN,NOT RUN,AmericanRouletteAuditTest; RouletteGameTest,38 índices y 158 apuestas; historial 0/00 por codec
+05,Texas Hold'em,PASS,PASS,NOT RUN,NOT RUN,HoldemRoundTest; PokerHandRankTest; CasinoEndToEndTest.pokerMultiplayerCardPrivacyAndTurnEnforcement,Mesa abierta de nueve y reconexión sin clientes reales
+06,Coin Flip,NOT RUN,NOT RUN,NOT RUN,NOT RUN,CoinFlipTest,Pendiente 3B
+07,Hi-Lo,NOT RUN,NOT RUN,NOT RUN,NOT RUN,HiLoTest,Pendiente 3B
+08,Chuck-a-Luck,NOT RUN,NOT RUN,NOT RUN,NOT RUN,ChuckALuckTest,Pendiente 3B
+09,Red Dog,NOT RUN,NOT RUN,NOT RUN,NOT RUN,RedDogTest,Pendiente 3B
+10,Fan-Tan,NOT RUN,NOT RUN,NOT RUN,NOT RUN,FanTanTest,Pendiente 3B
+11,Andar Bahar,NOT RUN,NOT RUN,NOT RUN,NOT RUN,AndarBaharTest,Pendiente 3B
+12,Boule,NOT RUN,NOT RUN,NOT RUN,NOT RUN,BouleTest,Pendiente 3B
+13,Caribbean Stud,NOT RUN,NOT RUN,NOT RUN,NOT RUN,StudTest,Pendiente 3C
+14,Mines,NOT RUN,NOT RUN,NOT RUN,NOT RUN,MinesTest,Pendiente 3C
+15,Limbo,NOT RUN,NOT RUN,NOT RUN,NOT RUN,LimboTest,Pendiente 3C
+16,Crash,NOT RUN,NOT RUN,NOT RUN,NOT RUN,CrashTest; CasinoGrandV3GameTest.crashFlightPublishesLiveTelemetryAndAllowsManualEjectWithoutRevisionRace,Pendiente 3C
+17,Omaha,NOT RUN,NOT RUN,NOT RUN,NOT RUN,OmahaTest,Pendiente 3C
