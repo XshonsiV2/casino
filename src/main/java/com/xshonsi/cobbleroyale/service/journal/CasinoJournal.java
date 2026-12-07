@@ -572,10 +572,9 @@ public final class CasinoJournal implements AutoCloseable {
         if (content.length > MAX_FRAME_SIZE) {
             throw new IllegalArgumentException("Casino journal event is too large");
         }
-        ByteBuffer frame = ByteBuffer.allocate(FRAME_HEADER_SIZE);
-        frame.putInt(content.length).putInt(checksum(content)).flip();
+        ByteBuffer frame = ByteBuffer.allocate(FRAME_HEADER_SIZE + content.length);
+        frame.putInt(content.length).putInt(checksum(content)).put(content).flip();
         writeFully(frame);
-        writeFully(ByteBuffer.wrap(content));
         channel.force(true);
         apply(entry);
     }
@@ -656,6 +655,33 @@ public final class CasinoJournal implements AutoCloseable {
                         || cp.refundedRoundCount() < 0 || cp.confirmedByPlayer() == null
                         || cp.statisticsByPlayer() == null) {
                     throw new IllegalStateException("Malformed casino journal checkpoint frame");
+                }
+                for (Map.Entry<UUID, Long> confirmed : cp.confirmedByPlayer().entrySet()) {
+                    if (confirmed.getKey() == null || confirmed.getValue() == null
+                            || confirmed.getValue() < 0L || confirmed.getValue() >= cp.nextOperation()) {
+                        throw new IllegalStateException("Malformed player watermark in casino journal checkpoint");
+                    }
+                }
+                for (Map.Entry<UUID, PlayerStatistics> statEntry : cp.statisticsByPlayer().entrySet()) {
+                    PlayerStatistics stats = statEntry.getValue();
+                    if (statEntry.getKey() == null || stats == null || stats.rounds() < 0L
+                            || stats.wagered() == null || stats.wagered().signum() < 0
+                            || stats.paid() == null || stats.paid().signum() < 0) {
+                        throw new IllegalStateException("Malformed player statistics in casino journal checkpoint");
+                    }
+                }
+                if (cp.committedRounds() != null && cp.committedRounds().contains(null)) {
+                    throw new IllegalStateException("Null committed round in casino journal checkpoint");
+                }
+                if (cp.refundedRounds() != null && cp.refundedRounds().contains(null)) {
+                    throw new IllegalStateException("Null refunded round in casino journal checkpoint");
+                }
+                if (cp.committedRounds() != null && cp.refundedRounds() != null) {
+                    for (UUID rid : cp.committedRounds()) {
+                        if (cp.refundedRounds().contains(rid)) {
+                            throw new IllegalStateException("Round cannot be both committed and refunded in checkpoint");
+                        }
+                    }
                 }
             }
         }

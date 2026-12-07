@@ -427,29 +427,37 @@ public final class OmahaRound {
         for (int level : levels) {
             int slice = level - previousLevel;
             int potChunk = 0;
+            List<SeatState> contributors = new ArrayList<>();
             List<SeatState> eligible = new ArrayList<>();
             for (SeatState s : seats) {
                 if (s.totalCommitted >= level) {
                     potChunk += slice;
+                    contributors.add(s);
                     if (!s.folded) {
                         eligible.add(s);
                     }
                 } else if (s.totalCommitted > previousLevel) {
                     potChunk += (s.totalCommitted - previousLevel);
+                    contributors.add(s);
                 }
             }
             previousLevel = level;
-            if (potChunk <= 0 || eligible.isEmpty()) {
+            if (potChunk <= 0) {
                 continue;
             }
-            int bestScore = Integer.MIN_VALUE;
-            for (SeatState s : eligible) {
-                bestScore = Math.max(bestScore, scores.get(s));
-            }
-            List<SeatState> winners = new ArrayList<>();
-            for (SeatState s : eligible) {
-                if (scores.get(s) == bestScore) {
-                    winners.add(s);
+            List<SeatState> winners;
+            if (eligible.isEmpty()) {
+                winners = contributors;
+            } else {
+                int bestScore = Integer.MIN_VALUE;
+                for (SeatState s : eligible) {
+                    bestScore = Math.max(bestScore, scores.get(s));
+                }
+                winners = new ArrayList<>();
+                for (SeatState s : eligible) {
+                    if (scores.get(s) == bestScore) {
+                        winners.add(s);
+                    }
                 }
             }
             int share = potChunk / winners.size();
