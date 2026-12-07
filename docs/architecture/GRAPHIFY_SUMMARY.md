@@ -1,0 +1,17 @@
+# Grafo de Cobble Royale V4.3
+
+## Almacenamiento y recuperación, fase 2B
+
+Se analizó la base `bb73efb38af7341e931fa1be06be5246d6cc2a74` y el código verificado en `685cb3d26f9b8591e3d4cf7d420e983a969b5026`. Graphify reutilizó el índice local y actualizó código con `graphify update .`. El último análisis de esta fase produjo 4.623 nodos, 17.285 aristas y 136 comunidades. El [subgrafo JSON](journal-v43-graph.json) incluye 432 nodos y 1.160 aristas relativas al diario, sin rutas absolutas. El índice local completo se mantiene en `graphify-out/graph.json` y su informe en `graphify-out/GRAPH_REPORT.md`.
+
+| Ruta | Componentes y dependencias |
+| --- | --- |
+| Peticiones y liquidación | `TableSession` y `MinigameSession` usan `CasinoServer` para localizar la economía. `CasinoEconomy` traduce reservas, resultados, devoluciones, confirmaciones y consultas al worker de `CasinoJournal`. |
+| Persistencia | `CasinoJournal` posee el archivo, los bloqueos y el estado reproducido. `JournalCheckpoint` segmenta y verifica el conjunto, ambos usan `JournalFrames` para el encuadre CRC32C. `PlayerStatistics` acumula importes exactos. |
+| Saldo y testigos | `CasinoEconomy` usa `CobbleDollarsAdapter` en el hilo servidor. `ServerPlayerWitnessMixin` persiste `PlayerWitness`. `PlayerListSaveMixin` y `MinecraftServerSaveMixin` exponen los guardados de jugador y propietario. |
+| Confirmación | `PlayerCheckpoint` verifica tipo, testigo, saldo e identidad del archivo, fuerza archivo y directorio, y devuelve el control a `CasinoEconomy` para confirmar en el diario. |
+| Verificación | Los tests de compatibilidad y fallos y `tools/JournalScale.java` atraviesan la API del diario. Los GameTests de economía y mesas cubren el tramo Minecraft. |
+
+Las comunidades centrales del subgrafo se agrupan alrededor de `CasinoJournal`, `JournalCheckpoint`, `CasinoEconomy`, `TableSession`, `MinigameSession` y los testigos de jugador. No se detectaron componentes fuertemente conexos de varios métodos en las aristas de llamada exportadas. Al agrupar por archivo apareció `CasinoJournal → TableSession → CasinoServer → CasinoEconomy → CasinoJournal`. La supuesta arista que sale del diario confunde símbolos homónimos y no se confirmó con Serena ni en los imports del diario. Las llamadas reales del diario no dependen de Minecraft.
+
+Serena localizó la llamada de producción a `compactIfSafe()` desde `CasinoEconomy.compactJournal()`, además de las referencias en JUnit. Se cotejaron los símbolos de `PlayerCheckpoint`. El AST no representa por completo callbacks de `CompletableFuture`, mixins, llamadas por reflexión ni el orden temporal o la afinidad de hilo. La confirmación del flujo asíncrono procede de las referencias de código y de las pruebas, no de las aristas inferidas. [Informe 2B](../JOURNAL_V43_REPORT.md)

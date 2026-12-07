@@ -1,4 +1,14 @@
-# Traspaso V4.3 — Fase 2A Completada (Integridad Económica)
+# Traspaso V4.3
+
+## Fase 2B · almacenamiento y recuperación
+
+El código verificado queda en `engineering/v4.3-journal`, sobre el checkpoint de 2A `bb73efb`. Java 21 verificó 419 pruebas JUnit, 39 GameTests con Beta 5.1, 39 con Beta 6.1 y `verifyReleaseJar`. La compactación explícita activa `CROYALE2` y preserva IDs, recibos disponibles, estadísticas y marcas. Las instalaciones V1 se leen directamente. Para usar la versión anterior después de compactar, restaura una copia coherente del mundo.
+
+Consulta el [informe 2B](JOURNAL_V43_REPORT.md), el [formato](JOURNAL_FORMAT_V43.md), la [migración](JOURNAL_MIGRATION_V43.md) y el [grafo](architecture/GRAPHIFY_SUMMARY.md). Los CSV del arnés registran el comportamiento de un millón de rondas sintéticas y las pruebas durables aisladas.
+
+La rama de 2C debe partir de la punta verificada de 2B. Usa sus mediciones como referencia del diario aislado y toma una línea base separada de Minecraft antes de optimizar la economía.
+
+## Historial de la fase 2A · integridad económica
 
 **Fecha:** 7 de diciembre de 2026  
 **Rama activa:** `engineering/v4.3-economy-integrity` (creada desde `e96b2f8` / `engineering/v4.2-production-ready`)  
@@ -46,7 +56,7 @@
 - **Fabric GameTest — CobbleDollars Beta 6.1 (`NQdxKsW7`):** `38/38 PASS` (4.234 s).
 - **`verifyReleaseJar`:** `PASS` (`cobble-royale-casino-4.2.0.jar`, SHA-256 `db1774cc7f8c34069f5670df57cd8ed9bcb39faebfa0027baf90cd0e47edd2a8`).
 
-## 4. Próximo paso recomendado (Fase 2B — No iniciada)
+## 4. Encargo original para la fase 2B
 
 - Rediseño de la compactación escalable del diario (superando el techo de 2 MiB por trama `CHECKPOINT` conservando compatibilidad con guardados previos e idempotencia).
 - Medición de p95/p99/máximos en hilo de servidor para `INSTANT` vs `STRICT` y coste/rollback de colocación de estructuras (`GrandStructurePlacer`).
