@@ -93,6 +93,7 @@ public record GrandVisualState(
     public static final int MAX_VISUAL_TICKS = 20_000;
     public static final int MAX_VISUAL_DURATION = 12_000;
     public static final int MINES_ALL_CELLS_MASK = (1 << 25) - 1;
+    public static final String SLOTS_WINNING_LINE_MASK = "winning_line_mask";
 
     private static final Pattern ID_PATTERN = Pattern.compile("[a-z0-9_]+");
     private static final Pattern UUID_OR_EMPTY = Pattern.compile("[a-fA-F0-9-]*");

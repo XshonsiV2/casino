@@ -125,7 +125,7 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
                 lever(new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay), phase, ticks);
                 reels(new Mesh(pose, buffers.getBuffer(REEL_ART), light, overlay), phase, result, progress);
                 slotLight(new Mesh(pose, buffers.getBuffer(DETAILS), LightTexture.FULL_BRIGHT, overlay),
-                        phase, result, progress);
+                        phase, phase == 2 && ReelAnimation.jackpot(table.visualState()), progress);
             }
             case BLACKJACK, POKER -> cards(new Mesh(pose, buffers.getBuffer(DETAILS), light, overlay),
                     kind == GameKind.POKER, phase, ticks);
@@ -153,10 +153,10 @@ final class CasinoTableRenderer implements BlockEntityRenderer<CasinoBlockEntity
         mesh.pose.popPose();
     }
 
-    private static void slotLight(Mesh mesh, int phase, int result, float progress) {
+    private static void slotLight(Mesh mesh, int phase, boolean jackpot, float progress) {
         int color = switch (phase) {
             case 1 -> 0xff9bf4bf;
-            case 2 -> ReelAnimation.jackpot(result) ? 0xffffdf8e : GOLD;
+            case 2 -> jackpot ? 0xffffdf8e : GOLD;
             default -> 0xff7b9d7f;
         };
         mesh.front(6.2F / 16, 13.965F / 16, 9.8F / 16, 14.09F / 16, 2.155F / 16, SOLID, color);

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,6 +22,8 @@ class SlotGameTest {
         // Full STAR screen (tickets 95..99): all 5 paylines hit STAR (40x each = 200x total)
         SlotResult mega = spin(rules, wager, 95, 96, 97, 98, 99, 95, 96, 97, 98);
         assertEquals(5, mega.winningLines().size());
+        assertEquals(0b11111, mega.winningLineMask());
+        assertTrue(mega.jackpot());
         assertEquals(200, mega.multiplier());
         assertEquals(wager.multiply(BigInteger.valueOf(200)), mega.payout());
 
@@ -32,6 +35,7 @@ class SlotGameTest {
                 35, 61, 99   // reel 2: GREAT_BALL, ULTRA_BALL, STAR
         );
         assertEquals(List.of(SlotPayline.DIAGONAL_DOWN), diagDown.winningLines());
+        assertTrue(diagDown.jackpot());
         assertEquals(40, diagDown.multiplier());
         assertEquals(wager.multiply(BigInteger.valueOf(40)), diagDown.payout());
 
@@ -43,6 +47,36 @@ class SlotGameTest {
                 assertEquals(diagDown.grid().get(reel).get(row).ordinal(), SlotGame.unpackCell(packed, reel, row));
             }
         }
+    }
+
+    @Test
+    void sumsConcurrentPairAndTriplePayoutsAtFullIntegerWager() {
+        SlotRules defaults = SlotRules.defaults();
+        SlotRules rules = new SlotRules(defaults.weights(), defaults.tripleMultipliers(), 3, 5);
+        BigInteger wager = new BigInteger("100000000000000000000000000001");
+        SlotResult mixed = spin(rules, wager,
+                95, 0, 79,
+                96, 0, 80,
+                97, 35, 81);
+
+        assertEquals(List.of(SlotPayline.MIDDLE, SlotPayline.TOP, SlotPayline.BOTTOM), mixed.winningLines());
+        assertEquals(0b00111, mixed.winningLineMask());
+        assertEquals(49, mixed.multiplier());
+        assertEquals(new BigInteger("4900000000000000000000000000049"), mixed.payout());
+    }
+
+    @Test
+    void zeroMultiplierTripleHasNoPayoutEvenIfPairsPay() {
+        SlotRules defaults = SlotRules.defaults();
+        Map<SlotSymbol, Integer> triples = new EnumMap<>(defaults.tripleMultipliers());
+        triples.put(SlotSymbol.STAR, 0);
+        SlotRules rules = new SlotRules(defaults.weights(), triples, 2, 5);
+        SlotResult result = spin(rules, BigInteger.TEN, 95, 95, 95, 95, 95, 95, 95, 95, 95);
+
+        assertEquals(BigInteger.ZERO, result.payout());
+        assertTrue(result.winningLines().isEmpty());
+        assertEquals(0, result.winningLineMask());
+        assertFalse(result.jackpot());
     }
 
     @Test

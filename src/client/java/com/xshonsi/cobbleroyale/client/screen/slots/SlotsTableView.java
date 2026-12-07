@@ -9,8 +9,8 @@ import com.xshonsi.cobbleroyale.client.ui.components.RoyaleChrome;
 import com.xshonsi.cobbleroyale.client.ui.layout.UiRect;
 import com.xshonsi.cobbleroyale.client.ui.theme.GameTheme;
 import com.xshonsi.cobbleroyale.client.ui.theme.RoyalePalette;
-import com.xshonsi.cobbleroyale.game.slots.SlotGame;
 import com.xshonsi.cobbleroyale.game.slots.SlotPayline;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -72,16 +72,16 @@ public final class SlotsTableView {
 
     public static void render(GuiGraphics graphics, Font font, GameTheme theme, UiRect stage,
                               CabinetMetrics m, int phase, int result, float progress,
+                              GrandVisualState visual,
                               boolean hoverLever, boolean canPull, boolean showPaytable,
                               TableUiState uiState, UiMotion motion) {
         RoyaleChrome.drawOrnateFrame(graphics, stage, theme.outerCase, theme.frameTrim, true);
         graphics.blit(theme.feltTexture, stage.x() + 3, stage.y() + 3,
                 stage.width() - 6, stage.height() - 6, 0, 0, 64, 64, 64, 64);
 
-        boolean revealed = phase == 2 && result >= 0;
-        List<SlotPayline> winners = revealed ? SlotGame.winningTriplePaylines(result) : List.of();
+        List<SlotPayline> winners = ReelAnimation.winningLines(visual);
         Set<SlotPayline> winningSet = winners.isEmpty() ? Set.of() : EnumSet.copyOf(winners);
-        boolean jackpot = revealed && ReelAnimation.jackpot(result);
+        boolean jackpot = ReelAnimation.jackpot(visual);
         int brassTrim = jackpot ? 0xFFFFF0A0 : RoyalePalette.ANTIQUE_GOLD;
 
         // Upper ornate marquee with warm incandescent lamps

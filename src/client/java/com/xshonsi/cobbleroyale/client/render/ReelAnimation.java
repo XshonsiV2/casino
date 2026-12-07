@@ -3,7 +3,11 @@ package com.xshonsi.cobbleroyale.client.render;
 import com.xshonsi.cobbleroyale.game.slots.SlotGame;
 import com.xshonsi.cobbleroyale.game.slots.SlotPayline;
 import com.xshonsi.cobbleroyale.game.slots.SlotSymbol;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class ReelAnimation {
     public static final ResourceLocation TEXTURE =
@@ -51,6 +55,37 @@ public final class ReelAnimation {
         float position = reel + distance * easeOut(staggered);
         int step = (int) Math.floor(position);
         return new Frame(step, position - step, true, -1, -1, -1);
+    }
+
+    public static List<SlotPayline> winningLines(GrandVisualState visual) {
+        if (!hasRevealedResult(visual)) {
+            return List.of();
+        }
+        int mask = visual.intField(GrandVisualState.SLOTS_WINNING_LINE_MASK, -1);
+        if (mask < 0) {
+            return SlotGame.winningTriplePaylines(visual.visualResult());
+        }
+        List<SlotPayline> lines = new ArrayList<>();
+        for (SlotPayline line : SlotPayline.values()) {
+            if ((mask & line.mask()) != 0) {
+                lines.add(line);
+            }
+        }
+        return lines;
+    }
+
+    public static boolean jackpot(GrandVisualState visual) {
+        if (!hasRevealedResult(visual)) {
+            return false;
+        }
+        if (visual.ints().containsKey(GrandVisualState.SLOTS_WINNING_LINE_MASK)) {
+            return visual.intField("jackpot", 0) == 1;
+        }
+        return jackpot(visual.visualResult());
+    }
+
+    private static boolean hasRevealedResult(GrandVisualState visual) {
+        return visual != null && visual.visualPhase() == 2 && visual.visualResult() >= 0;
     }
 
     public static boolean jackpot(int result) {

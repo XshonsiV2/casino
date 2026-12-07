@@ -3,11 +3,13 @@ package com.xshonsi.cobbleroyale.gametest;
 import com.google.gson.JsonParser;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
+import com.xshonsi.cobbleroyale.game.slots.SlotGame;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.CasinoDecorBlock;
 import com.xshonsi.cobbleroyale.mc.block.GrandRouletteBlock;
 import com.xshonsi.cobbleroyale.mc.block.GrandRoulettePart;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
@@ -86,6 +88,14 @@ public final class CasinoEndToEndTest {
                     }
                     case 2 -> {
                         if (table.visualPhase() == 2) {
+                            GrandVisualState visual = table.visualState();
+                            int grid = visual.intField("grid_packed", -1);
+                            test.assertTrue(SlotGame.isPackedGrid(grid) && grid == visual.visualResult(),
+                                    "Slots result exposes the same server grid to both renderers");
+                            int mask = visual.intField(GrandVisualState.SLOTS_WINNING_LINE_MASK, -1);
+                            test.assertTrue(mask >= 0 && mask <= 0b11111, "Slots result exposes the paid line mask");
+                            test.assertTrue(Integer.bitCount(mask) == visual.intField("winning_lines", -1),
+                                    "Slots mask contains each paid line");
                             BigInteger after = runtime.economy().balance(player);
                             test.assertTrue(after.compareTo(starting.subtract(BigInteger.valueOf(50))) >= 0,
                                     "Slots balance cannot drop below starting - wager");

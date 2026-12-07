@@ -744,7 +744,7 @@ public final class CasinoTableScreen extends Screen {
             renderRouletteBackground(graphics, stageMotion, mouseX, mouseY);
             return;
         }
-        renderReferenceBackground(graphics, stageMotion, mouseX, mouseY);
+        renderReferenceBackground(graphics, stageMotion, table, mouseX, mouseY);
     }
 
     private void drawTableHeader(GuiGraphics graphics, UiRect header, String status, boolean error, boolean connected) {
@@ -767,7 +767,8 @@ public final class CasinoTableScreen extends Screen {
                 new UiRect(x, header.y() + titleHeight, room, header.height() - titleHeight), accent, 1.0F);
     }
 
-    private void renderReferenceBackground(GuiGraphics graphics, TableStage.Motion stageMotion, int mouseX, int mouseY) {
+    private void renderReferenceBackground(GuiGraphics graphics, TableStage.Motion stageMotion,
+                                           CasinoBlockEntity table, int mouseX, int mouseY) {
         Component activeNotice = activeNotice();
         String statusText = activeNotice != null ? activeNotice.getString() : uiState.headerStatusLine();
         boolean connected = minecraft.getConnection() != null;
@@ -802,6 +803,7 @@ public final class CasinoTableScreen extends Screen {
                 boolean hoverLever = canPull && slotMetrics != null && slotMetrics.leverHitbox().contains(mouseX, mouseY);
                 SlotsTableView.render(graphics, font, theme, stageRect, slotMetrics,
                         stageMotion.phase(), stageMotion.result(), stageMotion.progress(),
+                        table == null || stageMotion.phase() != 2 ? null : table.visualState(),
                         hoverLever, canPull, showPaytable, uiState, motion);
             }
             case BLACKJACK -> {

@@ -35,6 +35,22 @@ public record SlotResult(
         return List.of(grid.get(0).get(1), grid.get(1).get(1), grid.get(2).get(1));
     }
 
+    public int winningLineMask() {
+        int mask = 0;
+        for (SlotPayline line : winningLines) {
+            mask |= line.mask();
+        }
+        return mask;
+    }
+
+    /** Whether a paid line contains three golden nines. */
+    public boolean jackpot() {
+        return winningLines.stream().anyMatch(line ->
+                grid.get(0).get(line.rowForReel(0)) == SlotSymbol.STAR
+                        && grid.get(1).get(line.rowForReel(1)) == SlotSymbol.STAR
+                        && grid.get(2).get(line.rowForReel(2)) == SlotSymbol.STAR);
+    }
+
     /** Packs all 9 grid symbols into a single positive int for compact visual sync. */
     public int packGrid() {
         return SlotGame.packGrid(grid);

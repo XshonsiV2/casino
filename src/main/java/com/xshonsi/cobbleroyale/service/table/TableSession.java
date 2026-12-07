@@ -1190,14 +1190,13 @@ public final class TableSession implements SessionHandle {
                         lastSlotResult == null ? 0 : lastSlotResult.winningLines().size(), duration);
                 if (lastSlotResult != null) {
                     List<SlotSymbol> reels = lastSlotResult.reels();
-                    boolean jackpot = reels.get(0) == SlotSymbol.STAR
-                            && reels.get(1) == SlotSymbol.STAR && reels.get(2) == SlotSymbol.STAR;
                     b.putInt("grid_packed", visualResult)
                             .putInt("reel_1", reels.get(0).ordinal())
                             .putInt("reel_2", reels.get(1).ordinal())
                             .putInt("reel_3", reels.get(2).ordinal())
                             .putInt("winning_lines", lastSlotResult.winningLines().size())
-                            .putInt("jackpot", jackpot ? 1 : 0);
+                            .putInt(GrandVisualState.SLOTS_WINNING_LINE_MASK, lastSlotResult.winningLineMask())
+                            .putInt("jackpot", lastSlotResult.jackpot() ? 1 : 0);
                 }
             }
             case EUROPEAN_ROULETTE, AMERICAN_ROULETTE -> {

@@ -36,4 +36,8 @@ public enum SlotPayline {
     public int rowForReel(int reel) {
         return rows[reel];
     }
+
+    public int mask() {
+        return 1 << ordinal();
+    }
 }
