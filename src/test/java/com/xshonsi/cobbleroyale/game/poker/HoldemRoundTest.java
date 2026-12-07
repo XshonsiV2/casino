@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.game.poker;
 import static com.xshonsi.cobbleroyale.game.cards.ScriptedDeck.draws;
 import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.ALL_IN;
 import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.CALL;
+import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.CHECK;
 import static com.xshonsi.cobbleroyale.game.poker.HoldemRound.Action.RAISE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class HoldemRoundTest {
@@ -73,6 +75,67 @@ class HoldemRoundTest {
         round.act(ALICE, CALL, null);
         assertEquals(HoldemRound.Street.FLOP, round.view(null).street());
         assertEquals(CASEY, round.currentPlayer());
+    }
+
+    @Test
+    void cumulativeShortAllInsReopenBettingAtTheFullRaiseThreshold() {
+        UUID erin = new UUID(0, 5);
+        HoldemRound round = new HoldemRound(HoldemRound.Rules.defaults(),
+            List.of(seat(ALICE, 100), seat(BOB, 24), seat(CASEY, 30), seat(DANI, 100), seat(erin, 100)),
+            0, new Random(92)::nextInt);
+        round.act(DANI, RAISE, amount(20));
+        round.act(erin, CALL, null);
+        round.act(ALICE, CALL, null);
+        round.act(BOB, ALL_IN, null);
+        assertEquals(amount(34), round.view(CASEY).minimumRaiseTo());
+        assertFalse(round.actions(CASEY).contains(RAISE));
+        round.act(CASEY, ALL_IN, null);
+
+        assertEquals(DANI, round.currentPlayer());
+        assertEquals(amount(10), round.view(DANI).amountToCall());
+        assertEquals(amount(40), round.view(DANI).minimumRaiseTo());
+        assertTrue(round.actions(DANI).contains(RAISE));
+        assertThrows(IllegalArgumentException.class, () -> round.act(DANI, RAISE, amount(39)));
+        round.act(DANI, RAISE, amount(40));
+        assertEquals(erin, round.currentPlayer());
+    }
+
+    @Test
+    void fullOpenTableRotatesTurnsAndKeepsEachHandPrivateUntilShowdown() {
+        List<HoldemRound.Seat> seats = IntStream.range(0, 9)
+            .mapToObj(index -> seat(new UUID(0, index + 10), 100)).toList();
+        HoldemRound round = new HoldemRound(HoldemRound.Rules.defaults(), seats, 0, new Random(45)::nextInt);
+        UUID observer = new UUID(0, 19);
+
+        for (int step = 0; step < seats.size(); step++) {
+            UUID player = seats.get((step + 3) % seats.size()).player();
+            assertEquals(player, round.currentPlayer());
+            round.act(player, step == 8 ? CHECK : CALL, null);
+        }
+
+        assertEquals(HoldemRound.Street.FLOP, round.view(observer).street());
+        assertTrue(round.view(observer).seats().stream().allMatch(seat -> seat.cards().isEmpty()));
+        for (HoldemRound.Seat seat : seats) {
+            HoldemRound.View privateView = round.view(seat.player());
+            assertEquals(List.of(seat.player()), privateView.seats().stream()
+                .filter(other -> other.cards().size() == 2).map(HoldemRound.SeatView::player).toList());
+        }
+
+        for (HoldemRound.Street street : List.of(HoldemRound.Street.FLOP, HoldemRound.Street.TURN, HoldemRound.Street.RIVER)) {
+            assertEquals(street, round.view(observer).street());
+            assertTrue(round.view(observer).actions().isEmpty());
+            for (int step = 1; step <= seats.size(); step++) {
+                UUID player = seats.get(step % seats.size()).player();
+                assertEquals(player, round.currentPlayer());
+                round.act(player, CHECK, null);
+            }
+        }
+
+        HoldemRound.View showdown = round.view(observer);
+        assertEquals(HoldemRound.Street.FINISHED, showdown.street());
+        assertEquals(5, showdown.board().size());
+        assertTrue(showdown.seats().stream().allMatch(seat -> seat.cards().size() == 2));
+        assertEquals(amount(900), round.payouts().values().stream().reduce(BigInteger.ZERO, BigInteger::add));
     }
 
     @Test
@@ -149,8 +212,10 @@ class HoldemRoundTest {
         assertEquals(2, spectatorShowdown.seats().get(0).cards().size());
         assertEquals(2, spectatorShowdown.seats().get(1).cards().size());
         assertTrue(spectatorShowdown.seats().get(2).cards().isEmpty(), "Folded player hole cards must stay private");
-        BigInteger total = round.payouts().values().stream().reduce(BigInteger.ZERO, BigInteger::add);
-        assertEquals(amount(300), total);
+        assertEquals(List.of(
+            new HoldemRound.Pot(amount(30), Map.of(ALICE, amount(30))),
+            new HoldemRound.Pot(amount(180), Map.of(ALICE, amount(180)))), round.pots());
+        assertEquals(Map.of(ALICE, amount(210), BOB, BigInteger.ZERO, CASEY, amount(90)), round.payouts());
     }
 
     private static HoldemRound.Seat seat(UUID player, long stack) {

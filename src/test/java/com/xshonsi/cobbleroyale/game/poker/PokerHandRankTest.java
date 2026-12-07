@@ -1,9 +1,15 @@
 package com.xshonsi.cobbleroyale.game.poker;
 
 import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.FLUSH;
+import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.FOUR_OF_A_KIND;
 import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.FULL_HOUSE;
+import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.HIGH_CARD;
+import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.PAIR;
 import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.STRAIGHT;
 import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.STRAIGHT_FLUSH;
+import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.THREE_OF_A_KIND;
+import static com.xshonsi.cobbleroyale.game.poker.PokerHandRank.Category.TWO_PAIR;
+import static java.util.Comparator.comparingInt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,6 +21,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class PokerHandRankTest {
@@ -44,7 +51,7 @@ class PokerHandRankTest {
     @Test
     void picksBestTwoPairWithThirdPairAsKicker() {
         PokerHandRank threePairs = rank("AC", "AD", "KC", "KD", "QC", "QD", "2S");
-        assertEquals(new PokerHandRank(PokerHandRank.Category.TWO_PAIR, List.of(14, 13, 12)), threePairs);
+        assertEquals(new PokerHandRank(TWO_PAIR, List.of(14, 13, 12)), threePairs);
     }
 
     @Test
@@ -80,9 +87,12 @@ class PokerHandRankTest {
             Collections.shuffle(deck, random);
             List<Card> current = List.copyOf(deck.subList(0, 7));
             if (prevHand != null) {
+                int expected = Integer.compare(referenceOrder(bruteForceBestOf(prevHand)),
+                        referenceOrder(bruteForceBestOf(current)));
                 int rankCmp = Integer.signum(PokerHandRank.bestOf(prevHand).compareTo(PokerHandRank.bestOf(current)));
-                int scoreCmp = Integer.signum(Integer.compare(PokerHandRank.bestScoreOf(prevHand), PokerHandRank.bestScoreOf(current)));
-                assertEquals(rankCmp, scoreCmp, "Packed score ordering diverged");
+                int scoreCmp = Integer.compare(PokerHandRank.bestScoreOf(prevHand), PokerHandRank.bestScoreOf(current));
+                assertEquals(expected, rankCmp, "Rank ordering diverged");
+                assertEquals(expected, scoreCmp, "Packed score ordering diverged");
             }
             prevHand = current;
         }
@@ -101,12 +111,51 @@ class PokerHandRankTest {
                     five.add(cards.get(i));
                 }
             }
-            PokerHandRank candidate = PokerHandRank.bestOf(five);
-            if (best == null || candidate.compareTo(best) > 0) {
+            PokerHandRank candidate = rankFiveByGroups(five);
+            if (best == null || referenceOrder(candidate) > referenceOrder(best)) {
                 best = candidate;
             }
         }
         return best;
+    }
+
+    private static PokerHandRank rankFiveByGroups(List<Card> cards) {
+        int[] frequency = new int[15];
+        for (Card card : cards) {
+            frequency[card.rank().highValue()]++;
+        }
+        List<Integer> groups = IntStream.rangeClosed(2, 14).filter(rank -> frequency[rank] > 0).boxed()
+                .sorted(comparingInt((Integer rank) -> frequency[rank]).thenComparingInt(rank -> rank).reversed())
+                .toList();
+        int first = groups.getFirst();
+        int second = groups.get(1);
+        int straightHigh = 0;
+        if (groups.size() == 5) {
+            if (first - groups.getLast() == 4) {
+                straightHigh = first;
+            } else if (groups.equals(List.of(14, 5, 4, 3, 2))) {
+                straightHigh = 5;
+            }
+        }
+        boolean flush = cards.stream().allMatch(card -> card.suit() == cards.getFirst().suit());
+        if (straightHigh > 0) {
+            return new PokerHandRank(flush ? STRAIGHT_FLUSH : STRAIGHT, List.of(straightHigh));
+        }
+        PokerHandRank.Category category = switch (frequency[first]) {
+            case 4 -> FOUR_OF_A_KIND;
+            case 3 -> frequency[second] == 2 ? FULL_HOUSE : THREE_OF_A_KIND;
+            case 2 -> frequency[second] == 2 ? TWO_PAIR : PAIR;
+            default -> flush ? FLUSH : HIGH_CARD;
+        };
+        return new PokerHandRank(category, groups);
+    }
+
+    private static int referenceOrder(PokerHandRank rank) {
+        int score = rank.category().ordinal();
+        for (int i = 0; i < 5; i++) {
+            score = score * 15 + (i < rank.tiebreakers().size() ? rank.tiebreakers().get(i) : 0);
+        }
+        return score;
     }
 
     private static PokerHandRank rank(String... cards) {
