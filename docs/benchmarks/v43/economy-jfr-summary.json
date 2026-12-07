@@ -1,0 +1,730 @@
+[
+  {
+    "recording": "before-instant.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 41,
+      "jdk.ThreadCPULoad": 134,
+      "jdk.ExecutionSample": 702,
+      "jdk.NativeMethodSample": 899,
+      "jdk.ObjectAllocationSample": 5904,
+      "jdk.GarbageCollection": 56,
+      "jdk.GCPhasePause": 67,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 1436,
+      "jdk.FileWrite": 52,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.20956,
+    "gc_pause_ms": 620.536,
+    "allocation_sample_weight_bytes": 12854274760,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        106
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        49
+      ],
+      [
+        "service.journal.CasinoJournal.append",
+        48
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        32
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        24
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        20
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        13
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        6
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        5
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        5
+      ],
+      [
+        "gametest.CasinoEndToEndTest.cleanupPlayer",
+        3
+      ],
+      [
+        "mc.net.TableText.equals",
+        2
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        511537944
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        504092912
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        140466664
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        119503800
+      ],
+      [
+        "gametest.CasinoHardeningGameTest.spawnWithBalance",
+        44049440
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        38489264
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        27255384
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        26762576
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        20243736
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        16736232
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        14725592
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        14224352
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.append",
+        48
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        20
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        11
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        1
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": [
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked$8",
+        5002.342
+      ],
+      [
+        "service.economy.CasinoEconomy.close",
+        5000.057
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        26.45
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$concurrentMultiplayerRoundsAndRefundRejectionPreserveExactBalances$7",
+        13.119
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked",
+        12.018
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$offlinePlayerReceivesPendingCreditExactlyOnceOnReconnectAfterRestart$6",
+        11.524
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$pausedEconomySuspendsRefundAndCommitAndImmediateReopenSucceeds$2",
+        11.397
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$joinVerificationIsNotSkippedWhenPlayerIsTemporarilyUpdating$3",
+        10.986
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$legitimateExternalCobbleDollarsMutationsReconcileInStrictAndInstantModes$5",
+        10.718
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$switchingStrictToInstantRecoversUncheckpointedOperationWithoutManualSave$4",
+        10.268
+      ]
+    ]
+  },
+  {
+    "recording": "before-strict.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 52,
+      "jdk.ThreadCPULoad": 159,
+      "jdk.ExecutionSample": 750,
+      "jdk.NativeMethodSample": 1450,
+      "jdk.ObjectAllocationSample": 6087,
+      "jdk.GarbageCollection": 49,
+      "jdk.GCPhasePause": 59,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 1586,
+      "jdk.FileWrite": 216,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.16546,
+    "gc_pause_ms": 609.774,
+    "allocation_sample_weight_bytes": 13005311088,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        501
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        88
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        64
+      ],
+      [
+        "service.journal.CasinoJournal.append",
+        56
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        31
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        20
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        18
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        15
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        8
+      ],
+      [
+        "gametest.CasinoEndToEndTest.cleanupPlayer",
+        6
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        5
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.cleanup",
+        4
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        597423624
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        536830424
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        117406888
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        62896296
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        55896456
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        29741232
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        26961584
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        23062096
+      ],
+      [
+        "mc.net.TableText.<init>",
+        20965656
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        19648368
+      ],
+      [
+        "gametest.CasinoHardeningGameTest.spawnWithBalance",
+        17591472
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        17366256
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.append",
+        56
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        19
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        15
+      ],
+      [
+        "service.journal.CasinoJournal.forceDirectory",
+        1
+      ],
+      [
+        "service.journal.CasinoJournal.openFile",
+        1
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        1
+      ],
+      [
+        "gametest.CasinoEndToEndTest.cleanupPlayer",
+        1
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": [
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked$8",
+        5001.824
+      ],
+      [
+        "service.economy.CasinoEconomy.close",
+        5000.061
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.finish",
+        87.931
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$joinVerificationIsNotSkippedWhenPlayerIsTemporarilyUpdating$3",
+        12.354
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$switchingStrictToInstantRecoversUncheckpointedOperationWithoutManualSave$4",
+        11.027
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$pausedEconomySuspendsRefundAndCommitAndImmediateReopenSucceeds$2",
+        10.99
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$offlinePlayerReceivesPendingCreditExactlyOnceOnReconnectAfterRestart$6",
+        10.929
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked",
+        10.379
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$concurrentMultiplayerRoundsAndRefundRejectionPreserveExactBalances$7",
+        10.097
+      ]
+    ]
+  },
+  {
+    "recording": "verified-instant.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 42,
+      "jdk.ThreadCPULoad": 144,
+      "jdk.ExecutionSample": 742,
+      "jdk.NativeMethodSample": 896,
+      "jdk.ObjectAllocationSample": 5585,
+      "jdk.GarbageCollection": 49,
+      "jdk.GCPhasePause": 59,
+      "jdk.JavaMonitorEnter": 10,
+      "jdk.ThreadPark": 1533,
+      "jdk.FileWrite": 4,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.21773,
+    "gc_pause_ms": 596.033,
+    "allocation_sample_weight_bytes": 12611527768,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        88
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        49
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        42
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        35
+      ],
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        33
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        21
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        19
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        9
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        4
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        4
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        3
+      ],
+      [
+        "gametest.CasinoHardeningGameTest.cleanupPlayer",
+        3
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        580745224
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        494106848
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        136237776
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        58703680
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        21406496
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        20965520
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        18513664
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        18099256
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        16772432
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        16482056
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        15271376
+      ],
+      [
+        "gametest.CasinoHardeningGameTest.spawnWithBalance",
+        14649960
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        33
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        21
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        18
+      ],
+      [
+        "service.journal.CasinoJournal.forceDirectory",
+        2
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        2
+      ],
+      [
+        "service.journal.CasinoJournal.openFile",
+        1
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": [
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked$8",
+        5001.73
+      ],
+      [
+        "service.economy.CasinoEconomy.close",
+        5000.059
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked",
+        16.219
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$joinVerificationIsNotSkippedWhenPlayerIsTemporarilyUpdating$3",
+        15.502
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$concurrentMultiplayerRoundsAndRefundRejectionPreserveExactBalances$7",
+        15.36
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$pausedEconomySuspendsRefundAndCommitAndImmediateReopenSucceeds$2",
+        13.223
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$switchingStrictToInstantRecoversUncheckpointedOperationWithoutManualSave$4",
+        12.849
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$offlinePlayerReceivesPendingCreditExactlyOnceOnReconnectAfterRestart$6",
+        12.783
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$legitimateExternalCobbleDollarsMutationsReconcileInStrictAndInstantModes$5",
+        12.635
+      ]
+    ]
+  },
+  {
+    "recording": "verified-strict.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 52,
+      "jdk.ThreadCPULoad": 195,
+      "jdk.ExecutionSample": 996,
+      "jdk.NativeMethodSample": 1328,
+      "jdk.ObjectAllocationSample": 6216,
+      "jdk.GarbageCollection": 49,
+      "jdk.GCPhasePause": 59,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 1863,
+      "jdk.FileWrite": 25,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.19305,
+    "gc_pause_ms": 709.671,
+    "allocation_sample_weight_bytes": 12763242912,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        425
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        131
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        45
+      ],
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        30
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        29
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        18
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        13
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        12
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        9
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        7
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        6
+      ],
+      [
+        "mc.entity.CasinoSeat.tick",
+        5
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        576502696
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        519718392
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        142565712
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        62896280
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        46751976
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        30702224
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        25158656
+      ],
+      [
+        "gametest.CasinoEndToEndTest.spawnWithBalance",
+        23265264
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        22138104
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.spawnPlayer",
+        20525744
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        16772536
+      ],
+      [
+        "gametest.CasinoHardeningGameTest.spawnWithBalance",
+        14408784
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        30
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        13
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        12
+      ],
+      [
+        "gametest.CasinoEndToEndTest.cleanupPlayer",
+        1
+      ],
+      [
+        "service.journal.CasinoJournal.forceDirectory",
+        1
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": [
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked$8",
+        5001.747
+      ],
+      [
+        "service.economy.CasinoEconomy.close",
+        5000.064
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$switchingStrictToInstantRecoversUncheckpointedOperationWithoutManualSave$4",
+        15.803
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$concurrentMultiplayerRoundsAndRefundRejectionPreserveExactBalances$7",
+        15.342
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$legitimateExternalCobbleDollarsMutationsReconcileInStrictAndInstantModes$5",
+        15.052
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$pausedEconomySuspendsRefundAndCommitAndImmediateReopenSucceeds$2",
+        14.964
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.closeWaitsAtMostOneBudgetEvenIfCheckpointWorkerIsBlocked",
+        14.718
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$offlinePlayerReceivesPendingCreditExactlyOnceOnReconnectAfterRestart$6",
+        14.366
+      ],
+      [
+        "service.economy.CasinoEconomyIntegrityGameTest.lambda$joinVerificationIsNotSkippedWhenPlayerIsTemporarilyUpdating$3",
+        12.613
+      ]
+    ]
+  }
+]

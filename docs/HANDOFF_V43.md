@@ -1,5 +1,11 @@
 # Traspaso V4.3
 
+## Fase 2C · rendimiento de la economía
+
+Sobre `a9ea0af`, el worker confirma hasta 32 mutaciones contiguas con un forzado compartido. Java 21 verificó 422 pruebas JUnit, 45 GameTests en cada modo del laboratorio Beta 5.1, 39 GameTests Beta 6.1 y `verifyReleaseJar`. El diario aislado ganó 9,3× en la mediana de throughput con 20 clientes simulados. En Minecraft, el p95 de `STRICT` a 20 mesas quedó en 50,62 ms en la muestra final y no permite afirmar una mejora de ticks. [Informe 2C](ECONOMY_PERFORMANCE_V43.md)
+
+La rama `engineering/v4.3-game-engines` parte de la punta verificada de 2C. Los experimentos reproducibles y el resumen JFR quedan enlazados en el informe.
+
 ## Fase 2B · almacenamiento y recuperación
 
 El código verificado queda en `engineering/v4.3-journal`, sobre el checkpoint de 2A `bb73efb`. Java 21 verificó 419 pruebas JUnit, 39 GameTests con Beta 5.1, 39 con Beta 6.1 y `verifyReleaseJar`. La compactación explícita activa `CROYALE2` y preserva IDs, recibos disponibles, estadísticas y marcas. Las instalaciones V1 se leen directamente. Para usar la versión anterior después de compactar, restaura una copia coherente del mundo.
