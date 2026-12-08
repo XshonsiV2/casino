@@ -94,7 +94,7 @@ public final class MinigameBlockEntity extends BlockEntity {
 
     public void interact(ServerPlayer player, int preferredSeat) {
         if (!(level instanceof ServerLevel serverLevel) || player.serverLevel() != serverLevel
-                || !inRange(player, worldPosition)) {
+                || player.isSpectator() || !inRange(player, worldPosition)) {
             return;
         }
         CasinoServer runtime = CobbleRoyale.runtime(serverLevel.getServer());
@@ -214,25 +214,16 @@ public final class MinigameBlockEntity extends BlockEntity {
         GrandMinigameBlock block = (GrandMinigameBlock) getBlockState().getBlock();
         Direction facing = getBlockState().getValue(GrandMinigameBlock.FACING);
         Vec3 seatPos = block.spec().seatWorldPos(worldPosition, facing, seatIndex);
+        boolean fallbackSeat = false;
         if (seatPos == null) {
-            Vec3 center = Vec3.atCenterOf(worldPosition);
-            double angle = Math.toRadians(facing.toYRot()) + Math.PI * 2 * seatIndex / Math.max(1, minigameId().maxSeats());
-            seatPos = new Vec3(center.x - Math.sin(angle) * 2.2, worldPosition.getY() + 0.02,
-                    center.z + Math.cos(angle) * 2.2);
-        }
-        BlockPos headPos = BlockPos.containing(seatPos.x, seatPos.y + 1.0, seatPos.z);
-        if (!serverLevel.isLoaded(headPos)
-                || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
-            return null;
-        }
-        // Prevent overlapping duplicate seat entities at the exact same anchor
-        AABB seatBox = new AABB(seatPos.x - 0.35, seatPos.y - 0.25, seatPos.z - 0.35,
-                seatPos.x + 0.35, seatPos.y + 0.5, seatPos.z + 0.35);
-        for (CasinoSeat existing : serverLevel.getEntitiesOfClass(CasinoSeat.class, seatBox)) {
-            if (existing.isVehicle()) {
+            seatPos = findPerimeterSeatPos(serverLevel, block, facing, seatIndex);
+            if (seatPos == null) {
                 return null;
             }
-            existing.discard();
+            fallbackSeat = true;
+        }
+        if (!isSeatPosAvailable(serverLevel, seatPos, fallbackSeat)) {
+            return null;
         }
         CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, serverLevel);
         seat.setPos(seatPos.x, seatPos.y, seatPos.z);
@@ -241,6 +232,58 @@ public final class MinigameBlockEntity extends BlockEntity {
             return null;
         }
         return seat;
+    }
+
+    private Vec3 findPerimeterSeatPos(ServerLevel level, GrandMinigameBlock block, Direction facing, int seatIndex) {
+        int minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+        for (BlockPos off : block.spec().offsets(facing).values()) {
+            if (off.getX() < minX) minX = off.getX();
+            if (off.getX() > maxX) maxX = off.getX();
+            if (off.getZ() < minZ) minZ = off.getZ();
+            if (off.getZ() > maxZ) maxZ = off.getZ();
+        }
+        java.util.List<BlockPos> candidates = new java.util.ArrayList<>();
+        for (int x = minX; x <= maxX; x++) {
+            candidates.add(worldPosition.offset(x, 0, minZ - 1));
+        }
+        for (int x = minX; x <= maxX; x++) {
+            candidates.add(worldPosition.offset(x, 0, maxZ + 1));
+        }
+        for (int z = minZ; z <= maxZ; z++) {
+            candidates.add(worldPosition.offset(minX - 1, 0, z));
+            candidates.add(worldPosition.offset(maxX + 1, 0, z));
+        }
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        int start = Math.floorMod(seatIndex, candidates.size());
+        for (int i = 0; i < candidates.size(); i++) {
+            BlockPos cell = candidates.get((start + i) % candidates.size());
+            Vec3 pos = new Vec3(cell.getX() + 0.5, worldPosition.getY() + 0.02, cell.getZ() + 0.5);
+            if (isSeatPosAvailable(level, pos, true)) {
+                return pos;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSeatPosAvailable(ServerLevel serverLevel, Vec3 seatPos, boolean requireEmptyFeet) {
+        BlockPos feetPos = BlockPos.containing(seatPos.x, seatPos.y, seatPos.z);
+        BlockPos headPos = BlockPos.containing(seatPos.x, seatPos.y + 1.0, seatPos.z);
+        if (!serverLevel.isLoaded(feetPos) || !serverLevel.isLoaded(headPos)
+                || (requireEmptyFeet && !serverLevel.getBlockState(feetPos).getCollisionShape(serverLevel, feetPos).isEmpty())
+                || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
+            return false;
+        }
+        AABB seatBox = new AABB(seatPos.x - 0.35, seatPos.y - 0.25, seatPos.z - 0.35,
+                seatPos.x + 0.35, seatPos.y + 0.5, seatPos.z + 0.35);
+        for (CasinoSeat existing : serverLevel.getEntitiesOfClass(CasinoSeat.class, seatBox)) {
+            if (existing.isVehicle()) {
+                return false;
+            }
+            existing.discard();
+        }
+        return true;
     }
 
     @Override

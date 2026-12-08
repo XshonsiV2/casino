@@ -311,11 +311,10 @@ public final class GrandAssemblySpec {
     /** Returns world mount position for seatIndex, or null if no physical seat exists at that index. */
     public Vec3 seatWorldPos(BlockPos rootPos, Direction facing, int seatIndex) {
         List<SeatSpec> dirSeats = seats(facing);
-        if (dirSeats.isEmpty()) {
+        if (seatIndex < 0 || seatIndex >= dirSeats.size()) {
             return null;
         }
-        int idx = Math.floorMod(seatIndex, dirSeats.size());
-        return dirSeats.get(idx).worldMount(rootPos);
+        return dirSeats.get(seatIndex).worldMount(rootPos);
     }
 
     /** Finds seat index matching a world-space perch position, or -1 if none. */

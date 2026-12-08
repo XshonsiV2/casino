@@ -183,7 +183,7 @@ public final class CasinoBlockEntity extends BlockEntity {
 
     public void interact(ServerPlayer player, int preferredSeat) {
         if (!(level instanceof ServerLevel serverLevel) || player.serverLevel() != serverLevel
-                || !inRange(player, worldPosition)) {
+                || player.isSpectator() || !inRange(player, worldPosition)) {
             return;
         }
         CasinoServer runtime = CobbleRoyale.runtime(serverLevel.getServer());
