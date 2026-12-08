@@ -581,9 +581,7 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private void refund(FundedRound round) {
-        if (round == null || round.economy == null
-                || round.economy.availability() == CasinoEconomy.Availability.CLOSED
-                || round.economy.availability() == CasinoEconomy.Availability.PAUSED) {
+        if (round == null || isEconomyUnavailable(round.economy)) {
             return;
         }
         round.economy.refund(round.id).whenComplete((ignored, failure) -> {
