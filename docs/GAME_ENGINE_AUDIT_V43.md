@@ -53,3 +53,26 @@ Se inspeccionaron `AndarBaharRound`, `AndarBaharHandler` y la proyección de ban
 ### 12 · Boule
 
 Se inspeccionaron `BouleSector`, `BouleRound`, `BouleHandler` y la publicación de número, índice, color e historial. La prueba recorre 135 combinaciones de sector y zona y coteja conjuntos ganadores independientes. Un fixture de tres participantes comprueba multiplicadores por jugador, selección propia, ausencia de resultado antes de cerrar y retención exacta de 12 resultados tras 14 rondas. Otro fixture abandona durante staging y comprueba el cierre exacto al tick 200 y la vuelta al lobby sin premio para el retirado. No se reprodujo un defecto del motor. El recorrido de servidor con proveedor real para este juego se limita a la cobertura de contratos compartidos y pruebas históricas, sin nuevo cliente gráfico.
+
+## 3C · motores avanzados
+
+### 13 · Caribbean Stud
+
+`StudRound` compara una mano de cinco cartas por asiento contra el crupier. El umbral as-rey y las decisiones de jugar o retirarse identifican la variante Caribbean Stud. El fixture de `StudHandler` muestra sólo la carta pública del crupier y la mano propia antes de decidir, verifica un jugador ganador y otro retirado, y exige una única liquidación por asiento. La práctica vigente concede 30 puntos por determinadas manos (trío o escalera) frente al +25 básico expuesto en la documentación histórica. Se preservaron ambos niveles vigentes y sus retornos financiados.
+
+### 14 · Mines
+
+`MinesRound` construye el tablero por Fisher–Yates. `MinesHandler` muestra sólo las celdas seguras ya reveladas durante una ronda. Las 325 configuraciones de uno y dos riesgos conservan la máscara oculta hasta terminar. Para la configuración de cinco riesgos se verificaron 20.000 tableros con semilla fija, cinco posiciones únicas por tablero y los 25 marginales. El oráculo entero independiente cotejó las 195 profundidades de cobro válidas. Se verificaron la duplicación de casillas, el tablero limpio, la máscara de estado visual, el rechazo de acciones de otro jugador y que volver a solicitar la proyección no cambia el tablero. La prueba usa un contexto de sesión. No simula una reconexión de red ni su guardado de jugador.
+
+### 15 · Limbo
+
+`LimboRound` usa centésimas enteras. Una entrada decimal larga, válida por longitud pero fuera de rango, podía desbordar antes de llegar a la validación. Las operaciones intermedias tienen ahora capacidad para toda la entrada aceptada por sintaxis. El servidor devuelve el error de rango previsto. Las pruebas recorren las 10.000 extracciones y los 9.896 objetivos, cotejan puntos y escala logarítmica del dial, y verifican el vencimiento de la revelación en el tick 100.
+
+### 16 · Crash
+
+`CrashRound` y `CrashHandler` se cotejaron con el flujo de revisiones de `MinigameSession`. El contrato inicial describía 10–400 como rango, mientras el sorteo de producción da 179 offsets distintos dentro de 21–400. Se documentó la distribución vigente. Las pruebas recorren las 1.000 extracciones, verifican ambos órdenes de callbacks en el tick de choque, tres retiros en el mismo tick y el rechazo de un retiro repetido. El estado visual mantiene oculto el punto de choque durante el vuelo. El GameTest de Grand comprueba telemetría, revisión y retiro de un jugador simulado.
+
+
+### 17 · Omaha
+
+`OmahaHandEvaluator` compara exactamente dos de cuatro cartas privadas y tres comunitarias. Se añadieron 72 comparaciones de tamaños de mesa y tablero con un oráculo de subconjuntos, y un escenario de pozos con empates, aportes de retirados y ficha impar. Otra prueba llega por acciones legales a un sub-bote sin jugadores elegibles. Al retirar la protección 2A, el fixture detecta diez fichas perdidas. La acción `all_in` podía superar el pot-limit vigente. Ahora comparte el cálculo de subida máxima y sigue permitida cuando la pila cabe, incluidos los calls cortos. La evidencia del motor y de proyecciones es determinista. La conservación de fichas de mesa se distingue de los saldos del proveedor.

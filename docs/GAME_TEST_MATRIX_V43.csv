@@ -11,8 +11,8 @@ id,juego,motor_determinista,matematica,servidor_economia,cliente_grafico,evidenc
 10,Fan-Tan,PASS,PASS,NOT RUN,NOT RUN,FanTanTest,28 conteos y cuatro asientos con elección privada
 11,Andar Bahar,PASS,PASS,NOT RUN,NOT RUN,AndarBaharTest; AndarBaharPresentationTest,49 posiciones por palo y bandeja de coincidencia tardía
 12,Boule,PASS,PASS,NOT RUN,NOT RUN,BouleTest,135 combinaciones y tres liquidaciones privadas; falta recorrido financiado propio
-13,Caribbean Stud,NOT RUN,NOT RUN,NOT RUN,NOT RUN,StudTest,Pendiente 3C
-14,Mines,NOT RUN,NOT RUN,NOT RUN,NOT RUN,MinesTest,Pendiente 3C
-15,Limbo,NOT RUN,NOT RUN,NOT RUN,NOT RUN,LimboTest,Pendiente 3C
-16,Crash,NOT RUN,NOT RUN,NOT RUN,NOT RUN,CrashTest; CasinoGrandV3GameTest.crashFlightPublishesLiveTelemetryAndAllowsManualEjectWithoutRevisionRace,Pendiente 3C
-17,Omaha,NOT RUN,NOT RUN,NOT RUN,NOT RUN,OmahaTest,Pendiente 3C
+13,Caribbean Stud,PASS,PARTIAL,NOT RUN,NOT RUN,StudTest,Calificación y liquidación por asiento; retorno global depende de las decisiones
+14,Mines,PASS,PASS,NOT RUN,NOT RUN,MinesTest,325 configuraciones pequeñas y 195 profundidades; reconexión de red pendiente
+15,Limbo,PASS,PASS,NOT RUN,NOT RUN,LimboTest,10000 tiradas y 9896 objetivos; dial por contrato
+16,Crash,PASS,PASS,NOT RUN,NOT RUN,CrashTest; CasinoGrandV3GameTest.crashFlightPublishesLiveTelemetryAndAllowsManualEjectWithoutRevisionRace,1000 tiradas y tres retiros simultáneos en contexto aislado
+17,Omaha,PASS,PASS,NOT RUN,NOT RUN,OmahaTest,Oráculo 2+3 y devolución de sub-bote sin elegibles

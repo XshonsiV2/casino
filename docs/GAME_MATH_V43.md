@@ -35,3 +35,15 @@ En Red Dog, los 132.600 triples ordenados dan 19.200 consecutivos, 312 triples d
 ## Fan-Tan y Andar Bahar
 
 Los 28 conteos de Fan-Tan dan siete casos por sector. Con un retorno bruto de 4×, la esperanza es 100 %. En Andar Bahar, para la primera coincidencia en posición `i` pueden colocarse las otras dos en `C(51 − i, 2)` posiciones. De los 20.825 tríos de posiciones, 10.725 favorecen la bandeja inicial y 10.100 la segunda. La ventaja de posición depende del color de la carta objetivo y cada bandeja nominal empieza con la mitad de una baraja uniforme. El multiplicador es 1,9× en ambas. La prueba enumera las posiciones sin recomendar una estrategia.
+
+## Mines, Limbo y Crash
+
+Con `h` riesgos y `k` casillas seguras descubiertas en Mines, la probabilidad de no haber tocado riesgo es `C(25−h,k)/C(25,k)`. La escala financiada calcula `min(100000, floor(970 × C(25,k) / C(25−h,k)))` milésimos. Se cotejan todos los pares válidos con productos descendentes de precisión arbitraria.
+
+En Limbo se extrae `u` uniformemente entre 1 y 10.000. El resultado es `min(10000, floor(1000000/u))`. Hay `floor(1000000/T)` casos ganadores para el objetivo `T`, incluidos 9.523 para 105 y 100 para 10.000. El multiplicador bruto configurado en el handler es `floor(97 × T / 10)` milésimos antes de convertir a moneda virtual entera.
+
+En Crash, con tirada uniforme `r` de 1 a 1.000, el tick de choque es `min(400, 10 + floor(12000/(r+25)))`. Los sobrevientes estrictos en un tick son los offsets mayores que ese tick. El bruto en milésimos es `min(100000, floor(970000/sobrevivientes))`, o cero cuando no quedan sobrevivientes. La altura se calcula con `min(10000, 100 + 5t + floor(t²/40))`. Las pruebas comparan la tabla completa de 1.000 tiradas, con 25 choques en el tick mínimo efectivo 21 y cinco en el 400.
+
+## Caribbean Stud y Omaha
+
+Caribbean Stud usa las categorías y desempates de la evaluación de cinco cartas. Su retorno depende de las cartas del jugador, la carta visible, la calificación del crupier y la elección de jugar. Se cotejaron manos guionizadas y la clasificación independiente del evaluador compartido. Omaha evalúa seis pares de cartas privadas y hasta diez ternas del tablero para un máximo de 60 evaluaciones por asiento. Las pruebas separan categoría y desempate de los aportes, los pozos, el redondeo en fichas enteras y el crédito externo.

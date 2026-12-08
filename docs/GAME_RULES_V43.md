@@ -49,3 +49,17 @@ Red Dog muestra dos extremos. Rangos consecutivos empatan automáticamente. En u
 Fan-Tan elige un conteo uniforme de 20 a 47 cuentas. El resto al agrupar por cuatro determina el sector, con cero representado como cuatro. Coincidir devuelve 4× o 25 puntos de práctica. El conteo exacto permanece interno.
 
 Andar Bahar elige una carta objetivo de un mazo. Si es negra, Andar recibe primero, y si es roja, Bahar recibe primero. La ronda alterna bandejas hasta encontrar otra carta de su rango. Una selección acertada devuelve 1,9× o 15 puntos. El motor contempla devolución si se agota un mazo incompleto sin coincidencia. En una baraja completa quedan tres coincidencias posibles tras elegir la carta objetivo.
+
+## Mines, Limbo y Crash
+
+Mines coloca de uno a diez riesgos en 25 celdas. En práctica, cada celda segura aporta diez puntos y completar todas las seguras aporta una bonificación de 50, con un máximo total de 250. Tocar un riesgo termina con cero y revela el tablero. El modo financiado calcula el retorno con la probabilidad de sobrevivir a las revelaciones. Sólo se puede cobrar después de una celda segura.
+
+Limbo compara un resultado en centésimas con un objetivo de 105 a 10.000, ambos inclusivos. La igualdad gana. Los puntos de práctica dependen del objetivo y quedan entre 5 y 100. El modo financiado calcula un multiplicador entero en milésimos. El servidor elige y revela el resultado; el dial es una proyección.
+
+Crash usa el reloj del servidor y un tiempo de choque oculto. Cuando el tick de acción coincide con el de choque, prevalece el choque. Los retiros válidos anteriores conservan su resultado y los participantes que siguen a bordo reciben cero al terminar. La telemetría toma la altura actual del servidor. La práctica y el modo financiado comparten el reloj, pero tienen escalas de retorno distintas.
+
+## Caribbean Stud y Omaha
+
+Caribbean Stud reparte cinco cartas a cada asiento y al crupier, que muestra una antes de decidir. Cada jugador puede retirarse o jugar. El crupier necesita al menos as-rey para calificar. Los empates y la falta de calificación devuelven 1× en el modo financiado, los ganadores devuelven 2× y retirarse o perder devuelve cero. Los puntos de práctica dependen del desenlace y la mano. La implementación otorga 30 por trío o escalera, frente a los 25 del escalón básico.
+
+Omaha usa cuatro cartas privadas y cinco comunes. Cada evaluación elige exactamente dos privadas y tres comunes. Es pot-limit. Salir con toda la pila sólo es legal si el total cabe en el límite del bote. Los pozos incluyen aportes de retirados y se separan por nivel de compromiso. Se devuelven los aportes de un nivel sin elegibles. Los empates respetan el orden de mesa para las fichas impares. Las fichas de ronda son internas. En práctica se preserva el mínimo vigente de cinco puntos cuando hay ganancia positiva.
