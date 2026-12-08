@@ -165,8 +165,11 @@ public final class TableSession implements SessionHandle {
         long now = now();
         Viewer existing = viewers.get(id);
         boolean wantsSeat = preferredSeat >= 0 && !seated(player) && (phase == Phase.LOBBY || phase == Phase.BETTING);
-        if (existing != null && !wantsSeat
+        if (existing != null
                 && existing.lastInteract != Long.MIN_VALUE && now - existing.lastInteract < INTERACT_COOLDOWN_TICKS) {
+            return;
+        }
+        if (!runtime.allowPlayerAction(id, level.getServer().getTickCount())) {
             return;
         }
         if (existing == null && viewers.size() >= runtime.config().spectatorLimit()) {
@@ -253,8 +256,10 @@ public final class TableSession implements SessionHandle {
         boolean ecoDown = !roundIsPractice && (eco == null || eco.availability() == CasinoEconomy.Availability.CLOSED
                 || eco.availability() == CasinoEconomy.Availability.PAUSED);
         boolean interruptedBatch = phase == Phase.FUNDING && (ecoDown || now >= deadline
-                || fundingRequests.entrySet().stream().anyMatch(entry -> !entry.getValue().isDone()
-                && player(entry.getKey()) == null));
+                || fundingRequests.keySet().stream().anyMatch(id -> {
+                    ServerPlayer participant = player(id);
+                    return participant == null || !seated(participant);
+                }));
         if (interruptedBatch || (pending && (ecoDown || player(fundingPlayer) == null
                 || now - fundingStarted >= effectiveRules().reservationTicks()))) {
             publishNotice(ecoDown ? "economy.failed" : "wager.cancelled");
@@ -443,7 +448,8 @@ public final class TableSession implements SessionHandle {
             return age >= Math.max(effectiveRules().reservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
         }
         if (phase == Phase.PLAYING) {
-            return seats.keySet().stream().noneMatch(id -> player(id) != null);
+            long playWatchdog = Math.max(effectiveRules().actionTicks() * 2L, MIN_SAVING_WATCHDOG_TICKS);
+            return age >= playWatchdog && seats.keySet().stream().noneMatch(id -> player(id) != null);
         }
         return false;
     }
@@ -945,7 +951,15 @@ public final class TableSession implements SessionHandle {
                     if (isRoulette()) {
                         syncRouletteVisual();
                     }
-                    if (stakes.isEmpty()) {
+                    boolean departedFunded = stakes.keySet().stream().anyMatch(id -> {
+                        ServerPlayer participant = player(id);
+                        return participant == null || !seated(participant);
+                    });
+                    if (departedFunded) {
+                        publishNotice("wager.cancelled");
+                        refund(expected);
+                        reset();
+                    } else if (stakes.isEmpty()) {
                         refund(expected);
                         reset();
                     } else {
@@ -978,6 +992,13 @@ public final class TableSession implements SessionHandle {
                         refund(expected);
                         reset();
                     } else if (Boolean.TRUE.equals(funded)) {
+                        if (phase != Phase.PLAYING || blackjack == null || blackjack.finished()
+                                || player(player.getUUID()) != player || !seated(player)) {
+                            publishNotice("wager.cancelled");
+                            refund(expected);
+                            reset();
+                            return;
+                        }
                         onFunded.run();
                     } else {
                         fail(player, "wager.insufficient");
@@ -1481,7 +1502,7 @@ public final class TableSession implements SessionHandle {
         if (phase == Phase.PLAYING || phase == Phase.ANIMATING || phase == Phase.SHOWING) {
             boolean canAct = sitting && !pending && phase == Phase.PLAYING;
             if (blackjack != null) {
-                visibleCards = TableSnapshotBuilder.projectBlackjack(blackjack, id, this::name, lines, controls, canAct);
+                visibleCards = TableSnapshotBuilder.projectBlackjack(blackjack, sitting ? id : null, this::name, lines, controls, canAct);
             } else if (holdem != null) {
                 visibleCards = TableSnapshotBuilder.projectPoker(holdem, sitting ? id : null, this::name, pokerHistoryLog, lines, controls, canAct);
             }

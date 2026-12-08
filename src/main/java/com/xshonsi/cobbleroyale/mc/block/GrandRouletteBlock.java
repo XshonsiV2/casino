@@ -222,7 +222,7 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
             GrandRoulettePart part = state.getValue(PART);
             Direction facing = state.getValue(FACING);
             BlockPos controllerPos = part.controllerPos(pos, facing);
-            if (level.getBlockEntity(controllerPos) instanceof CasinoBlockEntity table) {
+            if (level.isLoaded(controllerPos) && level.getBlockEntity(controllerPos) instanceof CasinoBlockEntity table) {
                 if (part.isStool()) {
                     table.interact(serverPlayer, part.seatIndex());
                 } else {

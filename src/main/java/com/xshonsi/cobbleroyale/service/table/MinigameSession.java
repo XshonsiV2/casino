@@ -291,8 +291,11 @@ public final class MinigameSession implements SessionHandle {
         long now = now();
         Viewer existing = viewers.get(id);
         boolean wantsSeat = preferredSeat >= 0 && !seated(player) && canJoinNow();
-        if (existing != null && !wantsSeat
+        if (existing != null
                 && existing.lastInteract != Long.MIN_VALUE && now - existing.lastInteract < INTERACT_COOLDOWN_TICKS) {
+            return;
+        }
+        if (!runtime.allowPlayerAction(id, level.getServer().getTickCount())) {
             return;
         }
         if (existing == null && viewers.size() >= runtime.config().spectatorLimit()) {
@@ -337,7 +340,6 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         if (viewer.lastAction != Long.MIN_VALUE && now - viewer.lastAction < ACTION_COOLDOWN_TICKS) {
-            sendSnapshot(player, false, true);
             return;
         }
         viewer.lastAction = now;
@@ -827,11 +829,25 @@ public final class MinigameSession implements SessionHandle {
             long entered = fundedRound.state == Settlement.SAVING ? fundedRound.savingStartedAt : phaseEnteredAt;
             return now() - entered >= Math.max(effectiveReservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
         }
-        if (MinigamePhase.LOBBY.equals(handler.phase())) {
+        String currentPhase = handler.phase();
+        if (MinigamePhase.LOBBY.equals(currentPhase)) {
+            return false;
+        }
+        long age = now() - phaseEnteredAt;
+        if (age >= MAX_STALE_ROUND_TICKS) {
+            return true;
+        }
+        if (MinigamePhase.SHOWING.equals(currentPhase)) {
             return false;
         }
         boolean noOnlineSeats = seats.keySet().stream().noneMatch(id -> player(id) != null);
-        return noOnlineSeats || (now() - phaseEnteredAt >= MAX_STALE_ROUND_TICKS);
+        if (!noOnlineSeats) {
+            return false;
+        }
+        if (fundedRound != null) {
+            return age >= Math.max(effectiveReservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
+        }
+        return MinigamePhase.STAGING.equals(currentPhase);
     }
 
     @Override

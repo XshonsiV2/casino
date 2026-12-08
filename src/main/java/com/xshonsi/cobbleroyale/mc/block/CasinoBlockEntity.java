@@ -330,12 +330,17 @@ public final class CasinoBlockEntity extends BlockEntity {
             GrandRoulettePart stool = GrandRoulettePart.stoolForSeat(seatIndex);
             BlockPos stoolPos = worldPosition.offset(stool.offset(facing));
             BlockPos headPos = stoolPos.above();
-            if (!serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
+            if (!serverLevel.isLoaded(stoolPos) || !serverLevel.isLoaded(headPos)
+                    || !serverLevel.getBlockState(headPos).getCollisionShape(serverLevel, headPos).isEmpty()) {
                 return null;
             }
             boolean hasStoolBlock = serverLevel.getBlockState(stoolPos).getBlock() instanceof GrandRouletteBlock;
             Vec3 stoolCenter = Vec3.atCenterOf(stoolPos);
-            seat.setPos(stoolCenter.x, stoolPos.getY() + (hasStoolBlock ? 0.42 : 0.02), stoolCenter.z);
+            Vec3 mountPos = new Vec3(stoolCenter.x, stoolPos.getY() + (hasStoolBlock ? 0.42 : 0.02), stoolCenter.z);
+            if (hasOccupiedSeatAt(serverLevel, mountPos)) {
+                return null;
+            }
+            seat.setPos(mountPos.x, mountPos.y, mountPos.z);
             if (!serverLevel.addFreshEntity(seat) || !player.startRiding(seat, true)) {
                 seat.discard();
                 return null;
@@ -344,8 +349,13 @@ public final class CasinoBlockEntity extends BlockEntity {
         }
         Vec3 center = Vec3.atCenterOf(worldPosition);
         double angle = Math.toRadians(facing.toYRot()) + Math.PI * 2 * seatIndex / seatCount;
-        seat.setPos(center.x - Math.sin(angle) * 1.32, worldPosition.getY() + 0.02,
+        Vec3 compactPos = new Vec3(center.x - Math.sin(angle) * 1.32, worldPosition.getY() + 0.02,
                 center.z + Math.cos(angle) * 1.32);
+        BlockPos compactBlock = BlockPos.containing(compactPos);
+        if (!serverLevel.isLoaded(compactBlock) || hasOccupiedSeatAt(serverLevel, compactPos)) {
+            return null;
+        }
+        seat.setPos(compactPos.x, compactPos.y, compactPos.z);
         if (!serverLevel.noCollision(player, player.getBoundingBox().move(seat.position().subtract(player.position())))
                 || !serverLevel.addFreshEntity(seat) || !player.startRiding(seat, true)) {
             seat.discard();

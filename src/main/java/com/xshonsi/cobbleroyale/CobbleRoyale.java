@@ -21,6 +21,8 @@ import net.minecraft.core.BlockPos;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -90,6 +92,12 @@ public final class CobbleRoyale implements ModInitializer {
             }
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> onPlayerLeave(player));
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (entity instanceof ServerPlayer player) {
+                onPlayerLeave(player);
+            }
+        });
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> onPlayerLeave(oldPlayer));
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> GrandMultiblockCleanupLedger.onChunkLoad(world, chunk.getPos()));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("casino")
@@ -99,10 +107,15 @@ public final class CobbleRoyale implements ModInitializer {
                     })
                     .then(Commands.literal("balance").executes(context -> {
                         ServerPlayer player = context.getSource().getPlayerOrException();
-                        CasinoServer runtime = runtime(context.getSource().getServer());
+                        MinecraftServer server = context.getSource().getServer();
+                        CasinoServer runtime = runtime(server);
                         if (runtime == null || !runtime.canWager()) {
                             context.getSource().sendFailure(message(
                                     runtime == null ? "economy.unavailable" : runtime.unavailableReasonKey()));
+                            return 0;
+                        }
+                        if (!runtime.allowPlayerAction(player.getUUID(), server.getTickCount())) {
+                            context.getSource().sendFailure(message("action.invalid"));
                             return 0;
                         }
                         context.getSource().sendSuccess(
@@ -115,6 +128,10 @@ public final class CobbleRoyale implements ModInitializer {
                         CasinoServer runtime = runtime(server);
                         if (runtime == null || runtime.economy() == null) {
                             context.getSource().sendFailure(message("economy.unavailable"));
+                            return 0;
+                        }
+                        if (!runtime.allowPlayerAction(player.getUUID(), server.getTickCount())) {
+                            context.getSource().sendFailure(message("action.invalid"));
                             return 0;
                         }
                         runtime.economy().statistics(player.getUUID()).whenComplete((stats, failure) ->
@@ -212,7 +229,8 @@ public final class CobbleRoyale implements ModInitializer {
                                 }
                                 runtime.economy().compactJournal().whenComplete((res, failure) -> server.execute(() -> {
                                     if (failure != null) {
-                                        context.getSource().sendFailure(Component.literal("Journal compaction failed: " + failure.getMessage()));
+                                        LOGGER.error("Admin journal compaction failed", failure);
+                                        context.getSource().sendFailure(message("economy.failed"));
                                     } else if (!res.compacted()) {
                                         context.getSource().sendFailure(Component.literal("Journal compaction skipped: " + res.reason()));
                                     } else {
