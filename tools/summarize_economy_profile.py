@@ -31,10 +31,34 @@ def frames(values):
         yield owner + "." + method["name"]
 
 
+def recording_events(input_file):
+    command = ["jfr", "print", "--json", "--stack-depth", "24", "--events", ",".join(EVENTS), input_file]
+    # JDK 21 starts each top-level event at the same indentation. Keep only one
+    # complete event in memory, even for long client recordings.
+    with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as process:
+        event = None
+        finished = False
+        for line in process.stdout:
+            if line.startswith('    "events": ['):
+                payload = line.partition("[")[2].strip()
+                finished = payload == "]"
+                event = None if finished else [payload]
+            elif event is not None and line.startswith("    }, {"):
+                yield json.loads("".join(event) + "}")
+                event = ["{"]
+            elif event is not None and line.startswith("    }]"):
+                yield json.loads("".join(event) + "}")
+                event = None
+                finished = True
+            elif event is not None:
+                event.append(line)
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, command)
+        if not finished:
+            raise ValueError("Unexpected JFR JSON event format")
+
+
 def summarize(input_file):
-    data = subprocess.check_output(["jfr", "print", "--json", "--stack-depth", "24", "--events",
-                                    ",".join(EVENTS), input_file], text=True)
-    events = json.loads(data)["recording"]["events"]
     counts = Counter({name: 0 for name in EVENTS})
     cpu = []
     gc_pause_ms = 0
@@ -44,7 +68,7 @@ def summarize(input_file):
     mod_allocations = Counter()
     io_samples = Counter()
     mod_wait_ms = Counter()
-    for event in events:
+    for event in recording_events(input_file):
         kind = event["type"]
         values = event["values"]
         counts[kind] += 1

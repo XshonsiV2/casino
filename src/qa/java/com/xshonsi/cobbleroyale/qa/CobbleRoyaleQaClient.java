@@ -53,6 +53,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -64,6 +65,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Dev-only live Minecraft 1.21.1 Runtime QA, Screenshot & Benchmark Harness.
@@ -76,6 +78,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private final Path outDir = Path.of(System.getProperty("cobbleroyale.qa.out", "art/runtime_qa/grand_v3.2/08_ingame"));
     private final Path perfDir = Path.of(System.getProperty("cobbleroyale.qa.perf", "art/runtime_qa/grand_v3.2/10_performance"));
     private final boolean performance = Boolean.getBoolean("cobbleroyale.qa.performance");
+    private final boolean lifecycle = Boolean.getBoolean("cobbleroyale.qa.lifecycle");
     private final int width = Integer.getInteger("cobbleroyale.qa.width", 1280);
     private final int height = Integer.getInteger("cobbleroyale.qa.height", 720);
     private static final BlockPos BENCHMARK_ROOT = new BlockPos(0, FLOOR_Y, 0);
@@ -83,6 +86,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private final List<Double> frameTimesMs = new ArrayList<>();
     private final List<Map<String, Object>> benchResults = new ArrayList<>();
     private final Map<String, Object> runtimeSummary = new LinkedHashMap<>();
+    private final Map<String, Long> lifecycleHeap = new LinkedHashMap<>();
     private final List<String> screenshotsCaptured = new ArrayList<>();
     private final Map<String, BlockPos> placedRoots = new LinkedHashMap<>();
 
@@ -120,6 +124,8 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private int denseRouteStep;
     private int openCloseAttempts;
     private int openedScreens;
+    private int resourceReloads;
+    private CompletableFuture<Void> resourceReload;
     private static final List<String> COMPACT_GAMES =
             List.of("slots", "blackjack", "poker", "european_roulette", "american_roulette");
 
@@ -541,9 +547,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 captureVenue = new VenueBounds(110, 48, 56, 23);
                 BlockPos origin = new BlockPos(110, FLOOR_Y, 0);
                 server.execute(() -> {
-                    long started = System.nanoTime();
-                    var result = GrandStructurePlacer.place(server.overworld(), origin, "salon_royale");
-                    LOGGER.info("Structure placement duration salon_royale ns={}", System.nanoTime() - started);
+                    var result = measureStructurePlacement(server.overworld(), origin, "salon_royale");
                     salonPlaced = result.success();
                     LOGGER.info("Salón Royale placement: success={}, msg={}", result.success(), result.message());
                 });
@@ -575,9 +579,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 captureVenue = new VenueBounds(210, 96, 96, 28);
                 BlockPos origin = new BlockPos(210, FLOOR_Y, 0);
                 server.execute(() -> {
-                    long started = System.nanoTime();
-                    var result = GrandStructurePlacer.place(server.overworld(), origin, "grand_royale_palace");
-                    LOGGER.info("Structure placement duration grand_royale_palace ns={}", System.nanoTime() - started);
+                    var result = measureStructurePlacement(server.overworld(), origin, "grand_royale_palace");
                     palacePlaced = result.success();
                     LOGGER.info("Grand Royale Palace placement: success={}, msg={}", result.success(), result.message());
                 });
@@ -656,7 +658,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                     stopBenchmark(mc, "09_slots_interface_open_close");
                     runtimeSummary.put("slots_interface_open_close_successes", openedScreens);
                     mc.options.hideGui = true;
-                    phase = 39;
+                    phase = lifecycle ? 70 : 39;
                     return;
                 }
                 server.execute(() -> {
@@ -678,6 +680,34 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 waitTicks = 10;
                 phase = 68;
             }
+            case 70 -> {
+                sampleLifecycleHeap("gallery");
+                resourceReload = mc.reloadResourcePacks();
+                phase = 71;
+            }
+            case 71 -> {
+                if (!resourceReload.isDone() || mc.getOverlay() != null) {
+                    return;
+                }
+                resourceReload.join();
+                sampleLifecycleHeap("resource_reload_" + ++resourceReloads);
+                if (resourceReloads < 2) {
+                    resourceReload = mc.reloadResourcePacks();
+                    return;
+                }
+                mc.level.disconnect();
+                mc.disconnect(new TitleScreen());
+                sampleLifecycleHeap("world_closed");
+                placedRoots.clear();
+                worldLaunchStarted = false;
+                phase = 72;
+                waitTicks = 80;
+            }
+            case 72 -> {
+                sampleLifecycleHeap("new_empty_world");
+                runtimeSummary.put("lifecycle_heap_after_gc_bytes", lifecycleHeap);
+                finishAndStop(mc);
+            }
             case 48 -> {
                 if (waitingForRenderedSections(mc)) return;
                 captureScreenshot(mc, extraStructureViews.get(structureViewIndex).file());
@@ -690,6 +720,27 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             default -> finishAndStop(mc);
         }
+    }
+
+    private void sampleLifecycleHeap(String stage) {
+        // Explicit GC is confined to the lifecycle lab, outside all frame-time samples.
+        System.gc();
+        var runtime = Runtime.getRuntime();
+        lifecycleHeap.put(stage, runtime.totalMemory() - runtime.freeMemory());
+    }
+
+    private static GrandStructurePlacer.PlacementResult measureStructurePlacement(
+            ServerLevel level, BlockPos origin, String structure) {
+        var bean = ManagementFactory.getThreadMXBean();
+        var allocation = bean instanceof com.sun.management.ThreadMXBean extended
+                && extended.isThreadAllocatedMemoryEnabled() ? extended : null;
+        long allocatedBefore = allocation == null ? 0 : allocation.getCurrentThreadAllocatedBytes();
+        long started = System.nanoTime();
+        var result = GrandStructurePlacer.place(level, origin, structure);
+        long elapsed = System.nanoTime() - started;
+        long allocated = allocation == null ? -1 : allocation.getCurrentThreadAllocatedBytes() - allocatedBefore;
+        LOGGER.info("Structure placement duration {} ns={} thread_allocated_bytes={}", structure, elapsed, allocated);
+        return result;
     }
 
     private void beginBuildingViews(Minecraft mc, IntegratedServer server, String building, int x,

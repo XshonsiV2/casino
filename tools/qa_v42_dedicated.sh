@@ -47,6 +47,8 @@ cleanup() {
 trap cleanup EXIT
 if [[ -r /sys/class/net/lo/statistics/rx_bytes ]]; then
     cat /sys/class/net/lo/statistics/rx_bytes > "$out/loopback.before.bytes"
+    cat /sys/class/net/lo/statistics/rx_packets > "$out/loopback.before.packets"
+    date +%s > "$out/loopback.before.seconds"
 fi
 if [[ -r /sys/fs/cgroup/memory.events ]]; then
     cp /sys/fs/cgroup/memory.events "$out/memory.before.txt"
@@ -93,6 +95,8 @@ printf 'stop\n' >&"$console"
 wait "$server_pid" || true
 if [[ -r /sys/class/net/lo/statistics/rx_bytes ]]; then
     cat /sys/class/net/lo/statistics/rx_bytes > "$out/loopback.after.bytes"
+    cat /sys/class/net/lo/statistics/rx_packets > "$out/loopback.after.packets"
+    date +%s > "$out/loopback.after.seconds"
 fi
 python3 - "$out" "$first_status" "$second_status" <<'PY'
 import json
@@ -107,6 +111,12 @@ for name in ('RoyaleAlice', 'RoyaleBob'):
 success = (sys.argv[2:] == ['0', '0'] and all(r['status'] == 'PASS' and r.get('dedicated') for r in records)
            and records[0]['player'] != records[1]['player'] and records[0]['pocket'] == records[1]['pocket'])
 summary = dict(status='PASS' if success else 'FAIL', clients=records)
+if (group / 'loopback.after.packets').is_file():
+    summary['host_loopback_deltas'] = {
+        unit: int((group / f'loopback.after.{unit}').read_text())
+        - int((group / f'loopback.before.{unit}').read_text())
+        for unit in ('bytes', 'packets', 'seconds')
+    }
 (group / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
 print(json.dumps(summary))
 raise SystemExit(0 if success else 1)

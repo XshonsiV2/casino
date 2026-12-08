@@ -117,6 +117,7 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
                 property 'cobbleroyale.qa.height', providers.gradleProperty('qaHeight').getOrElse('720')
                 property 'cobbleroyale.qa.scale', providers.gradleProperty('qaScale').getOrElse('2')
                 property 'cobbleroyale.qa.performance', providers.gradleProperty('qaPerformance').getOrElse('false')
+                property 'cobbleroyale.qa.lifecycle', providers.gradleProperty('qaLifecycle').getOrElse('false')
                 vmArg "-Xmx${providers.gradleProperty('qaHeap').getOrElse('3G')}"
                 if (providers.gradleProperty('qaUsername').isPresent()) {
                     programArgs '--username', providers.gradleProperty('qaUsername').get()
@@ -132,6 +133,13 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
 
 dependencies {
     testImplementation sourceSets.client.output
+    if (providers.gradleProperty('enableQaClient').isPresent()) {
+        for (String propertyName : ['qaSodiumJar', 'qaIrisJar']) {
+            if (providers.gradleProperty(propertyName).isPresent()) {
+                modLocalRuntime files(providers.gradleProperty(propertyName).get())
+            }
+        }
+    }
 }
 
 fabricApi {
@@ -212,6 +220,13 @@ tasks.register('benchmarkGrandGeometry', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyGeometryTest'
+    maxHeapSize = '1G'
+}
+
+tasks.register('benchmarkCasinoFixtures', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xshonsi.cobbleroyale.benchmark.PerformanceFixtures'
     maxHeapSize = '1G'
 }
 

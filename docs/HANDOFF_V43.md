@@ -7,6 +7,9 @@
 - **5C · economía.** Con 20 mesas activas, la referencia dio p95/p99 de 4,36/16,13 ms en `INSTANT` y 40,64/101,51 ms en `STRICT`. El laboratorio fuerza un guardado general cada 20 ticks únicamente en `STRICT`. Se conservaron el guardado y las garantías de durabilidad.
 - **5D · renderizado.** En Fabric a 1920 × 1080, `drawFaces` encabezó el peso muestreado de asignaciones Grand en la referencia. Tras reutilizar las transformaciones quedó fuera de las 12 entradas superiores. Las métricas de GPU y de cola de frames variaron según la escena.
 - **5E · animaciones.** El renderer Grand usa el último evento visual y el reloj de ticks por separado. Se verificaron la galería con estados de animación sintéticos, el ascenso y la salida manual del Crash y doce ciclos de interfaz en el cliente real. La galería sintética no representa 17 rondas concurrentes.
+- **5F · memoria.** Las dos pasadas Fabric tienen pico RSS aproximado de 4,0 GiB. Se añadieron ciclos Dev QA de recarga y reapertura con muestras de heap tras GC explícito fuera de las ventanas de FPS.
+- **5G–H · red e IA.** Se midieron los codecs de espectador y asiento con buffers reutilizados. La ráfaga de 20 decisiones aisladas llegó a p99 de 0,99 ms en Hold’em avanzado y 5,61 ms en Omaha. [CSV](benchmarks/v43/performance/ai-network-fixtures.csv)
+- **5J–K · carga y estructuras.** La escala activa llegó a 100 jugadores simulados. El rollback aislado restauró las 61.824 posiciones del Salón y las 258.048 del Palace. Las dos estructuras se colocaron también en mundos reales desechables. [Servidor](SERVER_BENCHMARK_V43.md)
 
 ## Fase 4 · seguridad multijugador y autoridad del servidor
 

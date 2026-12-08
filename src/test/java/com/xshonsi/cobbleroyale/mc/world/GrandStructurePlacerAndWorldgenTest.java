@@ -159,6 +159,24 @@ final class GrandStructurePlacerAndWorldgenTest {
     }
 
     @Test
+    void bothVenuesRollbackTheirFullVolumeAfterAnchorValidationFails() {
+        var volumes = Map.of("salon_royale", 61_824, "grand_royale_palace", 258_048);
+        for (var entry : volumes.entrySet()) {
+            FakePlacementWorld world = new FakePlacementWorld();
+            world.failVerificationAtCall = 1;
+            BlockPos origin = new BlockPos(0, 64, 0);
+            long start = System.nanoTime();
+            var result = GrandStructurePlacer.place(
+                    world, origin, entry.getKey(), UUID.randomUUID(), GrandStructurePlacer.DEFAULT_MAX_VOLUME, true);
+            long elapsed = System.nanoTime() - start;
+            assertFalse(result.success());
+            assertTrue(result.rollbackComplete(), result.message());
+            assertEquals(entry.getValue().intValue(), result.blocksRestored(), result.message());
+            System.out.printf(Locale.ROOT, "venue_rollback,%s,%d,%d%n", entry.getKey(), result.blocksRestored(), elapsed);
+        }
+    }
+
+    @Test
     void exceptionDuringSegmentPlacementAndPostVerificationFailureBothRollbackCleanly() {
         FakePlacementWorld throwWorld = new FakePlacementWorld();
         BlockPos origin = new BlockPos(10, 70, 10);

@@ -3,7 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$PWD"
-label="${1:?Usage: tools/performance_v43_client.sh <run-label>}"
+label="${1:?Usage: tools/performance_v43_client.sh <run-label> [sodium.jar [iris.jar [shader.zip]]]}"
+if (( $# > 4 )); then
+    printf '%s\n' 'Provide at most Sodium, Iris and one shader pack in that order.' >&2
+    exit 2
+fi
 if [[ ! "$label" =~ ^[a-zA-Z0-9_-]+$ ]]; then
     printf '%s\n' 'Use a run label containing only letters, digits, hyphens or underscores.' >&2
     exit 2
@@ -18,6 +22,24 @@ if [[ -e "$output/launcher.log" ]]; then
 fi
 printf '%s\n' 'onboardAccessibility:false' 'pauseOnLostFocus:false' 'lang:en_us' > "$run/options.txt"
 git rev-parse HEAD > "$output/source-commit.txt"
+profile=()
+if [[ "${COBBLE_ROYALE_QA_LIFECYCLE:-false}" == true ]]; then
+    profile+=(-PqaLifecycle=true)
+fi
+if (( $# >= 2 )); then
+    profile+=("-PqaSodiumJar=$(realpath -e -- "$2")")
+fi
+if (( $# >= 3 )); then
+    profile+=("-PqaIrisJar=$(realpath -e -- "$3")")
+    mkdir -p "$run/config"
+    iris_config="$run/config/iris.properties"
+    printf '%s\n' 'enableShaders=false' > "$iris_config"
+    if (( $# == 4 )); then
+        mkdir -p "$run/shaderpacks"
+        cp -- "$4" "$run/shaderpacks/"
+        printf 'enableShaders=true\nshaderPack=%s\n' "$(basename -- "$4")" > "$iris_config"
+    fi
+fi
 
 gpu_sampler=
 if command -v nvidia-smi > /dev/null; then
@@ -57,4 +79,4 @@ cleanup() {
 trap cleanup EXIT
 timeout 420s ./gradlew --offline --console=plain runQaClient -PenableQaClient -PqaPerformance=true \
     -PqaWidth=1920 -PqaHeight=1080 "-PqaRunDir=$run_relative" "-PqaGalleryOut=$output/gallery" \
-    "-PqaPerfOut=$output" "-PqaJfr=$output/client.jfr" > "$output/launcher.log" 2>&1
+    "-PqaPerfOut=$output" "-PqaJfr=$output/client.jfr" "${profile[@]}" > "$output/launcher.log" 2>&1
