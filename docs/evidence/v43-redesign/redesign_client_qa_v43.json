@@ -1,0 +1,30 @@
+{
+  "minecraft_version": "1.21.1",
+  "renderer": "LWJGL version 3.3.3-snapshot",
+  "framebuffer": "1900x1032",
+  "palace_place_success": true,
+  "palace_anchors_verified": 197,
+  "palace_expected_anchors": 197,
+  "salon_place_success": true,
+  "salon_anchors_verified": 79,
+  "salon_expected_anchors": 79,
+  "screenshots": [
+    "palace_exterior_front.png",
+    "palace_exterior_isometric.png",
+    "palace_interior_lobby_plaza.png",
+    "palace_interior_plaza_fountain.png",
+    "palace_interior_bar_lounge.png",
+    "palace_zone_poker_cards.png",
+    "palace_zone_slots_roulette.png",
+    "palace_zone_roulette_hall.png",
+    "palace_zone_fast_games.png",
+    "salon_exterior_front.png",
+    "salon_exterior_isometric.png",
+    "salon_interior_entrance_plaza.png",
+    "salon_interior_bar_vip.png",
+    "palace_topdown_cutaway.png",
+    "palace_isometric_cutaway.png",
+    "salon_topdown_cutaway.png",
+    "salon_isometric_cutaway.png"
+  ]
+}

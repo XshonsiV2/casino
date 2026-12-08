@@ -150,6 +150,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new WorldgenQaClient().initialize();
             return;
         }
+        if ("redesign".equalsIgnoreCase(mode)) {
+            new RedesignQaClient().initialize();
+            return;
+        }
         v4Supplement = "v4_supplement".equalsIgnoreCase(mode);
         if ("structures".equalsIgnoreCase(mode) || "structures_palace".equalsIgnoreCase(mode)) {
             structureCapture = true;
