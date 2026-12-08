@@ -1,0 +1,4 @@
+run_label,branch,gpu,minecraft_version,resolution,gui_scale,frame_samples,avg_fps,avg_frametime_ms,p95_frametime_ms,p99_frametime_ms,fps_1pct_low,heap_used_mb,notes
+phase7_before_baseline,design/v4.3-art-overhaul,RTX 5060 (LWJGL 3.3.3),1.21.1,1900x1032,2,1828,203.1,4.92,6.26,11.69,85.6,1658,All 31 Grand models + 5 compacts + 17 UIs BEFORE art overhaul
+phase7_after_pass1,design/v4.3-art-overhaul,RTX 5060 (LWJGL 3.3.3),1.21.1,1280x720,2,1974,219.3,4.56,5.85,9.66,103.6,1953,First AFTER pass (31 overhauled models + 17 UIs + 15 sounds + VFX)
+phase7_after_refined_7n,design/v4.3-art-overhaul,RTX 5060 (LWJGL 3.3.3),1.21.1,1280x720,2,1959,217.6,4.59,6.02,10.07,99.3,2508,Post-7N refinement pass (all 23 showcase shots + restored Phase 7 GUI atlases)

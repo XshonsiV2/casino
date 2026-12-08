@@ -1,5 +1,16 @@
 # Grafo de Cobble Royale V4.3
 
+## Rediseño visual AAA y dirección de arte Pokémon, fase 7
+
+Base `3581f65` (punta aprobada y congelada de `engineering/v4.3-architectural-redesign`) y código verificado en `46ac15f` (`design/v4.3-art-overhaul`). La actualización incremental (`graphify update .`) sobre el índice local produjo **5.431 nodos, 20.545 aristas y 159 comunidades**. El [subgrafo de dirección de arte y UI](art-overhaul-v43-graph.json) conserva **809 nodos y 1.959 aristas** usando exclusivamente rutas relativas al repositorio, incluyendo el commit analizado (`46ac15f773`), enlaces explícitos `REVIEWED_SOURCE` hacia los atlas GUI, materiales Grand, modelos 3D, 31 proyectos `.bbmodel`, 15 sonidos sintetizados `.ogg` y los 31 manifiestos congelados (7A), junto con las limitaciones documentadas. Exportable con `python3 tools/art_overhaul_v43_graph.py`. [Dirección de arte](../ART_DIRECTION_V43.md) · [UI/UX](../UI_UX_V43_REPORT.md) · [Modelos 3D](../MODEL_OVERHAUL_V43.md) · [Animación y VFX](../ANIMATION_V43_REPORT.md) · [Sonido](../SOUND_DESIGN_V43.md)
+
+| Ruta | Componentes y recursos |
+| --- | --- |
+| Sistema UI y temas | `RoyalePalette`, `GameTheme`, `RoyaleChrome`, `RoyaleButton`, `CardRenderer`, `CasinoTableScreen`, `GrandLayout`, `GrandTableScreen`, `GrandPresentationAdapter` y atlas 2D (`textures/gui/`). |
+| Modelos 3D y texturas | `GrandAssemblyCatalog`, `GrandAssemblySpec`, 31 modelos Grand, 31 proyectos editables (`art/grand_v3/blockbench/*.bbmodel`), catálogo Blender Cycles (`art/grand_v3/studio/grand-v3.1.blend`), 5 variantes compactas y 6 bloques decorativos. |
+| Animaciones, VFX y sonido | `GrandAssemblyRenderer`, `ReelAnimation`, `CasinoEffects`, `MinigameBlockEntity`, `sounds.json` y 15 pistas `.ogg` originales (`assets/cobbleroyale/sounds/`). |
+| Verificación | `ArtOverhaulPhase7Test`, `UiOverhaulLayoutTest`, `ArtShowcaseQaClient` (`src/qa`, excluido del JAR de release) y galerías BEFORE/AFTER/Palace/Salón en RTX 5060. |
+
 ## Generación natural y motor de estructuras, fase 6
 
 Base `77a1d2a` (punta de `engineering/v4.3-performance`) y código verificado en `93a311d` (`engineering/v4.3-worldgen`). La actualización incremental (`graphify update .`) sobre el índice local generó **5.301 nodos, 20.208 aristas y 152 comunidades**. El [subgrafo de worldgen y estructuras](worldgen-v43-graph.json) conserva **897 nodos y 2.525 aristas** usando únicamente rutas relativas al repositorio, incluyendo el commit analizado (`93a311dc2818d92b2debdcc7ac99a4f1167df2e3`), enlaces explícitos `REVIEWED_SOURCE` hacia plantillas NBT, manifiestos Grand y datapacks de worldgen 1.21.1, y las limitaciones documentadas del análisis estático. Exportable con `python3 tools/worldgen_v43_graph.py`. [Informe de worldgen](../WORLDGEN_V43_REPORT.md) · [Motor de estructuras](../STRUCTURE_ENGINE_V43.md) · [Rollback transaccional](../STRUCTURE_ROLLBACK_V43.md)

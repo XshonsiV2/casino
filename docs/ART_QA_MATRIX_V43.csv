@@ -1,0 +1,35 @@
+category,asset_id,phase7_identity,model_overhauled,ui_overhauled,animation_vfx,sound_cue,bbmodel_exported,rtx5060_verified,manifest_frozen,status
+game,slots,Pokedex Royale Machine,yes,yes,staggered_reels_electric_spark,slots_turn,yes,yes,yes,PASS
+game,blackjack,Luxury Trainer Club Table,yes,yes,card_deal_velvet_glint,cards_deal+card_flip,yes,yes,yes,PASS
+game,european_roulette,Poke Ball Royal Wheel,yes,yes,damped_ball_settle_glow,wheel_turn+round_end,yes,yes,yes,PASS
+game,american_roulette,Ultra Ball Royal Wheel,yes,yes,damped_ball_settle_glow,wheel_turn+round_end,yes,yes,yes,PASS
+game,poker,Elite Four Poker Lounge,yes,yes,card_deal_gold_glint,cards_deal+card_flip,yes,yes,yes,PASS
+game,coin_flip,Poke Token Mint,yes,yes,hop_arc_damped_spin,coin_flip,yes,yes,yes,PASS
+game,hilo,Trainer Card Terminal,yes,yes,card_flip_glint,cards_deal+card_flip,yes,yes,yes,PASS
+game,chuck_a_luck,Electric Dice Chamber,yes,yes,staggered_3dice_electric_spark,dice_roll,yes,yes,yes,PASS
+game,red_dog,Fire-Type Card Table,yes,yes,card_deal_fire_ember,cards_deal+card_flip,yes,yes,yes,PASS
+game,fan_tan,Johto Fortune Pavilion,yes,yes,relief_counters_flame,win_fanfare,yes,yes,yes,PASS
+game,andar_bahar,Hoenn Dual Card Shrine,yes,yes,split_card_deal_psychic,cards_deal+card_flip,yes,yes,yes,PASS
+game,boule,Elemental Sphere Arena,yes,yes,damped_ball_settle_glow,wheel_turn,yes,yes,yes,PASS
+game,stud,Alola Resort Table,yes,yes,privacy_safe_dealer_reveal,cards_deal+card_flip,yes,yes,yes,PASS
+game,mines,Underground Crystal Vault,yes,yes,privacy_safe_lid_gem_glow,mine_gem+mine_hazard,yes,yes,yes,PASS
+game,limbo,Psychic Energy Reactor,yes,yes,damped_pointer_psychic_witch,limbo_pulse,yes,yes,yes,PASS
+game,crash,Celestial Flight Simulator,yes,yes,bounded_rocket_sway_firework,crash_launch+crash_cashout,yes,yes,yes,PASS
+game,omaha,Champions Royal Poker Table,yes,yes,community_deal_psychic,cards_deal+card_flip,yes,yes,yes,PASS
+furniture,royale_reception,Ivory Crimson Gold Concierge Desk,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_chandelier,Brushed Gold Crystal Chandelier,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_automaton_grand,Royal Bellhop Automaton,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_settee,Crimson Velvet Gold Settee,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_screen,Mahogany Gold Poke-Crest Screen,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_column,Ivory Marble Fluted Gold Column,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_floor_lamp,Art Deco Brushed Gold Lamp,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_vitrine,Collector Poke/Ultra/Master Ball Vitrine,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_carpet,Crimson Velvet Gold Poke Ball Carpet,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_sign_royale,Art Deco Royale Wayfinding Sign,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_sign_classic,Art Deco Classics Wayfinding Sign,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_sign_cards,Art Deco Cards Wayfinding Sign,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_sign_mechanisms,Art Deco Arcade Wayfinding Sign,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+furniture,royale_table_perch,Mahogany Gold Crimson Velvet Stool,yes,n/a,static_zero_idle,n/a,yes,yes,yes,PASS
+compact,classic_5_variants,Harmonized Slots/BJ/Poker/EU/US Compacts,yes,yes,shared_classic_fx,shared_classic_cues,n/a,yes,yes,PASS
+venue,grand_royale_palace,Frozen 96x28x96 Palace (197 anchors),n/a,n/a,zero_idle_vfx,spatial_blocks,n/a,yes,yes,PASS
+venue,salon_royale,Frozen 48x23x56 Salon (79 anchors),n/a,n/a,zero_idle_vfx,spatial_blocks,n/a,yes,yes,PASS
