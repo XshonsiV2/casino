@@ -7,15 +7,15 @@ from PIL import Image, ImageDraw
 
 from casino_world_art import ART, ASSETS, GRAND_BOARD, GRAND_PAINT, read_roulette_layouts
 
-BRASS = '#b68947'
-GOLD = '#e4bb71'
-IVORY = '#fbe8b9'
-INK = '#191b1a'
-JADE = '#19483b'
-WINE = '#552b33'
-GRAIN = {'shell': ('#462b23', '#55372b', '#35231d', '#60402f'),
-         'lacquer': ('#4c2b29', '#603730', '#3c2324', '#74463a'),
-         'ebony': ('#282323', '#312a26', '#201c1c', '#40342c')}
+BRASS = '#c9973a'
+GOLD = '#f5d06a'
+IVORY = '#f8f2e4'
+INK = '#0e1022'
+JADE = '#155c3e'
+WINE = '#821d33'
+GRAIN = {'shell': ('#4d221c', '#632e26', '#381612', '#7a3c30'),
+         'lacquer': ('#8a1a2c', '#a82438', '#61101f', '#c9344a'),
+         'ebony': ('#141628', '#1e223d', '#0b0d1a', '#2c3154')}
 DIGITS = ('111101101101111', '010110010010111', '111001111100111', '111001111001111',
           '101101111001001', '111100111001111', '111100111101111', '111001001001001',
           '111101111101111', '111101111001111')
@@ -31,7 +31,7 @@ GLYPHS = dict(zip('0123456789', DIGITS, strict=True)) | {
     'Y': '101101010010010', 'Z': '111001010100111', ' ': '0'*15,
     ':': '000010000010000', '-': '000000111000000',
 }
-POCKET_COLORS = {'RED': '#923d3e', 'BLACK': '#272c2d', 'GREEN': '#28604d'}
+POCKET_COLORS = {'RED': '#b52436', 'BLACK': '#161824', 'GREEN': '#166c45'}
 OUTSIDE_LABELS = {
     'RED': 'RED', 'BLACK': 'BLACK', 'ODD': 'ODD', 'EVEN': 'EVEN', 'LOW': '1-18', 'HIGH': '19-36',
     'FIRST_DOZEN': '1ST 12', 'SECOND_DOZEN': '2ND 12', 'THIRD_DOZEN': '3RD 12',
@@ -80,9 +80,9 @@ def linen(width, height, palette):
     return image
 
 
-FELT_JADE = ((33, 86, 64), (30, 78, 59), (38, 94, 70))
-FELT_TEAL = ((29, 74, 68), (27, 68, 61), (36, 84, 75))
-FELT_WINE = ((104, 46, 54), (93, 41, 50), (114, 53, 61))
+FELT_JADE = ((20, 86, 58), (15, 70, 47), (28, 104, 70))
+FELT_TEAL = ((22, 34, 74), (16, 25, 58), (32, 48, 96))
+FELT_WINE = ((106, 24, 44), (84, 17, 35), (128, 34, 56))
 
 
 def woods():
@@ -173,12 +173,15 @@ def ornament():
         d.line((5, y+1, 26, y+1), fill='#66564d')
     texture(panel, 'block/vent')
 
-    panel = Image.new('RGB', (32, 32), '#ede0bb')
+    panel = Image.new('RGB', (32, 32), '#f8f2e4')
     d = ImageDraw.Draw(panel)
-    d.rectangle((2, 2, 29, 29), fill='#234137', outline=BRASS, width=2)
-    d.rectangle((6, 6, 25, 25), outline='#787257')
-    diamond(d, 15.5, 15.5, 7, 8, '#ab7d46', GOLD)
-    diamond(d, 15.5, 15.5, 3, 4, '#253d36', IVORY)
+    d.rectangle((2, 2, 29, 29), fill='#78182c', outline=GOLD, width=2)
+    d.rectangle((5, 5, 26, 26), outline=BRASS)
+    d.ellipse((9, 9, 22, 22), fill='#111428', outline=GOLD)
+    d.pieslice((10, 10, 21, 21), 180, 360, fill='#d62c3e')
+    d.pieslice((10, 10, 21, 21), 0, 180, fill='#f8f2e4')
+    d.rectangle((10, 15, 21, 16), fill='#111428')
+    d.ellipse((14, 14, 17, 17), fill=GOLD)
     texture(panel, 'block/card_back')
 
     panel = Image.new('RGB', (32, 16), '#221c1b')
@@ -200,12 +203,14 @@ def ornament():
 
 
 def cabinet_panels():
-    image = Image.new('RGB', (64, 32), '#171e1d')
+    image = Image.new('RGB', (64, 32), '#141026')
     d = ImageDraw.Draw(image)
-    d.rectangle((1, 1, 62, 30), outline='#7a5936')
+    d.rectangle((1, 1, 62, 30), outline=BRASS)
     d.rectangle((3, 3, 60, 28), outline=GOLD)
-    for x in (6, 57):
-        diamond(d, x, 15, 2, 4, JADE, BRASS)
+    for x in (8, 55):
+        d.ellipse((x - 3, 12, x + 3, 18), fill='#d62c3e', outline=GOLD)
+        d.pieslice((x - 3, 12, x + 3, 18), 0, 180, fill=IVORY)
+        d.line((x - 3, 15, x + 3, 15), fill=INK)
     for i in (-1, 0, 1):
         diamond(d, 31.5+i*5, 24-abs(i)*2, 2, 1, GOLD)
     centered(d, 'COBBLE', 32, 9, color=IVORY)

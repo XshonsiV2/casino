@@ -21,54 +21,79 @@ PATINA = "observatory_patina"
 FOAM = "lounge_teal"
 SAND = "expedition_canvas"
 MATERIALS.update({
-    CERAMIC: ("e8e1d5", "porcelain"), GRAPHITE: ("253846", "metal"),
-    STEEL: ("7792a0", "metal"), CORAL: ("c95152", "porcelain"),
-    CYAN: ("77b9bd", "porcelain"), WOOD: ("ac7551", "wood"),
-    MOSS: ("457b5b", "cloth"), NIGHT: ("34445a", "cloth"),
-    IRIS: ("8564a2", "porcelain"), MINERAL: ("534862", "stone"),
-    BRONZE: ("a47753", "metal"), PATINA: ("477c78", "metal"),
-    FOAM: ("457e86", "cloth"), SAND: ("d8c7a1", "cloth"),
-    "rose_ceramic": ("eda1a7", "porcelain"), "moss_ceramic": ("4f8064", "porcelain"),
-    "ember_clay": ("a75235", "porcelain"), "amber_enamel": ("f2bd69", "porcelain"),
-    "moon_enamel": ("b1c4f1", "porcelain"), "sun_enamel": ("e6ab62", "porcelain"),
-    "aura_ceramic": ("496d9d", "porcelain"), "launch_blue": ("466c81", "porcelain"),
-    "terminal_blue": ("416b8c", "porcelain"), "ore_crystal": ("57cfb2", "stone"),
-    "magnet_blue": ("65a4d0", "porcelain"), "museum_plaster": ("52777e", "porcelain"),
+    # Phase 7 Master Art Déco Pokémon Luxury Material Palette
+    CERAMIC: ("f4ede0", "porcelain"),        # Warm Luxury Ivory Marble
+    GRAPHITE: ("13162a", "metal"),           # Midnight Obsidian Steel
+    STEEL: ("d9ab4c", "metal"),              # Brushed Art Déco Gold
+    CORAL: ("c9283b", "porcelain"),          # Poké Ball Royal Crimson
+    CYAN: ("48c8eb", "light"),               # Electric Cyan Crystal
+    WOOD: ("5b2d22", "wood"),                # Noble Mahogany
+    MOSS: ("165c3e", "cloth"),               # Emerald Club Baize
+    NIGHT: ("172046", "cloth"),              # Midnight Royal Navy
+    IRIS: ("4b2575", "cloth"),               # Royal Amethyst Velvet
+    MINERAL: ("1e1834", "stone"),            # Obsidian Plum Slate
+    BRONZE: ("e8be5a", "metal"),             # Polished Burnished Gold
+    PATINA: ("281a4e", "metal"),             # Deep Psychic Indigo
+    FOAM: ("821d33", "cloth"),               # Crimson Royal Velvet
+    SAND: ("f2e5cb", "cloth"),               # Champagne Ivory Velvet
+    "rose_ceramic": ("e6be5c", "metal"),     # Brushed Royal Gold Trim
+    "moss_ceramic": ("175e40", "porcelain"), # Deep Emerald Enamel
+    "ember_clay": ("a82432", "porcelain"),   # Volcanic Fire Crimson
+    "amber_enamel": ("f7d168", "metal"),     # Bright Radiant Gold
+    "moon_enamel": ("9ec5ff", "light"),      # Starlight Crystal Glow
+    "sun_enamel": ("f2be52", "metal"),       # Solar Burnished Gold
+    "aura_ceramic": ("14524a", "porcelain"), # Alola Resort Emerald
+    "launch_blue": ("1e1640", "porcelain"),  # Celestial Midnight Indigo
+    "terminal_blue": ("1a244c", "porcelain"),# Royal Navy Lacquer
+    "ore_crystal": ("4be8ff", "light"),      # Underground Radiant Cyan Gem
+    "magnet_blue": ("1e4a8c", "porcelain"),  # Voltaic Sapphire
+    "museum_plaster": ("4f241f", "wood"),    # Polished Mahogany Cabinet
+    # Dedicated Phase 7 Pokémon Art Déco accents
+    "gold_filigree": ("f5cf68", "metal"),
+    "crimson_lacquer": ("a81d31", "porcelain"),
+    "ultra_obsidian": ("14131d", "stone"),
+    "psychic_glow": ("d06cff", "light"),
+    "magenta_glow": ("f058c8", "light"),
+    "teak_wood": ("7a4528", "wood"),
+    "emerald_baize": ("156241", "cloth"),
+    "royal_navy_baize": ("18244e", "cloth"),
+    "jade_lacquer": ("17644b", "porcelain"),
+    "fire_glow": ("ff8a3d", "light"),
 })
 
 # Base, shell, rim, and playing surface. Saturated paints used for game outcomes keep their IDs.
 REGIONAL_SURFACES = {
-    "slots": (GRAPHITE, "terminal_blue", CYAN, "rose_ceramic"),
-    "blackjack": (GRAPHITE, WOOD, "rose_ceramic", MOSS),
-    "poker": (GRAPHITE, NIGHT, "amber_enamel", NIGHT),
-    "omaha": (GRAPHITE, IRIS, CERAMIC, IRIS),
-    "american_roulette": (GRAPHITE, CORAL, CERAMIC, NIGHT),
-    "european_roulette": (GRAPHITE, CERAMIC, CORAL, FOAM),
-    "coin_flip": (GRAPHITE, WOOD, "amber_enamel", SAND),
-    "chuck_a_luck": (GRAPHITE, STEEL, CORAL, NIGHT),
-    "hilo": (GRAPHITE, CERAMIC, CYAN, SAND),
-    "red_dog": (GRAPHITE, "ember_clay", "amber_enamel", SAND),
-    "fan_tan": (GRAPHITE, WOOD, "ember_clay", SAND),
-    "andar_bahar": (MINERAL, BRONZE, CERAMIC, NIGHT),
-    "boule": (GRAPHITE, "museum_plaster", "amber_enamel", FOAM),
-    "stud": (GRAPHITE, "aura_ceramic", CYAN, NIGHT),
+    "slots": (GRAPHITE, "crimson_lacquer", "gold_filigree", "crimson_lacquer"),
+    "blackjack": (GRAPHITE, WOOD, "gold_filigree", "emerald_baize"),
+    "poker": (GRAPHITE, WOOD, "gold_filigree", "royal_navy_baize"),
+    "omaha": (GRAPHITE, IRIS, "gold_filigree", IRIS),
+    "american_roulette": ("ultra_obsidian", "ultra_obsidian", "amber_enamel", "ultra_obsidian"),
+    "european_roulette": (GRAPHITE, WOOD, "gold_filigree", "emerald_baize"),
+    "coin_flip": (GRAPHITE, WOOD, "amber_enamel", FOAM),
+    "chuck_a_luck": (GRAPHITE, "magnet_blue", "gold_filigree", NIGHT),
+    "hilo": (GRAPHITE, "crimson_lacquer", "gold_filigree", FOAM),
+    "red_dog": (GRAPHITE, "ember_clay", "amber_enamel", "emerald_baize"),
+    "fan_tan": (GRAPHITE, "crimson_lacquer", "amber_enamel", "emerald_baize"),
+    "andar_bahar": (MINERAL, IRIS, "gold_filigree", FOAM),
+    "boule": (GRAPHITE, WOOD, "amber_enamel", "royal_navy_baize"),
+    "stud": (GRAPHITE, "teak_wood", "gold_filigree", "emerald_baize"),
     "mines": (GRAPHITE, MINERAL, "ore_crystal", MINERAL),
-    "limbo": (GRAPHITE, PATINA, BRONZE, FOAM),
-    "crash": (GRAPHITE, "launch_blue", CYAN, NIGHT),
-    "royale_reception": (GRAPHITE, CERAMIC, CORAL, WOOD),
-    "royale_chandelier": (GRAPHITE, "rose_ceramic", CERAMIC, SAND),
-    "royale_automaton_grand": (GRAPHITE, "terminal_blue", CYAN, "rose_ceramic"),
-    "royale_settee": (GRAPHITE, FOAM, CERAMIC, FOAM),
-    "royale_screen": (GRAPHITE, "moss_ceramic", CYAN, FOAM),
-    "royale_column": (GRAPHITE, CERAMIC, CORAL, NIGHT),
-    "royale_floor_lamp": (GRAPHITE, "terminal_blue", CYAN, NIGHT),
-    "royale_vitrine": (GRAPHITE, "museum_plaster", CERAMIC, SAND),
-    "royale_carpet": (GRAPHITE, FOAM, SAND, FOAM),
-    "royale_sign_royale": (GRAPHITE, "moss_ceramic", CERAMIC, FOAM),
-    "royale_sign_classic": (GRAPHITE, CORAL, CERAMIC, NIGHT),
-    "royale_sign_cards": (GRAPHITE, IRIS, CERAMIC, NIGHT),
-    "royale_sign_mechanisms": (GRAPHITE, "aura_ceramic", CYAN, NIGHT),
-    "royale_table_perch": (GRAPHITE, WOOD, "ember_clay", SAND),
+    "limbo": (GRAPHITE, PATINA, "gold_filigree", IRIS),
+    "crash": (GRAPHITE, "launch_blue", "gold_filigree", "launch_blue"),
+    "royale_reception": (GRAPHITE, CERAMIC, "gold_filigree", FOAM),
+    "royale_chandelier": (GRAPHITE, "gold_filigree", "amber_enamel", "opal"),
+    "royale_automaton_grand": (GRAPHITE, "crimson_lacquer", "gold_filigree", CERAMIC),
+    "royale_settee": (WOOD, FOAM, "gold_filigree", FOAM),
+    "royale_screen": (GRAPHITE, WOOD, "gold_filigree", FOAM),
+    "royale_column": (GRAPHITE, CERAMIC, "gold_filigree", NIGHT),
+    "royale_floor_lamp": (GRAPHITE, "gold_filigree", "amber_enamel", "opal"),
+    "royale_vitrine": (GRAPHITE, WOOD, "gold_filigree", FOAM),
+    "royale_carpet": (GRAPHITE, FOAM, "amber_enamel", FOAM),
+    "royale_sign_royale": (GRAPHITE, "crimson_lacquer", "gold_filigree", FOAM),
+    "royale_sign_classic": (GRAPHITE, "terminal_blue", "gold_filigree", NIGHT),
+    "royale_sign_cards": (GRAPHITE, IRIS, "gold_filigree", NIGHT),
+    "royale_sign_mechanisms": (GRAPHITE, PATINA, "gold_filigree", NIGHT),
+    "royale_table_perch": (GRAPHITE, WOOD, "gold_filigree", FOAM),
 }
 
 
@@ -548,79 +573,75 @@ def regional_assembly(model):
 
 
 def aura_texture():
-    image = Image.new("RGB", (16, 16), "#a4d5d8")
+    image = Image.new("RGB", (16, 16), "#14524a")
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 15, 15), outline="#496d9d", width=2)
-    draw.polygon(((8, 2), (11, 8), (8, 13), (5, 8)), fill="#253846")
-    draw.line(((2, 5), (4, 8), (2, 11)), fill="#253846")
-    draw.line(((13, 5), (11, 8), (13, 11)), fill="#253846")
-    draw.line(((8, 4), (8, 10)), fill="#e8e1d5")
+    draw.rectangle((0, 0, 15, 15), outline="#f5cf68", width=2)
+    draw.polygon(((8, 2), (12, 8), (8, 13), (4, 8)), fill="#0e2638", outline="#f5cf68")
+    draw.line(((8, 4), (8, 11)), fill="#4be8ff")
+    draw.point((8, 8), fill="#f8f2e4")
     return image
 
 
 def route_texture():
-    image = Image.new("RGB", (48, 48), "#386a64")
+    """Phase 7 Crimson Royal Velvet & Brushed Gold Poké Ball Emblem Carpet."""
+    image = Image.new("RGB", (48, 48), "#7c182c")
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 47, 47), outline="#253846", width=2)
-    draw.rectangle((3, 3, 44, 44), outline="#d8c47a")
-    draw.rectangle((5, 5, 42, 42), outline="#487c70")
-    paths = (
-        ((7, 12), (17, 12), (21, 16), (21, 21)), ((40, 12), (30, 12), (26, 16), (26, 21)),
-        ((7, 35), (17, 35), (21, 31), (21, 26)), ((40, 35), (30, 35), (26, 31), (26, 26)),
-    )
-    for (x, y), *route in paths:
-        draw.line(((x, y), *route), fill="#83bbb5", width=1)
-        draw.polygon(((x, y-2), (x+2, y), (x, y+2), (x-2, y)), fill="#e8e1d5")
-    draw.polygon(((23, 10), (29, 23), (23, 37), (18, 23)), fill="#d8c47a")
-    draw.polygon(((10, 23), (23, 18), (37, 23), (23, 29)), fill="#d8c47a")
-    draw.polygon(((23, 16), (31, 23), (23, 31), (16, 23)), fill="#253846")
-    draw.polygon(((23, 19), (28, 23), (23, 28), (19, 23)), fill="#e8e1d5")
+    draw.rectangle((0, 0, 47, 47), outline="#260912", width=2)
+    draw.rectangle((2, 2, 45, 45), outline="#e6be5c", width=2)
+    draw.rectangle((5, 5, 42, 42), outline="#b58330", width=1)
+    # Art Déco corner gold ornaments
+    for cx, cy in ((7, 7), (38, 7), (7, 38), (38, 38)):
+        draw.rectangle((cx, cy, cx + 2, cy + 2), fill="#f5cf68")
+    # Subtle diamond damask weave
+    for y in range(8, 40, 4):
+        for x in range(8, 40, 4):
+            draw.point((x, y), fill="#651223")
+    # Central gold-rimmed Poké Ball medallion
+    draw.ellipse((11, 11, 36, 36), fill="#e6be5c", outline="#260912")
+    draw.ellipse((13, 13, 34, 34), fill="#13162a")
+    draw.pieslice((14, 14, 33, 33), 180, 360, fill="#d62c3e")
+    draw.pieslice((14, 14, 33, 33), 0, 180, fill="#f4ede0")
+    draw.rectangle((14, 22, 33, 25), fill="#13162a")
+    draw.ellipse((20, 20, 27, 27), fill="#13162a", outline="#f5cf68")
+    draw.ellipse((22, 22, 25, 25), fill="#f8f2e4")
     return image
 
 
 def regional_enamel(key, pixel_word):
     designs = {
-        "mark_sign_royale": ("ROYALE", "#30645e", "#c1dbd3", "compass"),
-        "mark_sign_classic": ("CLASSICS", "#893c47", "#ead8bc", "terminal"),
-        "mark_sign_cards": ("CARDS", "#594566", "#e7bfe3", "cards"),
-        "mark_sign_mechanisms": ("LAB", "#365c75", "#9ddbd9", "bolt"),
-        "mark_marquee": ("ROYALE", "#254455", "#a3dddd", "prism"),
-        "mark_higher": ("HIGH", "#773941", "#ffc7af", "plus"),
-        "mark_lower": ("LOW", "#28516e", "#bde4f5", "minus"),
+        "mark_sign_royale": ("ROYALE", "#5e1426", "#f5cf68", "pokeball"),
+        "mark_sign_classic": ("CLASSICS", "#141f46", "#f5cf68", "pokeball"),
+        "mark_sign_cards": ("CARDS", "#371958", "#f5cf68", "cards"),
+        "mark_sign_mechanisms": ("ARCADE", "#1b143b", "#5ce1ff", "bolt"),
+        "mark_marquee": ("ROYALE", "#6b1528", "#f5cf68", "pokeball"),
+        "mark_higher": ("HIGH", "#135238", "#4ee08a", "plus"),
+        "mark_lower": ("LOW", "#70182a", "#ff6b7c", "minus"),
     }
     if key not in designs:
         return None
     word, background, accent, icon = designs[key]
     image = Image.new("RGB", (96, 32), background)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((1, 2, 94, 29), outline=accent)
-    draw.rectangle((4, 5, 91, 26), outline="#253846")
-    draw.rectangle((7, 7, 26, 24), fill="#253846")
-    if icon == "compass":
-        draw.polygon(((16, 9), (22, 16), (16, 22), (10, 16)), outline=accent, width=2)
-        draw.rectangle((15, 15, 17, 17), fill=accent)
-    elif icon == "terminal":
-        draw.rectangle((10, 10, 19, 19), outline=accent, width=2)
-        draw.rectangle((12, 20, 17, 21), fill=accent)
-        draw.ellipse((19, 15, 24, 20), fill=accent)
+    draw.rectangle((0, 0, 95, 31), outline="#0b0d1a")
+    draw.rectangle((1, 1, 94, 30), outline="#c9973a")
+    draw.rectangle((3, 3, 92, 28), outline=accent)
+    draw.rectangle((6, 6, 25, 25), fill="#0e1022", outline="#c9973a")
+    if icon == "pokeball":
+        draw.ellipse((8, 8, 23, 23), fill="#13162a", outline="#f5cf68")
+        draw.pieslice((9, 9, 22, 22), 180, 360, fill="#d62c3e")
+        draw.pieslice((9, 9, 22, 22), 0, 180, fill="#f4ede0")
+        draw.line((9, 15, 22, 15), fill="#13162a", width=2)
+        draw.ellipse((14, 14, 17, 17), fill="#f5cf68")
     elif icon == "cards":
-        draw.rectangle((10, 10, 18, 20), outline=accent)
-        draw.rectangle((15, 12, 23, 22), fill=accent)
-        draw.polygon(((19, 14), (22, 17), (19, 20), (16, 17)), fill="#594566")
-        draw.line(((83, 12), (88, 16), (83, 20)), fill=accent, width=2)
-        draw.line(((78, 16), (87, 16)), fill=accent, width=2)
+        draw.rectangle((9, 9, 17, 20), fill="#f8f2e4", outline="#f5cf68")
+        draw.rectangle((14, 11, 22, 22), fill="#d62c3e", outline="#f5cf68")
+        draw.polygon(((18, 14), (20, 16), (18, 19), (16, 16)), fill="#f8f2e4")
     elif icon == "bolt":
-        draw.ellipse((8, 8, 24, 24), outline=accent)
-        for x, y in ((8, 8), (15, 7), (22, 8), (7, 15), (23, 15), (8, 22), (15, 23), (22, 22)):
-            draw.rectangle((x, y, x+2, y+2), fill=accent)
-        draw.polygon(((17, 10), (12, 17), (16, 17), (15, 22), (21, 14), (17, 14)), fill=accent)
-    elif icon == "prism":
-        draw.polygon(((16, 9), (23, 20), (10, 20)), outline=accent, width=2)
-        draw.line(((16, 10), (16, 21)), fill="#eda1a7", width=2)
+        draw.polygon(((17, 8), (11, 16), (16, 16), (14, 23), (21, 14), (16, 14)), fill=accent)
     else:
-        draw.rectangle((10, 14, 23, 17), fill=accent)
+        draw.rectangle((10, 14, 21, 17), fill=accent)
         if icon == "plus":
-            draw.rectangle((15, 9, 18, 22), fill=accent)
+            draw.rectangle((14, 9, 17, 22), fill=accent)
     label_width = len(word)*8-2
-    pixel_word(draw, word, 28 + (62-label_width)//2, 11, "#f5efe4", 2)
+    pixel_word(draw, word, 28 + (62-label_width)//2, 11, "#f8f2e4", 2)
     return image
