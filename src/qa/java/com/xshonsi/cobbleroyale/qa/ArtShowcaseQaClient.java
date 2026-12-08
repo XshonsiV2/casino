@@ -125,7 +125,7 @@ final class ArtShowcaseQaClient {
         try {
             switch (phase) {
                 case 0 -> {
-                    if (!launched && mc.getOverlay() == null && mc.screen instanceof TitleScreen) {
+                    if (!launched && mc.getOverlay() == null && mc.level == null && mc.screen != null) {
                         launched = true;
                         mc.options.fullscreen().set(false);
                         mc.options.enableVsync().set(false);
@@ -146,6 +146,7 @@ final class ArtShowcaseQaClient {
                         waitTicks = 10;
                         return;
                     }
+                    mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
                     mc.getToasts().clear();
                     mc.options.hideGui = true;
                     mc.options.gamma().set(1.0);

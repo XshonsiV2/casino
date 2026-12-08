@@ -55,9 +55,9 @@ public final class CardRenderer {
 
     /** Renders a recessed Art Deco empty felt slot where a card will be dealt. */
     public static void drawEmptySlot(GuiGraphics graphics, int x, int y, int width, int height, int borderColor) {
-        int fill = RoyalePalette.withAlpha(RoyalePalette.OBSIDIAN, 118);
-        int edge = RoyalePalette.withAlpha(RoyalePalette.mix(borderColor, RoyalePalette.ANTIQUE_GOLD, 0.55F), 155);
-        int corner = RoyalePalette.withAlpha(RoyalePalette.BRIGHT_GOLD, 200);
+        int fill = RoyalePalette.withAlpha(RoyalePalette.OBSIDIAN, 185);
+        int edge = RoyalePalette.withAlpha(RoyalePalette.mix(borderColor, RoyalePalette.ANTIQUE_GOLD, 0.72F), 195);
+        int corner = RoyalePalette.withAlpha(RoyalePalette.BRIGHT_GOLD, 230);
         graphics.fill(x + 1, y, x + width - 1, y + height, edge);
         graphics.fill(x, y + 1, x + width, y + height - 1, edge);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill);

@@ -575,7 +575,14 @@ public final class GrandTableScreen extends Screen {
                 return;
             }
             if (game == GrandLayout.Game.LIMBO && !label.isEmpty()) {
-                RoyaleChrome.drawOrnateFrame(graphics, rect, fill, rim, false);
+                int limboFill = tile.state() == TileState.ERROR ? RoyalePalette.DANGER_BG
+                        : tile.state() == TileState.REVEALED ? 0xFF134430
+                        : RoyalePalette.PLUM_PANEL;
+                int limboRim = tile.state() == TileState.SELECTED ? RoyalePalette.BRIGHT_GOLD
+                        : tile.state() == TileState.ERROR ? RoyalePalette.DANGER
+                        : tile.state() == TileState.REVEALED ? RoyalePalette.POSITIVE
+                        : 0xFFC770FF;
+                RoyaleChrome.drawOrnateFrame(graphics, rect, limboFill, limboRim, tile.state() == TileState.SELECTED);
                 int textCol = tile.state() == TileState.ERROR ? RoyalePalette.DANGER
                         : tile.state() == TileState.REVEALED ? RoyalePalette.POSITIVE
                         : index == 0 ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.IVORY;
