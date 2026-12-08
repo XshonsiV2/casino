@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 
 /**
  * Pure domain engine for Omaha · Imperial Table (2–6 seats, free non-transferable round tokens).
@@ -150,6 +151,11 @@ public final class OmahaRound {
 
     OmahaRound(List<UUID> players, Map<UUID, List<Card>> holeMap, List<Card> boardCards,
                int dealerIndex, int startingStack) {
+        this(players, holeMap, boardCards, dealerIndex, ignored -> startingStack);
+    }
+
+    OmahaRound(List<UUID> players, Map<UUID, List<Card>> holeMap, List<Card> boardCards,
+               int dealerIndex, ToIntFunction<UUID> startingStacks) {
         if (players.size() < 2 || players.size() > 8) {
             throw new IllegalArgumentException("Omaha supports 2 to 8 seats");
         }
@@ -162,7 +168,7 @@ public final class OmahaRound {
             if (hole.size() != 4) {
                 throw new IllegalArgumentException("Each Omaha seat requires 4 hole cards");
             }
-            seats.add(new SeatState(pid, hole, startingStack));
+            seats.add(new SeatState(pid, hole, startingStacks.applyAsInt(pid)));
         }
         // Store board cards in reverse order so drawCard() pops index 0..4 in order
         for (int i = 4; i >= 0; i--) {
@@ -234,7 +240,7 @@ public final class OmahaRound {
         int toCall = Math.max(0, currentBet - seat.streetCommitted);
         int potLimitTarget = currentBet + pot() + toCall;
         int maxPossible = seat.streetCommitted + seat.stack;
-        return Math.min(maxPossible, Math.max(minRaiseTo(playerId), potLimitTarget));
+        return Math.min(maxPossible, potLimitTarget);
     }
 
     public Set<Action> legalActions(UUID playerId) {
@@ -249,14 +255,11 @@ public final class OmahaRound {
         } else if (seat.stack > toCall) {
             actions.add(Action.CALL);
         }
-        if (seat.stack > toCall) {
-            int minR = minRaiseTo(playerId);
-            int maxR = maxRaiseTo(playerId);
-            if (maxR > currentBet && seat.streetCommitted + seat.stack >= minR) {
-                actions.add(Action.RAISE);
-            }
+        int maxR = maxRaiseTo(playerId);
+        if (seat.stack > toCall && maxR > currentBet && maxR >= minRaiseTo(playerId)) {
+            actions.add(Action.RAISE);
         }
-        if (seat.stack > 0) {
+        if (seat.stack > 0 && seat.streetCommitted + seat.stack <= maxR) {
             actions.add(Action.ALL_IN);
         }
         return Collections.unmodifiableSet(actions);
