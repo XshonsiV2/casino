@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.service.table;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.common.RngService;
+import com.xshonsi.cobbleroyale.mc.world.GrandWorldgenRuntime;
 import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
@@ -321,6 +322,7 @@ public final class CasinoServer {
                 return;
             }
             config = loaded;
+            GrandWorldgenRuntime.setActiveConfig(loaded);
             if (economy != null) {
                 economy.setSettlementMode(loaded.settlementMode());
             }

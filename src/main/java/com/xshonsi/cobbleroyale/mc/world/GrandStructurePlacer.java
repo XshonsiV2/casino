@@ -539,6 +539,11 @@ public final class GrandStructurePlacer {
         return config != null && config.v3NaturalGenerationEnabled();
     }
 
+    /** Creates the production {@link ServerLevel} adapter (also usable for wrapped fault-injection tests). */
+    public static PlacementWorld serverLevelWorld(ServerLevel level) {
+        return new ServerLevelPlacementWorld(Objects.requireNonNull(level, "level"));
+    }
+
     public static List<PlacementIncident> recentIncidents() {
         synchronized (LOCK) {
             return List.copyOf(INCIDENTS);

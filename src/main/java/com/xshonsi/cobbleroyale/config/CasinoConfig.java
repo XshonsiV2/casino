@@ -59,8 +59,102 @@ public record CasinoConfig(
         int adminPermissionLevel,
         int structureAdminPermissionLevel,
         long maxStructurePlacementVolume,
-        Map<String, BigInteger> minigameWagers
+        Map<String, BigInteger> minigameWagers,
+        WorldgenSettings worldgen
 ) {
+    /**
+     * Validated natural world generation settings applied directly by the Minecraft 1.21.1
+     * structure placement and terrain-suitability pipeline when {@code v3NaturalGenerationEnabled} is true.
+     */
+    public record WorldgenSettings(
+            boolean palaceEnabled,
+            boolean salonEnabled,
+            int palaceSpacingChunks,
+            int palaceSeparationChunks,
+            int salonSpacingChunks,
+            int salonSeparationChunks,
+            int minInterCasinoChunks,
+            int minSpawnDistanceBlocks,
+            int minY,
+            int maxY,
+            int maxTerrainSlope,
+            List<String> allowedBiomes,
+            List<String> allowedDimensions
+    ) {
+        public static final int DEFAULT_PALACE_SPACING = 96;
+        public static final int DEFAULT_PALACE_SEPARATION = 64;
+        public static final int DEFAULT_SALON_SPACING = 72;
+        public static final int DEFAULT_SALON_SEPARATION = 48;
+        public static final int DEFAULT_MIN_INTER_CASINO_CHUNKS = 24;
+        public static final int DEFAULT_MIN_SPAWN_DISTANCE_BLOCKS = 512;
+        public static final int DEFAULT_MIN_Y = 62;
+        public static final int DEFAULT_MAX_Y = 128;
+        public static final int DEFAULT_MAX_TERRAIN_SLOPE = 6;
+        public static final List<String> DEFAULT_ALLOWED_BIOMES = List.of(
+                "minecraft:plains",
+                "minecraft:sunflower_plains",
+                "minecraft:meadow",
+                "minecraft:savanna",
+                "minecraft:cherry_grove"
+        );
+        public static final List<String> DEFAULT_ALLOWED_DIMENSIONS = List.of("minecraft:overworld");
+
+        public WorldgenSettings {
+            if (palaceSpacingChunks < 16 || palaceSpacingChunks > 512
+                    || palaceSeparationChunks < 8 || palaceSeparationChunks >= palaceSpacingChunks) {
+                throw new IllegalArgumentException("Invalid worldgen palace spacing/separation");
+            }
+            if (salonSpacingChunks < 16 || salonSpacingChunks > 512
+                    || salonSeparationChunks < 8 || salonSeparationChunks >= salonSpacingChunks) {
+                throw new IllegalArgumentException("Invalid worldgen salon spacing/separation");
+            }
+            if (minInterCasinoChunks < 10 || minInterCasinoChunks > 128) {
+                throw new IllegalArgumentException("minInterCasinoChunks must be between 10 and 128");
+            }
+            if (minSpawnDistanceBlocks < 0 || minSpawnDistanceBlocks > 100_000) {
+                throw new IllegalArgumentException("minSpawnDistanceBlocks must be between 0 and 100000");
+            }
+            if (minY < -64 || maxY > 300 || maxY <= minY + 8) {
+                throw new IllegalArgumentException("Invalid worldgen altitude band [" + minY + ", " + maxY + "]");
+            }
+            if (maxTerrainSlope < 0 || maxTerrainSlope > 10) {
+                throw new IllegalArgumentException("maxTerrainSlope must be between 0 and 10");
+            }
+            allowedBiomes = normalizeResourceIds(allowedBiomes, DEFAULT_ALLOWED_BIOMES, "allowedBiomes");
+            allowedDimensions = normalizeResourceIds(allowedDimensions, DEFAULT_ALLOWED_DIMENSIONS, "allowedDimensions");
+        }
+
+        private static List<String> normalizeResourceIds(List<String> input, List<String> fallback, String field) {
+            List<String> source = input == null ? fallback : input;
+            List<String> cleaned = source.stream()
+                    .filter(Objects::nonNull)
+                    .map(s -> s.toLowerCase(Locale.ROOT).trim())
+                    .filter(s -> !s.isEmpty())
+                    .distinct()
+                    .toList();
+            if (cleaned.isEmpty()) {
+                throw new IllegalArgumentException(field + " must not be empty");
+            }
+            for (String id : cleaned) {
+                if (!id.contains(":") || id.startsWith(":") || id.endsWith(":")) {
+                    throw new IllegalArgumentException("Invalid resource ID in " + field + ": " + id);
+                }
+            }
+            return cleaned;
+        }
+
+        public static WorldgenSettings defaults() {
+            return new WorldgenSettings(
+                    true, true,
+                    DEFAULT_PALACE_SPACING, DEFAULT_PALACE_SEPARATION,
+                    DEFAULT_SALON_SPACING, DEFAULT_SALON_SEPARATION,
+                    DEFAULT_MIN_INTER_CASINO_CHUNKS,
+                    DEFAULT_MIN_SPAWN_DISTANCE_BLOCKS,
+                    DEFAULT_MIN_Y, DEFAULT_MAX_Y, DEFAULT_MAX_TERRAIN_SLOPE,
+                    DEFAULT_ALLOWED_BIOMES, DEFAULT_ALLOWED_DIMENSIONS
+            );
+        }
+    }
     public static final int SCHEMA = 6;
     public static final int DEFAULT_ADMIN_PERMISSION_LEVEL = 2;
     public static final int DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL = 3;
@@ -166,9 +260,32 @@ public record CasinoConfig(
             throw new IllegalArgumentException("maxStructurePlacementVolume must be between "
                     + MIN_STRUCTURE_PLACEMENT_VOLUME + " and " + MAX_STRUCTURE_PLACEMENT_VOLUME);
         }
+        if (worldgen == null) {
+            worldgen = WorldgenSettings.defaults();
+        }
     }
 
-    /** Backward-compatible V3.0 constructor delegating V3.1 admin & structure placement defaults. */
+    /** Backward-compatible 30-arg constructor delegating worldgen defaults. */
+    public CasinoConfig(
+            int schemaVersion, boolean economyEnabled, SettlementMode settlementMode, boolean demoOnlyMode,
+            List<String> disabledGames, int maxRoundsPerSession, AiProfile defaultPokerAiProfile,
+            boolean soundEnabled, float soundVolume, BigInteger minimumWager, BigInteger maximumWager,
+            BigInteger maximumRoundTotal, int reservationTicks, int rouletteSeats, int rouletteBetsPerPlayer,
+            int spectatorLimit, int bettingTicks, int actionTicks, int animationTicks, int resultTicks,
+            SlotRules slots, RouletteRules europeanRoulette, RouletteRules americanRoulette,
+            BlackjackRound.Rules blackjack, HoldemRound.Rules poker, boolean v3NaturalGenerationEnabled,
+            int adminPermissionLevel, int structureAdminPermissionLevel, long maxStructurePlacementVolume,
+            Map<String, BigInteger> minigameWagers
+    ) {
+        this(schemaVersion, economyEnabled, settlementMode, demoOnlyMode, disabledGames, maxRoundsPerSession,
+                defaultPokerAiProfile, soundEnabled, soundVolume, minimumWager, maximumWager, maximumRoundTotal,
+                reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
+                animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
+                v3NaturalGenerationEnabled, adminPermissionLevel, structureAdminPermissionLevel,
+                maxStructurePlacementVolume, minigameWagers, WorldgenSettings.defaults());
+    }
+
+    /** Backward-compatible V3.0 constructor delegating V3.1 admin, structure placement & worldgen defaults. */
     public CasinoConfig(
             int schemaVersion, boolean economyEnabled, SettlementMode settlementMode, boolean demoOnlyMode,
             List<String> disabledGames, int maxRoundsPerSession, AiProfile defaultPokerAiProfile,
@@ -183,7 +300,8 @@ public record CasinoConfig(
                 reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
                 animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
                 v3NaturalGenerationEnabled, DEFAULT_ADMIN_PERMISSION_LEVEL,
-                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, Map.of());
+                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, Map.of(),
+                WorldgenSettings.defaults());
     }
 
     public boolean isGameEnabled(GameKind kind) {
@@ -294,6 +412,13 @@ public record CasinoConfig(
         JsonElement savedAi = object.get("defaultPokerAiProfile");
         if (savedAi != null && !savedAi.isJsonNull()) {
             AiProfile.valueOf(savedAi.getAsString());
+        }
+        JsonElement savedWorldgen = object.get("worldgen");
+        if (savedWorldgen != null && savedWorldgen.isJsonObject()) {
+            JsonObject mergedWorldgen = GSON.toJsonTree(WorldgenSettings.defaults()).getAsJsonObject();
+            savedWorldgen.getAsJsonObject().entrySet()
+                    .forEach(entry -> mergedWorldgen.add(entry.getKey(), entry.getValue()));
+            object.add("worldgen", mergedWorldgen);
         }
         return GSON.fromJson(object, CasinoConfig.class);
     }

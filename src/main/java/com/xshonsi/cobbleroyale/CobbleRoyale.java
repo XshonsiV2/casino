@@ -15,6 +15,8 @@ import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNetworking;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructureCatalog;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacer;
+import com.xshonsi.cobbleroyale.mc.world.GrandWorldgen;
+import com.xshonsi.cobbleroyale.mc.world.GrandWorldgenRuntime;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -60,10 +62,17 @@ public final class CobbleRoyale implements ModInitializer {
         CasinoBlocks.initialize();
         V3MinigameBootstrap.initialize();
         CasinoEffects.initialize();
+        GrandWorldgen.initialize();
+        GrandWorldgenRuntime.setActiveConfig(readConfig(configPath));
         CasinoNetworking.registerServer(CobbleRoyale::onAction);
         MinigameNetworking.registerServer(CobbleRoyale::onMinigameAction);
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            CasinoConfig config = readConfig(configPath);
+            GrandWorldgenRuntime.setActiveConfig(config);
+        });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CasinoConfig config = readConfig(configPath);
+            GrandWorldgenRuntime.setActiveConfig(config);
             SERVERS.put(server, new CasinoServer(server, config, configPath));
             GrandStructurePlacer.inspectStartupInFlightMarker(server);
         });
@@ -73,7 +82,10 @@ public final class CobbleRoyale implements ModInitializer {
                 runtime.close();
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(SERVERS::remove);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            SERVERS.remove(server);
+            GrandWorldgenRuntime.setActiveConfig(CasinoConfig.defaults());
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             CasinoServer runtime = runtime(server);
             if (runtime != null) {

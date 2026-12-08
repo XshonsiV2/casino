@@ -1,0 +1,8 @@
+{
+  "type": "cobbleroyale:grand_casino",
+  "structure_id": "grand_royale_palace",
+  "biomes": "#cobbleroyale:has_structure/grand_casino",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

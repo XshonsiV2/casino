@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "cobbleroyale:grand_royale_palace",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "cobbleroyale:grand_casino_spread",
+    "structure_id": "grand_royale_palace",
+    "spacing": 96,
+    "separation": 64,
+    "salt": 1380927809,
+    "spread_type": "linear"
+  }
+}
