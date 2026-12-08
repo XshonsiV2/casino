@@ -1,5 +1,21 @@
 # Traspaso V4.3
 
+## Fase 4 · seguridad multijugador y autoridad del servidor
+
+- **Rama:** `engineering/v4.3-multiplayer-security` sobre `463a0adde44785b9de16886b0655acebd21e478b`.
+- **Correcciones verificadas (`9b2947d`, `5466b32`):**
+  - **Asientos multijugador Grand (MP-01):** `GrandAssemblySpec.seatWorldPos()` devuelve `null` fuera de rango (sin wrap modulo) y `MinigameBlockEntity.mount()` asigna plazas excedentes en el perímetro exterior libre del multibloque rotado, desbloqueando la capacidad completa en Crash (6), Boule (6), Chuck-a-Luck (4) y Fan-Tan (4).
+  - **Guardas de recuperación administrativa (MP-02):** `TableSession.isStuck()` y `MinigameSession.isStuckForDiagnostics()` impiden que `/casino admin recover` reembolse rondas activas en `PLAYING` o `SHOWING` recién abandonadas antes de su liquidación natural por timeout.
+  - **Concurrencia de financiación y ciclo de vida (MP-03, MP-05, MP-06):** Revalidación de participantes sentados y conectados en `TableSession.tick()`, `beginFunding()` y `fund()` (Blackjack Split/Double); registro de `AFTER_DEATH` y `AFTER_RESPAWN` en `CobbleRoyale`; guardas `isLoaded`, `hasOccupiedSeatAt` y rechazo previo `player.isSpectator()` antes de crear sesiones en BlockEntities y `GrandRouletteBlock`.
+  - **Tasa, privacidad y administración (MP-04, MP-07, MP-08):** Cooldown sin exención en `interact()` y `allowPlayerAction` global en `interact()`, `/casino balance` y `/casino stats`; descarte silencioso en cooldown de `MinigameSession.onAction()`; proyección uniforme de espectador en Blackjack; `/casino admin compact` registra traza en log sin filtrar rutas al chat.
+- **Pruebas añadidas (`7a6161e`):**
+  - `MultiplayerSecurityAndPrivacyTest` (JUnit): privacidad por destinatario en Hold'em (9), Omaha (6), Stud (4), Blackjack (4), Mines, Crash (6), Hi-Lo y Andar Bahar + IA + codecs malformados + límites de permisos y tokens de `GrandStructurePlacer`.
+  - `GrandFundedValidationGameTest` (Fabric GameTest): los **12 minijuegos Grand** financiados de extremo a extremo con CobbleDollars reales + **Blackjack Split + Double** financiado integral, verificando saldo, `.dat` + `PlayerWitness` y `PlayerStatistics`.
+  - `MultiplayerSecurityGameTest` (Fabric GameTest): escenarios con `ServerPlayer` simulados para Hold'em (9+1), Omaha (6+1), Stud (4+1), Crash (6+1), Ruleta europea + americana simultáneas (4+2), red defensiva/espectadores/recovery y permisos/rate-limit de comandos.
+- **Regresión final verificada (4I):** **476 / 476 JUnit** (56 suites), **72 / 72 GameTests Beta 5.1 (`cqsHXSXe`)**, **72 / 72 GameTests Beta 6.1 (`NQdxKsW7`)**, `verifyReleaseJar` **PASS** (`cobble-royale-casino-4.2.0.jar`, SHA-256 `eb81dc3efb2143422210d8d11359e8debb7ce80f36111d01e2ba727b49763587`).
+- **Pendiente para Fase 5 / fuera de alcance:** **4H (cliente gráfico real)** queda documentado como `NOT RUN` (sin sesión gráfica interactiva; no se usa Prism Launcher ni mundos personales).
+- **Documentos:** [Seguridad multijugador](MULTIPLAYER_SECURITY_V43.md) · [Autoridad de red](NETWORK_AUTHORITY_V43.md) · [Matriz multijugador](MULTIPLAYER_QA_V43.csv) · [Matriz 17 juegos](GAME_TEST_MATRIX_V43.csv) · [Subgrafo](architecture/multiplayer-v43-graph.json) · [Resumen grafo](architecture/GRAPHIFY_SUMMARY.md)
+
 ## Fase 3 · auditoría de motores
 
 - **3A.** Clásicos verificados en JUnit focalizado. Slots usa las líneas pagadas para la proyección visual. Ruletas cubren todos sus resultados, Blackjack cubre un zapato agotado y Hold’em contrasta un oráculo independiente. Los GameTests finales cotejarán la integración de nuevo. [Auditoría](GAME_ENGINE_AUDIT_V43.md) · [Matriz](GAME_TEST_MATRIX_V43.csv)
