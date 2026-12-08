@@ -65,6 +65,7 @@ public final class CobbleRoyale implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CasinoConfig config = readConfig(configPath);
             SERVERS.put(server, new CasinoServer(server, config, configPath));
+            GrandStructurePlacer.inspectStartupInFlightMarker(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CasinoServer runtime = runtime(server);
@@ -248,6 +249,25 @@ public final class CobbleRoyale implements ModInitializer {
                                         context.getSource().sendSuccess(() -> Component.literal("Grand V3 structures: " + ids), false);
                                         return Command.SINGLE_SUCCESS;
                                     }))
+                                    .then(Commands.literal("status").executes(context -> {
+                                        CasinoServer runtime = runtime(context.getSource().getServer());
+                                        boolean natGen = runtime != null && GrandStructurePlacer.isNaturalGenerationEnabled(runtime.config());
+                                        var incidents = GrandStructurePlacer.recentIncidents();
+                                        StringBuilder msg = new StringBuilder();
+                                        msg.append("Structure engine: naturalGen=").append(natGen)
+                                                .append(", incidents=").append(incidents.size());
+                                        if (!incidents.isEmpty()) {
+                                            var latest = incidents.get(incidents.size() - 1);
+                                            msg.append(" | latest=").append(latest.outcome())
+                                                    .append(" ").append(latest.operation())
+                                                    .append(" ").append(latest.structureId())
+                                                    .append(" @ ").append(latest.origin().toShortString())
+                                                    .append(" (").append(latest.incidentId()).append(")");
+                                        }
+                                        String text = msg.toString();
+                                        context.getSource().sendSuccess(() -> Component.literal(text), false);
+                                        return Command.SINGLE_SUCCESS;
+                                    }))
                                     .then(Commands.literal("inspect")
                                             .then(Commands.literal("salon_royale")
                                                     .executes(ctx -> inspectGrandStructure(ctx.getSource(), "salon_royale",
@@ -274,6 +294,19 @@ public final class CobbleRoyale implements ModInitializer {
                                                     .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                             .executes(ctx -> placeGrandStructure(ctx.getSource(), "grand_royale_palace",
                                                                     BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
+                                    .then(Commands.literal("remove").requires(CobbleRoyale::hasStructureAdminPermission)
+                                            .then(Commands.literal("salon_royale")
+                                                    .executes(ctx -> removeGrandStructure(ctx.getSource(), "salon_royale",
+                                                            BlockPos.containing(ctx.getSource().getPosition())))
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .executes(ctx -> removeGrandStructure(ctx.getSource(), "salon_royale",
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin")))))
+                                            .then(Commands.literal("grand_royale_palace")
+                                                    .executes(ctx -> removeGrandStructure(ctx.getSource(), "grand_royale_palace",
+                                                            BlockPos.containing(ctx.getSource().getPosition())))
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .executes(ctx -> removeGrandStructure(ctx.getSource(), "grand_royale_palace",
+                                                                    BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
                                     .then(Commands.literal("confirm").requires(CobbleRoyale::hasStructureAdminPermission)
                                             .then(Commands.argument("token", StringArgumentType.word())
                                                     .executes(ctx -> confirmGrandStructure(ctx.getSource(),
@@ -295,8 +328,9 @@ public final class CobbleRoyale implements ModInitializer {
         return source.hasPermission(required);
     }
 
-    private static java.util.UUID actorIdOf(net.minecraft.commands.CommandSourceStack source) {
-        return source.getEntity() instanceof ServerPlayer player ? player.getUUID() : null;
+    private static GrandStructurePlacer.ConfirmationActor confirmationActorOf(
+            net.minecraft.commands.CommandSourceStack source) {
+        return GrandStructurePlacer.ConfirmationActor.from(source);
     }
 
     private static long maxStructureVolume(net.minecraft.commands.CommandSourceStack source) {
@@ -308,7 +342,7 @@ public final class CobbleRoyale implements ModInitializer {
     private static int inspectGrandStructure(net.minecraft.commands.CommandSourceStack source,
                                              String structureId, BlockPos origin) {
         GrandStructurePlacer.InspectionReport report = GrandStructurePlacer.inspect(
-                source.getLevel(), origin, structureId, actorIdOf(source), maxStructureVolume(source));
+                source.getLevel(), origin, structureId, confirmationActorOf(source), maxStructureVolume(source));
         if (!report.valid()) {
             source.sendFailure(Component.literal(report.summaryText()));
             return 0;
@@ -320,7 +354,19 @@ public final class CobbleRoyale implements ModInitializer {
     private static int placeGrandStructure(net.minecraft.commands.CommandSourceStack source,
                                            String structureId, BlockPos origin) {
         GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.place(
-                source.getLevel(), origin, structureId, actorIdOf(source), maxStructureVolume(source), false);
+                source.getLevel(), origin, structureId, confirmationActorOf(source), maxStructureVolume(source), false);
+        if (!result.success()) {
+            source.sendFailure(Component.literal(result.message()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(result.message()), true);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int removeGrandStructure(net.minecraft.commands.CommandSourceStack source,
+                                            String structureId, BlockPos origin) {
+        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.remove(
+                source.getLevel(), origin, structureId, confirmationActorOf(source), maxStructureVolume(source), false);
         if (!result.success()) {
             source.sendFailure(Component.literal(result.message()));
             return 0;
@@ -330,8 +376,8 @@ public final class CobbleRoyale implements ModInitializer {
     }
 
     private static int confirmGrandStructure(net.minecraft.commands.CommandSourceStack source, String token) {
-        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.confirmAndPlace(
-                source.getLevel(), actorIdOf(source), token, maxStructureVolume(source));
+        GrandStructurePlacer.PlacementResult result = GrandStructurePlacer.confirmAndExecute(
+                source.getLevel(), confirmationActorOf(source), token, maxStructureVolume(source));
         if (!result.success()) {
             source.sendFailure(Component.literal(result.message()));
             return 0;

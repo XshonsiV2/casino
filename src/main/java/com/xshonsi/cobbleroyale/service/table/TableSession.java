@@ -434,6 +434,18 @@ public final class TableSession implements SessionHandle {
         return phase != Phase.LOBBY || !seats.isEmpty() || !viewers.isEmpty() || pending;
     }
 
+    public int seatedCount() {
+        return seats.size();
+    }
+
+    public boolean hasPendingEconomicSettlement() {
+        if (closed || roundIsPractice) {
+            return false;
+        }
+        return pending || !fundingRequests.isEmpty()
+                || (roundId != null && (phase == Phase.FUNDING || phase == Phase.PLAYING || phase == Phase.SAVING));
+    }
+
     @Override
     public boolean isStuckForDiagnostics() {
         return isStuck();

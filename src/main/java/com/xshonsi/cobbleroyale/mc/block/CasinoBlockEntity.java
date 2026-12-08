@@ -145,6 +145,18 @@ public final class CasinoBlockEntity extends BlockEntity {
         return session == null ? null : session.snapshotFor(player, false);
     }
 
+    public boolean hasActiveSession() {
+        return session != null && session.isActiveForDiagnostics();
+    }
+
+    public boolean hasPendingEconomicSettlement() {
+        return session != null && session.hasPendingEconomicSettlement();
+    }
+
+    public int seatedOccupantCount() {
+        return session == null ? 0 : session.seatedCount();
+    }
+
     public void updateRouletteVisual(List<WorldChip> chips, List<Integer> history) {
         List<WorldChip> nextChips = List.copyOf(chips);
         List<Integer> nextHistory = List.copyOf(history);

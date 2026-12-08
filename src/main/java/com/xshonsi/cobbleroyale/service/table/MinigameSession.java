@@ -820,6 +820,14 @@ public final class MinigameSession implements SessionHandle {
         return !MinigamePhase.LOBBY.equals(phase()) || !seats.isEmpty() || !viewers.isEmpty();
     }
 
+    public int seatedCount() {
+        return seats.size();
+    }
+
+    public boolean hasPendingEconomicSettlement() {
+        return !closed && fundedRound != null;
+    }
+
     @Override
     public boolean isStuckForDiagnostics() {
         if (closed) {

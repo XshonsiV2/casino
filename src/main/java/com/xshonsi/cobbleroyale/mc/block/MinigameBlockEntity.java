@@ -121,6 +121,18 @@ public final class MinigameBlockEntity extends BlockEntity {
         return session == null ? null : session.snapshotFor(player, false);
     }
 
+    public boolean hasActiveSession() {
+        return session != null && session.isActiveForDiagnostics();
+    }
+
+    public boolean hasPendingEconomicSettlement() {
+        return session != null && session.hasPendingEconomicSettlement();
+    }
+
+    public int seatedOccupantCount() {
+        return session == null ? 0 : session.seatedCount();
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, MinigameBlockEntity table) {
         table.advanceVisualClock();
         if (table.session != null) {
