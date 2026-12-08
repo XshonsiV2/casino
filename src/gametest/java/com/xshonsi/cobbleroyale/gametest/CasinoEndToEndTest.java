@@ -12,6 +12,7 @@ import com.xshonsi.cobbleroyale.mc.block.GrandRoulettePart;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
+import com.xshonsi.cobbleroyale.service.economy.PlayerWitness;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.loader.api.FabricLoader;
@@ -260,12 +261,22 @@ public final class CasinoEndToEndTest {
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "e2e_poker_mp", timeoutTicks = 300)
     public void pokerMultiplayerCardPrivacyAndTurnEnforcement(GameTestHelper test) {
+        runHeadsUp(test, false);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "e2e_poker_partial_funding", timeoutTicks = 300)
+    public void pokerRefundsFundedSeatWhenOpponentCannotFund(GameTestHelper test) {
+        runHeadsUp(test, true);
+    }
+
+    private void runHeadsUp(GameTestHelper test, boolean insufficientOpponentBalance) {
         BlockPos relPos = new BlockPos(3, 1, 3);
         test.setBlock(relPos, CasinoBlocks.block(GameKind.POKER));
         CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(relPos);
         BigInteger starting = BigInteger.valueOf(1000);
+        BigInteger opponentStarting = insufficientOpponentBalance ? BigInteger.valueOf(50) : starting;
         ServerPlayer playerA = spawnWithBalance(test, relPos, starting);
-        ServerPlayer playerB = spawnWithBalance(test, relPos, starting);
+        ServerPlayer playerB = spawnWithBalance(test, relPos, opponentStarting);
         test.assertFalse(playerA.getUUID().equals(playerB.getUUID()), "Multiplayer players have distinct UUIDs");
 
         final int[] step = {0};
@@ -315,6 +326,23 @@ public final class CasinoEndToEndTest {
                     case 4 -> {
                         TableVisualSnapshot snapA = table.snapshotFor(playerA);
                         TableVisualSnapshot snapB = table.snapshotFor(playerB);
+                        if (insufficientOpponentBalance) {
+                            test.assertTrue(snapA.cards().own().isEmpty() && snapB.cards().own().isEmpty(),
+                                    "A partially funded heads-up round must not deal");
+                            if (!hasLine(snapA, "phase.lobby")
+                                    || ((PlayerWitness) playerA).cobbleroyale$getWitness().equals(PlayerWitness.Witness.NONE)
+                                    || !runtime.economy().balance(playerA).equals(starting)) {
+                                return;
+                            }
+                            test.assertValueEqual(runtime.economy().balance(playerB), opponentStarting,
+                                    "Rejected funding leaves the second wallet intact");
+                            GrandFundedValidationGameTest.verifyDatWitnessAndBalance(
+                                    test, test.getLevel().getServer(), playerA.getUUID(), starting);
+                            cleanupPlayer(test, playerA);
+                            cleanupPlayer(test, playerB);
+                            test.succeed();
+                            return;
+                        }
                         if (snapA.cards().own().size() == 2 && snapB.cards().own().size() == 2) {
                             // Verify card privacy: each player sees ONLY their own 2 hole cards, never opponent's
                             long aRevealedLines = snapA.table().lines().stream()

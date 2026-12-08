@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
@@ -59,6 +60,10 @@ import static com.xshonsi.cobbleroyale.gametest.GrandFundedValidationGameTest.sp
  */
 @SuppressWarnings("removal")
 public final class MultiplayerSecurityGameTest {
+    private static final int OMAHA_TIMEOUT = 420;
+    private static final int STUD_TIMEOUT = 400;
+    private static final int CRASH_TIMEOUT = 460;
+    private static final int CLEANUP_TICKS = 20;
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_holdem9", timeoutTicks = 400)
     public void multiplayerHoldemNinePlayersPrivacyTurnOrderAndConservation(GameTestHelper test) {
@@ -192,9 +197,9 @@ public final class MultiplayerSecurityGameTest {
         });
     }
 
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_omaha6", timeoutTicks = 420)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_omaha6", timeoutTicks = OMAHA_TIMEOUT + CLEANUP_TICKS)
     public void multiplayerOmahaSixPlayersConsentPrivacyDisconnectAndConservation(GameTestHelper test) {
-        new FundedMultiplayerRunner(test, MinigameId.OMAHA, 6, BigInteger.valueOf(1_000)) {
+        new FundedMultiplayerRunner(test, MinigameId.OMAHA, 6, BigInteger.valueOf(1_000), OMAHA_TIMEOUT) {
             private boolean checkedPrivacy;
             private boolean disconnectedOne;
 
@@ -278,9 +283,9 @@ public final class MultiplayerSecurityGameTest {
         }.start();
     }
 
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_stud4", timeoutTicks = 400)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_stud4", timeoutTicks = STUD_TIMEOUT + CLEANUP_TICKS)
     public void multiplayerStudFourPlayersConsentPrivacyAndSettlement(GameTestHelper test) {
-        new FundedMultiplayerRunner(test, MinigameId.STUD, 4, BigInteger.valueOf(100)) {
+        new FundedMultiplayerRunner(test, MinigameId.STUD, 4, BigInteger.valueOf(100), STUD_TIMEOUT) {
             private boolean checkedPrivacy;
 
             @Override
@@ -347,9 +352,9 @@ public final class MultiplayerSecurityGameTest {
         }.start();
     }
 
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_crash6", timeoutTicks = 460)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_mp_crash6", timeoutTicks = CRASH_TIMEOUT + CLEANUP_TICKS)
     public void multiplayerCrashSixPlayersSimultaneousEjectAndPrivacy(GameTestHelper test) {
-        new FundedMultiplayerRunner(test, MinigameId.CRASH, 6, BigInteger.valueOf(100)) {
+        new FundedMultiplayerRunner(test, MinigameId.CRASH, 6, BigInteger.valueOf(100), CRASH_TIMEOUT) {
             private boolean ejectedBatch;
 
             @Override
@@ -637,9 +642,11 @@ public final class MultiplayerSecurityGameTest {
         final BigInteger wager;
         final BigInteger starting = BigInteger.valueOf(5_000);
         final BlockPos root;
+        final int timeoutTicks;
 
         private Path configPath;
         private String originalConfig;
+        private CasinoConfig originalRuntimeConfig;
         private boolean configPatched;
         private boolean restoring;
         private BlockState placedRoot;
@@ -649,11 +656,12 @@ public final class MultiplayerSecurityGameTest {
         private int stage; // 0=wait_cfg, 1=seat, 2=stageTwo, 3=playing, 4=verify, 5=restore
         private long nextTick;
 
-        FundedMultiplayerRunner(GameTestHelper test, MinigameId id, int playerCount, BigInteger wager) {
+        FundedMultiplayerRunner(GameTestHelper test, MinigameId id, int playerCount, BigInteger wager, int timeoutTicks) {
             this.test = test;
             this.id = id;
             this.playerCount = playerCount;
             this.wager = wager;
+            this.timeoutTicks = timeoutTicks;
             this.root = test.absolutePos(new BlockPos(3, 2, 4));
         }
 
@@ -679,6 +687,7 @@ public final class MultiplayerSecurityGameTest {
             try {
                 MinecraftServer server = test.getLevel().getServer();
                 CasinoServer runtime = CobbleRoyale.runtime(server);
+                originalRuntimeConfig = runtime.config();
                 configPath = FabricLoader.getInstance().getConfigDir().resolve(CobbleRoyale.ID + ".json");
                 originalConfig = Files.readString(configPath);
                 JsonObject obj = JsonParser.parseString(originalConfig).getAsJsonObject();
@@ -723,6 +732,10 @@ public final class MultiplayerSecurityGameTest {
             MinecraftServer server = test.getLevel().getServer();
             CasinoServer runtime = CobbleRoyale.runtime(server);
             try {
+                if (test.getTick() >= timeoutTicks) {
+                    test.fail("Funded multiplayer " + id.id() + " timed out at stage " + stage);
+                    return;
+                }
                 if (test.getTick() < nextTick) {
                     return;
                 }
@@ -788,7 +801,9 @@ public final class MultiplayerSecurityGameTest {
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
-            runtime.reload(server.createCommandSourceStack());
+            if (runtime.config() != originalRuntimeConfig) {
+                runtime.reload(server.createCommandSourceStack());
+            }
         }
 
         private void cleanup() {

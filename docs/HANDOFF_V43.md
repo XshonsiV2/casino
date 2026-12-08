@@ -1,5 +1,11 @@
 # Traspaso V4.3
 
+## Revisión de CobbleDollars en los 17 juegos
+
+- **Base** `b428ace47882a7627d0fd697c5c05e2a8f23a222`. Pasaron los recorridos financiados de los cinco clásicos y los doce Grand con CobbleDollars Beta 5.1 (`cqsHXSXe`) y Beta 6.1 (`NQdxKsW7`). Las entradas Grand se habilitan por juego en `minigameWagers`. La prueba de configuración cubre las doce claves juntas y su desactivación en práctica. [Matriz de juegos](GAME_TEST_MATRIX_V43.csv) · [Configuración](ADMIN_V42.md)
+- **Hold’em 1v1.** Se añadió una prueba de financiación parcial. Verifica que el servidor vuelva al lobby sin repartir cartas, devuelva la entrada al jugador que alcanzó a financiar y persista el saldo devuelto junto con su testigo económico.
+- **Aislamiento de GameTests.** Una configuración de Omaha deliberadamente inválida mostró que el plazo externo del fixture podía impedir la limpieza y provocar un segundo fallo en Mines. Se reservó tiempo para restaurar la configuración y retirar los jugadores y la mesa. Al repetir la prueba controlada, falló únicamente la configuración intencional de Omaha. Las ejecuciones normales pasaron **73/73 GameTests por perfil**, **478/478 JUnit** y `verifyReleaseJar`.
+
 ## Fase 5 · rendimiento
 
 - **5A · referencia.** Código de fase 4 en `2321166b4659fd07811170d01dac95e61bc951ad`. El laboratorio acelerado ejecutó por separado las seis escalas inactivas y las seis activas en cada modo económico. En la primera ejecución combinada, Blackjack financiado agotó el plazo. Los 72 GameTests de Beta 5.1 pasaron sin la carga sintética. El perfil JFR inicial señaló las uniones de formas al arrancar y el envío de vértices del renderizador Grand.

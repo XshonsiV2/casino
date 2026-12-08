@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.config;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.xshonsi.cobbleroyale.ai.AiProfile;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
@@ -192,9 +193,23 @@ class CasinoConfigTest {
         assertEquals(BigInteger.valueOf(25), CasinoConfig.load(configFile).minigameWager(MinigameId.COIN_FLIP));
         assertNull(CasinoConfig.load(configFile).minigameWager(MinigameId.CRASH));
 
+        JsonObject allWagers = new JsonObject();
+        for (MinigameId game : MinigameId.values()) {
+            allWagers.addProperty(game.id(), game == MinigameId.OMAHA ? 1000 : 25);
+        }
+        data.add("minigameWagers", allWagers);
+        Files.writeString(configFile, data.toString());
+        var allEnabled = CasinoConfig.load(configFile);
+        for (MinigameId game : MinigameId.values()) {
+            assertEquals(allWagers.get(game.id()).getAsBigInteger(), allEnabled.minigameWager(game), game.id());
+        }
+
         data.addProperty("demoOnlyMode", true);
         Files.writeString(configFile, data.toString());
-        assertNull(CasinoConfig.load(configFile).minigameWager(MinigameId.COIN_FLIP));
+        var practiceOnly = CasinoConfig.load(configFile);
+        for (MinigameId game : MinigameId.values()) {
+            assertNull(practiceOnly.minigameWager(game), game.id());
+        }
 
         for (String invalid : List.of("{\"coin_flip\":0}", "{\"slots\":25}", "{\"omaha\":999}")) {
             data.add("minigameWagers", JsonParser.parseString(invalid));
