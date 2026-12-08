@@ -163,8 +163,19 @@ public record CasinoConfig(
     public static final long MAX_STRUCTURE_PLACEMENT_VOLUME = 1_000_000L;
     public static final BigInteger LEGACY_DEFAULT_MAXIMUM_WAGER = BigInteger.valueOf(100_000L);
     public static final BigInteger DEFAULT_MAXIMUM_WAGER = MoneyFormat.DEFAULT_MAXIMUM_WAGER;
+    public static final BigInteger DEFAULT_MINIGAME_WAGER = BigInteger.valueOf(100L);
+    public static final BigInteger DEFAULT_OMAHA_BUY_IN = BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS);
+    public static final Map<String, BigInteger> DEFAULT_MINIGAME_WAGERS = buildDefaultMinigameWagers();
     public static final int DEFAULT_BETTING_TICKS = 600;
     public static final SettlementMode DEFAULT_SETTLEMENT_MODE = SettlementMode.INSTANT;
+
+    private static Map<String, BigInteger> buildDefaultMinigameWagers() {
+        var map = new java.util.LinkedHashMap<String, BigInteger>();
+        for (MinigameId id : MinigameId.values()) {
+            map.put(id.id(), id == MinigameId.OMAHA ? DEFAULT_OMAHA_BUY_IN : DEFAULT_MINIGAME_WAGER);
+        }
+        return Map.copyOf(map);
+    }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("cobbleroyale");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -208,6 +219,9 @@ public record CasinoConfig(
         if (maximumRoundTotal.compareTo(minimumWager) < 0 || maximumRoundTotal.toString().length() > 30) {
             throw new IllegalArgumentException("Invalid maximumRoundTotal");
         }
+        if (Objects.requireNonNull(poker, "poker").bigBlind().compareTo(maximumWager) > 0) {
+            throw new IllegalArgumentException("poker.bigBlind exceeds maximumWager");
+        }
         minigameWagers = minigameWagers == null ? Map.of() : Map.copyOf(minigameWagers);
         for (var entry : minigameWagers.entrySet()) {
             String id = entry.getKey();
@@ -237,9 +251,6 @@ public record CasinoConfig(
             throw new IllegalArgumentException("Roulette wheel rules do not match their table types");
         }
         Objects.requireNonNull(blackjack, "blackjack");
-        if (Objects.requireNonNull(poker, "poker").bigBlind().compareTo(maximumWager) > 0) {
-            throw new IllegalArgumentException("poker.bigBlind exceeds maximumWager");
-        }
         if (adminPermissionLevel == 0) {
             adminPermissionLevel = DEFAULT_ADMIN_PERMISSION_LEVEL;
         }
@@ -322,7 +333,7 @@ public record CasinoConfig(
                 DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
                 HoldemRound.Rules.defaults(), false, DEFAULT_ADMIN_PERMISSION_LEVEL,
-                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, Map.of());
+                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, DEFAULT_MINIGAME_WAGERS);
     }
 
     public static CasinoConfig disabledDefaults() {

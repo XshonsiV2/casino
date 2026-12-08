@@ -779,7 +779,8 @@ public final class MultiplayerSecurityGameTest {
                         stage = 5;
                     }
                     case 5 -> {
-                        if (runtime.config().minigameWager(id) == null) {
+                        if (java.util.Objects.equals(runtime.config().minigameWager(id),
+                                originalRuntimeConfig.minigameWager(id))) {
                             cleanup();
                             test.succeed();
                         }

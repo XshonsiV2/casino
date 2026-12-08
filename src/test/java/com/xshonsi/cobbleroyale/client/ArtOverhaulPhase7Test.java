@@ -95,6 +95,16 @@ final class ArtOverhaulPhase7Test {
     }
 
     @Test
+    void allTwelveGrandTablesEnableCobbleDollarsByDefault() {
+        var defaults = com.xshonsi.cobbleroyale.config.CasinoConfig.defaults();
+        for (var id : com.xshonsi.cobbleroyale.game.v3.core.MinigameId.values()) {
+            var wager = defaults.minigameWager(id);
+            assertNotNull(wager, "Expected default CobbleDollars wager for " + id.id());
+            assertTrue(wager.signum() > 0, "Expected positive CobbleDollars wager for " + id.id());
+        }
+    }
+
+    @Test
     void allThirtyOneEditableBlockbenchModelsExist() throws Exception {
         Path bbDir = Path.of("art/grand_v3/blockbench");
         assertTrue(Files.isDirectory(bbDir));

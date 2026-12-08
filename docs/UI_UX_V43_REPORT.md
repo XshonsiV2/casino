@@ -37,6 +37,7 @@ During live RTX 5060 review of the first AFTER capture, four defects were detect
 2. **Limbo `SELECTED` Tile Contrast:** The first pass blended gold into the tile fill (`0xFF9C763E`), reducing legibility of gold `×2.00` text. Refined to `RoyalePalette.PLUM_PANEL` (`0xFF1F1736`) with a bright gold double-bevel frame (`compare_ui_limbo.png`).
 3. **Blackjack Empty Card Slot Blend:** Increased recessed slot alpha (`185/255` Obsidian) with crisp gold corner filigree so slots read as recessed velvet wells rather than olive-brown rectangles (`compare_ui_blackjack.png`).
 4. **QA Tutorial Toast & Comparison Typography:** Cleared `TutorialSteps.NONE` in `ArtShowcaseQaClient` and upgraded `tools/build_phase7_comparisons.py` to `DejaVuSans-Bold.ttf` for clean Unicode Spanish/French accents (`Pokédex`, `Art Déco`).
+5. **CobbleDollars Integration on All 12 Grand Tables (Removal of `Free points`):** Enabled `CasinoConfig.DEFAULT_MINIGAME_WAGERS` (`100 CD` across 11 Grand games, `1,000 CD` buy-in on Omaha), removed the legacy `"Free points"` badge and `"Ready for a free round"` copy from `GrandTableScreen`, `GrandPresentationAdapter`, and EN/ES locales, and replaced them with a gold-trimmed Obsidian header pill (`Balance: 10,000 CD` with `RoyaleIcons.BALANCE`) and gold footer readout (`Wager: 100 CD` / `Wager: 1,000 CD`). Verified live across all 17 UIs on RTX 5060.
 
 ---
 

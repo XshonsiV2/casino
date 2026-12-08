@@ -286,6 +286,7 @@ public final class GrandFundedValidationGameTest {
 
         private Path configPath;
         private String originalConfig;
+        private BigInteger originalWager;
         private boolean configPatched;
         private boolean restoring;
         private BlockState placedRoot;
@@ -309,6 +310,7 @@ public final class GrandFundedValidationGameTest {
             try {
                 MinecraftServer server = test.getLevel().getServer();
                 CasinoServer runtime = CobbleRoyale.runtime(server);
+                originalWager = runtime.config().minigameWager(id);
                 configPath = FabricLoader.getInstance().getConfigDir().resolve(CobbleRoyale.ID + ".json");
                 originalConfig = Files.readString(configPath);
                 JsonObject obj = JsonParser.parseString(originalConfig).getAsJsonObject();
@@ -438,7 +440,7 @@ public final class GrandFundedValidationGameTest {
                     return;
                 }
                 if (stage == 3) {
-                    if (runtime.config().minigameWager(id) == null) {
+                    if (java.util.Objects.equals(runtime.config().minigameWager(id), originalWager)) {
                         cleanup();
                         test.succeed();
                     }

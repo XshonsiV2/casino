@@ -220,6 +220,11 @@ final class ArtShowcaseQaClient {
                             }
                             level.setDayTime(15000L);
                             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+                                if (uiIdx == 0) {
+                                    net.minecraft.nbt.CompoundTag tag = sp.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+                                    tag.putString("CobbleDollars", "10000");
+                                    sp.load(tag);
+                                }
                                 sp.setGameMode(GameType.CREATIVE);
                                 sp.teleportTo(level, root.getX() + 0.5, FLOOR_Y + 1.0, root.getZ() - 3.0, 0.0F, 12.0F);
                                 var be = level.getBlockEntity(root);

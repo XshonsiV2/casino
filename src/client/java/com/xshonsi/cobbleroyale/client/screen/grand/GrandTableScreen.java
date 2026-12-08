@@ -272,9 +272,6 @@ public final class GrandTableScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (!modeBadgeRect.isEmpty() && modeBadgeRect.contains(mouseX, mouseY)) {
-            graphics.renderTooltip(font, Component.translatable(TEXT + "free_mode_tooltip"), mouseX, mouseY);
-        }
     }
 
     private void drawBaize(GuiGraphics graphics) {
@@ -288,15 +285,17 @@ public final class GrandTableScreen extends Screen {
         UiRect header = layout.header();
         modeBadgeRect = UiRect.EMPTY;
         int titleMaxWidth = header.width();
-        if (presentation.practice() && header.width() >= 140) {
-            String badge = Component.translatable(TEXT + "free_mode_badge").getString();
-            int badgeW = font.width(badge) + 8;
-            if (badgeW <= header.width() / 2) {
+        String badge = presentation.headerBadge().getString();
+        if (!badge.isEmpty() && header.width() >= 140) {
+            int badgeW = font.width(badge) + 18;
+            if (badgeW <= header.width() * 3 / 5) {
                 int bx = header.right() - badgeW;
-                int by = header.y() + 2;
-                RoyaleChrome.drawPill(graphics, font, bx, by, badge,
-                        0xff1a3f38, RoyalePalette.ANTIQUE_GOLD, RoyalePalette.BRIGHT_GOLD);
-                modeBadgeRect = new UiRect(bx, by, badgeW, font.lineHeight + 2);
+                int by = header.y() + 1;
+                graphics.fill(bx, by, bx + badgeW, by + 11, RoyalePalette.ANTIQUE_GOLD);
+                graphics.fill(bx + 1, by + 1, bx + badgeW - 1, by + 10, RoyalePalette.OBSIDIAN);
+                com.xshonsi.cobbleroyale.client.render.textures.RoyaleIcons.BALANCE.draw(graphics, bx + 3, by + 1, 9);
+                RoyaleChrome.drawFit(graphics, font, badge, bx + 14, by + 2, badgeW - 16, RoyalePalette.BRIGHT_GOLD, false);
+                modeBadgeRect = new UiRect(bx, by, badgeW, 11);
                 titleMaxWidth = Math.max(24, bx - header.x() - 6);
             }
         }
@@ -339,8 +338,8 @@ public final class GrandTableScreen extends Screen {
         RoyaleChrome.drawReadout(graphics, font, status.getString(), live.inset(2), statusColor, 1.0F);
         if (!points.isEmpty()) {
             UiRect counter = new UiRect(area.right() - right, area.y(), right, area.height());
-            RoyaleChrome.drawWell(graphics, counter, game.accent());
-            RoyaleChrome.drawReadout(graphics, font, points, counter.inset(2), game.accent(), 1.0F);
+            RoyaleChrome.drawWell(graphics, counter, RoyalePalette.ANTIQUE_GOLD);
+            RoyaleChrome.drawReadout(graphics, font, points, counter.inset(2), RoyalePalette.BRIGHT_GOLD, 1.0F);
         }
     }
 

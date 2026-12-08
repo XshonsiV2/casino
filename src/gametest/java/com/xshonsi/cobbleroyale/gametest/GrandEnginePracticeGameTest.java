@@ -72,6 +72,11 @@ public final class GrandEnginePracticeGameTest {
         private String roundId;
         private long openingRevision;
         private long nextActionTick;
+        private java.nio.file.Path configPath;
+        private String originalConfig;
+        private boolean configPatched;
+        private boolean restoring;
+        private boolean startedRound;
 
         private RoundSmoke(GameTestHelper test, MinigameId id) {
             this.test = test;
@@ -83,6 +88,17 @@ public final class GrandEnginePracticeGameTest {
         @SuppressWarnings("removal")
         private void start() {
             try {
+                var server = test.getLevel().getServer();
+                var runtime = CobbleRoyale.runtime(server);
+                configPath = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+                        .resolve(CobbleRoyale.ID + ".json");
+                originalConfig = java.nio.file.Files.readString(configPath);
+                var obj = com.google.gson.JsonParser.parseString(originalConfig).getAsJsonObject();
+                obj.addProperty("demoOnlyMode", true);
+                java.nio.file.Files.writeString(configPath, obj.toString());
+                configPatched = true;
+                runtime.reload(server.createCommandSourceStack());
+
                 var level = test.getLevel();
                 var block = MinigameBlocks.rootBlock(id);
                 Direction facing = test.getTestRotation().rotate(Direction.NORTH);
@@ -100,21 +116,10 @@ public final class GrandEnginePracticeGameTest {
                 new ServerboundCustomPayloadPacket(new RegistrationPayload(RegistrationPayload.REGISTER,
                         List.of(MinigameSnapshotPayload.TYPE.id()))).handle(player.connection);
                 test.assertTrue(MinigameNetworking.supportsV3(player), "Mock connection advertises the V3 snapshot");
-
-                table.interact(player, 0);
-                var lobby = table.snapshotFor(player);
-                test.assertTrue(lobby != null && lobby.seated() && player.isPassenger(), "Seat through Grand interaction");
-                test.assertValueEqual(lobby.phase(), MinigamePhase.LOBBY, "Initial lobby");
-                test.assertValueEqual(lobby.publicFields().get("economy_mode"), "practice", "Practice configuration");
-                test.assertValueEqual(lobby.sessionPoints(), 0, "Initial practice points");
-                sessionId = lobby.sessionId();
-                send(lobby, openingChoice(id));
-                var opened = table.snapshotFor(player);
-                test.assertFalse(opened.roundId().isEmpty(), "Opening action creates a round");
-                test.assertTrue(opened.revision() > lobby.revision(), "Opening action changes the revision");
-                openingRevision = opened.revision();
-                roundId = opened.roundId();
                 test.onEachTick(this::tick);
+            } catch (java.io.IOException error) {
+                cleanup();
+                throw new java.io.UncheckedIOException(error);
             } catch (RuntimeException error) {
                 cleanup();
                 throw error;
@@ -123,14 +128,43 @@ public final class GrandEnginePracticeGameTest {
 
         private void tick() {
             try {
+                if (!startedRound) {
+                    var runtime = CobbleRoyale.runtime(test.getLevel().getServer());
+                    if (!runtime.config().demoOnlyMode()) {
+                        return;
+                    }
+                    startedRound = true;
+                    table.interact(player, 0);
+                    var lobby = table.snapshotFor(player);
+                    test.assertTrue(lobby != null && lobby.seated() && player.isPassenger(), "Seat through Grand interaction");
+                    test.assertValueEqual(lobby.phase(), MinigamePhase.LOBBY, "Initial lobby");
+                    test.assertValueEqual(lobby.publicFields().get("economy_mode"), "practice", "Practice configuration");
+                    test.assertValueEqual(lobby.sessionPoints(), 0, "Initial practice points");
+                    sessionId = lobby.sessionId();
+                    send(lobby, openingChoice(id));
+                    var opened = table.snapshotFor(player);
+                    test.assertFalse(opened.roundId().isEmpty(), "Opening action creates a round");
+                    test.assertTrue(opened.revision() > lobby.revision(), "Opening action changes the revision");
+                    openingRevision = opened.revision();
+                    roundId = opened.roundId();
+                    return;
+                }
+                if (restoring) {
+                    var runtime = CobbleRoyale.runtime(test.getLevel().getServer());
+                    if (!runtime.config().demoOnlyMode()) {
+                        cleanup();
+                        test.succeed();
+                    }
+                    return;
+                }
                 var current = table.snapshotFor(player);
                 test.assertTrue(current.seated(), "Seat persists through the round");
                 test.assertValueEqual(current.sessionId(), sessionId, "Session remains bound to this Grand table");
                 test.assertValueEqual(current.roundId(), roundId, "Every snapshot describes the same round");
                 if (MinigamePhase.SHOWING.equals(current.phase())) {
                     verifyResult(current);
-                    cleanup();
-                    test.succeed();
+                    restoreConfig();
+                    restoring = true;
                     return;
                 }
                 if (test.getTick() >= ROUND_TIMEOUT_TICKS) {
@@ -192,6 +226,18 @@ public final class GrandEnginePracticeGameTest {
             }
         }
 
+        private void restoreConfig() {
+            if (configPatched && configPath != null && originalConfig != null) {
+                configPatched = false;
+                try {
+                    java.nio.file.Files.writeString(configPath, originalConfig);
+                    var server = test.getLevel().getServer();
+                    CobbleRoyale.runtime(server).reload(server.createCommandSourceStack());
+                } catch (java.io.IOException ignored) {
+                }
+            }
+        }
+
         private void cleanup() {
             var level = test.getLevel();
             if (player != null) {
@@ -203,6 +249,7 @@ public final class GrandEnginePracticeGameTest {
                 // The root's normal removal clears only parts belonging to this assembly.
                 level.setBlockAndUpdate(root, Blocks.AIR.defaultBlockState());
             }
+            restoreConfig();
         }
     }
 }

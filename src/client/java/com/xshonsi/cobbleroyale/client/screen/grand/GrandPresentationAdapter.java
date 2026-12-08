@@ -77,7 +77,11 @@ public final class GrandPresentationAdapter {
             return GrandPresentation.awaiting();
         }
         String wager = snap.publicFields().get("wager");
-        Component points = wager == null ? ui("session_points", snap.sessionPoints()) : ui("cd_wager", wager);
+        String wallet = snap.privateFields().get("balance");
+        Component points = wager == null ? Component.empty() : ui("cd_wager", formatCd(wager));
+        Component headerBadge = wallet != null ? ui("cd_balance", formatCd(wallet))
+                : wager != null ? ui("cd_wager", formatCd(wager))
+                : Component.empty();
         Component status = errorOverride != null ? errorOverride : buildStatus(game, snap, crashTelemetry);
         // Keep CONNECTED for in-session server notices so buttons remain interactive instead of locking the UI.
         Connection conn = Connection.CONNECTED;
@@ -86,7 +90,19 @@ public final class GrandPresentationAdapter {
         List<Action> controls = buildControls(game, snap, limboPresetIndex, limboStepDown, limboStepUp, submitAction);
         Meter meter = buildMeter(game, snap, limboPresetIndex, crashTelemetry);
 
-        return new GrandPresentation(conn, wager == null, false, status, points, tiles, controls, meter);
+        return new GrandPresentation(conn, wager == null, false, status, points, headerBadge, tiles, controls, meter);
+    }
+
+    private static String formatCd(String raw) {
+        if (raw == null || raw.isEmpty() || raw.contains("…")) {
+            return raw == null ? "0" : raw;
+        }
+        try {
+            return java.text.NumberFormat.getIntegerInstance(java.util.Locale.US)
+                    .format(new java.math.BigInteger(raw));
+        } catch (NumberFormatException ignored) {
+            return raw;
+        }
     }
 
     public static int limboBasisForPreset(int index) {
@@ -107,11 +123,6 @@ public final class GrandPresentationAdapter {
                 return Component.translatable("casino.cobbleroyale.v3.crash.status",
                         LimboRound.formatBasis(displayAlt), tick);
             }
-        }
-        String wallet = snap.privateFields().get("balance");
-        if (wallet != null && MinigamePhase.LOBBY.equals(snap.phase()) && !snap.lines().isEmpty()
-                && snap.lines().getLast().key().equals("casino.cobbleroyale.v3.phase.lobby")) {
-            return ui("cd_balance", wallet);
         }
         if (!snap.lines().isEmpty()) {
             return localizedStatus(snap.lines().getLast());

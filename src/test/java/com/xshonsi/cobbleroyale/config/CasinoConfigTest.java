@@ -181,11 +181,15 @@ class CasinoConfigTest {
     }
 
     @Test
-    void migratesPracticeAndOnlyEnablesExplicitMinigameWagers() throws IOException {
+    void migratesAndEnablesDefaultMinigameWagersWithExplicitOverrides() throws IOException {
         Path configFile = temporaryDirectory.resolve("v5.json");
         Files.writeString(configFile, "{\"schemaVersion\":5}");
         CasinoConfig migrated = CasinoConfig.load(configFile);
-        assertTrue(migrated.minigameWagers().isEmpty());
+        assertEquals(CasinoConfig.DEFAULT_MINIGAME_WAGERS, migrated.minigameWagers());
+        for (MinigameId game : MinigameId.values()) {
+            org.junit.jupiter.api.Assertions.assertNotNull(migrated.minigameWager(game),
+                    "Default CobbleDollars wager expected for " + game.id());
+        }
 
         var data = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
         data.add("minigameWagers", JsonParser.parseString("{\"coin_flip\":25, \"omaha\":1000}"));

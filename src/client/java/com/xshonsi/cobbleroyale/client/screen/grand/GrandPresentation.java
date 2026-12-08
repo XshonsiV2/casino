@@ -7,8 +7,13 @@ import java.util.Objects;
 
 /** Presentation data provided by the caller for the current recipient. */
 public record GrandPresentation(Connection connection, boolean practice, boolean waiting,
-                                Component status, Component points,
+                                Component status, Component points, Component headerBadge,
                                 List<Tile> tiles, List<Action> authorizedControls, Meter meter) {
+    public GrandPresentation(Connection connection, boolean practice, boolean waiting,
+                             Component status, Component points,
+                             List<Tile> tiles, List<Action> authorizedControls, Meter meter) {
+        this(connection, practice, waiting, status, points, Component.empty(), tiles, authorizedControls, meter);
+    }
     public enum Connection { CONNECTED, WAITING, DISCONNECTED, ERROR }
 
     /** Atlas order matches tools/generate_grand_v3_ui.py. */
@@ -64,10 +69,12 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
         Objects.requireNonNull(connection);
         Objects.requireNonNull(status);
         Objects.requireNonNull(points);
+        headerBadge = headerBadge == null ? Component.empty() : headerBadge;
         if (connection == Connection.DISCONNECTED) {
             tiles = List.of();
             authorizedControls = List.of();
             points = Component.empty();
+            headerBadge = Component.empty();
             meter = null;
         } else {
             tiles = List.copyOf(tiles);
@@ -77,7 +84,7 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
 
     public static GrandPresentation awaiting() {
         return new GrandPresentation(Connection.WAITING, false, true, Component.empty(), Component.empty(),
-                List.of(), List.of(), null);
+                Component.empty(), List.of(), List.of(), null);
     }
 
     public boolean acceptsInput() {
