@@ -75,6 +75,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
 
     private final Path outDir = Path.of(System.getProperty("cobbleroyale.qa.out", "art/runtime_qa/grand_v3.2/08_ingame"));
     private final Path perfDir = Path.of(System.getProperty("cobbleroyale.qa.perf", "art/runtime_qa/grand_v3.2/10_performance"));
+    private final boolean performance = Boolean.getBoolean("cobbleroyale.qa.performance");
+    private final int width = Integer.getInteger("cobbleroyale.qa.width", 1280);
+    private final int height = Integer.getInteger("cobbleroyale.qa.height", 720);
+    private static final BlockPos BENCHMARK_ROOT = new BlockPos(0, FLOOR_Y, 0);
 
     private final List<Double> frameTimesMs = new ArrayList<>();
     private final List<Map<String, Object>> benchResults = new ArrayList<>();
@@ -113,6 +117,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     private boolean v4Supplement;
     private boolean v4CompactOnly;
     private int compactIndex;
+    private int denseRouteStep;
+    private int openCloseAttempts;
+    private int openedScreens;
     private static final List<String> COMPACT_GAMES =
             List.of("slots", "blackjack", "poker", "european_roulette", "american_roulette");
 
@@ -149,7 +156,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             long now = System.nanoTime();
             if (recordingFrames && lastFrameNs != 0L) {
                 double dtMs = (now - lastFrameNs) / 1_000_000.0;
-                if (dtMs > 0.05 && dtMs < 5000.0) {
+                if (performance || (dtMs > 0.05 && dtMs < 5000.0)) {
                     frameTimesMs.add(dtMs);
                 }
             }
@@ -232,7 +239,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         mc.options.guiScale().set(2);
         mc.options.fov().set(70);
         mc.options.hideGui = true;
-        mc.getWindow().setWindowed(1280, 720);
+        mc.getWindow().setWindowed(performance ? width : 1280, performance ? height : 720);
+        if (performance && !mc.getWindow().isFullscreen()) {
+            mc.getWindow().toggleFullScreen();
+        }
     }
 
     private void runStateMachine(Minecraft mc) {
@@ -250,6 +260,14 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             case 2 -> {
                 stopBenchmark(mc, "01_empty_flat_world");
+                if (performance) {
+                    server.execute(() -> server.overworld().setBlockAndUpdate(
+                            BENCHMARK_ROOT, CasinoBlocks.block(GameKind.SLOTS).defaultBlockState()));
+                    teleport(mc, server, 0.5, FLOOR_Y + 2.5, -6.0, 0f, 12f, 6000L);
+                    waitTicks = 60;
+                    phase = 60;
+                    return;
+                }
                 server.execute(() -> buildShowcaseGallery(server));
                 waitTicks = 35;
                 phase = 3;
@@ -268,6 +286,12 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             }
             case 5 -> {
                 stopBenchmark(mc, "02_31_models_showcase_gallery");
+                if (performance) {
+                    server.execute(() -> setGalleryAnimation(server.overworld(), 1));
+                    waitTicks = 12;
+                    phase = 64;
+                    return;
+                }
                 teleport(mc, server, 24.5, FLOOR_Y + 14.5, -22.0, 0f, 28f, 18000L);
                 waitTicks = 24;
                 phase = 6;
@@ -422,6 +446,11 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 }
                 captureScreenshot(mc, "11_classic_slots_cobbledollars_ui.png");
                 if (mc.screen != null) mc.screen.onClose();
+                if (performance) {
+                    waitTicks = 16;
+                    phase = 67;
+                    return;
+                }
                 if (v4Supplement) {
                     mc.getWindow().setWindowed(854, 480);
                     if (!"es_mx".equals(mc.getLanguageManager().getSelected())) {
@@ -512,7 +541,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 captureVenue = new VenueBounds(110, 48, 56, 23);
                 BlockPos origin = new BlockPos(110, FLOOR_Y, 0);
                 server.execute(() -> {
+                    long started = System.nanoTime();
                     var result = GrandStructurePlacer.place(server.overworld(), origin, "salon_royale");
+                    LOGGER.info("Structure placement duration salon_royale ns={}", System.nanoTime() - started);
                     salonPlaced = result.success();
                     LOGGER.info("Salón Royale placement: success={}, msg={}", result.success(), result.message());
                 });
@@ -544,7 +575,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                 captureVenue = new VenueBounds(210, 96, 96, 28);
                 BlockPos origin = new BlockPos(210, FLOOR_Y, 0);
                 server.execute(() -> {
+                    long started = System.nanoTime();
                     var result = GrandStructurePlacer.place(server.overworld(), origin, "grand_royale_palace");
+                    LOGGER.info("Structure placement duration grand_royale_palace ns={}", System.nanoTime() - started);
                     palacePlaced = result.success();
                     LOGGER.info("Grand Royale Palace placement: success={}, msg={}", result.success(), result.message());
                 });
@@ -565,6 +598,86 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
                         "15_grand_palace_interior_hall.png", 47);
             }
             case 47 -> finishAndStop(mc);
+            case 60 -> {
+                startBenchmark();
+                waitTicks = 100;
+                phase = 61;
+            }
+            case 61 -> {
+                stopBenchmark(mc, "05_one_compact_slots");
+                server.execute(() -> place(server.overworld(), "benchmark_slots",
+                        MinigameBlocks.classicGrandBlock(GameKind.SLOTS), BENCHMARK_ROOT, Direction.NORTH));
+                waitTicks = 60;
+                phase = 62;
+            }
+            case 62 -> {
+                startBenchmark();
+                waitTicks = 100;
+                phase = 63;
+            }
+            case 63 -> {
+                stopBenchmark(mc, "06_one_grand_slots");
+                server.execute(() -> {
+                    server.overworld().removeBlock(BENCHMARK_ROOT, false);
+                    placedRoots.remove("benchmark_slots");
+                    buildShowcaseGallery(server);
+                });
+                waitTicks = 60;
+                phase = 3;
+            }
+            case 64 -> {
+                startBenchmark();
+                waitTicks = 80;
+                phase = 65;
+            }
+            case 65 -> {
+                stopBenchmark(mc, "07_gallery_synthetic_playing_visuals");
+                server.execute(() -> setGalleryAnimation(server.overworld(), 0));
+                startBenchmark();
+                phase = 66;
+            }
+            case 66 -> {
+                if (denseRouteStep < 8) {
+                    teleport(mc, server, -9 + denseRouteStep++ * 8.5, FLOOR_Y + 5.5, -3.0, 0f, 18f, 6000L);
+                    waitTicks = 12;
+                } else {
+                    stopBenchmark(mc, "08_gallery_dense_camera_route");
+                    teleport(mc, server, 24.5, FLOOR_Y + 14.5, -22.0, 0f, 28f, 18000L);
+                    waitTicks = 24;
+                    phase = 6;
+                }
+            }
+            case 67 -> {
+                startBenchmark();
+                phase = 68;
+            }
+            case 68 -> {
+                if (openCloseAttempts == 12) {
+                    stopBenchmark(mc, "09_slots_interface_open_close");
+                    runtimeSummary.put("slots_interface_open_close_successes", openedScreens);
+                    mc.options.hideGui = true;
+                    phase = 39;
+                    return;
+                }
+                server.execute(() -> {
+                    ServerPlayer player = singlePlayer(server);
+                    if (player != null && player.serverLevel().getBlockEntity(placedRoots.get("slots"))
+                            instanceof CasinoBlockEntity slots) {
+                        slots.interact(player, 0);
+                    }
+                });
+                openCloseAttempts++;
+                waitTicks = 10;
+                phase = 69;
+            }
+            case 69 -> {
+                if (mc.screen instanceof CasinoTableScreen) {
+                    openedScreens++;
+                    mc.screen.onClose();
+                }
+                waitTicks = 10;
+                phase = 68;
+            }
             case 48 -> {
                 if (waitingForRenderedSections(mc)) return;
                 captureScreenshot(mc, extraStructureViews.get(structureViewIndex).file());
@@ -836,6 +949,20 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         placedRoots.put(key, root);
     }
 
+    private void setGalleryAnimation(ServerLevel level, int phase) {
+        placedRoots.forEach((key, pos) -> {
+            if (key.startsWith("facing_")) {
+                return;
+            }
+            switch (level.getBlockEntity(pos)) {
+                case CasinoBlockEntity classic -> classic.visual(phase, 1, 100);
+                case MinigameBlockEntity grand when grand.getBlockState().getBlock() instanceof AbstractGrandMultiblock block
+                        && block.spec().isGame() -> grand.updateVisual(phase, 1, 0, 100);
+                case null, default -> { }
+            }
+        });
+    }
+
     private void populateHotbar(IntegratedServer server) {
         ServerPlayer sp = singlePlayer(server);
         if (sp == null) return;
@@ -920,12 +1047,19 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
 
     private void stopBenchmark(Minecraft mc, String sceneName) {
         recordingFrames = false;
+        if (performance && (mc.getWindow().getWidth() != width || mc.getWindow().getHeight() != height)) {
+            throw new IllegalStateException("Unexpected performance framebuffer "
+                    + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+        }
         double[] samples = frameTimesMs.stream().mapToDouble(Double::doubleValue).sorted().toArray();
         double avgMs = samples.length == 0 ? 0 : Arrays.stream(samples).average().orElse(0);
         double p50 = samples.length == 0 ? 0 : samples[samples.length / 2];
         double p95 = samples.length == 0 ? 0 : samples[Math.min(samples.length - 1, (int) (samples.length * 0.95))];
         double p99 = samples.length == 0 ? 0 : samples[Math.min(samples.length - 1, (int) (samples.length * 0.99))];
         double avgFps = avgMs > 0 ? 1000.0 / avgMs : mc.getFps();
+        int slowFrames = Math.max(1, (int) Math.ceil(samples.length * 0.01));
+        double slowFrameMs = samples.length == 0 ? 0 :
+                Arrays.stream(samples, samples.length - slowFrames, samples.length).average().orElseThrow();
         Runtime rt = Runtime.getRuntime();
         long usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
         long maxMb = rt.maxMemory() / (1024 * 1024);
@@ -935,6 +1069,9 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         row.put("scene", sceneName);
         row.put("frames_sampled", samples.length);
         row.put("avg_fps", Math.round(avgFps * 10.0) / 10.0);
+        row.put("one_percent_low_fps", slowFrameMs == 0 ? null : 1000.0 / slowFrameMs);
+        row.put("framebuffer_width", mc.getWindow().getWidth());
+        row.put("framebuffer_height", mc.getWindow().getHeight());
         row.put("avg_frame_ms", Math.round(avgMs * 100.0) / 100.0);
         row.put("p50_frame_ms", Math.round(p50 * 100.0) / 100.0);
         row.put("p95_frame_ms", Math.round(p95 * 100.0) / 100.0);

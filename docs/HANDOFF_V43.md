@@ -1,5 +1,9 @@
 # Traspaso V4.3
 
+## Fase 5 · rendimiento
+
+- **5A · referencia.** Código de fase 4 en `2321166b4659fd07811170d01dac95e61bc951ad`. El laboratorio acelerado ejecutó por separado las seis escalas inactivas y las seis activas en cada modo económico. En la primera ejecución combinada, Blackjack financiado agotó el plazo. Los 72 GameTests de Beta 5.1 pasaron sin la carga sintética. El perfil JFR inicial señaló las uniones de formas al arrancar y el envío de vértices del renderizador Grand.
+
 ## Fase 4 · seguridad multijugador y autoridad del servidor
 
 - **Rama:** `engineering/v4.3-multiplayer-security` sobre `463a0adde44785b9de16886b0655acebd21e478b`.

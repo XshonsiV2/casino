@@ -116,11 +116,15 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
                 property 'cobbleroyale.qa.width', providers.gradleProperty('qaWidth').getOrElse('1280')
                 property 'cobbleroyale.qa.height', providers.gradleProperty('qaHeight').getOrElse('720')
                 property 'cobbleroyale.qa.scale', providers.gradleProperty('qaScale').getOrElse('2')
+                property 'cobbleroyale.qa.performance', providers.gradleProperty('qaPerformance').getOrElse('false')
                 vmArg "-Xmx${providers.gradleProperty('qaHeap').getOrElse('3G')}"
                 if (providers.gradleProperty('qaUsername').isPresent()) {
                     programArgs '--username', providers.gradleProperty('qaUsername').get()
                 }
                 vmArg '-XX:NativeMemoryTracking=summary'
+                if (providers.gradleProperty('qaJfr').isPresent()) {
+                    vmArg "-XX:StartFlightRecording=settings=profile,filename=${providers.gradleProperty('qaJfr').get()},dumponexit=true,maxsize=128m"
+                }
             }
         }
     }
@@ -139,6 +143,21 @@ fabricApi {
     }
 }
 
+def benchmarkOnly = providers.gradleProperty('casinoBenchmarkOnly').isPresent()
+tasks.named('processGametestResources') {
+    inputs.property('benchmarkOnly', benchmarkOnly)
+    if (benchmarkOnly) {
+        doLast {
+            def manifest = new File(destinationDir, 'fabric.mod.json')
+            def descriptor = new JsonSlurper().parse(manifest)
+            descriptor.entrypoints['fabric-gametest'] = [
+                    'com.xshonsi.cobbleroyale.gametest.CasinoIdleBenchmark'
+            ]
+            manifest.text = groovy.json.JsonOutput.toJson(descriptor)
+        }
+    }
+}
+
 loom.runs.named('gameTest') {
     def profile = "${project.cobblemon_release}-${project.cobbledollars_release}"
     if (providers.gradleProperty('casinoBenchmark').isPresent()) {
@@ -148,6 +167,9 @@ loom.runs.named('gameTest') {
         if (providers.gradleProperty('casinoBenchmarkCounts').isPresent()) {
             property 'cobbleroyale.benchmark.counts', providers.gradleProperty('casinoBenchmarkCounts').get()
             property 'cobbleroyale.benchmark.mode', providers.gradleProperty('casinoBenchmarkMode').getOrElse('INSTANT')
+        }
+        if (providers.gradleProperty('casinoBenchmarkIdle').isPresent()) {
+            property 'cobbleroyale.benchmark.idle', providers.gradleProperty('casinoBenchmarkIdle').get()
         }
         if (providers.gradleProperty('casinoBenchmarkJfr').isPresent()) {
             vmArg "-XX:StartFlightRecording=settings=profile,filename=${providers.gradleProperty('casinoBenchmarkJfr').get()},dumponexit=true,maxsize=128m"
@@ -184,6 +206,13 @@ tasks.named('processResources') {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+tasks.register('benchmarkGrandGeometry', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyGeometryTest'
+    maxHeapSize = '1G'
 }
 
 tasks.named('jar') {

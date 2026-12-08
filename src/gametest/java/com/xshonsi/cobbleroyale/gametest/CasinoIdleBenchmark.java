@@ -66,6 +66,17 @@ public final class CasinoIdleBenchmark {
         if (!Boolean.getBoolean("cobbleroyale.benchmark")) {
             return List.of();
         }
+        String idleCounts = System.getProperty("cobbleroyale.benchmark.idle", "");
+        if (!idleCounts.isBlank()) {
+            int[] counts = Arrays.stream(idleCounts.split(",")).mapToInt(Integer::parseInt).distinct().toArray();
+            if (Arrays.stream(counts).anyMatch(count -> count < 0 || count > MAX_SCALING_BLOCKS)) {
+                throw new IllegalArgumentException("Idle table count outside the benchmark fixture");
+            }
+            int timeout = SCALING_PRE_WARMUP + (SCALING_WARMUP + SCALING_SAMPLES) * counts.length + 60;
+            return List.of(new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.idle_scale",
+                    FabricGameTest.EMPTY_STRUCTURE, timeout, 4, true,
+                    test -> new ScalingMeasurement(test, counts).begin()));
+        }
         String counts = System.getProperty("cobbleroyale.benchmark.counts", "");
         if (!counts.isBlank()) {
             SettlementMode mode = SettlementMode.valueOf(System.getProperty("cobbleroyale.benchmark.mode", "INSTANT"));
@@ -80,7 +91,7 @@ public final class CasinoIdleBenchmark {
                         test -> new Measurement(test).beginWindow()),
                 new TestFunction("casino_benchmark_scaling", "casinoidlebenchmark.scaling_1_10_25_50_100_250",
                         FabricGameTest.EMPTY_STRUCTURE, SCALING_TIMEOUT, 4, true,
-                        test -> new ScalingMeasurement(test).begin()),
+                        test -> new ScalingMeasurement(test, SCALING_COUNTS).begin()),
                 new TestFunction("casino_benchmark_active", "casinoidlebenchmark.active_multi_game",
                         FabricGameTest.EMPTY_STRUCTURE, ACTIVE_TIMEOUT, 4, true,
                         test -> new ActiveMeasurement(test, Integer.getInteger("cobbleroyale.benchmark.activeTables", ActiveMeasurement.MIX.length),
@@ -91,6 +102,7 @@ public final class CasinoIdleBenchmark {
     private static final class ScalingMeasurement {
         private final GameTestHelper test;
         private final MinecraftServer server;
+        private final int[] counts;
         private final List<GarbageCollectorMXBean> collectors = ManagementFactory.getGarbageCollectorMXBeans();
         private final long[] samples = new long[SCALING_SAMPLES];
         private int step;
@@ -98,9 +110,10 @@ public final class CasinoIdleBenchmark {
         private long gcCount;
         private long gcTime;
 
-        private ScalingMeasurement(GameTestHelper test) {
+        private ScalingMeasurement(GameTestHelper test, int[] counts) {
             this.test = test;
             this.server = test.getLevel().getServer();
+            this.counts = counts;
         }
 
         private void begin() {
@@ -109,7 +122,7 @@ public final class CasinoIdleBenchmark {
         }
 
         private void beginStep() {
-            int count = SCALING_COUNTS[step];
+            int count = counts[step];
             GameKind[] games = GameKind.values();
             for (int index = 0; index < MAX_SCALING_BLOCKS; index++) {
                 Block block = index < count ? CasinoBlocks.block(games[index % games.length]) : Blocks.AIR;
@@ -141,11 +154,11 @@ public final class CasinoIdleBenchmark {
                 double tps = effectiveTps(avgMs);
                 LOGGER.info(String.format(Locale.ROOT,
                         "Casino scaling tables=%d n=%d p50_ms=%.4f p95_ms=%.4f p99_ms=%.4f max_ms=%.4f tps=%.2f heap_used_mib=%d gc=%d gc_ms=%d",
-                        SCALING_COUNTS[step], samples.length,
+                        counts[step], samples.length,
                         percentile(samples, 50), percentile(samples, 95), percentile(samples, 99),
                         percentile(samples, 100), tps, heap, deltaGc, deltaGcMs));
                 step++;
-                if (step < SCALING_COUNTS.length) {
+                if (step < counts.length) {
                     beginStep();
                 } else {
                     for (int i = 0; i < MAX_SCALING_BLOCKS; i++) {
