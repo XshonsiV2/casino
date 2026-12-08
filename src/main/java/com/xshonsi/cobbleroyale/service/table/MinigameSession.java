@@ -625,7 +625,9 @@ public final class MinigameSession implements SessionHandle {
         round.economy.commitResult(round.id, result, gross).whenComplete((ignored, failure) ->
                 level.getServer().execute(() -> {
                     if (closed || fundedRound != round) {
-                        if (failure != null && !closed) {
+                        // Closing during SAVING leaves the submitted result in charge of settlement.
+                        // A failed result still needs its refund, even when the table has gone away.
+                        if (failure != null) {
                             refund(round);
                         }
                         return;

@@ -76,3 +76,17 @@ Se inspeccionaron `BouleSector`, `BouleRound`, `BouleHandler` y la publicación 
 ### 17 · Omaha
 
 `OmahaHandEvaluator` compara exactamente dos de cuatro cartas privadas y tres comunitarias. Se añadieron 72 comparaciones de tamaños de mesa y tablero con un oráculo de subconjuntos, y un escenario de pozos con empates, aportes de retirados y ficha impar. Otra prueba llega por acciones legales a un sub-bote sin jugadores elegibles. Al retirar la protección 2A, el fixture detecta diez fichas perdidas. La acción `all_in` podía superar el pot-limit vigente. Ahora comparte el cálculo de subida máxima y sigue permitida cuando la pila cabe, incluidos los calls cortos. La evidencia del motor y de proyecciones es determinista. La conservación de fichas de mesa se distingue de los saldos del proveedor.
+
+## 3F · transiciones de sesión
+
+| Estado funcional | Clásicos | Grand |
+| --- | --- | --- |
+| Reposo y preparación | `LOBBY`, `BETTING`, apuesta y asientos congelados para la ronda | `lobby`, `staging`, selección o consentimiento |
+| Financiación | `FUNDING` inicial y reserva adicional pendiente en Blackjack | `funding`, participantes e importe fijados |
+| Juego y guardado | `PLAYING`, `SAVING`, resultado del motor antes de `ANIMATING` | `playing`, `saving`, inicio y final regulados por el handler y la sesión |
+| Revelado y cierre | `ANIMATING`, `SHOWING`, o cancelación y vuelta a lobby | `showing`, cancelación o timeout y vuelta a lobby |
+| Recuperación | Watchdog de financiación/guardado, reembolso por diario y reapertura de OPEN | Watchdog de financiación/guardado, reembolso por diario y reapertura de OPEN |
+
+Las guardas de jugador, sesión y revisión rodean las acciones. Las continuaciones de `FUNDING` conservan la identidad de ronda para descartar resultados de una mesa anterior. Al abandonar durante juego o financiación, el diario conserva el orden de las reservas y compensa lo confirmado conforme a la fase. Crash mantiene la tolerancia de revisión para retiros válidos de un mismo vuelo.
+
+Se reprodujo un fallo durante el cierre de un minijuego en `SAVING`: un `RESULT` rechazado después de cerrar dejaba abierta la ronda y la apuesta confirmada hasta reiniciar. La continuación tardía pide reembolso cuando falla el resultado aunque la mesa ya no exista. La comprobación de economía pausada o cerrada sigue protegiendo la recuperación. El fixture bloquea el worker y cierra dos sesiones antes de liberar un resultado válido y otro inválido. Verifica un crédito de premio para la primera y un crédito de devolución para la segunda, con el diario todavía abierto. Falló con el código anterior y pasó con la corrección. El resto de la suite dedicada también pasó (40/40 con Beta 5.1).

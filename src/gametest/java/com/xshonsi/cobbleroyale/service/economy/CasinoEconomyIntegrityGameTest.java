@@ -1,12 +1,18 @@
 package com.xshonsi.cobbleroyale.service.economy;
 
+import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.config.SettlementMode;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.MinigameBlocks;
 import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy.Availability;
 import com.xshonsi.cobbleroyale.service.economy.PlayerWitness.Witness;
 import com.xshonsi.cobbleroyale.service.journal.CasinoJournal;
 import com.xshonsi.cobbleroyale.service.stats.PlayerStatistics;
+import com.xshonsi.cobbleroyale.service.table.MinigameSession;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -508,6 +514,100 @@ public final class CasinoEconomyIntegrityGameTest {
             cleanup(test, null, path);
         }
         test.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_eco_late_saving", timeoutTicks = 160)
+    public void closingMinigamesReconcileLateSavingResultsWithoutDoubleCredit(GameTestHelper test) throws Exception {
+        MinecraftServer server = test.getLevel().getServer();
+        Path playerData = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
+        Files.createDirectories(playerData);
+        Path path = tempJournal(server, "late-saving");
+        CasinoEconomy economy = CasinoEconomy.open(server, playerData, path, true, SettlementMode.INSTANT).join();
+        CasinoJournal journal = journal(economy);
+        UUID fundedPlayer = new UUID(44, 1);
+        UUID rejectedPlayer = new UUID(44, 2);
+        UUID settledRound = new UUID(45, 1);
+        UUID rejectedRound = new UUID(45, 2);
+        boolean running = false;
+
+        try {
+            var first = journal.prepareReservation(settledRound, new UUID(46, 1), fundedPlayer, BigInteger.TEN).join();
+            var second = journal.prepareReservation(rejectedRound, new UUID(46, 2), rejectedPlayer, BigInteger.TEN).join();
+            journal.confirm(first.id()).join();
+            journal.confirm(second.id()).join();
+
+            var workerField = CasinoJournal.class.getDeclaredField("worker");
+            workerField.setAccessible(true);
+            var worker = (ExecutorService) workerField.get(journal);
+            CountDownLatch resume = new CountDownLatch(1);
+            worker.execute(() -> {
+                try {
+                    resume.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            try {
+                closeDuringSaving(test, economy, new BlockPos(2, 1, 2), settledRound, fundedPlayer, fundedPlayer);
+                // This synthetic invalid result must fail journal validation and refund its confirmed stake.
+                closeDuringSaving(test, economy, new BlockPos(7, 1, 2), rejectedRound, rejectedPlayer, fundedPlayer);
+            } finally {
+                resume.countDown();
+            }
+            test.onEachTick(() -> {
+                var snapshot = journal.snapshot(List.of(fundedPlayer, rejectedPlayer)).join();
+                boolean settled = snapshot.roundClosed(settledRound);
+                boolean rejectedClosed = snapshot.roundClosed(rejectedRound);
+                if (!(settled && rejectedClosed) && test.getTick() < 130) {
+                    return;
+                }
+                try {
+                    var payout = snapshot.accounts().get(fundedPlayer).pending();
+                    var refund = snapshot.accounts().get(rejectedPlayer).pending();
+                    test.assertTrue(settled, "Late successful RESULT is durable");
+                    test.assertValueEqual(payout.size(), 1, "Closed successful round has exactly one credit");
+                    test.assertValueEqual(payout.getFirst().amount(), BigInteger.valueOf(20), "Successful round keeps its payout");
+                    test.assertTrue(rejectedClosed, "Late rejected RESULT is refunded after the table closes");
+                    test.assertValueEqual(refund.size(), 1, "Closed rejected round has exactly one credit");
+                    test.assertValueEqual(refund.getFirst().amount(), BigInteger.TEN, "Refund matches the confirmed stake");
+                    test.succeed();
+                } finally {
+                    cleanup(test, economy, path);
+                }
+            });
+            running = true;
+        } finally {
+            if (!running) {
+                cleanup(test, economy, path);
+            }
+        }
+    }
+
+    private static void closeDuringSaving(GameTestHelper test, CasinoEconomy economy, BlockPos position,
+                                          UUID round, UUID player, UUID recipient) throws ReflectiveOperationException {
+        test.setBlock(position, MinigameBlocks.rootBlock(MinigameId.COIN_FLIP).defaultBlockState());
+        var entity = (MinigameBlockEntity) test.getBlockEntity(position);
+        var level = test.getLevel();
+        MinigameSession session = new MinigameSession(entity, level, CobbleRoyale.runtime(level.getServer()));
+        try {
+            Class<?> fundedClass = Class.forName(MinigameSession.class.getName() + "$FundedRound");
+            var ctor = fundedClass.getDeclaredConstructor(UUID.class, CasinoEconomy.class, BigInteger.class, List.class, long.class);
+            ctor.setAccessible(true);
+            Object funded = ctor.newInstance(round, economy, BigInteger.TEN, List.of(player), level.getGameTime() + 120);
+            var payouts = fundedClass.getDeclaredField("payouts");
+            payouts.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            var rewards = (Map<UUID, BigInteger>) payouts.get(funded);
+            rewards.put(recipient, BigInteger.valueOf(20));
+            var active = MinigameSession.class.getDeclaredField("fundedRound");
+            active.setAccessible(true);
+            active.set(session, funded);
+            var save = MinigameSession.class.getDeclaredMethod("recordResult", fundedClass, String.class);
+            save.setAccessible(true);
+            save.invoke(session, funded, "test settlement");
+        } finally {
+            session.close();
+        }
     }
 
     private static CasinoJournal journal(CasinoEconomy economy) {
