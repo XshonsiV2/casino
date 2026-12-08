@@ -11,6 +11,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 /**
@@ -21,7 +22,7 @@ import java.util.function.LongSupplier;
  * via bounded Monte Carlo rollouts over remaining unknown cards, never peeking at real deck state).
  */
 public final class ProfilePokerAgent implements PokerAgent {
-    public static final long DEFAULT_BUDGET_NANOS = 10_000_000L; // 10 ms emergency guard (40 rollouts take ~0.1 ms)
+    public static final long DEFAULT_BUDGET_NANOS = 10_000_000L; // 10 ms emergency guard
 
     private static final List<Card> FULL_DECK = buildFullDeck();
 
@@ -57,9 +58,9 @@ public final class ProfilePokerAgent implements PokerAgent {
             throw new IllegalStateException("No legal poker actions available");
         }
 
-        long deadline = nanoTime.getAsLong() + budgetNanos;
+        long startedAt = nanoTime.getAsLong();
         try {
-            double strength = evaluateStrength(context, rng, deadline);
+            double strength = evaluateStrength(context, rng, startedAt);
             double jitterRange = profile.noiseAmplitude();
             double jitter = jitterRange <= 0.0 ? 0.0
                     : ((rng.nextInt(201) - 100) / 100.0) * jitterRange;
@@ -141,31 +142,26 @@ public final class ProfilePokerAgent implements PokerAgent {
         }
     }
 
-    private double evaluateStrength(PublicContext context, RngService rng, long deadline) {
+    private double evaluateStrength(PublicContext context, RngService rng, long startedAt) {
         if (profile.equityRollouts() > 0 && context.privateCards().size() == 2) {
             return estimateMonteCarloEquity(context.privateCards(), context.communityCards(),
-                    context.activeOpponents(), profile.equityRollouts(), rng, deadline, nanoTime);
+                    context.activeOpponents(), profile.equityRollouts(), rng,
+                    () -> nanoTime.getAsLong() - startedAt >= budgetNanos);
         }
         return heuristicScore(context.privateCards(), context.communityCards(), context.street());
     }
 
-    static double estimateMonteCarloEquity(List<Card> hole, List<Card> board,
-                                           int rollouts, RngService rng, long deadlineNanos) {
-        return estimateMonteCarloEquity(hole, board, 1, rollouts, rng, deadlineNanos);
+    static double estimateMonteCarloEquity(List<Card> hole, List<Card> board, int activeOpponents,
+                                           int rollouts, RngService rng) {
+        return estimateMonteCarloEquity(hole, board, activeOpponents, rollouts, rng, () -> false);
     }
 
     /**
      * Bounded Monte Carlo equity estimate using ONLY the agent's 2 private cards and public board.
      * Draws hypothetical opponent cards and remaining community cards from the remaining unknown cards.
      */
-    static double estimateMonteCarloEquity(List<Card> hole, List<Card> board, int activeOpponents,
-                                           int rollouts, RngService rng, long deadlineNanos) {
-        return estimateMonteCarloEquity(hole, board, activeOpponents, rollouts, rng, deadlineNanos, System::nanoTime);
-    }
-
     private static double estimateMonteCarloEquity(List<Card> hole, List<Card> board, int activeOpponents,
-                                                  int rollouts, RngService rng, long deadlineNanos,
-                                                  LongSupplier nanoTime) {
+                                                  int rollouts, RngService rng, BooleanSupplier budgetExpired) {
         List<Card> unknown = new ArrayList<>(52 - hole.size() - board.size());
         for (Card c : FULL_DECK) {
             if (!hole.contains(c) && !board.contains(c)) {
@@ -185,7 +181,7 @@ public final class ProfilePokerAgent implements PokerAgent {
         List<Card> oppSeven = new ArrayList<>(7);
 
         for (int trial = 0; trial < rollouts; trial++) {
-            if ((trial & 7) == 7 && nanoTime.getAsLong() > deadlineNanos) {
+            if ((trial & 7) == 7 && budgetExpired.getAsBoolean()) {
                 break;
             }
             // Partial Fisher-Yates draw of only the needed cards

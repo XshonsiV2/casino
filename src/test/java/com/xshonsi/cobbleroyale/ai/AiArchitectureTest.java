@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,35 +48,62 @@ final class AiArchitectureTest {
     }
 
     @Test
-    void advancedAgentMeetsExecutionBudgetAndUsesOnlyPublicPlusPrivateCards() {
-        PokerAgent advanced = new ProfilePokerAgent(AiProfile.ADVANCED);
-        UUID aiId = UUID.randomUUID();
-        Random rng = new Random(777L);
+    void profilesBoundWorkEvenWithMoreThanFiveOpponents() {
         PokerAgent.PublicContext ctx = new PokerAgent.PublicContext(
-                aiId,
-                HoldemRound.Street.FLOP,
+                UUID.fromString("00000000-0000-4000-8000-000000000002"),
+                HoldemRound.Street.PREFLOP,
                 List.of(new Card(Card.Rank.ACE, Card.Suit.SPADES), new Card(Card.Rank.KING, Card.Suit.SPADES)),
-                List.of(
-                        new Card(Card.Rank.QUEEN, Card.Suit.SPADES),
-                        new Card(Card.Rank.SEVEN, Card.Suit.DIAMONDS),
-                        new Card(Card.Rank.TWO, Card.Suit.SPADES)
-                ),
+                List.of(),
                 BigInteger.valueOf(400),
                 BigInteger.TEN,
                 BigInteger.valueOf(60),
                 BigInteger.valueOf(20),
                 BigInteger.valueOf(40),
-                1,
+                8,
                 Set.of(HoldemRound.Action.FOLD, HoldemRound.Action.CALL, HoldemRound.Action.RAISE, HoldemRound.Action.ALL_IN)
         );
-        advanced.decide(ctx, rng::nextInt);
-        long start = System.nanoTime();
-        PokerAgent.Decision decision = advanced.decide(ctx, rng::nextInt);
-        long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
+        for (AiProfile profile : AiProfile.values()) {
+            PokerAgent agent = new ProfilePokerAgent(profile, ProfilePokerAgent.DEFAULT_BUDGET_NANOS, () -> 0L);
+            int expectedDraws = profile == AiProfile.ADVANCED ? 40 * (5 * 2 + 5) + 2 : 2;
+            assertDecisionDraws(agent, ctx, expectedDraws);
+        }
+    }
 
+    @Test
+    void advancedAgentAppliesElapsedGuardAcrossNanoTimeWrap() {
+        long start = Long.MAX_VALUE - 20_000;
+        long budget = 100_000;
+        UUID player = UUID.fromString("00000000-0000-4000-8000-000000000002");
+        HoldemRound round = new HoldemRound(HoldemRound.Rules.defaults(),
+                List.of(new HoldemRound.Seat(player, BigInteger.valueOf(200)),
+                        new HoldemRound.Seat(new UUID(0L, 1L), BigInteger.valueOf(200))),
+                0, new Random(11)::nextInt);
+        PokerAgent.PublicContext ctx = PokerAgent.PublicContext.fromView(round.view(player), player);
+
+        // A pre-wrap sample can still be within budget while the deadline is on the other side of the wrap.
+        assertDecisionDraws(advancedWithClock(start, start + 10_000, budget), ctx, 40 * 7 + 2);
+        // The elapsed guard is first polled before the eighth rollout.
+        assertDecisionDraws(advancedWithClock(start, start + budget, budget), ctx, 7 * 7 + 2);
+    }
+
+    private static PokerAgent advancedWithClock(long start, long sample, long budget) {
+        AtomicBoolean first = new AtomicBoolean(true);
+        return new ProfilePokerAgent(AiProfile.ADVANCED, budget, () -> first.getAndSet(false) ? start : sample);
+    }
+
+    private static void assertDecisionDraws(PokerAgent agent, PokerAgent.PublicContext ctx, int expectedDraws) {
+        AtomicInteger draws = new AtomicInteger();
+        Random rng = new Random(777L);
+        PokerAgent.Decision decision = agent.decide(ctx, bound -> {
+            draws.incrementAndGet();
+            return rng.nextInt(bound);
+        });
+        assertEquals(expectedDraws, draws.get());
         assertTrue(ctx.legalActions().contains(decision.action()));
-        assertTrue(elapsedMs < 50, "Single ADVANCED decision must finish well within 50ms tick budget (took " + elapsedMs + "ms)");
-        assertTrue(decision.estimatedStrength() > 0.55, "Strong AKs nut flush draw equity should exceed 55%");
+        if (decision.action() == HoldemRound.Action.RAISE) {
+            assertTrue(decision.raiseTo().compareTo(ctx.minimumRaiseTo()) >= 0);
+            assertTrue(decision.raiseTo().compareTo(ctx.streetCommitted().add(ctx.stack())) <= 0);
+        }
     }
 
     @Test
@@ -116,9 +145,9 @@ final class AiArchitectureTest {
 
         List<Card> pocketAces = List.of(new Card(Card.Rank.ACE, Card.Suit.SPADES), new Card(Card.Rank.ACE, Card.Suit.HEARTS));
         double headsUpEq = ProfilePokerAgent.estimateMonteCarloEquity(
-                pocketAces, List.of(), 1, 200, new Random(123)::nextInt, Long.MAX_VALUE);
+                pocketAces, List.of(), 1, 200, new Random(123)::nextInt);
         double fiveWayEq = ProfilePokerAgent.estimateMonteCarloEquity(
-                pocketAces, List.of(), 5, 200, new Random(123)::nextInt, Long.MAX_VALUE);
+                pocketAces, List.of(), 5, 200, new Random(123)::nextInt);
         assertTrue(headsUpEq > fiveWayEq, "AA equity vs 1 opponent (" + headsUpEq + ") must exceed 5-way (" + fiveWayEq + ")");
         assertTrue(fiveWayEq > 0.30 && headsUpEq > 0.70);
     }
