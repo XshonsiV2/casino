@@ -20,7 +20,8 @@ La geometría asignó 174,7 MB por las 31 especificaciones después de la optimi
 | Colocación y eliminación | PASS en QA de una mesa aislada, con cobertura adicional de limpieza multibloque en JUnit y GameTests. |
 | Recarga de recursos y reapertura de mundo | PASS. Dos recargas en la galería seguida del cierre del mundo y la apertura de otro mundo vacío. |
 | Desconexión y reconexión | PASS en GameTests de ciclo de vida y privacidad con ambos perfiles de CobbleDollars. |
-| Carga y descarga prolongada de chunks y prueba de retención multijugador | NOT RUN. |
+| Sesión dedicada extendida y reconexión | PASS. Dos clientes compartieron doce rondas en 3 min 18 s y reconectaron como espectadores. [Dedicado](benchmarks/v43/performance/dedicated-soak.json) |
+| Carga y descarga prolongada de chunks y prueba de retención del heap en dedicado | NOT RUN. |
 
 Los rigs se acotan al catálogo y se invalidan al recargar. Los trackers Grand se guardan en un mapa con claves débiles y sus valores contienen estado temporal sin retener la entidad. Los cierres de sesión se desregistran del runtime y el ciclo de parada elimina el runtime del servidor. Los resultados de una sesión corta permiten verificar ciclos y máximos observados. Para evaluar crecimiento permanente se necesitan más muestras bajo una carga repetida y comparable.
 

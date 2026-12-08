@@ -22,7 +22,7 @@ La fase 5 parte de `2321166b4659fd07811170d01dac95e61bc951ad` y se publica en `e
 | 5G · Red | PARTIAL | Proyección por destinatario y codec medidos, más dos clientes reales con contadores TCP y reconexión. Quedan pendientes bytes por familia de payload en un servidor concurrido. |
 | 5H · IA | PASS | Contextos públicos de Hold’em y Omaha con mesas llenas, latencia y asignaciones por decisión y ráfaga serial. |
 | 5I · Cliente | PARTIAL | Nueve escenas a 1080p con Fabric, Sodium, Sodium + Iris sin shader y con Complementary Reimagined. Las partidas reales simultáneas de los 17 juegos quedan pendientes. |
-| 5J · Estrés | PARTIAL | Escalas 1/5/10/20/50/100 en GameTests acelerados. Sin prueba prolongada a esa escala con clientes físicos, espectadores y cambios de chunks combinados. |
+| 5J · Estrés | PARTIAL | Escalas 1/5/10/20/50/100 en GameTests acelerados y doce rondas con dos clientes reales. Queda pendiente la prueba prolongada a escala con clientes físicos, espectadores y cambios de chunks combinados. |
 | 5K · Estructuras | PARTIAL | Colocación real y restauración de volúmenes sobre fixture. El tiempo de rollback con bloques y entidades reales queda pendiente. |
 | 5L · Objetivos | PARTIAL | Menos asignaciones de geometría y render Grand. Sin mejora general confirmada de MSPT o FPS en todas las condiciones. |
 | 5M · Regresión | PASS | 478/478 JUnit, 72/72 GameTests con cada Beta de CobbleDollars y `verifyReleaseJar`. |

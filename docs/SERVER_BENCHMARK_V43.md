@@ -29,6 +29,8 @@ En las muestras aisladas, el codec de Ruleta de espectador escribió **59 B**. O
 
 **PASS en dedicado real.** Dos clientes ejecutaron una ronda de Ruleta europea en práctica, vieron el mismo resultado y volvieron como espectadores tras reconectar. El loopback del host registró **4,29 MB y 12.983 paquetes en 109 s**, incluyendo arranque, carga y reconexión. El muestreo TCP encontró cuatro conexiones con contadores separados. Durante los asientos simultáneos, las consultas de 100 ticks dieron p99 entre **15,6 y 24,9 ms**. La consulta que abarcó las reconexiones llegó a **63,2 ms**. Los contadores TCP muestreados son mínimos de cada conexión y el agregado del host incluye el tráfico local ajeno al juego. [Dedicado](benchmarks/v43/performance/dedicated-loopback.json)
 
+**PASS en sesión extendida.** Los mismos dos clientes completaron **12 rondas en 3 min 18 s** de conexión simultánea, coincidieron en los doce resultados y volvieron como espectadores. En 97 consultas de 100 ticks que se solapan, tomadas después de la conexión de ambos y antes de las desconexiones, el p99 osciló entre **4,1 y 24,4 ms**, con mediana de **10,6 ms**. El loopback completo registró **7,20 MB y 41.987 paquetes en 294 s**. [Sesión extendida](benchmarks/v43/performance/dedicated-soak.json)
+
 ## IA
 
 | Contexto de flop | p50 posterior | p95 posterior | p99 base → posterior | Asignación media base → posterior |
