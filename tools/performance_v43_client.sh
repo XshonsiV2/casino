@@ -30,7 +30,8 @@ if (( $# >= 2 )); then
     profile+=("-PqaSodiumJar=$(realpath -e -- "$2")")
 fi
 if (( $# >= 3 )); then
-    profile+=("-PqaIrisJar=$(realpath -e -- "$3")")
+    iris_jar=$(realpath -e -- "$3")
+    profile+=("-PqaIrisJar=$iris_jar")
     mkdir -p "$run/config"
     iris_config="$run/config/iris.properties"
     printf '%s\n' 'enableShaders=false' > "$iris_config"
@@ -38,6 +39,27 @@ if (( $# >= 3 )); then
         mkdir -p "$run/shaderpacks"
         cp -- "$4" "$run/shaderpacks/"
         printf 'enableShaders=true\nshaderPack=%s\n' "$(basename -- "$4")" > "$iris_config"
+        # Loom strips Iris's Jar-in-Jar dependencies in the development classpath.
+        iris_libraries="$run/iris-libraries"
+        python3 - "$iris_jar" "$iris_libraries" <<'PY'
+import json
+from pathlib import Path, PurePosixPath
+import sys
+from zipfile import ZipFile
+
+directory = Path(sys.argv[2])
+directory.mkdir(exist_ok=True)
+with ZipFile(sys.argv[1]) as archive:
+    manifest = json.loads(archive.read("fabric.mod.json"))
+    jars = {item["file"] for item in manifest["jars"]}
+    for prefix in ("antlr4-runtime-", "glsl-transformer-", "jcpp-"):
+        paths = [path for path in jars if PurePosixPath(path).name.startswith(prefix) and path.endswith(".jar")]
+        if len(paths) != 1:
+            raise SystemExit(f"Expected one embedded Iris library with prefix {prefix}")
+        path = paths[0]
+        (directory / PurePosixPath(path).name).write_bytes(archive.read(path))
+PY
+        profile+=("-PqaIrisLibraries=$iris_libraries")
     fi
 fi
 
@@ -80,3 +102,21 @@ trap cleanup EXIT
 timeout 420s ./gradlew --offline --console=plain runQaClient -PenableQaClient -PqaPerformance=true \
     -PqaWidth=1920 -PqaHeight=1080 "-PqaRunDir=$run_relative" "-PqaGalleryOut=$output/gallery" \
     "-PqaPerfOut=$output" "-PqaJfr=$output/client.jfr" "${profile[@]}" > "$output/launcher.log" 2>&1
+python3 - "$output" "${COBBLE_ROYALE_QA_LIFECYCLE:-false}" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+directory = Path(sys.argv[1])
+summary = json.loads((directory / "gallery/qa_runtime_summary.json").read_text())
+if "error" in summary:
+    raise SystemExit(summary["error"])
+frames = json.loads((directory / "client_benchmark_v3.2.json").read_text())
+expected = 7 if sys.argv[2] == "true" else 9
+if len(frames) != expected or any(
+    (row["framebuffer_width"], row["framebuffer_height"]) != (1920, 1080)
+    or row["frames_sampled"] == 0
+    for row in frames
+):
+    raise SystemExit("The client did not record all expected windows at 1920 x 1080")
+PY

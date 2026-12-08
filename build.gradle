@@ -118,6 +118,7 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
                 property 'cobbleroyale.qa.scale', providers.gradleProperty('qaScale').getOrElse('2')
                 property 'cobbleroyale.qa.performance', providers.gradleProperty('qaPerformance').getOrElse('false')
                 property 'cobbleroyale.qa.lifecycle', providers.gradleProperty('qaLifecycle').getOrElse('false')
+                property 'cobbleroyale.qa.dedicatedRounds', providers.gradleProperty('qaDedicatedRounds').getOrElse('1')
                 vmArg "-Xmx${providers.gradleProperty('qaHeap').getOrElse('3G')}"
                 if (providers.gradleProperty('qaUsername').isPresent()) {
                     programArgs '--username', providers.gradleProperty('qaUsername').get()
@@ -138,6 +139,9 @@ dependencies {
             if (providers.gradleProperty(propertyName).isPresent()) {
                 modLocalRuntime files(providers.gradleProperty(propertyName).get())
             }
+        }
+        if (providers.gradleProperty('qaIrisLibraries').isPresent()) {
+            runtimeOnly fileTree(dir: providers.gradleProperty('qaIrisLibraries').get(), include: '*.jar')
         }
     }
 }

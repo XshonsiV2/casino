@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from xml.etree import ElementTree
 
 
 BUILD = Path("build/v43-5")
@@ -30,7 +31,7 @@ def write_json(path, data):
 
 def collect_clients():
     profiles = ("base-1080", "after-1080", "sodium-1080", "iris-off-1080",
-                "iris-on-1080", "lifecycle-1080")
+                "iris-on-1080", "iris-on-retry-1080", "lifecycle-1080")
     frames = []
     hardware = {}
     for profile in profiles:
@@ -74,7 +75,7 @@ def collect_clients():
 def collect_servers():
     idle = []
     active = []
-    for label in ("base", "after"):
+    for label in ("base", "after", "final"):
         directory = BUILD / ("server-" + label)
         csv_file = directory / "active.csv"
         if csv_file.is_file():
@@ -103,12 +104,15 @@ def collect_fixtures():
                     geometry.append(dict(series=series, sample=sample, manifests=manifests, wall_ms=wall_ms,
                                          thread_cpu_ms=cpu_ms, thread_allocated_bytes=allocated))
     write_csv(OUTPUT / "geometry.csv", geometry)
-    regression = BUILD / "regression-junit-release.log"
-    if regression.is_file():
-        rows = [line for line in regression.read_text().splitlines()
-                if re.match(r"^(fixture,samples,|holdem_|omaha_|codec_)", line)]
-        if rows:
-            (OUTPUT / "ai-network-fixtures.csv").write_text("\n".join(rows) + "\n")
+    fixtures = []
+    for series, filename in (("baseline", "regression-junit-release.log"),
+                             ("optimized", "regression-evaluator-final.log")):
+        regression = BUILD / filename
+        if regression.is_file():
+            rows = [line for line in regression.read_text().splitlines()
+                    if re.match(r"^(fixture,samples,|holdem_|omaha_|codec_)", line)]
+            fixtures.extend({"series": series, **row} for row in csv.DictReader(rows))
+    write_csv(OUTPUT / "ai-network-fixtures.csv", fixtures)
     rollback = Path("build/test-results/test/TEST-com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacerAndWorldgenTest.xml")
     if rollback.is_file():
         rows = re.findall(r"venue_rollback,(\w+),(\d+),(\d+)", rollback.read_text())
@@ -120,10 +124,38 @@ def collect_fixtures():
     for source, destination in (
         ("client-jfr-paired.json", "client-fabric-jfr.json"),
         ("dedicated-2/summary.json", "dedicated-loopback.json"),
+        ("dedicated-soak/summary.json", "dedicated-soak.json"),
     ):
         path = BUILD / source
         if path.is_file() and path.stat().st_size:
             shutil.copyfile(path, OUTPUT / destination)
+
+
+def collect_regression():
+    reports = [ElementTree.parse(path).getroot() for path in Path("build/test-results/test").glob("TEST-*.xml")]
+    result = {
+        "junit": {field: sum(int(row.get(field, 0)) for row in reports)
+                  for field in ("tests", "failures", "errors", "skipped")} if reports else None,
+        "gametests": {},
+    }
+    for version, release in (("Beta 5.1", "cqsHXSXe"), ("Beta 6.1", "NQdxKsW7")):
+        path = Path(f"build/run/gameTest/PdOzYHKU-{release}/reports/results.xml")
+        if path.is_file():
+            cases = list(ElementTree.parse(path).iter("testcase"))
+            result["gametests"][version] = {
+                "release": release,
+                "tests": len(cases),
+                "failures": sum(case.find("failure") is not None for case in cases),
+            }
+    log = BUILD / "regression-evaluator-final.log"
+    if log.is_file():
+        jar = re.search(r"Verified ([\w.-]+) \(SHA-256 ([0-9a-f]{64})\)", log.read_text())
+        if jar:
+            result["verified_release_jar"] = {"file": jar[1], "sha256": jar[2]}
+    differential = BUILD / "poker-rank-differential.txt"
+    if differential.is_file() and differential.stat().st_size:
+        result["poker_rank_differential"] = differential.read_text().strip()
+    write_json(OUTPUT / "regression.json", result)
 
 
 def main():
@@ -131,6 +163,7 @@ def main():
     collect_clients()
     collect_servers()
     collect_fixtures()
+    collect_regression()
 
 
 if __name__ == "__main__":

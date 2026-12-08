@@ -10,7 +10,10 @@
 - **5F · memoria.** Las dos pasadas Fabric tienen pico RSS aproximado de 4,0 GiB. Pasaron dos recargas de recursos y el cierre y apertura de un mundo desechable. [Memoria](MEMORY_V43_REPORT.md)
 - **5G · red.** Dos clientes reales ocuparon asientos simultáneos de Ruleta europea, coincidieron en el resultado y volvieron como espectadores tras reconectar. Se capturaron tiempos de tick y contadores TCP de loopback. [Dedicado](benchmarks/v43/performance/dedicated-loopback.json)
 - **5H · IA.** El evaluador compartido reduce asignaciones por decisión de Omaha de 420.504 a 5.784 B. El p99 de 20 decisiones seriales bajó de 5,61 a 2,94 ms. Coincidió con el evaluador precedente en todo el espacio de manos de cinco cartas. [CSV](benchmarks/v43/performance/ai-network-fixtures.csv)
+- **5I · perfiles físicos.** RTX 5060 confirmada por Minecraft y nueve escenas a 1920 × 1080 en Fabric, Sodium, Sodium + Iris sin shaders y Sodium + Iris con Complementary Reimagined r5.9.3. [Cliente](CLIENT_RENDERING_V43.md)
 - **5J–K · carga y estructuras.** La escala activa llegó a 100 jugadores simulados. El rollback aislado restauró las 61.824 posiciones del Salón y las 258.048 del Palace. Las dos estructuras se colocaron también en mundos reales desechables. [Servidor](SERVER_BENCHMARK_V43.md)
+- **5L · metas.** En la última serie de 20 mesas activas, el p99 fue 5,49 ms en `INSTANT` y 101,14 ms en `STRICT`. El informe presenta los cambios de FPS por escena, el ahorro de asignaciones y el coste de guardados bajo carga.
+- **5M · regresión.** Pasaron 478 JUnit y 72 GameTests con cada Beta de CobbleDollars. `verifyReleaseJar` confirmó el artefacto de producción. [Informe y pendientes](PERFORMANCE_V43_REPORT.md) · [Evidencia](benchmarks/v43/performance/regression.json)
 
 ## Fase 4 · seguridad multijugador y autoridad del servidor
 

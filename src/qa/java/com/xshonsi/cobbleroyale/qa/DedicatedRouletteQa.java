@@ -22,7 +22,9 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Connects a real Fabric client to a disposable dedicated server and plays practice roulette. */
@@ -31,9 +33,12 @@ final class DedicatedRouletteQa {
     private static final String ADDRESS = "127.0.0.1:25566";
     private final Path output = Path.of(System.getProperty("cobbleroyale.qa.playthrough"));
     private final Map<String, Object> result = new LinkedHashMap<>();
+    private final int targetRounds = Math.clamp(Integer.getInteger("cobbleroyale.qa.dedicatedRounds", 1), 1, 30);
+    private final List<String> settledPockets = new ArrayList<>();
     private Field snapshotField;
     private boolean connecting;
     private boolean settled;
+    private boolean countedShowing;
     private boolean done;
     private int ticks;
 
@@ -62,7 +67,7 @@ final class DedicatedRouletteQa {
                 }
                 return;
             }
-            if (++ticks > 3400) {
+            if (++ticks > 3400 + (targetRounds - 1) * 1000) {
                 finish(client, "FAIL", "Timed out before receiving a common dedicated-server roulette result");
                 return;
             }
@@ -99,17 +104,26 @@ final class DedicatedRouletteQa {
             }
             if (!result.containsKey("simultaneous_seats")) return;
             if (line(snap, "phase.showing") != null && line(snap, "wager.total") != null) {
-                result.put("pocket", line(snap, "result.roulette").args().getFirst());
-                result.put("wager", line(snap, "wager.total").args().getFirst());
-                settled = true;
-                client.level.disconnect();
-                client.disconnect(new TitleScreen());
-                connecting = false;
+                if (!countedShowing) {
+                    String pocket = line(snap, "result.roulette").args().getFirst();
+                    settledPockets.add(pocket);
+                    result.put("pocket", pocket);
+                    result.put("wager", line(snap, "wager.total").args().getFirst());
+                    countedShowing = true;
+                }
+                if (settledPockets.size() >= targetRounds) {
+                    settled = true;
+                    client.level.disconnect();
+                    client.disconnect(new TitleScreen());
+                    connecting = false;
+                }
                 return;
             }
-            if (line(snap, "wager.proposed") == null
-                    && (line(snap, "phase.lobby") != null || line(snap, "phase.betting") != null)) {
-                send(snap, "roulette_bet", "25", "outside:red");
+            if (line(snap, "phase.lobby") != null || line(snap, "phase.betting") != null) {
+                countedShowing = false;
+                if (line(snap, "wager.proposed") == null) {
+                    send(snap, "roulette_bet", "25", "outside:red");
+                }
             }
         } catch (Exception error) {
             finish(client, "FAIL", error.toString());
@@ -128,6 +142,7 @@ final class DedicatedRouletteQa {
         done = true;
         result.put("status", status);
         result.put("detail", reason);
+        result.put("settled_pockets", settledPockets);
         try {
             Files.createDirectories(output);
             Files.writeString(output.resolve("network-result.json"), new Gson().toJson(result) + "\n");
