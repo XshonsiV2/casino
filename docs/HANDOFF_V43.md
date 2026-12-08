@@ -10,6 +10,8 @@
 
 - **3D.** IA de Hold’em y Omaha verificada con entradas deterministas, visibilidad y límites de trabajo. Hold’em mide el presupuesto por tiempo transcurrido incluso al cruzar el rango de reloj. [IA](AI_OPPONENTS_V43.md)
 
+- **3E.** Laboratorio independiente de Minecraft con censo exacto de póquer y muestras reproducibles para Mines, Limbo y Crash. Los resultados y los intervalos quedan archivados junto con las enumeraciones de motores. [Laboratorio](GAME_MATH_V43.md)
+
 ## Fase 2C · rendimiento de la economía
 
 Sobre `a9ea0af`, el worker confirma hasta 32 mutaciones contiguas con un forzado compartido. Java 21 verificó 422 pruebas JUnit, 45 GameTests en cada modo del laboratorio Beta 5.1, 39 GameTests Beta 6.1 y `verifyReleaseJar`. El diario aislado ganó 9,3× en la mediana de throughput con 20 clientes simulados. En Minecraft, el p95 de `STRICT` a 20 mesas quedó en 50,62 ms en la muestra final y no permite afirmar una mejora de ticks. [Informe 2C](ECONOMY_PERFORMANCE_V43.md)

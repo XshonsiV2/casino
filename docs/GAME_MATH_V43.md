@@ -47,3 +47,16 @@ En Crash, con tirada uniforme `r` de 1 a 1.000, el tick de choque es `min(400, 1
 ## Caribbean Stud y Omaha
 
 Caribbean Stud usa las categorías y desempates de la evaluación de cinco cartas. Su retorno depende de las cartas del jugador, la carta visible, la calificación del crupier y la elección de jugar. Se cotejaron manos guionizadas y la clasificación independiente del evaluador compartido. Omaha evalúa seis pares de cartas privadas y hasta diez ternas del tablero para un máximo de 60 evaluaciones por asiento. Las pruebas separan categoría y desempate de los aportes, los pozos, el redondeo en fichas enteras y el crédito externo.
+
+## Reproducción del laboratorio Java 21
+
+El arnés [GameMathLab.java](../tools/GameMathLab.java) ejecuta los motores puros sin iniciar Minecraft. Enumera todas las manos de cinco cartas y toma 100.000 muestras por motor para Mines, Limbo y Crash. Se usa la semilla `0x43A11CE` para cada secuencia y estimación Wilson al 95 % para cada proporción binaria individual. Los intervalos no intentan simultaneidad sobre todos los eventos. La muestra publicada coincidió con los nueve conteos exactos de póquer y el valor teórico cayó dentro de los 33 intervalos individuales. Los conteos exactos sustituyen muestras más grandes donde se puede recorrer el dominio. [CSV](benchmarks/v43/game-math.csv)
+
+```bash
+game_src=src/main/java/com/xshonsi/cobbleroyale/game
+mkdir -p build/math-lab
+javac --release 21 -d build/math-lab tools/GameMathLab.java \
+  "$game_src/common/RngService.java" "$game_src/cards/Card.java" "$game_src/poker/PokerHandRank.java" \
+  "$game_src/v3/mines/MinesRound.java" "$game_src/v3/limbo/LimboRound.java" "$game_src/v3/crash/CrashRound.java"
+java -Xmx256m -cp build/math-lab GameMathLab 0x43A11CE 100000
+```
