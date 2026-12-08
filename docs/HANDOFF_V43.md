@@ -16,6 +16,8 @@
 
 - **3G.** El watchdog y el reembolso comparten el mismo criterio de disponibilidad. JUnit focalizado verifica minijuegos y las garantías del diario agrupado.
 
+- **3H.** Regresión final en Java 21 verificada en `ff94a19`. Pasaron 469 JUnit y 52 GameTests por perfil CobbleDollars, con 12 partidas Grand de práctica en cada uno y `verifyReleaseJar`. La matriz especifica la evidencia de práctica y financiación por juego. [Auditoría final](GAME_ENGINE_AUDIT_V43.md) · [Matriz](GAME_TEST_MATRIX_V43.csv) · [Mapa](architecture/GAME_ENGINE_MAP_V43.md)
+
 ## Fase 2C · rendimiento de la economía
 
 Sobre `a9ea0af`, el worker confirma hasta 32 mutaciones contiguas con un forzado compartido. Java 21 verificó 422 pruebas JUnit, 45 GameTests en cada modo del laboratorio Beta 5.1, 39 GameTests Beta 6.1 y `verifyReleaseJar`. El diario aislado ganó 9,3× en la mediana de throughput con 20 clientes simulados. En Minecraft, el p95 de `STRICT` a 20 mesas quedó en 50,62 ms en la muestra final y no permite afirmar una mejora de ticks. [Informe 2C](ECONOMY_PERFORMANCE_V43.md)

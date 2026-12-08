@@ -94,3 +94,20 @@ Se reprodujo un fallo durante el cierre de un minijuego en `SAVING`: un `RESULT`
 ## 3G · calidad del motor
 
 La devolución de minijuegos y el watchdog usan la misma condición de disponibilidad. Se conservaron las fronteras entre los motores puros, los handlers, el hilo servidor y el worker del diario. La comprobación independiente de categorías de cartas, permisos de subida, proyección de resultados y tiempo de IA quedó en los puntos que los producen. Los principales cambios preservan los contratos de red y los presets de reglas. Se evitó extraer una máquina común de los 17 juegos porque sus ventanas de decisión y de liquidación difieren y la auditoría no mostró un fallo que exigiera esa reescritura.
+
+## 3H · integración dedicada
+
+Código y fixtures verificados en `ff94a19aafcd4e83f8431487f91b0f395a47d94d`. Java 21, Minecraft 1.21.1, Fabric y Cobblemon 1.8.4. Se generaron mundos separados de QA para cada proveedor.
+
+| Estado | Evidencia |
+| --- | --- |
+| PASS | JUnit completo, 469 pruebas en 55 suites, cero fallos, errores u omisiones. |
+| PASS | CobbleDollars Beta 5.1 (`cqsHXSXe`), 52/52 GameTests, incluidos 12 recorridos Grand en práctica. |
+| PASS | CobbleDollars Beta 6.1 (`NQdxKsW7`), 52/52 GameTests, incluidos los mismos 12 recorridos Grand. |
+| PASS | `verifyReleaseJar`, `cobble-royale-casino-4.2.0.jar` con SHA-256 `befe41aedb970899cc549567148be70dd7464765c43c34646e8ca9af97002e04`. |
+| PASS | Modos `STRICT` e `INSTANT`, reapertura y créditos pendientes en las pruebas compartidas de economía, y partidas financiadas representativas de los clásicos. |
+| FAIL → PASS | La primera pasada del arnés nuevo dejó tres mesas fuera del interior de la estructura de prueba. Se ajustó su posición y se aisló un lote por juego. Ambas ejecuciones definitivas usaron mundos nuevos y pasaron. |
+| PARTIAL | Los doce handlers Grand pasaron la financiación simulada en JUnit y la práctica con sesión real en Minecraft. La suite de proveedor real verifica el recorrido compartido, sin una partida financiada end-to-end por cada uno de los doce. |
+| NOT RUN | Nuevo recorrido con clientes gráficos, pruebas de latencia de red real, inspección visual de ruedas/gabinetes y reconexión en cada juego. |
+
+El GameTest `GrandEnginePracticeGameTest` coloca cada ensamblaje, anuncia el canal V3 en una conexión Fabric simulada, usa la interacción y acciones de la mesa y comprueba la identidad de sesión y ronda en el estado visual sincronizado. Crash usa telemetría real de ticks y salida manual en este arnés. El flujo clásico combina partidas financiadas de Slots, Blackjack, ambas ruletas y Hold’em con proyecciones, pruebas de práctica y registro de variantes. [Matriz por juego](GAME_TEST_MATRIX_V43.csv)

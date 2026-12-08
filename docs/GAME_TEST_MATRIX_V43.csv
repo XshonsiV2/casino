@@ -1,18 +1,18 @@
-id,juego,motor_determinista,matematica,servidor_economia,cliente_grafico,evidencia,limites
-01,Slots,PASS,PASS,NOT RUN,NOT RUN,SlotGameTest; ReelAnimationTest; CasinoEndToEndTest.slotsEndToEndFlow,Máscara y par pagado comprobados con proyección determinista
-02,Blackjack,PASS,PASS,NOT RUN,NOT RUN,BlackjackRoundTest; CasinoEndToEndTest.blackjackEndToEndFlow,Split y double financiados se verifican en capas separadas
-03,Ruleta europea,PASS,PASS,NOT RUN,NOT RUN,EuropeanRouletteAuditTest; RouletteGameTest; RouletteBetLedgerTest,37 índices y 157 apuestas; cliente actual pendiente
-04,Ruleta americana,PASS,PASS,NOT RUN,NOT RUN,AmericanRouletteAuditTest; RouletteGameTest,38 índices y 158 apuestas; historial 0/00 por codec
-05,Texas Hold'em,PASS,PASS,NOT RUN,NOT RUN,HoldemRoundTest; PokerHandRankTest; CasinoEndToEndTest.pokerMultiplayerCardPrivacyAndTurnEnforcement,Mesa abierta de nueve y reconexión sin clientes reales
-06,Coin Flip,PASS,PASS,NOT RUN,NOT RUN,CoinFlipTest,Cuatro combinaciones y un draw tras financiar en contexto aislado
-07,Hi-Lo,PASS,PASS,NOT RUN,NOT RUN,HiLoTest,2652 comparaciones por dirección y topes del zapato
-08,Chuck-a-Luck,PASS,PASS,NOT RUN,NOT RUN,ChuckALuckTest,1296 combinaciones con privacidad por participante
-09,Red Dog,PASS,PASS,NOT RUN,NOT RUN,RedDogTest,132600 triples; tercera carta obligatoria en par
-10,Fan-Tan,PASS,PASS,NOT RUN,NOT RUN,FanTanTest,28 conteos y cuatro asientos con elección privada
-11,Andar Bahar,PASS,PASS,NOT RUN,NOT RUN,AndarBaharTest; AndarBaharPresentationTest,49 posiciones por palo y bandeja de coincidencia tardía
-12,Boule,PASS,PASS,NOT RUN,NOT RUN,BouleTest,135 combinaciones y tres liquidaciones privadas; falta recorrido financiado propio
-13,Caribbean Stud,PASS,PARTIAL,NOT RUN,NOT RUN,StudTest,Calificación y liquidación por asiento; retorno global depende de las decisiones
-14,Mines,PASS,PASS,NOT RUN,NOT RUN,MinesTest,325 configuraciones pequeñas y 195 profundidades; reconexión de red pendiente
-15,Limbo,PASS,PASS,NOT RUN,NOT RUN,LimboTest,10000 tiradas y 9896 objetivos; dial por contrato
-16,Crash,PASS,PASS,NOT RUN,NOT RUN,CrashTest; CasinoGrandV3GameTest.crashFlightPublishesLiveTelemetryAndAllowsManualEjectWithoutRevisionRace,1000 tiradas y tres retiros simultáneos en contexto aislado
-17,Omaha,PASS,PASS,NOT RUN,NOT RUN,OmahaTest,Oráculo 2+3 y devolución de sub-bote sin elegibles
+id,juego,motor_determinista,matematica,servidor_practica,servidor_cobbledollars,cliente_grafico,evidencia,limites
+01,Slots,PASS,PASS,PASS,PASS,NOT RUN,SlotGameTest; ReelAnimationTest; CasinoEndToEndTest.slotsEndToEndFlow; CasinoEndToEndTest.practiceModePreservedAcrossReload,Máscara y par pagado comprobados con proyección determinista
+02,Blackjack,PASS,PASS,NOT RUN,PARTIAL,NOT RUN,BlackjackRoundTest; CasinoEndToEndTest.blackjackEndToEndFlow; CasinoEndToEndTest.blackjackEndToEndFlow,Split y double financiados se verifican en capas separadas
+03,Ruleta europea,PASS,PASS,PASS,PASS,NOT RUN,EuropeanRouletteAuditTest; RouletteGameTest; RouletteBetLedgerTest; CasinoEndToEndTest.europeanRouletteEndToEndFlow; CasinoEndToEndTest.practiceBetKeepsItsCurrencyAfterLiveConfigReload,37 índices y 157 apuestas; cliente actual pendiente
+04,Ruleta americana,PASS,PASS,NOT RUN,PASS,NOT RUN,AmericanRouletteAuditTest; RouletteGameTest; CasinoEndToEndTest.americanRouletteEndToEndFlow,38 índices y 158 apuestas; historial 0/00 por codec
+05,Texas Hold'em,PASS,PASS,NOT RUN,PASS,NOT RUN,HoldemRoundTest; PokerHandRankTest; CasinoEndToEndTest.pokerMultiplayerCardPrivacyAndTurnEnforcement; CasinoHardeningGameTest.disconnectDuringActivePokerResolvesTurnWithoutBlockingTable,Mesa abierta de nueve y reconexión sin clientes reales
+06,Coin Flip,PASS,PASS,PASS,PARTIAL,NOT RUN,CoinFlipTest; GrandEnginePracticeGameTest.coin_flip; MinigameFundingTest,Cuatro combinaciones y un draw tras financiar en contexto aislado
+07,Hi-Lo,PASS,PASS,PASS,PARTIAL,NOT RUN,HiLoTest; GrandEnginePracticeGameTest.hilo; MinigameFundingTest,2652 comparaciones por dirección y topes del zapato
+08,Chuck-a-Luck,PASS,PASS,PASS,PARTIAL,NOT RUN,ChuckALuckTest; GrandEnginePracticeGameTest.chuck_a_luck; MinigameFundingTest,1296 combinaciones con privacidad por participante
+09,Red Dog,PASS,PASS,PASS,PARTIAL,NOT RUN,RedDogTest; GrandEnginePracticeGameTest.red_dog; MinigameFundingTest,132600 triples; tercera carta obligatoria en par
+10,Fan-Tan,PASS,PASS,PASS,PARTIAL,NOT RUN,FanTanTest; GrandEnginePracticeGameTest.fan_tan; MinigameFundingTest,28 conteos y cuatro asientos con elección privada
+11,Andar Bahar,PASS,PASS,PASS,PARTIAL,NOT RUN,AndarBaharTest; AndarBaharPresentationTest; GrandEnginePracticeGameTest.andar_bahar; MinigameFundingTest,49 posiciones por palo y bandeja de coincidencia tardía
+12,Boule,PASS,PASS,PASS,PARTIAL,NOT RUN,BouleTest; GrandEnginePracticeGameTest.boule; MinigameFundingTest,135 combinaciones y tres liquidaciones privadas; falta recorrido financiado propio
+13,Caribbean Stud,PASS,PARTIAL,PASS,PARTIAL,NOT RUN,StudTest; GrandEnginePracticeGameTest.stud; MinigameFundingTest,Calificación y liquidación por asiento; retorno global depende de las decisiones
+14,Mines,PASS,PASS,PASS,PARTIAL,NOT RUN,MinesTest; GrandEnginePracticeGameTest.mines; MinigameFundingTest,325 configuraciones pequeñas y 195 profundidades; reconexión de red pendiente
+15,Limbo,PASS,PASS,PASS,PARTIAL,NOT RUN,LimboTest; GrandEnginePracticeGameTest.limbo; MinigameFundingTest,10000 tiradas y 9896 objetivos; dial por contrato
+16,Crash,PASS,PASS,PASS,PARTIAL,NOT RUN,CrashTest; CasinoGrandV3GameTest.crashFlightPublishesLiveTelemetryAndAllowsManualEjectWithoutRevisionRace; GrandEnginePracticeGameTest.crash; MinigameFundingTest,1000 tiradas y tres retiros simultáneos en contexto aislado
+17,Omaha,PASS,PASS,PASS,PARTIAL,NOT RUN,OmahaTest; GrandEnginePracticeGameTest.omaha; MinigameFundingTest,Oráculo 2+3 y devolución de sub-bote sin elegibles
