@@ -11,6 +11,10 @@ public record PokerHandRank(Category category, List<Integer> tiebreakers) implem
     }
 
     private static final int WHEEL_MASK = (1 << 14) | (1 << 5) | (1 << 4) | (1 << 3) | (1 << 2);
+    private static final int CARDS_PER_SUIT = 13;
+    private static final int SUIT_CARD_MASK = (1 << CARDS_PER_SUIT) - 1;
+    private static final int BITS_PER_RANK_COUNT = 3;
+    private static final int RANK_COUNT_MASK = (1 << BITS_PER_RANK_COUNT) - 1;
 
     public PokerHandRank {
         Objects.requireNonNull(category, "category");
@@ -32,9 +36,7 @@ public record PokerHandRank(Category category, List<Integer> tiebreakers) implem
             throw new IllegalArgumentException("Poker evaluation requires five to seven distinct cards");
         }
 
-        int[] counts = new int[15];
-        int[] suitMasks = new int[4];
-        int[] suitCounts = new int[4];
+        long rankCounts = 0L;
         int allMask = 0;
         long seenCards = 0L;
 
@@ -45,30 +47,29 @@ public record PokerHandRank(Category category, List<Integer> tiebreakers) implem
             }
             int suit = card.suit().ordinal();
             int rankOrd = card.rank().ordinal();
-            long cardBit = 1L << (suit * 13 + rankOrd);
+            long cardBit = 1L << (suit * CARDS_PER_SUIT + rankOrd);
             if ((seenCards & cardBit) != 0L) {
                 throw new IllegalArgumentException("Poker evaluation requires five to seven distinct cards");
             }
             seenCards |= cardBit;
 
             int rank = rankOrd + 2;
-            counts[rank]++;
-            int rankBit = 1 << rank;
-            allMask |= rankBit;
-            suitMasks[suit] |= rankBit;
-            suitCounts[suit]++;
+            // A standard deck has at most four cards of each rank, so each counter fits in three bits.
+            rankCounts += 1L << (rank * BITS_PER_RANK_COUNT);
+            allMask |= 1 << rank;
         }
 
-        int flushSuit = -1;
+        int flushMask = 0;
         for (int s = 0; s < 4; s++) {
-            if (suitCounts[s] >= 5) {
-                flushSuit = s;
+            int suitedCards = (int) (seenCards >>> (s * CARDS_PER_SUIT)) & SUIT_CARD_MASK;
+            if (Integer.bitCount(suitedCards) >= 5) {
+                flushMask = suitedCards << 2;
                 break;
             }
         }
 
-        if (flushSuit >= 0) {
-            int sf = highestStraight(suitMasks[flushSuit]);
+        if (flushMask != 0) {
+            int sf = highestStraight(flushMask);
             if (sf > 0) {
                 return pack(Category.STRAIGHT_FLUSH, sf, 0, 0, 0, 0);
             }
@@ -80,7 +81,7 @@ public record PokerHandRank(Category category, List<Integer> tiebreakers) implem
         int pair1 = 0;
         int pair2 = 0;
         for (int rank = 14; rank >= 2; rank--) {
-            switch (counts[rank]) {
+            switch ((int) (rankCounts >>> (rank * BITS_PER_RANK_COUNT)) & RANK_COUNT_MASK) {
                 case 4 -> quads = rank;
                 case 3 -> {
                     if (trips1 == 0) {
@@ -101,33 +102,36 @@ public record PokerHandRank(Category category, List<Integer> tiebreakers) implem
         }
 
         if (quads > 0) {
-            int kicker = highestRankExcluding(counts, quads, 0);
+            int kicker = highestRank(allMask & ~(1 << quads));
             return pack(Category.FOUR_OF_A_KIND, quads, kicker, 0, 0, 0);
         }
         if (trips1 > 0 && (trips2 > 0 || pair1 > 0)) {
             int fullPair = Math.max(trips2, pair1);
             return pack(Category.FULL_HOUSE, trips1, fullPair, 0, 0, 0);
         }
-        if (flushSuit >= 0) {
-            return packTopFiveFromMask(Category.FLUSH, suitMasks[flushSuit]);
+        if (flushMask != 0) {
+            return packTopFiveFromMask(Category.FLUSH, flushMask);
         }
         int straight = highestStraight(allMask);
         if (straight > 0) {
             return pack(Category.STRAIGHT, straight, 0, 0, 0, 0);
         }
         if (trips1 > 0) {
-            int k1 = highestRankExcluding(counts, trips1, 0);
-            int k2 = highestRankExcluding(counts, trips1, k1);
+            int kickers = allMask & ~(1 << trips1);
+            int k1 = highestRank(kickers);
+            int k2 = highestRank(kickers & ~(1 << k1));
             return pack(Category.THREE_OF_A_KIND, trips1, k1, k2, 0, 0);
         }
         if (pair2 > 0) {
-            int kicker = highestRankExcluding(counts, pair1, pair2);
+            int kicker = highestRank(allMask & ~((1 << pair1) | (1 << pair2)));
             return pack(Category.TWO_PAIR, pair1, pair2, kicker, 0, 0);
         }
         if (pair1 > 0) {
-            int k1 = highestRankExcluding(counts, pair1, 0);
-            int k2 = highestRankExcluding(counts, pair1, k1);
-            int k3 = highestRankExcludingThree(counts, pair1, k1, k2);
+            int kickers = allMask & ~(1 << pair1);
+            int k1 = highestRank(kickers);
+            kickers &= ~(1 << k1);
+            int k2 = highestRank(kickers);
+            int k3 = highestRank(kickers & ~(1 << k2));
             return pack(Category.PAIR, pair1, k1, k2, k3, 0);
         }
         return packTopFiveFromMask(Category.HIGH_CARD, allMask);
@@ -143,22 +147,8 @@ public record PokerHandRank(Category category, List<Integer> tiebreakers) implem
         return (mask & WHEEL_MASK) == WHEEL_MASK ? 5 : 0;
     }
 
-    private static int highestRankExcluding(int[] counts, int ex1, int ex2) {
-        for (int rank = 14; rank >= 2; rank--) {
-            if (counts[rank] > 0 && rank != ex1 && rank != ex2) {
-                return rank;
-            }
-        }
-        return 0;
-    }
-
-    private static int highestRankExcludingThree(int[] counts, int ex1, int ex2, int ex3) {
-        for (int rank = 14; rank >= 2; rank--) {
-            if (counts[rank] > 0 && rank != ex1 && rank != ex2 && rank != ex3) {
-                return rank;
-            }
-        }
-        return 0;
+    private static int highestRank(int mask) {
+        return Math.max(0, Integer.SIZE - 1 - Integer.numberOfLeadingZeros(mask));
     }
 
     private static int packTopFiveFromMask(Category category, int mask) {
