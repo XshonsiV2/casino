@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CrashTest {
@@ -58,6 +59,104 @@ final class CrashTest {
         assertNotNull(round.revealedCrashAltitudeBasis());
         assertEquals(50, round.elapsedTicks(1065L));
         assertEquals(round.revealedCrashAltitudeBasis(), round.currentAltitudeBasis(1065L));
+    }
+
+    @Test
+    void lastSafeTickAndCrashTickAgreeInEitherHandlerOrder() {
+        UUID first = new UUID(0, 1);
+        UUID second = new UUID(0, 2);
+        for (boolean stopFirst : List.of(false, true)) {
+            TestSessionContext ctx = new TestSessionContext(bound -> 999);
+            CrashHandler handler = new CrashHandler();
+            ctx.setTick(100L);
+            ctx.seat(first, "Alice");
+            ctx.seat(second, "Bob");
+            assertTrue(handler.onAction(ctx, first, "board", ""));
+            assertTrue(handler.onAction(ctx, second, "board", ""));
+
+            ctx.advanceTicks(20L);
+            assertFalse(handler.onTick(ctx));
+            assertTrue(handler.onAction(ctx, first, "stop", ""));
+            assertEquals(16, ctx.sessionPoints(first));
+            assertEquals("210", handler.project(ctx, first).privateFields().get("own_stopped_altitude"));
+            assertFalse(handler.project(ctx, second).publicFields().containsKey("crash_tick"));
+
+            ctx.advanceTicks(1L);
+            if (stopFirst) {
+                assertTrue(handler.onAction(ctx, second, "stop", ""));
+                assertFalse(handler.onTick(ctx));
+            } else {
+                assertTrue(handler.onTick(ctx));
+                assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, second, "stop", ""));
+            }
+            assertEquals(MinigamePhase.SHOWING, handler.phase());
+            assertEquals(0, ctx.sessionPoints(second));
+            assertFalse(handler.onTelemetryTick(ctx));
+            var result = handler.project(ctx, second);
+            assertEquals("crashed", result.publicFields().get("outcome"));
+            assertEquals("121", result.publicFields().get("crash_tick"));
+            assertEquals("216", result.publicFields().get("crash_altitude_basis"));
+            assertFalse(result.privateFields().containsKey("own_stopped_altitude"));
+            assertEquals(21, ctx.lastVisualState().intField("elapsed_ticks", -1));
+
+            ctx.advanceTicks(1L);
+            assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, second, "stop", ""));
+            assertEquals("21", handler.project(ctx, second).publicFields().get("elapsed_ticks"));
+        }
+    }
+
+    @Test
+    void sameTickEjectionsShareAnAltitudeAndKeepRiderDetailsPrivate() {
+        UUID first = new UUID(0, 1);
+        UUID second = new UUID(0, 2);
+        UUID last = new UUID(0, 3);
+        List<UUID> riders = List.of(first, second, last);
+        TestSessionContext ctx = new TestSessionContext(bound -> 999);
+        CrashHandler handler = new CrashHandler();
+        ctx.setTick(100L);
+        for (UUID rider : riders) {
+            ctx.seat(rider, rider.toString());
+        }
+        for (UUID rider : riders) {
+            assertTrue(handler.onAction(ctx, rider, "board", ""));
+        }
+
+        ctx.advanceTicks(20L);
+        assertTrue(handler.onAction(ctx, first, "stop", ""));
+        assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, first, "stop", ""));
+        assertTrue(handler.onAction(ctx, second, "stop", ""));
+        assertEquals(MinigamePhase.PLAYING, handler.phase());
+        var pending = handler.project(ctx, last);
+        assertEquals("1", pending.publicFields().get("active_riders"));
+        assertEquals("2", pending.publicFields().get("ejected_riders"));
+        assertFalse(pending.publicFields().containsKey("crash_tick"));
+        assertFalse(pending.publicFields().containsKey("crash_altitude_basis"));
+        assertFalse(pending.publicFields().containsKey("own_stopped_altitude"));
+        assertFalse(pending.publicFields().containsKey("own_round_points"));
+        assertFalse(pending.privateFields().containsKey("own_stopped_altitude"));
+        assertFalse(pending.privateFields().containsKey("own_round_points"));
+        assertEquals("210", handler.project(ctx, first).privateFields().get("own_stopped_altitude"));
+        assertEquals("16", handler.project(ctx, second).privateFields().get("own_round_points"));
+
+        assertTrue(handler.onAction(ctx, last, "stop", ""));
+        assertEquals(MinigamePhase.SHOWING, handler.phase());
+        for (UUID rider : riders) {
+            assertEquals(16, ctx.sessionPoints(rider));
+        }
+        var result = handler.project(ctx, last).publicFields();
+        assertEquals("all_ejected", result.get("outcome"));
+        assertEquals("20", result.get("elapsed_ticks"));
+        assertEquals("210", result.get("current_altitude_basis"));
+        assertEquals("121", result.get("crash_tick"));
+        assertEquals("216", result.get("crash_altitude_basis"));
+        assertFalse(result.containsKey("own_stopped_altitude"));
+        assertFalse(result.containsKey("own_round_points"));
+        for (var visual : ctx.visualHistory()) {
+            if ("playing".equals(visual.state())) {
+                assertFalse(visual.ints().containsKey("crash_tick"));
+                assertFalse(visual.ints().containsKey("crash_altitude_basis"));
+            }
+        }
     }
 
     @Test
