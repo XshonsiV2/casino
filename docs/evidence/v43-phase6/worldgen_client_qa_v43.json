@@ -1,0 +1,90 @@
+{
+  "seed": 20260403,
+  "natural_gen_config_enabled": true,
+  "palace_initial": {
+    "origin": "-21264, 67, -13504",
+    "rotation": "COUNTERCLOCKWISE_90",
+    "biome": "minecraft:savanna",
+    "pieces": 9,
+    "locate_ms": 21783,
+    "locate_command_result": 32,
+    "anchors_checked": 180,
+    "anchors_intact": 180,
+    "game_tables_with_be": 19,
+    "non_empty_collisions": 164,
+    "entrance_clear": true,
+    "table_session_functional": true,
+    "seat_mount_functional": true
+  },
+  "salon_initial": {
+    "origin": "1280, 66, 8368",
+    "rotation": "CLOCKWISE_90",
+    "biome": "minecraft:savanna",
+    "pieces": 4,
+    "locate_ms": 2279,
+    "locate_command_result": 32,
+    "anchors_checked": 69,
+    "anchors_intact": 69,
+    "game_tables_with_be": 9,
+    "non_empty_collisions": 65,
+    "entrance_clear": true,
+    "table_session_functional": true,
+    "seat_mount_functional": true
+  },
+  "palace_after_reopen": {
+    "origin": "-21264, 67, -13504",
+    "rotation": "COUNTERCLOCKWISE_90",
+    "biome": "minecraft:savanna",
+    "pieces": 9,
+    "locate_ms": 21783,
+    "locate_command_result": 32,
+    "anchors_checked": 180,
+    "anchors_intact": 180,
+    "game_tables_with_be": 19,
+    "non_empty_collisions": 164,
+    "entrance_clear": true
+  },
+  "salon_after_reopen": {
+    "origin": "1280, 66, 8368",
+    "rotation": "CLOCKWISE_90",
+    "biome": "minecraft:savanna",
+    "pieces": 4,
+    "locate_ms": 2279,
+    "locate_command_result": 32,
+    "anchors_checked": 69,
+    "anchors_intact": 69,
+    "game_tables_with_be": 9,
+    "non_empty_collisions": 65,
+    "entrance_clear": true
+  },
+  "minecraft_version": "1.21.1",
+  "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+  "framebuffer": "1900x1032",
+  "screenshots": [
+    "palace_natural_gameplay_ui.png",
+    "palace_natural_exterior.png",
+    "palace_natural_entrance.png",
+    "palace_natural_interior.png",
+    "salon_natural_exterior.png",
+    "salon_natural_interior.png",
+    "palace_natural_after_reopen.png",
+    "salon_natural_after_reopen.png"
+  ],
+  "worldgen_metrics": {
+    "candidates_evaluated": 936,
+    "rejects": {
+      "biome_ratio": 1,
+      "center_biome": 799,
+      "entry_biome": 3,
+      "entry_water": 2,
+      "footprint_altitude": 5,
+      "footprint_slope": 71,
+      "footprint_water": 39,
+      "forbidden_biome": 8,
+      "spawn_distance": 1
+    },
+    "sites_rejected": 929,
+    "sites_accepted": 7,
+    "pieces_post_processed": 51
+  }
+}
