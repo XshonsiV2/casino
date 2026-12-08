@@ -4,17 +4,24 @@ import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import net.minecraft.resources.ResourceLocation;
 
-/** Regional terminal surfaces for the five CobbleDollars games. */
+/**
+ * Distinct Phase 7 Art Déco Pokémon Luxury terminal themes for the five CobbleDollars classics:
+ * - Slots: Pokédex Royale (Midnight Crimson-Plum + Poké Ball Red + Brushed Gold)
+ * - Blackjack: Luxury Trainer Club (Deep Mahogany + Emerald Velvet + Gold)
+ * - Texas Hold'em: Elite Four Poker Lounge (Midnight Royal Navy + Tournament Emerald + Gold)
+ * - European Roulette: Poké Ball Royal Wheel (Regal Crimson + Classic Emerald + Gold)
+ * - American Roulette: Ultra Ball Royal Wheel (Obsidian Black + Luminous Gold)
+ */
 public enum GameTheme {
-    SLOTS(GameKind.SLOTS, 0xFF253846, 0xFF2C495D, 0xFF29475B, 0xFF77B9BD, 0xFFF2A5A7, 0xFF65889D, 0xFF3C647F,
+    SLOTS(GameKind.SLOTS, 0xFF1D132B, 0xFF281838, 0xFF231533, 0xFFD9A648, 0xFFF5D06A, 0xFFD63244, 0xFF7B233B,
             CobbleRoyale.id("textures/gui/felt_slots.png")),
-    BLACKJACK(GameKind.BLACKJACK, 0xFF293A35, 0xFF32473D, 0xFF2C5742, 0xFF89AD97, 0xFFFFBDC2, 0xFFA47B61, 0xFF3A694F,
+    BLACKJACK(GameKind.BLACKJACK, 0xFF191523, 0xFF241D2E, 0xFF124D34, 0xFFD09F42, 0xFFF5D06A, 0xFF8C5330, 0xFF1D7448,
             CobbleRoyale.id("textures/gui/felt_blackjack.png")),
-    POKER(GameKind.POKER, 0xFF253143, 0xFF303E54, 0xFF303F55, 0xFF7A8CA5, 0xFFEBCB68, 0xFF667387, 0xFF3B5270,
+    POKER(GameKind.POKER, 0xFF12162C, 0xFF1A2040, 0xFF153E3B, 0xFFD0A044, 0xFFF5D06A, 0xFF5D4696, 0xFF6836A4,
             CobbleRoyale.id("textures/gui/felt_poker.png")),
-    EUROPEAN_ROULETTE(GameKind.EUROPEAN_ROULETTE, 0xFF293944, 0xFF384953, 0xFF284849, 0xFFD7D1C5, 0xFFF1CAB9, 0xFF8EA8AD, 0xFF416465,
+    EUROPEAN_ROULETTE(GameKind.EUROPEAN_ROULETTE, 0xFF1F1322, 0xFF2D182C, 0xFF134E36, 0xFFD8A648, 0xFFF5D06A, 0xFFC93345, 0xFF8E2135,
             CobbleRoyale.id("textures/gui/felt_european_roulette.png")),
-    AMERICAN_ROULETTE(GameKind.AMERICAN_ROULETTE, 0xFF302F3A, 0xFF492F3B, 0xFF422E3B, 0xFFDCA7A3, 0xFFF2E6D1, 0xFF94696F, 0xFF6E3946,
+    AMERICAN_ROULETTE(GameKind.AMERICAN_ROULETTE, 0xFF121218, 0xFF1C1B24, 0xFF241A24, 0xFFE8BE4E, 0xFFFFDE7A, 0xFFB0842A, 0xFF9E7022,
             CobbleRoyale.id("textures/gui/felt_american_roulette.png"));
 
     public final GameKind game;

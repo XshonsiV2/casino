@@ -540,33 +540,37 @@ def build_cards_atlas():
     c.fill_rect(18, 2, 1, 24, IVORY_SHADE)
     c.stroke_rect(2, 2, 16, 24, (0xE5, 0xDA, 0xC4, 255))
 
-    # 2. Exclusive Cobble Royale Card Back (20,0, 20x28)
+    # 2. Exclusive Cobble Royale V4.3 Crimson-Velvet & Gold Poké Ball Card Back (20,0, 20x28)
     bx = 20
     c.fill_rect(bx + 1, 0, 18, 28, OBSIDIAN)
     c.fill_rect(bx, 1, 20, 26, OBSIDIAN)
     c.fill_rect(bx + 1, 1, 18, 26, IVORY)
-    c.fill_rect(bx + 2, 2, 16, 24, DARK_EMERALD)
+    c.fill_rect(bx + 2, 2, 16, 24, BURGUNDY)
     c.stroke_rect(bx + 2, 2, 16, 24, ANTIQUE_GOLD)
     c.stroke_rect(bx + 4, 4, 12, 20, BRIGHT_GOLD)
-    # Subtle lattice
+    # Art Déco crimson velvet diamond weave
     for y in range(5, 23):
         for x in range(5, 15):
             if (x + y) % 2 == 0:
-                c.put(bx + x, y, FELT_GREEN)
-    # Central Poké-crest medallion
-    c.fill_circle(bx + 10.0, 14.0, 4.2, OBSIDIAN)
+                c.put(bx + x, y, CRIMSON_DARK)
+    # Art Déco corner gold filigree dots
+    for cx, cy in ((5, 5), (14, 5), (5, 22), (14, 22)):
+        c.put(bx + cx, cy, PURE_GOLD)
+    # Central Poké-Ball gold-rimmed medallion
+    c.fill_circle(bx + 10.0, 14.0, 4.4, BRIGHT_GOLD)
+    c.fill_circle(bx + 10.0, 14.0, 3.8, OBSIDIAN)
     for py in range(10, 18):
         for px in range(6, 14):
             dx = px + 0.5 - 10.0
             dy = py + 0.5 - 14.0
-            if dx * dx + dy * dy <= 3.3 * 3.3:
+            if dx * dx + dy * dy <= 3.1 * 3.1:
                 if py < 14:
                     c.put(bx + px, py, CRIMSON)
                 elif py == 14:
                     c.put(bx + px, py, OBSIDIAN)
                 else:
                     c.put(bx + px, py, IVORY)
-    c.fill_rect(bx + 9, 13, 2, 2, BRIGHT_GOLD)
+    c.fill_rect(bx + 9, 13, 2, 2, PURE_GOLD)
 
     # 3. Four razor-sharp 8x8 suits at y=32 (CLUBS, DIAMONDS, HEARTS, SPADES)
     dark_pal = {"#": OBSIDIAN, "h": STEEL_DARK}
@@ -717,68 +721,95 @@ def build_slot_symbols():
 
 
 def build_marquee():
-    """Prismatic terminal header used by the slots cabinet."""
+    """Pokédex Royale Art Déco header marquee in crimson lacquer, midnight obsidian, and brushed gold."""
     c = Canvas(96, 24)
-    graphite = (37, 56, 70, 255)
-    steel = (119, 146, 160, 255)
-    cyan = (119, 185, 189, 255)
-    coral = (242, 165, 167, 255)
-    c.fill_rect(2, 0, 92, 24, graphite)
-    c.fill_rect(0, 2, 96, 20, graphite)
-    c.stroke_rect(3, 2, 90, 20, steel)
-    c.fill_rect(6, 4, 26, 2, cyan)
-    c.fill_rect(67, 18, 23, 2, coral)
-    for row in range(11):
-        c.fill_rect(48 - row, 6 + row, 1 + row * 2, 1, cyan)
-        c.fill_rect(48, 6 + row, 1 + row, 1, coral)
+    navy = (0x15, 0x10, 0x26, 255)
+    c.fill_rect(2, 0, 92, 24, OBSIDIAN)
+    c.fill_rect(0, 2, 96, 20, OBSIDIAN)
+    c.fill_rect(2, 1, 92, 22, CRIMSON_DARK)
+    c.fill_rect(3, 2, 90, 20, navy)
+    c.stroke_rect(2, 1, 92, 22, ANTIQUE_GOLD)
+    c.stroke_rect(4, 3, 88, 18, BRIGHT_GOLD)
+    # Art Déco sunbeams & flanking gold chevrons
+    for x in range(8, 36, 4):
+        c.fill_rect(x, 6, 2, 12, BURGUNDY)
+        c.fill_rect(96 - x - 2, 6, 2, 12, BURGUNDY)
+    c.fill_rect(6, 5, 28, 2, ANTIQUE_GOLD)
+    c.fill_rect(62, 5, 28, 2, ANTIQUE_GOLD)
+    c.fill_rect(6, 17, 28, 2, ANTIQUE_GOLD)
+    c.fill_rect(62, 17, 28, 2, ANTIQUE_GOLD)
+    # Center Poké Ball crest medallion
+    c.fill_circle(48.0, 12.0, 8.2, BRIGHT_GOLD)
+    c.fill_circle(48.0, 12.0, 7.0, OBSIDIAN)
+    for py in range(5, 19):
+        for px in range(41, 55):
+            dx = px + 0.5 - 48.0
+            dy = py + 0.5 - 12.0
+            if dx * dx + dy * dy <= 6.1 * 6.1:
+                if py < 11:
+                    c.put(px, py, CRIMSON)
+                elif py <= 12:
+                    c.put(px, py, OBSIDIAN)
+                else:
+                    c.put(px, py, IVORY)
+    c.fill_circle(48.0, 12.0, 2.3, OBSIDIAN)
+    c.fill_circle(48.0, 12.0, 1.4, PURE_GOLD)
     c.save_png(GUI_DIR / "marquee.png")
 
 
 def build_felts():
-    """Author quiet regional surfaces with visible framing at the edge of the playfield."""
+    """Author Phase 7 Art Déco luxury felts with distinct Pokémon casino identities."""
     specs = {
-        "slots": ((30, 57, 73, 255), (18, 36, 49, 255), (119, 185, 189, 255)),
-        "blackjack": ((37, 73, 55, 255), (24, 47, 38, 255), (129, 169, 124, 255)),
-        "poker": ((37, 48, 73, 255), (24, 30, 51, 255), (164, 155, 204, 255)),
-        "european_roulette": ((34, 61, 65, 255), (22, 43, 49, 255), (111, 174, 173, 255)),
-        "american_roulette": ((66, 42, 54, 255), (42, 28, 38, 255), (213, 121, 110, 255)),
+        "slots": ((0x2E, 0x12, 0x28, 255), (0x1B, 0x0A, 0x1A, 255), BRIGHT_GOLD),
+        "blackjack": ((0x12, 0x4E, 0x36, 255), (0x0A, 0x31, 0x22, 255), BRIGHT_GOLD),
+        "poker": ((0x14, 0x1E, 0x44, 255), (0x0B, 0x11, 0x2A, 255), BRIGHT_GOLD),
+        "european_roulette": ((0x14, 0x4B, 0x35, 255), (0x0B, 0x2E, 0x20, 255), CRIMSON),
+        "american_roulette": ((0x18, 0x15, 0x22, 255), (0x0D, 0x0B, 0x14, 255), PURE_GOLD),
     }
     for design, (base, dark, edge) in specs.items():
         c = Canvas(64, 64, base)
-        seam = mix_rgb(base, edge, .14)
-        dark_seam = mix_rgb(base, dark, .56)
-        top = mix_rgb(base, edge, .05)
-        c.fill_rect(0, 0, 64, 31, top)
+        seam = mix_rgb(base, edge, 0.28)
+        gold_seam = mix_rgb(base, ANTIQUE_GOLD, 0.34)
+        dark_seam = mix_rgb(base, dark, 0.62)
+        top = mix_rgb(base, edge, 0.08)
+        c.fill_rect(0, 0, 64, 30, top)
+        # Subtle luxury baize diagonal micro-weave
+        for y in range(2, 62, 2):
+            for x in range(2 + (y % 4 == 0), 62, 4):
+                c.put(x, y, dark_seam)
         c.stroke_rect(1, 1, 62, 62, dark_seam)
-        for i in range(4, 60, 8):
-            c.fill_rect(i, 3, 3, 1, seam)
-            c.fill_rect(60-i, 60, 3, 1, seam)
+        c.stroke_rect(2, 2, 60, 60, gold_seam)
+        # Art Déco corner filigree chevrons
+        for cx, cy in ((4, 4), (57, 4), (4, 57), (57, 57)):
+            c.fill_rect(cx, cy, 3, 1, seam)
+            c.fill_rect(cx, cy, 1, 3, seam)
         if design == "slots":
-            for offset in (0, 1, 2):
-                for y in range(7, 15):
-                    for x in (5+offset*4, 58-offset*4):
-                        c.put(x+(y-7)//2, y, seam if offset == 1 else dark_seam)
-            for y in range(46, 56, 2):
-                c.fill_rect(6, y, 12, 1, dark_seam)
-                c.fill_rect(46, y, 12, 1, dark_seam)
+            # Pokédex Royale gold racing stripes
+            for x in (6, 56):
+                c.fill_rect(x, 6, 2, 52, gold_seam)
+            for y in range(10, 56, 8):
+                c.fill_rect(10, y, 44, 1, dark_seam)
         elif design == "blackjack":
-            for x, direction in ((6, 1), (57, -1)):
-                for y in range(13, 51):
-                    c.put(x+direction*((y-13)//9), y, seam)
-                for y in (17, 26, 35, 44):
-                    for i in range(5):
-                        c.put(x+direction*(i+1+(y-13)//9), y + i//2, dark_seam)
+            # Trainer Club curved gold insurance arc
+            for x in range(8, 56):
+                dy = int(((x - 32) ** 2) / 90)
+                y = 48 - dy
+                if 12 < y < 58:
+                    c.put(x, y, gold_seam)
         elif design == "poker":
-            for x in (5, 58):
-                for y in (10, 16, 24, 35, 46, 53):
-                    c.put(x, y, seam)
-                    c.put(x+1, y, dark_seam)
+            # Elite Four octagonal lounge trim
+            c.stroke_rect(6, 6, 52, 52, seam)
+        elif design == "european_roulette":
+            # Single-zero crimson/gold track bands
+            for x in (6, 55):
+                c.fill_rect(x, 8, 3, 48, seam)
         else:
-            for x in (6, 53):
-                for y in range(10, 55, 7):
-                    c.fill_rect(x, y, 5, 1, seam)
-                    if design == "american_roulette":
-                        c.fill_rect(x+3, y+1, 2, 1, dark_seam)
+            # Ultra Ball obsidian + gold double chevron stripes
+            for i in range(0, 48, 12):
+                c.fill_rect(6, 8 + i, 4, 2, seam)
+                c.fill_rect(54, 8 + i, 4, 2, seam)
+                c.fill_rect(8, 11 + i, 2, 2, gold_seam)
+                c.fill_rect(54, 11 + i, 2, 2, gold_seam)
         c.save_png(GUI_DIR / ("felt_" + design + ".png"))
 
 

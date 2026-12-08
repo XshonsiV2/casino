@@ -18,8 +18,8 @@ import java.util.function.Supplier;
  * custom pixel-art icon and smooth time-based hover interpolation.
  */
 public final class RoyaleButton extends Button {
-    private final int fillColor;
-    private final int activeTextColor;
+    private int fillColor;
+    private int activeTextColor;
     private final RoyaleIcons icon;
     private final UiMotion motion;
     private Supplier<ControlVisualState> stateOverride;
@@ -38,6 +38,11 @@ public final class RoyaleButton extends Button {
         this.activeTextColor = activeTextColor;
         this.icon = icon;
         this.motion = motion;
+    }
+
+    public void setStyle(int fillColor, int activeTextColor) {
+        this.fillColor = fillColor;
+        this.activeTextColor = activeTextColor;
     }
 
     public RoyaleButton withStateOverride(Supplier<ControlVisualState> override) {

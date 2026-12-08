@@ -33,22 +33,62 @@ public final class RoyaleChrome {
         int b = area.bottom();
 
         if (!shell || area.height() < 19 || area.width() < 25) {
-            graphics.fill(x, y, r, b, RoyalePalette.darken(trim, 0.36F));
+            int outerGold = RoyalePalette.mix(RoyalePalette.ANTIQUE_GOLD, trim, 0.55F);
+            int topSpec = RoyalePalette.brighten(outerGold, 0.25F);
+            graphics.fill(x, y, r, b, RoyalePalette.darken(outerGold, 0.42F));
             graphics.fill(x + 1, y + 1, r - 1, b - 1, fill);
-            graphics.fill(x + 1, y + 1, Math.min(x + 8, r - 1), y + 2, trim);
+            if (r - x >= 6 && b - y >= 6) {
+                graphics.hLine(x + 1, r - 2, y, outerGold);
+                graphics.hLine(x + 1, r - 2, b - 1, RoyalePalette.darken(outerGold, 0.28F));
+                // Subtle Art Déco corner pips
+                graphics.fill(x + 1, y + 1, x + 3, y + 2, topSpec);
+                graphics.fill(r - 3, y + 1, r - 1, y + 2, topSpec);
+                graphics.fill(x + 1, b - 2, x + 3, b - 1, outerGold);
+                graphics.fill(r - 3, b - 2, r - 1, b - 1, outerGold);
+            }
             return;
         }
 
-        graphics.fill(x + 5, y + 3, r + 1, b + 2, RoyalePalette.DROP_SHADOW);
-        graphics.fill(x + 3, y, r - 3, b, RoyalePalette.OBSIDIAN);
-        graphics.fill(x, y + 3, r, b - 3, RoyalePalette.OBSIDIAN);
-        graphics.fill(x + 4, y + 1, r - 4, b - 1, fill);
-        graphics.fill(x + 1, y + 4, r - 1, b - 4, fill);
-        graphics.fill(x + 4, y + 1, r - 4, y + 3, RoyalePalette.darken(trim, 0.45F));
-        graphics.fill(x + 4, y + 1, x + 19, y + 3, trim);
-        graphics.fill(r - 19, b - 3, r - 4, b - 1, trim);
-        graphics.fill(x + 1, y + 4, x + 3, y + 13, trim);
-        graphics.fill(r - 3, b - 13, r - 1, b - 4, trim);
+        // Art Déco Pokémon Luxury outer shell: deep drop shadow + double beveled gold frame + corner filigree
+        int goldOuter = RoyalePalette.mix(RoyalePalette.ANTIQUE_GOLD, trim, 0.35F);
+        int goldBright = RoyalePalette.mix(RoyalePalette.BRIGHT_GOLD, trim, 0.25F);
+        int goldDark = RoyalePalette.darken(goldOuter, 0.45F);
+        int fillTop = RoyalePalette.brighten(fill, 0.05F);
+        int fillBot = RoyalePalette.darken(fill, 0.14F);
+
+        graphics.fill(x + 4, y + 4, r + 3, b + 3, RoyalePalette.DROP_SHADOW);
+        // Chamfered obsidian outer rim
+        graphics.fill(x + 2, y, r - 2, b, RoyalePalette.OBSIDIAN);
+        graphics.fill(x, y + 2, r, b - 2, RoyalePalette.OBSIDIAN);
+        // Primary gold Art Déco frame
+        graphics.fill(x + 2, y + 1, r - 2, b - 1, goldOuter);
+        graphics.fill(x + 1, y + 2, r - 1, b - 2, goldOuter);
+        // Specular top/left bevel & dark bottom/right depth
+        graphics.hLine(x + 3, r - 4, y + 1, goldBright);
+        graphics.hLine(x + 3, r - 4, b - 2, goldDark);
+        // Deep midnight interior panel with subtle vertical luxury gradient
+        graphics.fillGradient(x + 3, y + 3, r - 3, b - 3, fillTop, fillBot);
+        // Fine inner Art Déco gold pinstripe inset by 3px
+        int pinColor = RoyalePalette.withAlpha(goldOuter, 120);
+        graphics.hLine(x + 6, r - 7, y + 3, pinColor);
+        graphics.hLine(x + 6, r - 7, b - 4, pinColor);
+        graphics.vLine(x + 3, y + 6, b - 7, pinColor);
+        graphics.vLine(r - 4, y + 6, b - 7, pinColor);
+
+        // Stepped Art Déco gold corner filigree diamonds on all four corners
+        drawCornerFiligree(graphics, x + 2, y + 2, 1, 1, goldBright, goldOuter);
+        drawCornerFiligree(graphics, r - 3, y + 2, -1, 1, goldBright, goldOuter);
+        drawCornerFiligree(graphics, x + 2, b - 3, 1, -1, goldBright, goldOuter);
+        drawCornerFiligree(graphics, r - 3, b - 3, -1, -1, goldBright, goldOuter);
+    }
+
+    private static void drawCornerFiligree(GuiGraphics graphics, int cx, int cy, int dx, int dy, int bright, int mid) {
+        graphics.fill(cx, cy, cx + 1, cy + 1, bright);
+        graphics.fill(cx + dx, cy, cx + dx + 1, cy + 1, mid);
+        graphics.fill(cx, cy + dy, cx + 1, cy + dy + 1, mid);
+        graphics.fill(cx + dx * 2, cy, cx + dx * 2 + 1, cy + 1, bright);
+        graphics.fill(cx, cy + dy * 2, cx + 1, cy + dy * 2 + 1, bright);
+        graphics.fill(cx + dx * 2, cy + dy * 2, cx + dx * 2 + 1, cy + dy * 2 + 1, mid);
     }
 
     /** Renders a recessed dark well for balances, pots, and numeric readouts. */

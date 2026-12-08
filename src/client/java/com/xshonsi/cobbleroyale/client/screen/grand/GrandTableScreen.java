@@ -156,12 +156,51 @@ public final class GrandTableScreen extends Screen {
             button.visible = !label.getString().isEmpty();
             button.active = confirmation == null ? enabled(action) : i < 2;
             button.setMessage(label);
+            applyActionStyle(button, label.getString(), i, confirmation != null);
             button.setTooltip(button.visible ? Tooltip.create(label) : null);
         }
         if (previous != null) {
             previous.visible = next.visible = confirmation == null && lastPage() > 0;
             previous.active = previous.visible && actionPage > 0;
             next.active = next.visible && actionPage < lastPage();
+        }
+    }
+
+    private void applyActionStyle(RoyaleButton button, String rawLabel, int index, boolean confirming) {
+        if (confirming) {
+            if (index == 0) {
+                button.setStyle(RoyalePalette.ANTIQUE_GOLD, RoyalePalette.TEXT_DARK);
+            } else {
+                button.setStyle(RoyalePalette.ACTION_CRIMSON, RoyalePalette.IVORY);
+            }
+            return;
+        }
+        String lower = rawLabel.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("leave") || lower.contains("salir") || lower.contains("back") || lower.contains("volver")) {
+            button.setStyle(RoyalePalette.SURFACE_WELL, RoyalePalette.TEXT_MUTED);
+        } else if (lower.contains("stop") || lower.contains("detener") || lower.contains("cash")
+                || lower.contains("retirar") || lower.contains("higher") || lower.contains("mayor")
+                || lower.contains("call") || lower.contains("igualar") || lower.contains("inside")
+                || lower.contains("entre")) {
+            button.setStyle(RoyalePalette.ACTION_EMERALD, RoyalePalette.IVORY);
+        } else if (lower.contains("fold") || lower.contains("retir") || lower.contains("lower")
+                || lower.contains("menor") || lower.contains("bahar") || lower.contains("outside")
+                || lower.contains("fuera") || lower.contains("red") || lower.contains("rojo")
+                || lower.startsWith("−") || lower.startsWith("-")) {
+            button.setStyle(RoyalePalette.ACTION_CRIMSON, RoyalePalette.IVORY);
+        } else if (lower.contains("launch") || lower.contains("lanzar") || lower.contains("confirm")
+                || lower.contains("play") || lower.contains("jugar") || lower.contains("start")
+                || lower.contains("iniciar") || lower.contains("deal") || lower.contains("repartir")
+                || lower.contains("flip") || lower.contains("spin") || lower.contains("roll")
+                || lower.contains("crown") || lower.contains("corona")) {
+            button.setStyle(RoyalePalette.ANTIQUE_GOLD, RoyalePalette.TEXT_DARK);
+        } else if (lower.contains("raise") || lower.contains("subir") || lower.contains("andar")
+                || lower.contains("crest") || lower.contains("emblema") || lower.startsWith("+")) {
+            button.setStyle(RoyalePalette.ACTION_PURPLE, RoyalePalette.IVORY);
+        } else {
+            int base = index == 0 ? RoyalePalette.mix(game.tint(), RoyalePalette.ACTION_PURPLE, 0.35F)
+                    : RoyalePalette.mix(game.tint(), RoyalePalette.MIDNIGHT_NAVY, 0.35F);
+            button.setStyle(base, RoyalePalette.IVORY);
         }
     }
 
@@ -220,8 +259,8 @@ public final class GrandTableScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xb0101c27);
-        RoyaleChrome.drawOrnateFrame(graphics, layout.shell(), 0xff17232d, game.accent(), true);
+        graphics.fill(0, 0, width, height, 0xBC080A14);
+        RoyaleChrome.drawOrnateFrame(graphics, layout.shell(), RoyalePalette.MIDNIGHT_NAVY, RoyalePalette.ANTIQUE_GOLD, true);
         RoyaleChrome.drawOrnateFrame(graphics, layout.stage(), game.tint(), game.accent(), false);
         drawBaize(graphics);
         drawHeader(graphics);
@@ -318,29 +357,44 @@ public final class GrandTableScreen extends Screen {
         if (meter == null) {
             return;
         }
-        RoyaleChrome.drawWell(graphics, box, RoyalePalette.ANTIQUE_GOLD);
-        int x = box.x() + 3;
+        RoyaleChrome.drawWell(graphics, box, game == GrandLayout.Game.LIMBO ? 0xFFC770FF : RoyalePalette.ANTIQUE_GOLD);
+        int x = box.x() + 4;
         int y = box.y() + 3;
-        int width = box.width() - 6;
-        int height = box.height() - 6;
+        int width = Math.max(4, box.width() - 8);
+        int height = Math.max(4, box.height() - 6);
         int mid = y + height / 2;
+        if (game == GrandLayout.Game.LIMBO) {
+            int trackTop = Math.max(y, mid - 2);
+            int trackBottom = Math.min(y + height, mid + 3);
+            graphics.fill(x, trackTop, x + width, trackBottom, 0xFF1C1030);
+            double fillRatio = meter.target() != null ? meter.target()
+                    : (!meter.samples().isEmpty() ? meter.samples().getLast() : 0.35);
+            int fillPx = Math.clamp((int) Math.round(fillRatio * width), 2, width);
+            for (int dx = 0; dx < fillPx; dx++) {
+                float t = width <= 1 ? 1.0F : (float) dx / (float) width;
+                int c = RoyalePalette.mix(0xFF7B38CC, 0xFFE684FF, t);
+                graphics.fill(x + dx, trackTop + 1, x + dx + 1, trackBottom - 1, c);
+            }
+            if (meter.target() != null) {
+                int marker = x + (int) Math.round(meter.target() * (width - 1));
+                graphics.fill(marker - 3, mid - 3, marker + 4, mid + 4, RoyalePalette.ANTIQUE_GOLD);
+                graphics.fill(marker - 2, mid - 2, marker + 3, mid + 3, RoyalePalette.BRIGHT_GOLD);
+                graphics.fill(marker - 1, mid - 1, marker + 2, mid + 2, RoyalePalette.IVORY);
+            }
+            if (!meter.samples().isEmpty()) {
+                int result = x + (int) Math.round(meter.samples().getLast() * (width - 1));
+                graphics.fill(result - 1, y, result + 2, y + height, RoyalePalette.POSITIVE);
+            }
+            return;
+        }
         graphics.hLine(x, x + width - 1, mid, RoyalePalette.BORDER_DISABLED);
         for (int i = 0; i <= 10; i++) {
             int tick = x + i * (width - 1) / 10;
             graphics.vLine(tick, mid - 2, mid + 2, RoyalePalette.ANTIQUE_GOLD);
         }
-        if (game == GrandLayout.Game.LIMBO) {
-            if (meter.target() != null) {
-                int marker = x + (int) Math.round(meter.target() * (width - 1));
-                graphics.vLine(marker, y, y + height - 1, RoyalePalette.TEXT_PRIMARY);
-            }
-            if (!meter.samples().isEmpty()) {
-                int result = x + (int) Math.round(meter.samples().getLast() * (width - 1));
-                graphics.fill(result, mid, result + 2, y + height, RoyalePalette.BRIGHT_GOLD);
-            }
-        } else if (!meter.samples().isEmpty()) {
+        if (!meter.samples().isEmpty()) {
             int marker = x + (int) Math.round(meter.samples().getLast() * (width - 1));
-            graphics.vLine(marker, y, y + height - 1, RoyalePalette.IVORY);
+            graphics.fill(marker - 1, y, marker + 2, y + height, RoyalePalette.BRIGHT_GOLD);
         }
     }
 
@@ -348,8 +402,9 @@ public final class GrandTableScreen extends Screen {
         Tile hero = tileAt(0);
         boolean crashed = hero != null && hero.state() == TileState.ERROR;
         boolean playerSafe = meter != null && meter.target() != null && !crashed;
-        int border = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : game.accent();
+        int border = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : 0xFFE074FF;
         RoyaleChrome.drawWell(graphics, box, border);
+        graphics.fillGradient(box.x() + 1, box.y() + 1, box.right() - 1, box.bottom() - 1, 0xFF150C2B, 0xFF0A0718);
 
         int padL = box.width() >= 140 ? 28 : 4;
         int padR = 5;
@@ -360,6 +415,13 @@ public final class GrandTableScreen extends Screen {
         int gw = Math.max(8, box.width() - padL - padR);
         int gh = Math.max(6, box.height() - padT - padB);
         int bottomY = gy + gh - 1;
+
+        // Subtle starlit celestial dust points inside the Crash chart
+        for (int s = 0; s < 10; s++) {
+            int sx = gx + 6 + ((s * 37 + 13) % Math.max(1, gw - 10));
+            int sy = gy + 3 + ((s * 23 + 7) % Math.max(1, gh - 8));
+            graphics.fill(sx, sy, sx + 1, sy + 1, s % 3 == 0 ? 0x66F5D06A : 0x44C8D4FF);
+        }
 
         // Dynamic auto-scaling Y-axis so early flights (1x..5x) fill ~75% of chart height
         // and high flights (10x..60x) zoom out smoothly in real time.
@@ -387,7 +449,7 @@ public final class GrandTableScreen extends Screen {
             }
             double scaled = Math.min(1.0, norm / scaleNorm);
             int ly = bottomY - (int) Math.round(scaled * (gh - 1));
-            graphics.hLine(gx, gx + gw - 1, ly, i == 0 ? 0xff465764 : 0xff22333f);
+            graphics.hLine(gx, gx + gw - 1, ly, i == 0 ? 0xFF563B78 : 0xFF281940);
             if (drawAxisLabels && Math.abs(lastLabelY - ly) >= 11) {
                 int textY = Math.clamp(ly - 4, box.y() + 2, box.bottom() - font.lineHeight - 1);
                 graphics.drawString(font, refLabels[i], box.x() + 4, textY, RoyalePalette.TEXT_MUTED, false);
@@ -397,14 +459,13 @@ public final class GrandTableScreen extends Screen {
         // Subtle vertical telemetry divisions
         for (int i = 1; i < 4; i++) {
             int vx = gx + i * gw / 4;
-            graphics.vLine(vx, gy, bottomY, 0xff1e2d38);
+            graphics.vLine(vx, gy, bottomY, 0xFF231538);
         }
         // Axis borders
-        graphics.vLine(gx, gy, bottomY, 0xff4d6473);
-        graphics.hLine(gx, gx + gw - 1, bottomY, 0xff4d6473);
+        graphics.vLine(gx, gy, bottomY, 0xFF6B4D94);
+        graphics.hLine(gx, gx + gw - 1, bottomY, 0xFF6B4D94);
 
         if (meter == null || meter.samples().isEmpty()) {
-            // Standby baseline marker
             graphics.fill(gx + 1, bottomY - 2, gx + 4, bottomY + 1, RoyalePalette.BRIGHT_GOLD);
             return;
         }
@@ -420,8 +481,8 @@ public final class GrandTableScreen extends Screen {
 
         List<Double> samples = meter.samples();
         int count = samples.size();
-        int lineColor = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : game.accent();
-        int fillColor = RoyalePalette.withAlpha(lineColor, 55);
+        int baseColor = crashed ? RoyalePalette.DANGER : playerSafe ? RoyalePalette.POSITIVE : 0xFFE074FF;
+        int tipColor = crashed ? 0xFFFF8866 : playerSafe ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.BRIGHT_GOLD;
 
         // Horizontal span grows smoothly with curve progress while keeping readable slope
         double maxSpan = Math.min(1.0, Math.max(0.24, count / 22.0));
@@ -433,15 +494,20 @@ public final class GrandTableScreen extends Screen {
             int px = count == 1 ? gx + 2 : gx + (int) Math.round((double) i / (count - 1) * spanPx);
             int py = bottomY - (int) Math.round(Math.min(1.0, samples.get(i) / scaleNorm) * (gh - 1));
             if (i > 0) {
+                float segT = (float) i / Math.max(1, count - 1);
+                int lineColor = RoyalePalette.mix(baseColor, tipColor, segT * 0.72F);
+                int fillColor = RoyalePalette.withAlpha(lineColor, 62);
                 drawSegmentAndFill(graphics, prevX, prevY, px, py, bottomY, lineColor, fillColor);
             }
             prevX = px;
             prevY = py;
         }
-        // Glowing rocket tip beacon at confirmed curve head
-        graphics.fill(prevX - 2, prevY - 2, prevX + 3, prevY + 3, 0x55ffffff);
-        graphics.fill(prevX - 1, prevY - 1, prevX + 2, prevY + 2, lineColor);
-        graphics.fill(prevX, prevY, prevX + 1, prevY + 1, RoyalePalette.IVORY);
+        // Celestial Poké-Orb beacon at confirmed curve head
+        graphics.fill(prevX - 3, prevY - 3, prevX + 4, prevY + 4, RoyalePalette.withAlpha(tipColor, 72));
+        graphics.fill(prevX - 2, prevY - 2, prevX + 3, prevY + 1, crashed ? RoyalePalette.DANGER : RoyalePalette.POKE_CRIMSON);
+        graphics.fill(prevX - 2, prevY + 1, prevX + 3, prevY + 3, RoyalePalette.IVORY);
+        graphics.fill(prevX - 2, prevY, prevX + 3, prevY + 1, RoyalePalette.OBSIDIAN);
+        graphics.fill(prevX, prevY, prevX + 1, prevY + 1, RoyalePalette.BRIGHT_GOLD);
     }
 
     private static void drawSegmentAndFill(GuiGraphics graphics, int x0, int y0, int x1, int y1,
@@ -486,23 +552,34 @@ public final class GrandTableScreen extends Screen {
                 return;
             }
             int fill = switch (tile.state()) {
-                case EMPTY, HIDDEN -> RoyalePalette.SURFACE_WELL;
-                case DISPLAY -> game.tint();
-                case SELECTED -> 0xff624724;
-                case REVEALED -> 0xff346249;
+                case EMPTY, HIDDEN -> game == GrandLayout.Game.MINES ? 0xFF281E4A
+                        : RoyalePalette.mix(RoyalePalette.SURFACE_WELL, game.tint(), 0.25F);
+                case DISPLAY -> game == GrandLayout.Game.LIMBO ? RoyalePalette.PLUM_PANEL : game.tint();
+                case SELECTED -> RoyalePalette.mix(RoyalePalette.ANTIQUE_GOLD, game.tint(), 0.30F);
+                case REVEALED -> game == GrandLayout.Game.MINES ? 0xFF19586A : 0xFF1D6644;
                 case ERROR -> RoyalePalette.DANGER_BG;
             };
             int rim = isFocused() || (active && isHoveredOrFocused()) ? RoyalePalette.BRIGHT_GOLD
-                    : tile.state() == TileState.REVEALED ? RoyalePalette.TEXT_PRIMARY
-                    : RoyalePalette.darken(game.accent(), 0.28F);
+                    : tile.state() == TileState.SELECTED ? RoyalePalette.BRIGHT_GOLD
+                    : tile.state() == TileState.REVEALED ? RoyalePalette.POSITIVE
+                    : tile.state() == TileState.ERROR ? RoyalePalette.DANGER
+                    : RoyalePalette.mix(game.accent(), RoyalePalette.ANTIQUE_GOLD, 0.45F);
             String label = tile.label().getString();
             if (game == GrandLayout.Game.CRASH) {
-                RoyaleChrome.drawOrnateFrame(graphics, rect, fill, rim, false);
+                RoyaleChrome.drawOrnateFrame(graphics, rect, RoyalePalette.PLUM_PANEL, rim, false);
                 int lead = Math.min(22, rect.height() - 3);
                 drawIcon(graphics, Icon.ROCKET, rect.x() + 4, rect.centerY() - lead / 2, lead);
                 RoyaleChrome.drawReadout(graphics, font, label,
                         new UiRect(rect.x() + lead + 7, rect.y() + 1, rect.width() - lead - 14, rect.height() - 2),
-                        tile.state() == TileState.ERROR ? RoyalePalette.DANGER : game.accent(), 2.7F);
+                        tile.state() == TileState.ERROR ? RoyalePalette.DANGER : RoyalePalette.BRIGHT_GOLD, 2.7F);
+                return;
+            }
+            if (game == GrandLayout.Game.LIMBO && !label.isEmpty()) {
+                RoyaleChrome.drawOrnateFrame(graphics, rect, fill, rim, false);
+                int textCol = tile.state() == TileState.ERROR ? RoyalePalette.DANGER
+                        : tile.state() == TileState.REVEALED ? RoyalePalette.POSITIVE
+                        : index == 0 ? RoyalePalette.BRIGHT_GOLD : RoyalePalette.IVORY;
+                RoyaleChrome.drawReadout(graphics, font, label, rect.inset(3), textCol, rect.height() >= 34 ? 2.2F : 1.35F);
                 return;
             }
             boolean card = label.endsWith("♠") || label.endsWith("♣") || label.endsWith("♥") || label.endsWith("♦");
@@ -513,6 +590,11 @@ public final class GrandTableScreen extends Screen {
             };
             cutCorners(graphics, rect, notch, rim);
             cutCorners(graphics, rect.inset(1), Math.max(0, notch-1), card ? RoyalePalette.IVORY : fill);
+            if (!card && rect.width() >= 14 && rect.height() >= 14) {
+                // Subtle top specular bevel on luxury tiles
+                graphics.hLine(rect.x() + notch + 1, rect.right() - notch - 2, rect.y() + 1,
+                        RoyalePalette.withAlpha(RoyalePalette.brighten(fill, 0.28F), 170));
+            }
             int y = rect.centerY() - font.lineHeight / 2;
             if (tile.icon() != null && !card) {
                 boolean stacked = !label.isEmpty() && rect.height() >= 26;
@@ -528,8 +610,8 @@ public final class GrandTableScreen extends Screen {
                 }
             }
             if (!label.isEmpty()) {
-                int color = card ? (label.endsWith("♥") || label.endsWith("♦") ? 0xff8b2940 : RoyalePalette.TEXT_DARK)
-                        : RoyalePalette.TEXT_PRIMARY;
+                int color = card ? (label.endsWith("♥") || label.endsWith("♦") ? RoyalePalette.POKE_CRIMSON : RoyalePalette.TEXT_DARK)
+                        : tile.state() == TileState.SELECTED ? RoyalePalette.IVORY : RoyalePalette.TEXT_PRIMARY;
                 if (card && rect.width() >= 24 && rect.height() >= 26) {
                     drawCardLabel(graphics, label, rect, color);
                 } else {

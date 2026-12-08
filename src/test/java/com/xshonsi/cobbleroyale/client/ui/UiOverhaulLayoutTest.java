@@ -251,14 +251,16 @@ final class UiOverhaulLayoutTest {
             assertEquals(entry.getValue()[0], w, "Width mismatch for " + entry.getKey());
             assertEquals(entry.getValue()[1], h, "Height mismatch for " + entry.getKey());
         }
-        assertEquals(0xFF14212B, RoyalePalette.OBSIDIAN);
-        assertEquals(0xFF253846, RoyalePalette.CHARCOAL);
-        assertEquals(0xFF103E30, RoyalePalette.DARK_EMERALD);
-        assertEquals(0xFF19533D, RoyalePalette.FELT_GREEN);
-        assertEquals(0xFF799DA4, RoyalePalette.ANTIQUE_GOLD);
-        assertEquals(0xFFE9CC87, RoyalePalette.BRIGHT_GOLD);
-        assertEquals(0xFFF2EBDF, RoyalePalette.IVORY);
-        assertEquals(0xFF641F35, RoyalePalette.BURGUNDY);
+        assertEquals(0xFF0B0D1A, RoyalePalette.OBSIDIAN);
+        assertEquals(0xFF171830, RoyalePalette.CHARCOAL);
+        assertEquals(0xFF111428, RoyalePalette.MIDNIGHT_NAVY);
+        assertEquals(0xFF0E3E2B, RoyalePalette.DARK_EMERALD);
+        assertEquals(0xFF176342, RoyalePalette.FELT_GREEN);
+        assertEquals(0xFFC9973A, RoyalePalette.ANTIQUE_GOLD);
+        assertEquals(0xFFF5D06A, RoyalePalette.BRIGHT_GOLD);
+        assertEquals(0xFFF8F2E4, RoyalePalette.IVORY);
+        assertEquals(0xFF741A32, RoyalePalette.BURGUNDY);
+        assertEquals(0xFFD63244, RoyalePalette.POKE_CRIMSON);
     }
 
     private static Stream<Arguments> resolutionMatrix() {

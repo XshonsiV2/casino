@@ -53,13 +53,22 @@ public final class CardRenderer {
         }
     }
 
-    /** Renders a recessed empty felt slot where a card will be dealt. */
+    /** Renders a recessed Art Deco empty felt slot where a card will be dealt. */
     public static void drawEmptySlot(GuiGraphics graphics, int x, int y, int width, int height, int borderColor) {
-        int fill = RoyalePalette.withAlpha(RoyalePalette.OBSIDIAN, 92);
-        int edge = RoyalePalette.withAlpha(borderColor, 150);
+        int fill = RoyalePalette.withAlpha(RoyalePalette.OBSIDIAN, 118);
+        int edge = RoyalePalette.withAlpha(RoyalePalette.mix(borderColor, RoyalePalette.ANTIQUE_GOLD, 0.55F), 155);
+        int corner = RoyalePalette.withAlpha(RoyalePalette.BRIGHT_GOLD, 200);
         graphics.fill(x + 1, y, x + width - 1, y + height, edge);
         graphics.fill(x, y + 1, x + width, y + height - 1, edge);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill);
+        if (width >= 10 && height >= 12) {
+            graphics.fill(x + 2, y + 2, x + 4, y + 3, corner);
+            graphics.fill(x + 2, y + 2, x + 3, y + 4, corner);
+            graphics.fill(x + width - 4, y + 2, x + width - 2, y + 3, corner);
+            graphics.fill(x + width - 3, y + 2, x + width - 2, y + 4, corner);
+            graphics.fill(x + 2, y + height - 3, x + 4, y + height - 2, corner);
+            graphics.fill(x + width - 4, y + height - 3, x + width - 2, y + height - 2, corner);
+        }
     }
 
     /** Renders a small stacked shoe/deck on the table edge. */

@@ -8,18 +8,18 @@ from generate_grand_v3 import ASSETS, catalog, json_file, rgb
 ICONS=("lock","check","danger","crown","sun","up","down","die_one","die_two","die_three","die_four",
        "die_five","die_six","diamond","cover","star","rocket","card_back","target","ball")
 TITLES={
-    "coin_flip":("Coin Flip · Apricorn Mint","Moneda · Ceca Apricorn"),
-    "hilo":("Hi-Lo · Twin Station","Mayor o menor · Estación doble"),
-    "chuck_a_luck":("Chuck-a-Luck · Magnetic Chamber","Chuck-a-Luck · Cámara magnética"),
-    "red_dog":("Red Dog · Hearth Station","Red Dog · Estación de fuego"),
-    "fan_tan":("Fan-Tan · Thermal Lab","Fan-Tan · Cámara termal"),
-    "andar_bahar":("Andar Bahar · Eclipse Station","Andar Bahar · Estación eclipse"),
-    "boule":("Boule · Harbor Compass","Boule · Brújula marina"),
-    "stud":("Five-card Stud · Aura Academy","Stud de cinco cartas · Academia Aura"),
-    "mines":("Mines · Crystal Excavation","Minas · Excavación cristalina"),
-    "limbo":("Limbo · Bronze Observatory","Limbo · Observatorio de bronce"),
-    "crash":("Crash · Flight Research","Crash · Investigación de vuelo"),
-    "omaha":("Omaha · Psychic Room","Omaha · Sala psíquica"),
+    "coin_flip":("Coin Flip · Poké Token Mint","Moneda · Ceca Poké Token"),
+    "hilo":("Hi-Lo · Trainer Card Terminal","Mayor o menor · Terminal de Cartas"),
+    "chuck_a_luck":("Chuck-a-Luck · Electric Dice Chamber","Chuck-a-Luck · Cámara Eléctrica"),
+    "red_dog":("Red Dog · Fire-Type Card Table","Red Dog · Mesa Fuego"),
+    "fan_tan":("Fan-Tan · Johto Fortune Pavilion","Fan-Tan · Pabellón Johto"),
+    "andar_bahar":("Andar Bahar · Hoenn Dual Shrine","Andar Bahar · Santuario Hoenn"),
+    "boule":("Boule · Elemental Sphere Arena","Boule · Arena de Esferas"),
+    "stud":("Caribbean Stud · Alola Resort","Caribbean Stud · Salón Alola"),
+    "mines":("Mines · Underground Crystal Vault","Minas · Bóveda Subterránea"),
+    "limbo":("Limbo · Psychic Energy Reactor","Limbo · Reactor Psíquico"),
+    "crash":("Crash · Celestial Flight Simulator","Crash · Vuelo Celestial"),
+    "omaha":("Omaha · Champion's Royal Table","Omaha · Mesa Real del Campeón"),
 }
 UI={
     "waiting":("Waiting for table","Esperando a la mesa"),
@@ -76,31 +76,32 @@ SPANISH={
 def instrument(name):
     im=Image.new("RGBA",(16,16))
     d=ImageDraw.Draw(im)
-    ink,shade,light,cloth=[rgb(s) for s in ("14212b","49646e","f2ebdf","25483e")]
-    gold,red,jade=[rgb(s) for s in ("abd4d5","c95152","74c6a2")]
+    ink,shade,light,cloth=[rgb(s) for s in ("0b0d1a","2b2248","f8f2e4","184f3c")]
+    gold,red,jade,cyan,violet=[rgb(s) for s in ("f5d06a","e03a4c","4ee08a","5ce1ff","c770ff")]
     if name=="lock":
         d.arc((4,1,11,9),180,360,fill=gold,width=2)
         d.rectangle((3,6,12,13),fill=shade,outline=gold)
-        d.line((7,8,7,11),fill=ink,width=2)
+        d.line((7,8,7,11),fill=cyan,width=2)
     elif name=="check":
         d.line(((3,8),(6,11),(12,4)),fill=jade,width=2)
     elif name=="danger":
-        d.polygon(((8,1),(14,13),(2,13)),fill=red)
-        d.line((8,5,8,9),fill=ink,width=2)
-        d.point((8,11),fill=ink)
+        d.polygon(((8,1),(14,13),(2,13)),fill=red,outline=gold)
+        d.line((8,5,8,9),fill=light,width=2)
+        d.point((8,11),fill=light)
     elif name=="crown":
-        d.polygon(((2,3),(5,7),(8,2),(11,7),(14,3),(12,12),(4,12)),fill=gold)
+        d.polygon(((2,3),(5,7),(8,2),(11,7),(14,3),(12,12),(4,12)),fill=gold,outline=ink)
         d.line((4,13,12,13),fill=light)
         d.point((8,9),fill=red)
     elif name=="sun":
-        d.ellipse((4,4,11,11),fill=gold)
-        for a,b,c,e in ((1,7,3,7),(12,7,14,7),(7,1,7,3),(7,12,7,14),(3,3,4,4),(11,11,12,12)):
-            d.line((a,b,c,e),fill=light)
+        d.ellipse((3,3,12,12),fill=gold,outline=ink)
+        d.ellipse((5,5,10,10),fill=light)
+        d.line((4,8,11,8),fill=ink)
+        d.point((8,8),fill=red)
     elif name in ("up","down"):
         if name=="up":
-            d.polygon(((7,2),(13,8),(10,8),(10,13),(5,13),(5,8),(2,8)),fill=light)
+            d.polygon(((7,2),(13,8),(10,8),(10,13),(5,13),(5,8),(2,8)),fill=jade,outline=ink)
         else:
-            d.polygon(((7,13),(13,7),(10,7),(10,2),(5,2),(5,7),(2,7)),fill=light)
+            d.polygon(((7,13),(13,7),(10,7),(10,2),(5,2),(5,7),(2,7)),fill=red,outline=ink)
     elif name.startswith("die_"):
         d.rounded_rectangle((1,1,14,14),radius=2,fill=light,outline=gold)
         face=ICONS.index(name)-ICONS.index("die_one")+1
@@ -109,60 +110,62 @@ def instrument(name):
         for x,y in dots[face-1]:
             d.rectangle((x,y,x+1,y+1),fill=red if face==1 else ink)
     elif name=="diamond":
-        d.polygon(((8,1),(14,6),(8,14),(2,6)),fill=jade,outline=light)
+        d.polygon(((8,1),(14,6),(8,14),(2,6)),fill=cyan,outline=light)
         d.line(((2,6),(14,6)),fill=light)
-        d.line(((8,1),(10,6),(8,14)),fill=cloth)
+        d.line(((8,1),(10,6),(8,14)),fill=violet)
     elif name=="cover":
         d.ellipse((2,9,13,13),fill=shade,outline=gold)
-        d.rectangle((3,7,12,10),fill=jade)
-        d.ellipse((3,4,12,9),fill=jade,outline=light)
+        d.rectangle((3,7,12,10),fill=red)
+        d.ellipse((3,4,12,9),fill=red,outline=gold)
         d.rectangle((7,2,9,4),fill=gold)
     elif name=="star":
         d.polygon(((8,1),(10,6),(14,6),(11,9),(12,14),(8,11),(4,14),(5,9),(2,6),(6,6)),fill=gold)
     elif name=="rocket":
-        d.polygon(((8,1),(11,6),(11,11),(5,11),(5,6)),fill=light)
-        d.polygon(((5,6),(2,12),(5,10)),fill=red)
-        d.polygon(((11,6),(14,12),(11,10)),fill=red)
-        d.rectangle((7,5,8,7),fill=jade)
-        d.polygon(((6,12),(10,12),(8,15)),fill=gold)
+        d.ellipse((4,2,12,10),fill=red,outline=gold)
+        d.pieslice((4,2,12,10),0,180,fill=light,outline=gold)
+        d.line((4,6,12,6),fill=ink)
+        d.point((8,6),fill=gold)
+        d.polygon(((5,10),(11,10),(8,15)),fill=violet)
+        d.line((8,11,8,14),fill=gold)
     elif name=="card_back":
-        d.rectangle((3,1,12,14),fill=red,outline=light)
-        d.polygon(((8,3),(11,8),(8,12),(5,8)),outline=gold)
+        d.rectangle((3,1,12,14),fill=red,outline=gold)
+        d.ellipse((6,5,10,9),fill=light,outline=ink)
+        d.line((6,7,10,7),fill=ink)
     elif name=="target":
         d.ellipse((2,2,13,13),outline=gold,width=2)
-        d.ellipse((6,6,9,9),fill=jade)
-        d.point((8,8),fill=light)
+        d.ellipse((5,5,10,10),fill=violet,outline=light)
+        d.point((8,8),fill=gold)
     elif name=="ball":
-        d.ellipse((3,3,12,12),fill=light,outline=gold)
-        d.rectangle((5,5,6,6),fill="white")
+        d.ellipse((3,3,12,12),fill=gold,outline=ink)
+        d.rectangle((5,5,7,6),fill=light)
     return im
 
 
 BOARD_PALETTE=(
-    ("49352a","ad8261"),("324e59","84b9c9"),("3b4960","7396a8"),("563933","b36f57"),
-    ("50423a","c28e58"),("454258","9a92bd"),("2d4b56","8ebdc0"),("334763","81accc"),
-    ("453956","9874ad"),("294745","7caaa0"),("294252","7399ad"),("453659","ae92bf"),
+    ("2f1d14","f5d06a"),("3a1220","f26b78"),("13203d","5ce1ff"),("3d141b","ff9b52"),
+    ("2e121e","f0c858"),("24153c","e484ff"),("132033","f5d06a"),("103c2c","5ee6a0"),
+    ("1c1638","5ce1ff"),("261242","d884ff"),("191033","f07aff"),("161c3d","f5d06a"),
 )
 
 # Five classics in GameTheme order, followed by the twelve GrandLayout games.
 TERMINAL_ICONS = (
-    ("77b9bd", ((2,11),(6,3),(10,5),(13,12),(2,11)), ((6,3),(7,10),(10,5))),
-    ("92c49d", ((3,12),(5,7),(11,3),(13,7),(10,11),(3,12)), ((4,11),(10,6))),
-    ("ebcb68", ((11,3),(6,3),(3,6),(3,10),(6,13),(11,13),(13,10)), ((11,3),(8,6),(8,9),(13,10))),
-    ("e8e1d5", ((4,3),(11,3),(13,5),(13,10),(11,12),(4,12),(2,10),(2,5),(4,3)), ((4,8),(11,8))),
-    ("f2a5a7", ((4,3),(11,3),(13,5),(13,10),(11,12),(4,12),(2,10),(2,5),(4,3)), ((2,8),(13,8))),
-    ("e7ae68", ((4,4),(11,4),(13,7),(11,11),(4,11),(2,7),(4,4)), ((5,8),(8,6),(11,8))),
-    ("aedbf2", ((2,5),(8,5)), ((5,2),(5,8)), ((8,11),(13,11))),
-    ("f2a5a7", ((3,3),(3,10),(6,13),(10,13),(13,10),(13,3)), ((3,5),(6,5)), ((10,5),(13,5))),
-    ("f2bd69", ((3,12),(6,4),(8,9),(12,3),(13,12),(3,12))),
-    ("f2bd69", ((3,10),(3,7),(6,4),(10,4),(13,7),(13,10),(3,10)), ((4,12),(12,12))),
-    ("e8c8a8", ((8,2),(13,8),(8,13),(3,8),(8,2)), ((8,4),(8,11))),
-    ("acdede", ((8,2),(10,6),(14,8),(10,10),(8,14),(6,10),(2,8),(6,6),(8,2))),
-    ("b6dce6", ((2,6),(6,9),(8,13),(10,9),(14,6)), ((4,4),(8,7),(12,4))),
-    ("76d7c4", ((5,2),(10,2),(13,6),(8,13),(2,6),(5,2)), ((2,6),(13,6)), ((5,2),(6,6),(8,13))),
-    ("95c3ad", ((5,3),(10,3),(13,6),(13,10),(10,13),(5,13),(2,10),(2,6),(5,3)), ((8,11),(8,5),(11,5))),
-    ("f2ad81", ((5,12),(5,6),(8,2),(11,6),(11,12),(5,12)), ((5,8),(2,11)), ((11,8),(14,11))),
-    ("e7bfe3", ((8,2),(12,8),(8,13),(4,8),(8,2)), ((2,8),(4,8)), ((12,8),(14,8))),
+    ("f5d06a", ((2,11),(6,3),(10,5),(13,12),(2,11)), ((6,3),(7,10),(10,5))),
+    ("4ee08a", ((3,12),(5,7),(11,3),(13,7),(10,11),(3,12)), ((4,11),(10,6))),
+    ("f5d06a", ((11,3),(6,3),(3,6),(3,10),(6,13),(11,13),(13,10)), ((11,3),(8,6),(8,9),(13,10))),
+    ("e03a4c", ((4,3),(11,3),(13,5),(13,10),(11,12),(4,12),(2,10),(2,5),(4,3)), ((4,8),(11,8))),
+    ("f5d06a", ((4,3),(11,3),(13,5),(13,10),(11,12),(4,12),(2,10),(2,5),(4,3)), ((2,8),(13,8))),
+    ("f5d06a", ((4,4),(11,4),(13,7),(11,11),(4,11),(2,7),(4,4)), ((5,8),(8,6),(11,8))),
+    ("ff6b7c", ((2,5),(8,5)), ((5,2),(5,8)), ((8,11),(13,11))),
+    ("5ce1ff", ((3,3),(3,10),(6,13),(10,13),(13,10),(13,3)), ((3,5),(6,5)), ((10,5),(13,5))),
+    ("ff964f", ((3,12),(6,4),(8,9),(12,3),(13,12),(3,12))),
+    ("f5d06a", ((3,10),(3,7),(6,4),(10,4),(13,7),(13,10),(3,10)), ((4,12),(12,12))),
+    ("d884ff", ((8,2),(13,8),(8,13),(3,8),(8,2)), ((8,4),(8,11))),
+    ("5ce1ff", ((8,2),(10,6),(14,8),(10,10),(8,14),(6,10),(2,8),(6,6),(8,2))),
+    ("4ee08a", ((2,6),(6,9),(8,13),(10,9),(14,6)), ((4,4),(8,7),(12,4))),
+    ("5ce1ff", ((5,2),(10,2),(13,6),(8,13),(2,6),(5,2)), ((2,6),(13,6)), ((5,2),(6,6),(8,13))),
+    ("d884ff", ((5,3),(10,3),(13,6),(13,10),(10,13),(5,13),(2,10),(2,6),(5,3)), ((8,11),(8,5),(11,5))),
+    ("ff7af0", ((5,12),(5,6),(8,2),(11,6),(11,12),(5,12)), ((5,8),(2,11)), ((11,8),(14,11))),
+    ("f5d06a", ((8,2),(12,8),(8,13),(4,8),(8,2)), ((2,8),(4,8)), ((12,8),(14,8))),
 )
 
 
@@ -172,10 +175,10 @@ def terminal_icons():
     for index, (color, *strokes) in enumerate(TERMINAL_ICONS):
         ox, oy = (index % 8)*16, (index//8)*16
         draw.polygon([(ox+x, oy+y) for x, y in ((4, 0), (13, 0), (15, 3), (15, 12),
-                      (12, 15), (3, 15), (0, 12), (0, 4))], fill="#172a35")
-        draw.point((ox + 12, oy + 13), fill="#" + color)
+                      (12, 15), (3, 15), (0, 12), (0, 4))], fill="#111428")
+        draw.point((ox + 12, oy + 13), fill="#f5d06a")
         for stroke in strokes:
-            draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#182631", width=3)
+            draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#0b0d1a", width=3)
             draw.line(tuple((ox+x, oy+y) for x,y in stroke), fill="#"+color, width=1)
     return atlas
 

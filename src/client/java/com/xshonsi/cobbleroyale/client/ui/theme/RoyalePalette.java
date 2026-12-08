@@ -1,51 +1,58 @@
 package com.xshonsi.cobbleroyale.client.ui.theme;
 
 /**
- * Global Cobble Royale color palette and functional semantic tokens.
- * Shared graphite, ceramic and instrument colors for classic and Grand terminals.
+ * Global Cobble Royale V4.3 Phase 7 Art Déco Pokémon Luxury palette and semantic tokens.
+ * Master identity: Midnight Royal Navy, Obsidian Plum, Brushed Art Déco Gold, Crisp Ivory,
+ * and Poké Ball Crimson, with rich secondary game accents.
  */
 public final class RoyalePalette {
-    // Master brand palette
-    public static final int OBSIDIAN = 0xFF14212B;
-    public static final int CHARCOAL = 0xFF253846;
-    public static final int DARK_EMERALD = 0xFF103E30;
-    public static final int FELT_GREEN = 0xFF19533D;
-    public static final int ANTIQUE_GOLD = 0xFF799DA4;
-    public static final int BRIGHT_GOLD = 0xFFE9CC87;
-    public static final int IVORY = 0xFFF2EBDF;
-    public static final int BURGUNDY = 0xFF641F35;
+    // Master Phase 7 Art Déco Pokémon Luxury palette
+    public static final int OBSIDIAN = 0xFF0B0D1A;
+    public static final int CHARCOAL = 0xFF171830;
+    public static final int MIDNIGHT_NAVY = 0xFF111428;
+    public static final int PLUM_PANEL = 0xFF1F1736;
+    public static final int DARK_EMERALD = 0xFF0E3E2B;
+    public static final int FELT_GREEN = 0xFF176342;
+    public static final int ANTIQUE_GOLD = 0xFFC9973A;
+    public static final int BRIGHT_GOLD = 0xFFF5D06A;
+    public static final int IVORY = 0xFFF8F2E4;
+    public static final int BURGUNDY = 0xFF741A32;
+    public static final int POKE_CRIMSON = 0xFFD63244;
 
-    // Supporting material tones (wood, bronze, violet obsidian, slate)
-    public static final int WALNUT_DARK = 0xFF3A251B;
-    public static final int WALNUT_TRIM = 0xFF6B4631;
-    public static final int MAHOGANY_DARK = 0xFF341E1A;
-    public static final int MAHOGANY_TRIM = 0xFF7B4A32;
-    public static final int BRONZE_DARK = 0xFF563D24;
-    public static final int BRONZE_BRIGHT = 0xFFA67947;
-    public static final int SLOTS_PLUM_DARK = 0xFF1B1328;
-    public static final int SLOTS_PLUM_MID = 0xFF2B1C42;
-    public static final int SLOTS_PLUM_TRIM = 0xFF6E4A96;
-    public static final int BURGUNDY_DEEP = 0xFF32111D;
+    // Supporting material tones (noble woods, brushed gold/bronze, royal plum, obsidian)
+    public static final int WALNUT_DARK = 0xFF331D15;
+    public static final int WALNUT_TRIM = 0xFF7A4B2E;
+    public static final int MAHOGANY_DARK = 0xFF3A181B;
+    public static final int MAHOGANY_TRIM = 0xFF8C4634;
+    public static final int BRONZE_DARK = 0xFF66441E;
+    public static final int BRONZE_BRIGHT = 0xFFD19A42;
+    public static final int SLOTS_PLUM_DARK = 0xFF1A112A;
+    public static final int SLOTS_PLUM_MID = 0xFF2D1B46;
+    public static final int SLOTS_PLUM_TRIM = 0xFF8E52C4;
+    public static final int BURGUNDY_DEEP = 0xFF3B101F;
 
-    // Functional typography & state tokens
+    // Functional typography & surface tokens
     public static final int TEXT_PRIMARY = IVORY;
-    public static final int TEXT_MUTED = 0xFFBBCCD2;
-    public static final int TEXT_DARK = OBSIDIAN;
-    public static final int SURFACE_WELL = 0xFF14232C;
-    public static final int SURFACE_DISABLED = 0xFF2D3A43;
-    public static final int BORDER_DISABLED = 0xFF52646D;
+    public static final int TEXT_MUTED = 0xFFC8C2D6;
+    public static final int TEXT_DARK = 0xFF121222;
+    public static final int SURFACE_WELL = 0xFF0E1022;
+    public static final int SURFACE_DISABLED = 0xFF282B3E;
+    public static final int BORDER_DISABLED = 0xFF52566E;
 
-    // Semantic feedback
-    public static final int POSITIVE = 0xFF58C785;
-    public static final int POSITIVE_BG = 0xFF174D36;
+    // Semantic action & feedback palette (matching Phase 7 Concept Sheets 3 & 4)
+    public static final int POSITIVE = 0xFF4EE08A;
+    public static final int POSITIVE_BG = 0xFF196E45;
     public static final int WARNING = BRIGHT_GOLD;
-    public static final int DANGER = 0xFFD95B6E;
-    public static final int DANGER_BG = 0xFF6E2233;
-    public static final int INFO_ACCENT = 0xFF5FA8D3;
-    public static final int INFO_BG = 0xFF1F4263;
-    public static final int ACTION_PRIMARY = 0xFF9E4D50;
-    public static final int SCRIM = 0xB8090B0E;
-    public static final int DROP_SHADOW = 0x9906070A;
+    public static final int DANGER = 0xFFFF5E6E;
+    public static final int DANGER_BG = 0xFF8E2135;
+    public static final int INFO_ACCENT = 0xFF5AD4FF;
+    public static final int INFO_BG = 0xFF1E4470;
+    public static final int ACTION_PRIMARY = 0xFFBC8628;
+    public static final int ACTION_PURPLE = 0xFF6836A4;
+    public static final int ACTION_EMERALD = 0xFF1D7448;
+    public static final int ACTION_CRIMSON = 0xFF9C2438;
+    public static final int SCRIM = 0xC4070812;
+    public static final int DROP_SHADOW = 0xB804050C;
 
     private RoyalePalette() {}
 

@@ -264,14 +264,15 @@ public final class CasinoTableScreen extends Screen {
         cursorRight = close.getX() - 3;
 
         setLabelTooltip(close, text("close"));
-        if (seatCtrl != null) {
+        boolean showHeaderSeat = seatCtrl != null && (seatCtrl.action().equals("leave") || theme.isRoulette());
+        if (showHeaderSeat) {
             TableControl resolved = seatCtrl;
             Component label = resolved.label().component();
             boolean leaving = resolved.action().equals("leave");
             int seatW = Math.min(buttonLimit, Math.max(52, font.width(label) + 20));
             Button btn = new RoyaleButton(cursorRight - seatW, header.y(), seatW, btnH, label,
                     ignored -> send(resolved),
-                    leaving ? RoyalePalette.DANGER_BG : RoyalePalette.POSITIVE_BG,
+                    leaving ? RoyalePalette.DANGER_BG : RoyalePalette.ACTION_EMERALD,
                     RoyaleIcons.SEAT, motion)
                     .withStateOverride(() -> bridge.isPending() ? ControlVisualState.WAITING : null);
             setLabelTooltip(btn, label);

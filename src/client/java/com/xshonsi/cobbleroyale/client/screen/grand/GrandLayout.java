@@ -9,18 +9,18 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
                           UiRect meter, List<UiRect> tiles, List<UiRect> controls,
                           List<Caption> captions, UiRect previous, UiRect next) {
     public enum Game {
-        COIN_FLIP("coin_flip", 2, 0x49352a, 0xedba75),
-        HILO("hilo", 3, 0x324e59, 0xa7dfef),
-        CHUCK_A_LUCK("chuck_a_luck", 9, 0x3b4960, 0xe9afb8),
-        RED_DOG("red_dog", 3, 0x563933, 0xefae83),
-        FAN_TAN("fan_tan", 4, 0x50423a, 0xffca8e),
-        ANDAR_BAHAR("andar_bahar", 15, 0x454258, 0xcfbaf3),
-        BOULE("boule", 9, 0x2d4b56, 0x97dfd8),
-        STUD("stud", 10, 0x334763, 0x98cbf2),
-        MINES("mines", 25, 0x453956, 0xd2afe6),
-        LIMBO("limbo", 2, 0x294745, 0x9ed5bb),
-        CRASH("crash", 1, 0x294252, 0xffae8c),
-        OMAHA("omaha", 10, 0x453659, 0xe3b9eb);
+        COIN_FLIP("coin_flip", 2, 0x221936, 0xF5D06A),
+        HILO("hilo", 3, 0x2C152B, 0xF2C85B),
+        CHUCK_A_LUCK("chuck_a_luck", 9, 0x15223D, 0x5AD8FF),
+        RED_DOG("red_dog", 3, 0x3A161F, 0xF59348),
+        FAN_TAN("fan_tan", 4, 0x301A24, 0xF5D06A),
+        ANDAR_BAHAR("andar_bahar", 15, 0x27173D, 0xD68CFF),
+        BOULE("boule", 9, 0x162636, 0x64E6D6),
+        STUD("stud", 10, 0x12382E, 0xF5CC56),
+        MINES("mines", 25, 0x1B1436, 0x72CCFF),
+        LIMBO("limbo", 2, 0x24123C, 0xCF78FF),
+        CRASH("crash", 1, 0x141430, 0xFF6BBF),
+        OMAHA("omaha", 10, 0x23163B, 0xF5D06A);
 
         private final String id;
         private final int tiles;
