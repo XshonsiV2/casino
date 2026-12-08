@@ -5,6 +5,8 @@
 - **5A · referencia.** Código de fase 4 en `2321166b4659fd07811170d01dac95e61bc951ad`. El laboratorio acelerado ejecutó por separado las seis escalas inactivas y las seis activas en cada modo económico. En la primera ejecución combinada, Blackjack financiado agotó el plazo. Los 72 GameTests de Beta 5.1 pasaron sin la carga sintética. El perfil JFR inicial señaló las uniones de formas al arrancar y el envío de vértices del renderizador Grand.
 - **5B · servidor y geometría.** El coste inactivo de la referencia quedó por debajo de 1 ms de p99 para las seis escalas. Se conservó la planificación de ticks. Al cargar los 31 manifiestos, la mediana del tiempo bajó de 529,55 a 138,98 ms y la memoria asignada por catálogo de 711,3 a 174,7 MB. La prueba compara colisión y selección de las 797 partes en las cuatro orientaciones.
 - **5C · economía.** Con 20 mesas activas, la referencia dio p95/p99 de 4,36/16,13 ms en `INSTANT` y 40,64/101,51 ms en `STRICT`. El laboratorio fuerza un guardado general cada 20 ticks únicamente en `STRICT`. Se conservaron el guardado y las garantías de durabilidad.
+- **5D · renderizado.** En Fabric a 1920 × 1080, `drawFaces` encabezó el peso muestreado de asignaciones Grand en la referencia. Tras reutilizar las transformaciones quedó fuera de las 12 entradas superiores. Las métricas de GPU y de cola de frames variaron según la escena.
+- **5E · animaciones.** El renderer Grand usa el último evento visual y el reloj de ticks por separado. Se verificaron la galería con estados de animación sintéticos, el ascenso y la salida manual del Crash y doce ciclos de interfaz en el cliente real. La galería sintética no representa 17 rondas concurrentes.
 
 ## Fase 4 · seguridad multijugador y autoridad del servidor
 

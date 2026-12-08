@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -74,6 +75,7 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
     private static final Map<GrandAssemblySpec, Rig> RIGS = new HashMap<>();
     private static final Map<BlockEntity, MotionTracker> TRACKERS = new WeakHashMap<>();
     private static final Quaternionf ROTATION = new Quaternionf(); // Render thread only.
+    private static final Vector3f TRANSFORMED_VERTEX = new Vector3f(); // Render thread only.
     private static final Direction[] FACES = Direction.values();
     private static final int VERTEX_STRIDE = DefaultVertexFormat.BLOCK.getVertexSize() / Integer.BYTES;
     private static final int POSITION = DefaultVertexFormat.BLOCK.getOffset(VertexFormatElement.POSITION) / Integer.BYTES;
@@ -110,13 +112,13 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
     @Override
     public void render(MinigameBlockEntity entity, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int light, int overlay) {
-        renderAssembly(entity, entity.visualState(), entity.visualTicks() + partialTick,
+        renderAssembly(entity, entity.visualEventState(), entity.visualTicks() + partialTick,
                 pose, buffers, effectiveLight(entity, light), overlay);
     }
 
     static void renderClassic(CasinoBlockEntity entity, float partialTick, PoseStack pose,
                               MultiBufferSource buffers, int light, int overlay) {
-        renderAssembly(entity, entity.visualState(), entity.visualTicks() + partialTick,
+        renderAssembly(entity, entity.visualEventState(), entity.visualTicks() + partialTick,
                 pose, buffers, effectiveLight(entity, light), overlay);
     }
 
@@ -199,11 +201,16 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
     }
 
     private static void drawFaces(Face[] faces, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay) {
+        var matrix = pose.pose();
         for (Face quad : faces) {
+            Direction normal = quad.normal;
+            pose.transformNormal(normal.getStepX(), normal.getStepY(), normal.getStepZ(), TRANSFORMED_VERTEX);
+            float nx = TRANSFORMED_VERTEX.x, ny = TRANSFORMED_VERTEX.y, nz = TRANSFORMED_VERTEX.z;
             for (Vertex vertex : quad.vertices) {
-                buffer.addVertex(pose, vertex.x, vertex.y, vertex.z).setColor(-1)
+                matrix.transformPosition(vertex.x, vertex.y, vertex.z, TRANSFORMED_VERTEX);
+                buffer.addVertex(TRANSFORMED_VERTEX.x, TRANSFORMED_VERTEX.y, TRANSFORMED_VERTEX.z).setColor(-1)
                         .setUv(vertex.u, vertex.v).setOverlay(overlay).setLight(light)
-                        .setNormal(pose, quad.normal.getStepX(), quad.normal.getStepY(), quad.normal.getStepZ());
+                        .setNormal(nx, ny, nz);
             }
         }
     }

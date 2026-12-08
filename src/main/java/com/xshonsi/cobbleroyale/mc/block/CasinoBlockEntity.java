@@ -93,6 +93,11 @@ public final class CasinoBlockEntity extends BlockEntity {
         return visualState.withTicks(visualTicks);
     }
 
+    /** Last published event. Read the advancing clock separately through {@link #visualTicks()}. */
+    public GrandVisualState visualEventState() {
+        return visualState;
+    }
+
     public long visualSequence() {
         return visualSequence;
     }
