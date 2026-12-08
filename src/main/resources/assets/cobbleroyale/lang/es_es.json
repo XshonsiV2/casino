@@ -412,5 +412,13 @@
   "screen.cobbleroyale.grand.rank_flush": "Color",
   "screen.cobbleroyale.grand.rank_full_house": "Full",
   "screen.cobbleroyale.grand.rank_four_of_a_kind": "Póker",
-  "screen.cobbleroyale.grand.rank_straight_flush": "Escalera de color"
+  "screen.cobbleroyale.grand.rank_straight_flush": "Escalera de color",
+  "subtitles.cobbleroyale.dice_roll": "Dados ruedan en la cámara",
+  "subtitles.cobbleroyale.coin_flip": "Suena la Poké Moneda",
+  "subtitles.cobbleroyale.mine_gem": "Gema cristalina revelada",
+  "subtitles.cobbleroyale.mine_hazard": "Se activa un peligro de bóveda",
+  "subtitles.cobbleroyale.crash_launch": "Despega la nave celestial",
+  "subtitles.cobbleroyale.crash_cashout": "Retiro de vuelo confirmado",
+  "subtitles.cobbleroyale.limbo_pulse": "Pulsa el reactor psíquico",
+  "subtitles.cobbleroyale.win_fanfare": "Fanfarria de victoria del casino"
 }

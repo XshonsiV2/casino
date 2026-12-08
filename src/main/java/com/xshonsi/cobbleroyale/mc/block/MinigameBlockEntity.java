@@ -211,6 +211,7 @@ public final class MinigameBlockEntity extends BlockEntity {
                 state.ints(),
                 state.strings()
         );
+        GrandVisualState previousState = visualState;
         visualState = stamped;
         visualPhase = stamped.visualPhase();
         visualTicks = resolvedTicks;
@@ -218,6 +219,7 @@ public final class MinigameBlockEntity extends BlockEntity {
         visualAux = stamped.visualAux();
         visualDuration = stamped.visualDuration();
         if (level instanceof ServerLevel serverLevel) {
+            CasinoEffects.playGrandTransition(serverLevel, worldPosition, previousState, stamped);
             BlockState blockState = getBlockState();
             serverLevel.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_CLIENTS);
         }

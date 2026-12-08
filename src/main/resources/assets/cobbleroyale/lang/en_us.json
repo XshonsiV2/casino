@@ -412,5 +412,13 @@
   "screen.cobbleroyale.grand.rank_flush": "Flush",
   "screen.cobbleroyale.grand.rank_full_house": "Full house",
   "screen.cobbleroyale.grand.rank_four_of_a_kind": "Four of a kind",
-  "screen.cobbleroyale.grand.rank_straight_flush": "Straight flush"
+  "screen.cobbleroyale.grand.rank_straight_flush": "Straight flush",
+  "subtitles.cobbleroyale.dice_roll": "Dice tumble in chamber",
+  "subtitles.cobbleroyale.coin_flip": "Poké Token chimes",
+  "subtitles.cobbleroyale.mine_gem": "Crystal gem revealed",
+  "subtitles.cobbleroyale.mine_hazard": "Vault hazard triggers",
+  "subtitles.cobbleroyale.crash_launch": "Celestial craft launches",
+  "subtitles.cobbleroyale.crash_cashout": "Flight cashout confirmed",
+  "subtitles.cobbleroyale.limbo_pulse": "Psychic reactor pulses",
+  "subtitles.cobbleroyale.win_fanfare": "Casino victory fanfare"
 }

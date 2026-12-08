@@ -40,5 +40,53 @@
     "sounds": [
       "cobbleroyale:card_flip"
     ]
+  },
+  "dice_roll": {
+    "subtitle": "subtitles.cobbleroyale.dice_roll",
+    "sounds": [
+      "cobbleroyale:dice_roll"
+    ]
+  },
+  "coin_flip": {
+    "subtitle": "subtitles.cobbleroyale.coin_flip",
+    "sounds": [
+      "cobbleroyale:coin_flip"
+    ]
+  },
+  "mine_gem": {
+    "subtitle": "subtitles.cobbleroyale.mine_gem",
+    "sounds": [
+      "cobbleroyale:mine_gem"
+    ]
+  },
+  "mine_hazard": {
+    "subtitle": "subtitles.cobbleroyale.mine_hazard",
+    "sounds": [
+      "cobbleroyale:mine_hazard"
+    ]
+  },
+  "crash_launch": {
+    "subtitle": "subtitles.cobbleroyale.crash_launch",
+    "sounds": [
+      "cobbleroyale:crash_launch"
+    ]
+  },
+  "crash_cashout": {
+    "subtitle": "subtitles.cobbleroyale.crash_cashout",
+    "sounds": [
+      "cobbleroyale:crash_cashout"
+    ]
+  },
+  "limbo_pulse": {
+    "subtitle": "subtitles.cobbleroyale.limbo_pulse",
+    "sounds": [
+      "cobbleroyale:limbo_pulse"
+    ]
+  },
+  "win_fanfare": {
+    "subtitle": "subtitles.cobbleroyale.win_fanfare",
+    "sounds": [
+      "cobbleroyale:win_fanfare"
+    ]
   }
 }

@@ -236,15 +236,17 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
             case REEL -> {
                 boolean spinning = GrandVisualState.STATE_ANIMATING.equals(state.state()) || phase == 1;
                 boolean settled = state.isShowing() || phase == 2;
-                applyTrack(pose, group.keys, spinning ? progress : settled ? 1.0F : 0.0F, false);
+                float staggered = spinning ? easeOutCubic(Mth.clamp(progress / (0.76F + Math.max(0, group.parameter) * 0.12F), 0.0F, 1.0F))
+                        : settled ? 1.0F : 0.0F;
+                applyTrack(pose, group.keys, staggered, false);
             }
             case LEVER -> {
                 boolean spinning = GrandVisualState.STATE_ANIMATING.equals(state.state()) || phase == 1;
-                applyTrack(pose, group.keys, spinning ? progress : 0.0F, false);
+                applyTrack(pose, group.keys, spinning ? easeOutBackDamped(progress) : 0.0F, false);
             }
             case ROULETTE_ROTOR -> {
                 boolean spinning = GrandVisualState.STATE_ANIMATING.equals(state.state()) || phase == 1;
-                applyTrack(pose, group.keys, spinning ? progress : 0.0F, false);
+                applyTrack(pose, group.keys, spinning ? easeOutCubic(progress) : 0.0F, false);
             }
             case ROULETTE_BALL -> {
                 boolean spinning = GrandVisualState.STATE_ANIMATING.equals(state.state()) || phase == 1;
@@ -258,21 +260,25 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
                     landBall(pose, pocket, group.parameter, eased, 0.0F);
                 }
             }
-            case BOULE_ROTOR -> applyTrack(pose, group.keys, state.isShowing() && pocket >= 0 ? settle : 0.0F, false);
+            case BOULE_ROTOR -> applyTrack(pose, group.keys, state.isShowing() && pocket >= 0 ? easeOutCubic(settle) : 0.0F, false);
             case BOULE_BALL -> {
                 if (!state.isShowing() || pocket < 0) {
                     return false;
                 }
-                float rotorYaw = group.drive.sampleY(settle);
+                float rotorYaw = group.drive.sampleY(easeOutCubic(settle));
                 landBall(pose, pocket, group.parameter, eased, rotorYaw);
             }
             case COIN -> {
                 int side = state.intField("side_code", result);
                 boolean showing = state.isShowing() && (side == 0 || side == 1);
+                if (showing) {
+                    float hop = anticipationArc(settle) * 0.24F;
+                    pose.translate(0.0F, hop, 0.0F);
+                }
                 float end = showing ? 720.0F + GrandVisualPose.coinYaw(side) : 90.0F;
-                rotate(pose, 0.0F, showing ? Mth.lerp(eased, 90.0F, end) : 90.0F, 0.0F);
+                rotate(pose, 0.0F, showing ? Mth.lerp(easeOutBackDamped(settle), 90.0F, end) : 90.0F, 0.0F);
             }
-            case CAGE -> applyTrack(pose, group.keys, state.isShowing() && validDice(state, result) ? settle : 0.0F, false);
+            case CAGE -> applyTrack(pose, group.keys, state.isShowing() && validDice(state, result) ? easeOutCubic(settle) : 0.0F, false);
             case DIE -> {
                 if (!state.isShowing() || !validDice(state, result)) {
                     return false;
@@ -281,9 +287,12 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
                 if (!dieFace(face)) {
                     return false;
                 }
-                applyTrack(pose, group.translation, settle, true);
-                rotate(pose, eased * (360.0F + GrandVisualPose.diePitch(face)), eased * 360.0F,
-                        eased * (360.0F + GrandVisualPose.dieRoll(face)));
+                float stagger = Mth.clamp((settle - Math.max(0, group.parameter - 1) * 0.09F) / 0.82F, 0.0F, 1.0F);
+                float dieEased = easeOutBackDamped(stagger);
+                applyTrack(pose, group.translation, stagger, true);
+                pose.translate(0.0F, anticipationArc(stagger) * 0.07F, 0.0F);
+                rotate(pose, dieEased * (360.0F + GrandVisualPose.diePitch(face)), dieEased * 360.0F,
+                        dieEased * (360.0F + GrandVisualPose.dieRoll(face)));
             }
             case POINTER -> {
                 int limboResult = state.intField("result_basis", result);
@@ -292,7 +301,7 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
                     rotate(pose, 0.0F, 0.0F, 120.0F);
                     return true;
                 }
-                rotate(pose, 0.0F, 0.0F, GrandVisualPose.limboSweep(eased, limboResult));
+                rotate(pose, 0.0F, 0.0F, GrandVisualPose.limboSweep(easeOutBackDamped(settle), limboResult));
             }
             case ROCKET -> {
                 // Strictly bounded to confirmed server altitude (never extrapolates future ticks!).
@@ -302,6 +311,10 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
                     if (smoothBasis >= 100.0F) {
                         float travelBlocks = GrandVisualPose.rocketTravelVoxels(smoothBasis, MAX_ALTITUDE) / 16.0F;
                         pose.translate(0.0F, travelBlocks, 0.0F);
+                        if (GrandVisualState.STATE_PLAYING.equals(state.state())) {
+                            float sway = Mth.sin((nowNanos * 1e-9F) * 6.5F) * 2.2F;
+                            rotate(pose, sway * 0.5F, 0.0F, sway);
+                        }
                     }
                 }
             }
@@ -380,16 +393,38 @@ public final class GrandAssemblyRenderer implements BlockEntityRenderer<Minigame
     private static void landBall(PoseStack pose, int pocket, int sectors, float eased, float rotorYaw) {
         float yaw = GrandVisualPose.pocketYaw(pocket, sectors);
         rotate(pose, 0.0F, rotorYaw + eased * yaw, 0.0F);
-        pose.translate(0.0F, -1.1F * eased / 16.0F, 2.63F * eased / 16.0F);
+        float settleBounce = Mth.sin(eased * Mth.PI) * (1.0F - eased) * 0.42F;
+        pose.translate(0.0F, (-1.1F * eased + settleBounce) / 16.0F, 2.63F * eased / 16.0F);
     }
 
     private static float fraction(float ticks, int duration) {
         return Mth.clamp(ticks / Math.max(1, duration), 0.0F, 1.0F);
     }
 
-    private static float easeOutCubic(float t) {
+    public static float easeOutCubic(float t) {
         float inv = 1.0F - Mth.clamp(t, 0.0F, 1.0F);
         return 1.0F - inv * inv * inv;
+    }
+
+    /** Crisp damped settle curve: returns exact 0 at t=0 and exact 1 at t=1 with subtle physical micro-settle. */
+    public static float easeOutBackDamped(float t) {
+        float clamped = Mth.clamp(t, 0.0F, 1.0F);
+        if (clamped >= 1.0F) {
+            return 1.0F;
+        }
+        float inv = 1.0F - clamped;
+        float cubic = 1.0F - inv * inv * inv;
+        float settleWave = Mth.sin(clamped * Mth.PI) * inv * 0.045F;
+        return Mth.clamp(cubic + settleWave, 0.0F, 1.028F);
+    }
+
+    /** Smooth vertical launch & damped bounce arc returning exact 0 at t=0 and t=1. */
+    public static float anticipationArc(float t) {
+        float clamped = Mth.clamp(t, 0.0F, 1.0F);
+        if (clamped <= 0.0F || clamped >= 1.0F) {
+            return 0.0F;
+        }
+        return Mth.sin(clamped * Mth.PI) * (1.0F - 0.35F * clamped);
     }
 
     private static void applyTrack(PoseStack pose, Track track, float time, boolean position) {
