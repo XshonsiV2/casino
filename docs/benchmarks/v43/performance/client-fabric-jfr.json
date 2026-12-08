@@ -1,0 +1,259 @@
+[
+  {
+    "recording": "client.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 145,
+      "jdk.ThreadCPULoad": 460,
+      "jdk.ExecutionSample": 9482,
+      "jdk.NativeMethodSample": 6054,
+      "jdk.ObjectAllocationSample": 39192,
+      "jdk.GarbageCollection": 180,
+      "jdk.GCPhasePause": 222,
+      "jdk.JavaMonitorEnter": 11,
+      "jdk.ThreadPark": 11168,
+      "jdk.FileWrite": 0,
+      "jdk.FileRead": 7
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.27725,
+    "gc_pause_ms": 1817.126,
+    "allocation_sample_weight_bytes": 99056407272,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "client.render.GrandAssemblyRenderer.drawFaces",
+        3599
+      ],
+      [
+        "qa.CobbleRoyaleQaClient.captureScreenshot",
+        68
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.renderAssembly",
+        36
+      ],
+      [
+        "qa.CobbleRoyaleQaClient.onClientTick",
+        26
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        25
+      ],
+      [
+        "client.render.CasinoRenderers.visible",
+        21
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.effectiveLight",
+        19
+      ],
+      [
+        "mc.world.GrandStructurePlacer$ServerLevelPlacementWorld.placeSegment",
+        19
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.visible",
+        14
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        6
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        4
+      ],
+      [
+        "client.render.GrandAssemblyRenderer$MotionTracker.observe",
+        4
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "client.render.GrandAssemblyRenderer.drawFaces",
+        42783609304
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        609920544
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.renderAssembly",
+        597424272
+      ],
+      [
+        "qa.CobbleRoyaleQaClient.onClientTick",
+        396233768
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        123660616
+      ],
+      [
+        "client.screen.grand.GrandTableScreen.drawSegmentAndFill",
+        60152576
+      ],
+      [
+        "mc.world.GrandStructurePlacer$ServerLevelPlacementWorld.placeSegment",
+        52664504
+      ],
+      [
+        "client.ui.components.RoyaleChrome.drawReadout",
+        52073464
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        44015200
+      ],
+      [
+        "client.ui.components.RoyaleChrome.drawOrnateFrame",
+        43689608
+      ],
+      [
+        "client.ui.components.RoyaleChrome.drawButtonSurface",
+        41591616
+      ],
+      [
+        "client.screen.slots.SlotsTableView.drawPaylineLamp",
+        38764040
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandVisualState.enforcePrivacyInvariants",
+        1
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": [
+      [
+        "qa.CobbleRoyaleQaClient.onClientTick",
+        23.248
+      ]
+    ]
+  },
+  {
+    "recording": "client.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 144,
+      "jdk.ThreadCPULoad": 471,
+      "jdk.ExecutionSample": 9108,
+      "jdk.NativeMethodSample": 6051,
+      "jdk.ObjectAllocationSample": 35528,
+      "jdk.GarbageCollection": 117,
+      "jdk.GCPhasePause": 143,
+      "jdk.JavaMonitorEnter": 2,
+      "jdk.ThreadPark": 9199,
+      "jdk.FileWrite": 1,
+      "jdk.FileRead": 4
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.25996,
+    "gc_pause_ms": 1501.373,
+    "allocation_sample_weight_bytes": 54764059664,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "client.render.GrandAssemblyRenderer.drawFaces",
+        3495
+      ],
+      [
+        "qa.CobbleRoyaleQaClient.captureScreenshot",
+        69
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.renderAssembly",
+        49
+      ],
+      [
+        "qa.CobbleRoyaleQaClient.onClientTick",
+        27
+      ],
+      [
+        "mc.world.GrandStructurePlacer$ServerLevelPlacementWorld.placeSegment",
+        27
+      ],
+      [
+        "client.render.CasinoRenderers.visible",
+        13
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        12
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.effectiveLight",
+        12
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.visible",
+        12
+      ],
+      [
+        "mc.block.grand.GrandVisualState.intField",
+        8
+      ],
+      [
+        "client.render.GrandAssemblyRenderer$MotionTracker.observe",
+        5
+      ],
+      [
+        "client.render.GrandAssemblyRenderer.applyMotion",
+        5
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "client.render.GrandAssemblyRenderer.renderAssembly",
+        637372816
+      ],
+      [
+        "qa.CobbleRoyaleQaClient.onClientTick",
+        458056152
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        142487552
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        102701880
+      ],
+      [
+        "client.ui.components.RoyaleChrome.drawButtonSurface",
+        76455024
+      ],
+      [
+        "mc.world.GrandStructurePlacer$ServerLevelPlacementWorld.placeSegment",
+        67341680
+      ],
+      [
+        "client.ui.components.RoyaleChrome.drawReadout",
+        65962088
+      ],
+      [
+        "client.ui.components.RoyaleChrome.drawOrnateFrame",
+        62862688
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        58650752
+      ],
+      [
+        "client.screen.grand.GrandTableScreen.drawSegmentAndFill",
+        42962192
+      ],
+      [
+        "client.render.CasinoTableRenderer.render",
+        29341080
+      ],
+      [
+        "client.screen.slots.SlotsTableView.drawPaylineLamp",
+        29331040
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": [
+      [
+        "qa.CobbleRoyaleQaClient.countLoadedBlockEntities",
+        14.478
+      ]
+    ]
+  }
+]

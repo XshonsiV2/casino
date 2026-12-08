@@ -1,0 +1,25 @@
+{
+  "junit": {
+    "tests": 478,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gametests": {
+    "Beta 5.1": {
+      "release": "cqsHXSXe",
+      "tests": 72,
+      "failures": 0
+    },
+    "Beta 6.1": {
+      "release": "NQdxKsW7",
+      "tests": 72,
+      "failures": 0
+    }
+  },
+  "verified_release_jar": {
+    "file": "cobble-royale-casino-4.2.0.jar",
+    "sha256": "db430d568c4596c0a8591542488a44fea2f7facd9427a6ee4ca5892eedd7719d"
+  },
+  "poker_rank_differential": "2598960 five-card hands and 100000 seeded six/seven-card hands matched the previous evaluator."
+}

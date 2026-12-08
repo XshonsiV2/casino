@@ -1,0 +1,351 @@
+[
+  {
+    "recording": "idle.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 27,
+      "jdk.ThreadCPULoad": 61,
+      "jdk.ExecutionSample": 472,
+      "jdk.NativeMethodSample": 356,
+      "jdk.ObjectAllocationSample": 4197,
+      "jdk.GarbageCollection": 41,
+      "jdk.GCPhasePause": 49,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 264,
+      "jdk.FileWrite": 2,
+      "jdk.FileRead": 5
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.24794,
+    "gc_pause_ms": 537.676,
+    "allocation_sample_weight_bytes": 9775605840,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        25
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        13
+      ],
+      [
+        "CobbleRoyale.lambda$onInitialize$8",
+        1
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        595391368
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        106919600
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        64993096
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        25158744
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        16772120
+      ],
+      [
+        "mc.block.GrandRouletteBlock.<init>",
+        2096552
+      ],
+      [
+        "game.v3.core.V3MinigameBootstrap.initialize",
+        2096544
+      ],
+      [
+        "gametest.CasinoIdleBenchmark.benchmarkTests",
+        2096128
+      ],
+      [
+        "game.slots.SlotRules.defaults",
+        2092104
+      ],
+      [
+        "service.economy.CasinoEconomy.open",
+        906568
+      ],
+      [
+        "service.journal.CasinoJournal.lambda$closeAsync$17",
+        169352
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": []
+  },
+  {
+    "recording": "instant.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 34,
+      "jdk.ThreadCPULoad": 96,
+      "jdk.ExecutionSample": 728,
+      "jdk.NativeMethodSample": 620,
+      "jdk.ObjectAllocationSample": 5320,
+      "jdk.GarbageCollection": 53,
+      "jdk.GCPhasePause": 64,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 698,
+      "jdk.FileWrite": 6,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.25819,
+    "gc_pause_ms": 652.097,
+    "allocation_sample_weight_bytes": 11475385504,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        106
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        45
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        40
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        32
+      ],
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        31
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        20
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        10
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        7
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        2
+      ],
+      [
+        "mc.block.CasinoEffects.play",
+        2
+      ],
+      [
+        "service.economy.CasinoEconomy.advance",
+        2
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        2
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        534584576
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        492598920
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        121599944
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        119503552
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        22293552
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        18006184
+      ],
+      [
+        "mc.net.TableText.<init>",
+        16772488
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        15892712
+      ],
+      [
+        "service.table.TableSnapshotBuilder.formatCards",
+        11674112
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        10989296
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        9757720
+      ],
+      [
+        "mc.block.CasinoBlockEntity.mount",
+        8386192
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        31
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        20
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        9
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": []
+  },
+  {
+    "recording": "strict.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 40,
+      "jdk.ThreadCPULoad": 143,
+      "jdk.ExecutionSample": 790,
+      "jdk.NativeMethodSample": 842,
+      "jdk.ObjectAllocationSample": 5241,
+      "jdk.GarbageCollection": 52,
+      "jdk.GCPhasePause": 63,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 722,
+      "jdk.FileWrite": 9,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.22581,
+    "gc_pause_ms": 653.914,
+    "allocation_sample_weight_bytes": 11454192504,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        303
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        112
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        42
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        30
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        20
+      ],
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        16
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        7
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        7
+      ],
+      [
+        "mc.block.GrandRouletteBlock.<init>",
+        1
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        1
+      ],
+      [
+        "service.table.TableSession.<init>",
+        1
+      ],
+      [
+        "service.table.TableSession.join",
+        1
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        586983024
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        505959288
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        119503688
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        74882040
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        64992984
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        32401048
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        25158672
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        14675992
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        10482776
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        10289608
+      ],
+      [
+        "mc.net.TableText.<init>",
+        10146536
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        9133632
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        16
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        7
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        7
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": []
+  }
+]

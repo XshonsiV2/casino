@@ -1,5 +1,18 @@
 # Grafo de Cobble Royale V4.3
 
+## Rendimiento, fase 5
+
+La actualización incremental del índice de fase 4 produjo 4.972 nodos, 18.772 aristas y 140 comunidades. El subgrafo de rendimiento conserva 1.825 nodos y 5.205 relaciones, con rutas relativas y enlaces explícitos a familias de recursos. Serena se usó para localizar las entradas de tick de las sesiones y el punto de renderizado Grand. La configuración Gradle se revisó directamente, porque el extractor parcial omitió símbolos del archivo. [Subgrafo](performance-v43-graph.json) · [Informe de rendimiento](../PERFORMANCE_V43_REPORT.md)
+
+| Ruta | Componentes |
+| --- | --- |
+| Tick y sesiones | `CobbleRoyale`, `CasinoServer`, block entities Classic y Grand, `TableSession`, `MinigameSession` y los handlers. |
+| Geometría y animación | `GrandAssemblyCatalog`, `GrandAssemblySpec`, `GrandVisualState`, `GrandAssemblyRenderer`, `CasinoTableRenderer`, rigs por recurso, trackers por entidad y modelos y atlas del catálogo. |
+| Red, economía y persistencia | Payloads Classic y Grand, proyección por destinatario, `CasinoEconomy`, worker de checkpoints y worker de `CasinoJournal`. |
+| IA y estructura | `ProfilePokerAgent`, `BoundedOmahaAgent`, evaluadores, `GrandStructurePlacer` y plantillas NBT. |
+
+La centralidad se usa para navegar el código. El coste de ejecución se deriva de las capturas JFR y los laboratorios. El grafo se puede exportar con `python3 tools/performance_v43_graph.py` tras una actualización local.
+
 ## Almacenamiento y recuperación, fase 2B
 
 Se analizó la base `bb73efb38af7341e931fa1be06be5246d6cc2a74` y el código verificado en `685cb3d26f9b8591e3d4cf7d420e983a969b5026`. Graphify reutilizó el índice local y actualizó código con `graphify update .`. El último análisis de esta fase produjo 4.623 nodos, 17.285 aristas y 136 comunidades. El [subgrafo JSON](journal-v43-graph.json) incluye 432 nodos y 1.160 aristas relativas al diario, sin rutas absolutas. El índice local completo se mantiene en `graphify-out/graph.json` y su informe en `graphify-out/GRAPH_REPORT.md`.

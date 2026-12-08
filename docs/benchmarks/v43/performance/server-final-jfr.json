@@ -1,0 +1,363 @@
+[
+  {
+    "recording": "idle.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 26,
+      "jdk.ThreadCPULoad": 64,
+      "jdk.ExecutionSample": 445,
+      "jdk.NativeMethodSample": 378,
+      "jdk.ObjectAllocationSample": 3900,
+      "jdk.GarbageCollection": 47,
+      "jdk.GCPhasePause": 57,
+      "jdk.JavaMonitorEnter": 9,
+      "jdk.ThreadPark": 217,
+      "jdk.FileWrite": 1,
+      "jdk.FileRead": 3
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.25563,
+    "gc_pause_ms": 494.949,
+    "allocation_sample_weight_bytes": 9326367432,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        10
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        2
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        2
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        1
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        1
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        146758560
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        60800184
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        29351848
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        14675888
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        8378392
+      ],
+      [
+        "mc.block.GrandRouletteBlock.<init>",
+        2096568
+      ],
+      [
+        "game.v3.core.V3MinigameBootstrap.initialize",
+        2096568
+      ],
+      [
+        "CobbleRoyale.<clinit>",
+        2096560
+      ],
+      [
+        "mc.net.v3.MinigameNetworking.registerServer",
+        2096560
+      ],
+      [
+        "service.economy.CasinoEconomy.open",
+        2096360
+      ],
+      [
+        "gametest.CasinoIdleBenchmark.benchmarkTests",
+        2095568
+      ],
+      [
+        "mc.block.MinigameBlocks.<clinit>",
+        2092760
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": []
+  },
+  {
+    "recording": "instant.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 34,
+      "jdk.ThreadCPULoad": 99,
+      "jdk.ExecutionSample": 621,
+      "jdk.NativeMethodSample": 722,
+      "jdk.ObjectAllocationSample": 4903,
+      "jdk.GarbageCollection": 47,
+      "jdk.GCPhasePause": 57,
+      "jdk.JavaMonitorEnter": 9,
+      "jdk.ThreadPark": 644,
+      "jdk.FileWrite": 20,
+      "jdk.FileRead": 1
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.24604,
+    "gc_pause_ms": 571.552,
+    "allocation_sample_weight_bytes": 10981714216,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        99
+      ],
+      [
+        "service.economy.CasinoEconomy.savePlayerCheckpoint",
+        46
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        40
+      ],
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        37
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        18
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        15
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        8
+      ],
+      [
+        "ai.ProfilePokerAgent.estimateMonteCarloEquity",
+        3
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        1
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        1
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        1
+      ],
+      [
+        "mc.block.CasinoFurnitureShapes.rotated",
+        1
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        514653520
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        153048416
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        58703672
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        24417680
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        21361104
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        20965488
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        13047984
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        13043792
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        10482792
+      ],
+      [
+        "mc.net.TableAction.validateId",
+        10077552
+      ],
+      [
+        "mc.block.CasinoBlockEntity.mount",
+        8386240
+      ],
+      [
+        "mc.net.TableText.<init>",
+        8074192
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        37
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        18
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        15
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": []
+  },
+  {
+    "recording": "strict.jfr",
+    "event_counts": {
+      "jdk.CPULoad": 39,
+      "jdk.ThreadCPULoad": 122,
+      "jdk.ExecutionSample": 629,
+      "jdk.NativeMethodSample": 982,
+      "jdk.ObjectAllocationSample": 4761,
+      "jdk.GarbageCollection": 45,
+      "jdk.GCPhasePause": 55,
+      "jdk.JavaMonitorEnter": 0,
+      "jdk.ThreadPark": 682,
+      "jdk.FileWrite": 63,
+      "jdk.FileRead": 3
+    },
+    "mean_jvm_cpu_fraction_of_machine": 0.20676,
+    "gc_pause_ms": 562.841,
+    "allocation_sample_weight_bytes": 10890993880,
+    "mod_samples_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        333
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        102
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        51
+      ],
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        27
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        10
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        10
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        5
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        4
+      ],
+      [
+        "game.poker.PokerHandRank.bestScoreOf",
+        2
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        1
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        1
+      ],
+      [
+        "service.economy.CasinoEconomy.lambda$open$3",
+        1
+      ]
+    ],
+    "mod_allocation_sample_weight_by_first_mod_frame": [
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.start",
+        491547328
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.rotateShape",
+        153043280
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.tickSample",
+        63852128
+      ],
+      [
+        "mc.block.grand.AbstractGrandMultiblock.<init>",
+        62896536
+      ],
+      [
+        "service.table.TableSession.snapshot",
+        35201464
+      ],
+      [
+        "mc.net.TableText.<init>",
+        29338400
+      ],
+      [
+        "mc.block.grand.GrandAssemblySpec.parse",
+        23062040
+      ],
+      [
+        "mc.net.TableText.validateKey",
+        16066216
+      ],
+      [
+        "gametest.CasinoIdleBenchmark$ActiveMeasurement.cleanup",
+        13965056
+      ],
+      [
+        "mc.block.grand.GrandAssemblyCatalog.loadKeys",
+        10479464
+      ],
+      [
+        "service.table.TableSnapshotBuilder.text",
+        9174216
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        8289112
+      ]
+    ],
+    "mod_force_samples_by_first_mod_frame": [
+      [
+        "service.journal.CasinoJournal.forceAppends",
+        27
+      ],
+      [
+        "service.economy.PlayerCheckpoint.forceDirectory",
+        10
+      ],
+      [
+        "service.economy.PlayerCheckpoint.isDurable",
+        9
+      ]
+    ],
+    "mod_recorded_monitor_or_park_ms_by_first_mod_frame": []
+  }
+]

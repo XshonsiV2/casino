@@ -1,0 +1,116 @@
+{
+  "base-1080": {
+    "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "assemblies_placed": 35,
+    "screen_cycles": 12,
+    "crash_live_ascent": true,
+    "crash_eject": true,
+    "max_sampled_rss_kib": 4211788,
+    "max_nmt_committed_mb": 3283,
+    "max_sampled_host_gpu_used_mib": 1601,
+    "max_sampled_host_gpu_utilization_percent": 85,
+    "placement_wall_ns": {
+      "salon_royale": 351879498,
+      "grand_royale_palace": 389722450
+    },
+    "placement_thread_allocated_bytes": {},
+    "lifecycle_heap_after_gc_bytes": null
+  },
+  "after-1080": {
+    "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "assemblies_placed": 35,
+    "screen_cycles": 12,
+    "crash_live_ascent": true,
+    "crash_eject": true,
+    "max_sampled_rss_kib": 4221884,
+    "max_nmt_committed_mb": 3310,
+    "max_sampled_host_gpu_used_mib": 1595,
+    "max_sampled_host_gpu_utilization_percent": 87,
+    "placement_wall_ns": {
+      "salon_royale": 283086134,
+      "grand_royale_palace": 365613357
+    },
+    "placement_thread_allocated_bytes": {},
+    "lifecycle_heap_after_gc_bytes": null
+  },
+  "sodium-1080": {
+    "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "assemblies_placed": 35,
+    "screen_cycles": 12,
+    "crash_live_ascent": true,
+    "crash_eject": true,
+    "max_sampled_rss_kib": 4349648,
+    "max_nmt_committed_mb": 3337,
+    "max_sampled_host_gpu_used_mib": 1498,
+    "max_sampled_host_gpu_utilization_percent": 67,
+    "placement_wall_ns": {
+      "salon_royale": 312999914,
+      "grand_royale_palace": 270358969
+    },
+    "placement_thread_allocated_bytes": {
+      "salon_royale": 35671880,
+      "grand_royale_palace": 95542160
+    },
+    "lifecycle_heap_after_gc_bytes": null
+  },
+  "iris-off-1080": {
+    "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "assemblies_placed": 35,
+    "screen_cycles": 12,
+    "crash_live_ascent": true,
+    "crash_eject": true,
+    "max_sampled_rss_kib": 5058028,
+    "max_nmt_committed_mb": 3373,
+    "max_sampled_host_gpu_used_mib": 1497,
+    "max_sampled_host_gpu_utilization_percent": 56,
+    "placement_wall_ns": {
+      "salon_royale": 256157612,
+      "grand_royale_palace": 358516725
+    },
+    "placement_thread_allocated_bytes": {
+      "salon_royale": 35016648,
+      "grand_royale_palace": 95604840
+    },
+    "lifecycle_heap_after_gc_bytes": null
+  },
+  "iris-on-retry-1080": {
+    "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "assemblies_placed": 35,
+    "screen_cycles": 12,
+    "crash_live_ascent": true,
+    "crash_eject": true,
+    "max_sampled_rss_kib": 5207404,
+    "max_nmt_committed_mb": 3730,
+    "max_sampled_host_gpu_used_mib": 1839,
+    "max_sampled_host_gpu_utilization_percent": 100,
+    "placement_wall_ns": {
+      "salon_royale": 259885235,
+      "grand_royale_palace": 259315969
+    },
+    "placement_thread_allocated_bytes": {
+      "salon_royale": 35854248,
+      "grand_royale_palace": 96423448
+    },
+    "lifecycle_heap_after_gc_bytes": null
+  },
+  "lifecycle-1080": {
+    "renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "assemblies_placed": 0,
+    "screen_cycles": 12,
+    "crash_live_ascent": true,
+    "crash_eject": true,
+    "max_sampled_rss_kib": 4536252,
+    "max_nmt_committed_mb": 3696,
+    "max_sampled_host_gpu_used_mib": 1457,
+    "max_sampled_host_gpu_utilization_percent": 84,
+    "placement_wall_ns": {},
+    "placement_thread_allocated_bytes": {},
+    "lifecycle_heap_after_gc_bytes": {
+      "gallery": 1572145912,
+      "resource_reload_1": 1594228984,
+      "resource_reload_2": 1614089256,
+      "world_closed": 1550661984,
+      "new_empty_world": 1680641360
+    }
+  }
+}
