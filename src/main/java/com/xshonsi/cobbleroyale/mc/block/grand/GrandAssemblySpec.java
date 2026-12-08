@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -27,6 +28,8 @@ import java.util.Map;
  */
 public final class GrandAssemblySpec {
     private static final VoxelShape INTERACTION_FALLBACK = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final Map<Direction, VoxelShape> EMPTY_COLLISIONS = sharedShape(Shapes.empty());
+    private static final Map<Direction, VoxelShape> INTERACTION_OUTLINES = sharedShape(INTERACTION_FALLBACK);
 
     public record SeatSpec(BlockPos offset, Direction facing, double mountX, double mountY, double mountZ) {
         /** World-space entity mount point relative to the multiblock root block position. */
@@ -141,11 +144,11 @@ public final class GrandAssemblySpec {
                         low.get(0).getAsDouble(), low.get(1).getAsDouble(), low.get(2).getAsDouble(),
                         high.get(0).getAsDouble(), high.get(1).getAsDouble(), high.get(2).getAsDouble()
                 );
-                northCollision = Shapes.or(northCollision, box);
+                northCollision = Shapes.joinUnoptimized(northCollision, box, BooleanOp.OR);
             }
             Map<Direction, VoxelShape> rotatedCol = rotateShape(northCollision);
             collisionShapes.put(part, rotatedCol);
-            outlineShapes.put(part, northCollision.isEmpty() ? rotateShape(INTERACTION_FALLBACK) : rotatedCol);
+            outlineShapes.put(part, northCollision.isEmpty() ? INTERACTION_OUTLINES : rotatedCol);
         }
 
         GrandPart rootPart = partsByName.get(rootPartName);
@@ -240,25 +243,36 @@ public final class GrandAssemblySpec {
     }
 
     private static Map<Direction, VoxelShape> rotateShape(VoxelShape north) {
+        if (north.isEmpty()) {
+            return EMPTY_COLLISIONS;
+        }
+        VoxelShape optimized = north.optimize();
+        List<AABB> boxes = optimized.toAabbs();
+        Map<Direction, VoxelShape> result = new EnumMap<>(Direction.class);
+        VoxelShape east = Shapes.empty();
+        VoxelShape south = Shapes.empty();
+        VoxelShape west = Shapes.empty();
+        for (AABB box : boxes) {
+            east = Shapes.joinUnoptimized(east, Shapes.box(
+                    1.0 - box.maxZ, box.minY, box.minX, 1.0 - box.minZ, box.maxY, box.maxX), BooleanOp.OR);
+            south = Shapes.joinUnoptimized(south, Shapes.box(
+                    1.0 - box.maxX, box.minY, 1.0 - box.maxZ, 1.0 - box.minX, box.maxY, 1.0 - box.minZ), BooleanOp.OR);
+            west = Shapes.joinUnoptimized(west, Shapes.box(
+                    box.minZ, box.minY, 1.0 - box.maxX, box.maxZ, box.maxY, 1.0 - box.minX), BooleanOp.OR);
+        }
+        result.put(Direction.NORTH, optimized);
+        result.put(Direction.EAST, east.optimize());
+        result.put(Direction.SOUTH, south.optimize());
+        result.put(Direction.WEST, west.optimize());
+        return result;
+    }
+
+    private static Map<Direction, VoxelShape> sharedShape(VoxelShape shape) {
         Map<Direction, VoxelShape> result = new EnumMap<>(Direction.class);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            if (facing == Direction.NORTH || north.isEmpty()) {
-                result.put(facing, north);
-                continue;
-            }
-            VoxelShape rotated = Shapes.empty();
-            for (AABB box : north.toAabbs()) {
-                AABB transformed = switch (facing) {
-                    case EAST -> new AABB(1.0 - box.maxZ, box.minY, box.minX, 1.0 - box.minZ, box.maxY, box.maxX);
-                    case SOUTH -> new AABB(1.0 - box.maxX, box.minY, 1.0 - box.maxZ, 1.0 - box.minX, box.maxY, 1.0 - box.minZ);
-                    case WEST -> new AABB(box.minZ, box.minY, 1.0 - box.maxX, box.maxZ, box.maxY, 1.0 - box.minX);
-                    default -> box;
-                };
-                rotated = Shapes.or(rotated, Shapes.create(transformed));
-            }
-            result.put(facing, rotated);
+            result.put(facing, shape);
         }
-        return result;
+        return Collections.unmodifiableMap(result);
     }
 
     public String key() { return key; }
