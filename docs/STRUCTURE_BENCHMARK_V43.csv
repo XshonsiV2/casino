@@ -1,0 +1,17 @@
+phase,profile,scenario,structure,volume_positions,inspect_ms,snapshot_ms,place_ms,verify_ms,rollback_ms,total_ms,palette_states,block_entities,snapshot_heap_kb,thread_alloc_mb,eval_calls,mean_eval_us,notes
+phase5_before,fabric_real_superflat,place_real_baseline,salon_royale,61824,,,,,0.00,351.90,,,,35.0-35.9,,,Phase 5 baseline before geometry/placement work (SERVER_BENCHMARK_V43.md)
+phase5_after,fabric_real_superflat,place_real_phase5,salon_royale,61824,,,,,0.00,283.10,,,,35.0-35.9,,,Phase 5 post-optimization baseline (SERVER_BENCHMARK_V43.md)
+phase5_before,fabric_real_superflat,place_real_baseline,grand_royale_palace,258048,,,,,0.00,389.70,,,,95.5-96.4,,,Phase 5 baseline before geometry/placement work (SERVER_BENCHMARK_V43.md)
+phase5_after,fabric_real_superflat,place_real_phase5,grand_royale_palace,258048,,,,,0.00,365.60,,,,95.5-96.4,,,Phase 5 post-optimization baseline (SERVER_BENCHMARK_V43.md)
+phase6_final,beta51_gametest_real,salon_place_real,salon_royale,61824,0.45,0.45,108.85,1.09,0.00,111.44,4,1,121,16.44,,,CompactVolumeSnapshot + LevelChunkSection.hasOnlyAir() fast path (-60.6% vs P5 after)
+phase6_final,beta51_gametest_real,salon_rollback_real,salon_royale,61824,21.78,1.42,174.72,0.24,95.48,301.81,4,1,121,33.85,,,Injected verifyAnchor exception; 61824/61824 exact restore incl. chest NBT + water + villager + player preserved
+phase6_final,beta51_gametest_real,palace_place_real,grand_royale_palace,258048,1.22,0.98,100.28,1.44,0.00,104.21,2,1,504,44.73,,,CompactVolumeSnapshot + LevelChunkSection.hasOnlyAir() fast path (-71.5% vs P5 after; -53.2% alloc)
+phase6_final,beta51_gametest_real,palace_rollback_real,grand_royale_palace,258048,47.07,0.95,127.44,0.15,93.86,270.43,2,1,504,89.46,,,Injected last-segment/verifyAnchor failure; 258048/258048 exact restore incl. chest NBT + adjacent block untouched
+phase6_final,beta61_gametest_real,salon_place_real,salon_royale,61824,0.46,0.43,106.28,0.75,0.00,108.47,4,1,121,16.28,,,CobbleDollars Beta 6.1 profile (NQdxKsW7) parity verification (-61.7% vs P5 after)
+phase6_final,beta61_gametest_real,salon_rollback_real,salon_royale,61824,22.78,1.65,191.89,0.22,108.43,336.61,4,1,121,34.05,,,CobbleDollars Beta 6.1 exact rollback 61824/61824
+phase6_final,beta61_gametest_real,palace_place_real,grand_royale_palace,258048,0.63,1.23,104.30,1.31,0.00,107.71,2,1,504,43.57,,,CobbleDollars Beta 6.1 profile (NQdxKsW7) parity verification (-70.5% vs P5 after; -54.4% alloc)
+phase6_final,beta61_gametest_real,palace_rollback_real,grand_royale_palace,258048,43.69,1.01,127.45,0.19,88.67,262.11,2,1,504,88.08,,,CobbleDollars Beta 6.1 exact rollback 258048/258048
+phase6_final,beta51_gametest_overworld_lab,worldgen_overworld_5seeds,palace_and_salon,0,,,,,,14772.00,,,,,597,24536.5,5 seeds x 1210 candidates -> 1 Palace + 3 Salon accepted; 593 rejected cleanly in full-footprint suitability
+phase6_final,beta61_gametest_overworld_lab,worldgen_overworld_5seeds,palace_and_salon,0,,,,,,18754.00,,,,,597,31186.9,Identical deterministic counts across Beta 6.1 profile (1 Palace + 3 Salon accepted)
+phase6_final,rtx5060_client_real,locate_natural_palace,grand_royale_palace,258048,,,,,,21783.00,,,,,,,Seed 20260403 natural Overworld locate (-21264 67 -13504 savanna COUNTERCLOCKWISE_90 9/9 pieces 180/180 anchors)
+phase6_final,rtx5060_client_real,locate_natural_salon,salon_royale,61824,,,,,,2279.00,,,,,,,Seed 20260403 natural Overworld locate (1280 66 8368 savanna CLOCKWISE_90 4/4 pieces 69/69 anchors)

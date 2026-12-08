@@ -1,5 +1,18 @@
 # Grafo de Cobble Royale V4.3
 
+## Generación natural y motor de estructuras, fase 6
+
+Base `77a1d2a` (punta de `engineering/v4.3-performance`) y código verificado en `93a311d` (`engineering/v4.3-worldgen`). La actualización incremental (`graphify update .`) sobre el índice local generó **5.301 nodos, 20.208 aristas y 152 comunidades**. El [subgrafo de worldgen y estructuras](worldgen-v43-graph.json) conserva **897 nodos y 2.525 aristas** usando únicamente rutas relativas al repositorio, incluyendo el commit analizado (`93a311dc2818d92b2debdcc7ac99a4f1167df2e3`), enlaces explícitos `REVIEWED_SOURCE` hacia plantillas NBT, manifiestos Grand y datapacks de worldgen 1.21.1, y las limitaciones documentadas del análisis estático. Exportable con `python3 tools/worldgen_v43_graph.py`. [Informe de worldgen](../WORLDGEN_V43_REPORT.md) · [Motor de estructuras](../STRUCTURE_ENGINE_V43.md) · [Rollback transaccional](../STRUCTURE_ROLLBACK_V43.md)
+
+| Ruta | Componentes y recursos |
+| --- | --- |
+| Colocación y rollback | `GrandStructurePlacer`, `CompactVolumeSnapshot`, `GrandStructureCatalog`, `GrandAssemblyCatalog`, `GrandAssemblySpec`, `AbstractGrandMultiblock`, `GrandMultiblockCleanupLedger` y las 13 plantillas NBT (`data/cobbleroyale/structure/`). |
+| Generación natural 1.21.1 | `GrandWorldgen`, `GrandWorldgenPlanner`, `GrandWorldgenRuntime`, `GrandCasinoStructure`, `GrandCasinoStructurePiece`, `GrandCasinoStructurePlacement`, `CasinoConfig.WorldgenSettings` y los JSON de `worldgen/structure`, `worldgen/structure_set` y `tags/worldgen/biome/has_structure`. |
+| Autoridad económica y comandos | `CobbleRoyale` (`/casino admin structure inspect|place|remove|status`), `ConfirmationActor`, `CasinoServer`, `CasinoEconomy`, `CasinoBlockEntity`, `MinigameBlockEntity`, `TableSession` y `MinigameSession` (bloqueo de sesiones activas y liquidaciones pendientes). |
+| Verificación | `GrandStructureTransactionalTest`, `GrandWorldgenDeterminismAndConfigTest`, `GrandWorldgenAndRollbackGameTest` y `WorldgenQaClient` (`src/qa`, excluido del JAR de release). |
+
+El AST estático no resuelve los codecs DFU/Minecraft entre registros Java y los JSON de datapack ni los callbacks de ciclo de vida de Fabric; esos tramos se verificaron mediante JUnit, GameTests en Beta 5.1/6.1 y el cliente real RTX 5060.
+
 ## Rendimiento, fase 5
 
 La actualización incremental del índice de fase 4 produjo 4.972 nodos, 18.772 aristas y 140 comunidades. El subgrafo de rendimiento conserva 1.825 nodos y 5.205 relaciones, con rutas relativas y enlaces explícitos a familias de recursos. Serena se usó para localizar las entradas de tick de las sesiones y el punto de renderizado Grand. La configuración Gradle se revisó directamente, porque el extractor parcial omitió símbolos del archivo. [Subgrafo](performance-v43-graph.json) · [Informe de rendimiento](../PERFORMANCE_V43_REPORT.md)

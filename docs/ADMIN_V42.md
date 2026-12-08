@@ -8,8 +8,25 @@
 - `/casino admin diagnostics` muestra mesas, cola del diario, operaciones y testigos.
 - `/casino admin compact` compacta cuando el diario carece de rondas abiertas y operaciones pendientes. El sistema de archivos debe admitir reemplazos atómicos.
 - `/casino admin recover` recupera mesas reconocidas como bloqueadas. Conserva los registros de la sesión y del mundo antes de intervenir en un incidente de almacenamiento.
-- `/casino admin structure inspect <id>` comprueba que la zona esté lista para la colocación. `/casino admin structure place <id>` aplica la colocación o emite la confirmación cuando hay interferencias.
+- `/casino admin structure inspect <id> [origin]` comprueba que la zona esté lista para la colocación sin mutar el mundo.
+- `/casino admin structure place <id> [origin] [rotation] [confirm <token>]` aplica la colocación transaccional o emite un token de confirmación vinculado al emisor (`ConfirmationActor`, 30 s) cuando hay interferencias. Bloquea de forma estricta si existen mesas con sesiones activas, jugadores sentados o liquidaciones económicas pendientes.
+- `/casino admin structure remove <id> [origin] [rotation] [confirm <token>]` elimina un edificio de forma transaccional con rollback ante fallos y el mismo bloqueo económico.
+- `/casino admin structure status` informa de operaciones en curso, marcadores de caída tras reinicio, métricas de generación natural e incidentes recientes.
 - `/casino stats` agrega apuestas y retornos financiados del jugador. Los puntos de práctica quedan fuera de estas estadísticas.
+
+## Generación natural de casinos (`worldgen`)
+
+La generación natural está **desactivada por defecto** (`"v3NaturalGenerationEnabled": false`). El bloque opcional `"worldgen"` de `config/cobbleroyale.json` (esquema 6, retrocompatible) controla:
+
+- `palaceEnabled` (`true`) y `salonEnabled` (`true`): habilitación individual cuando el interruptor maestro está activo.
+- `palaceSpacingChunks` (`96`), `palaceSeparationChunks` (`64`), `salonSpacingChunks` (`72`), `salonSeparationChunks` (`48`) y `minInterCasinoChunks` (`24`): separación entre estructuras iguales y entre Palace y Salón.
+- `minSpawnDistanceBlocks` (`512`), `minY` (`62`), `maxY` (`128`), `maxTerrainSlope` (`6`).
+- `allowedBiomes` (`minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:savanna`, `minecraft:cherry_grove`) y `allowedDimensions` (`minecraft:overworld`).
+
+**Semántica operativa:**
+- Activar o desactivar `v3NaturalGenerationEnabled`, los edificios o restringir `allowedBiomes` / `allowedDimensions` se aplica inmediatamente con `/casino admin reload` **solo para chunks nuevos todavía no generados**. Nunca regenera ni sobrescribe chunks ya explorados.
+- Cambiar `palaceSpacingChunks`/`palaceSeparationChunks` o `salonSpacingChunks`/`salonSeparationChunks` en un mundo existente modifica el grid de candidatos para chunks nuevos y conviene aplicarlo antes de explorar o tras reiniciar el servidor.
+- Añadir biomas fuera de los cinco biomas Overworld integrados requiere sobrescribir el tag de datapack `#cobbleroyale:has_structure/grand_casino` y reiniciar el servidor. [Informe de generación natural](WORLDGEN_V43_REPORT.md)
 
 `INSTANT` solicita un guardado del jugador inmediatamente. `STRICT` espera el guardado vanilla. En ambos modos el diario confirma después de comprobar el testigo durable. Un archivo de jugador restaurado junto con un diario de otro momento puede pausar la economía. Restaura el conjunto completo desde una copia coherente y conserva los archivos de diagnóstico. [Modelo de recuperación](../ECONOMY_V41_REPORT.md)
 
