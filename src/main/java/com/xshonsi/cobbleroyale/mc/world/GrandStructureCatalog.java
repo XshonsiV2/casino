@@ -29,9 +29,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Classpath-backed catalog of Codex's segmented Grand V3 buildings:
- * - {@code grand_royale_palace}: 96x96x28 across 9 NBT templates (180 furnished anchors)
- * - {@code salon_royale}: 48x56x23 across 4 NBT templates (69 furnished anchors)
+ * Classpath-backed catalog of the segmented Grand V3/V4.3 luxury casino buildings:
+ * - {@code grand_royale_palace}: 96x28x96 across 9 NBT templates (17 games + 14 furniture families)
+ * - {@code salon_royale}: 48x23x56 across 4 NBT templates (8 games + 14 furniture families)
  */
 public final class GrandStructureCatalog {
     public static final List<String> STRUCTURE_IDS = List.of("grand_royale_palace", "salon_royale");

@@ -262,8 +262,8 @@ public final class GrandWorldgenAndRollbackGameTest {
                     cleanSalon.timing().snapshotBlockEntities(),
                     cleanSalon.timing().snapshotHeapBytes() / 1024L,
                     allocCleanBytes / (1024.0 * 1024.0)));
-            test.assertTrue(cleanSalon.success() && cleanSalon.anchorsVerified() == 69,
-                    "Clean Salon placement verifies all 69 anchors");
+            test.assertTrue(cleanSalon.success() && cleanSalon.anchorsVerified() == salon.placements().size(),
+                    "Clean Salon placement verifies all " + salon.placements().size() + " anchors");
             var cleanRemove = GrandStructurePlacer.remove(level, origin, "salon_royale",
                     GrandStructurePlacer.ConfirmationActor.forPlayer(player.getUUID()),
                     GrandStructurePlacer.DEFAULT_MAX_VOLUME, true);
@@ -368,7 +368,8 @@ public final class GrandWorldgenAndRollbackGameTest {
                     allocCleanBytes / (1024.0 * 1024.0)));
 
             test.assertTrue(cleanPlace.success(), "Clean Palace placement must succeed: " + cleanPlace.message());
-            test.assertValueEqual(cleanPlace.anchorsVerified(), 180, "All 180 Palace anchors verified");
+            test.assertValueEqual(cleanPlace.anchorsVerified(), palace.placements().size(),
+                    "All " + palace.placements().size() + " Palace anchors verified");
 
             // Clean up Palace via transactional remove()
             var removed = GrandStructurePlacer.remove(level, origin, "grand_royale_palace",
@@ -552,7 +553,12 @@ public final class GrandWorldgenAndRollbackGameTest {
                 gameBlockEntities++;
             }
         }
-        test.assertValueEqual(gameBlockEntities, 9, "All 9 Salon game tables have live BlockEntities");
+        long expectedSalonTables = salon.placements().stream()
+                .filter(a -> !a.assemblyKey().startsWith("royale_"))
+                .count();
+        test.assertTrue(expectedSalonTables >= 9, "Salon preserves >= 9 game tables");
+        test.assertValueEqual((long) gameBlockEntities, expectedSalonTables,
+                "All " + expectedSalonTables + " Salon game tables have live BlockEntities");
 
         // Verify generated game table is immediately playable when a player interacts!
         test.assertTrue(sampleGameRoot != null, "Found generated classic game root");

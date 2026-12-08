@@ -1,0 +1,1515 @@
+"""Luxury Pokémon Casino architectural redesign for Grand Royale Palace (96x28x96)
+and Salon Royale (48x23x56).
+
+Faithfully translates the two V4.3 architectural reference sketches into Minecraft 1.21.1:
+- Monumental neoclassical facade with sculpted Poké Ball arch pediment & banners
+- Grand reception foyer flanked by symmetrical waiting lounges & emergency exits
+- Central circular/octagonal plaza featuring a 3D sculpted Poké Ball fountain,
+  4 lush planter beds, 4 atrium columns, and a soaring domed glass skylight
+- Wide continuous loop promenades connecting symmetrically framed, clearly zoned halls:
+  * Grand Royale Palace (96x28x96): all 17 games grouped into Poker (Hold'em, Omaha),
+    Roulette (European, American), Card Games (Blackjack, Stud, Red Dog, Hi-Lo),
+    Fast Games (Coin Flip, Chuck-a-Luck, Fan-Tan, Andar Bahar, Boule),
+    Slots Gallery (12 organized machines), and Special/Arcade Games (Mines, Crash, Limbo),
+    plus a grand curved Horseshoe Bar & Lounge, restrooms, admin office, staff room & storage.
+  * Salon Royale (48x23x56): compact boutique sibling preserving all 8 existing games
+    (4 Slots, Blackjack, Andar Bahar, Red Dog, Hi-Lo, Coin Flip, Mines, VIP European Roulette),
+    central Poké Ball fountain plaza, curved Bar & Lounge, reception, waiting lounge,
+    compact restrooms/service alcove, and 3 emergency exits.
+- Zero roof overhang beyond y=0 floor footprint (100% compatible with FloorFootprint & worldgen).
+"""
+
+from collections import Counter, deque
+from itertools import product
+import math
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+NS = "cobbleroyale"
+DIRECTIONS = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
+
+# Harmonized Luxury Pokémon Casino Palette (neoclassical quartz + gold/copper + warm oak + velvet zones)
+QUARTZ = "smooth_quartz"
+QUARTZ_PILLAR = "quartz_pillar[axis=y]"
+CHISELED_Q = "chiseled_quartz_block"
+CALCITE = "calcite"
+DIORITE = "polished_diorite"
+SLATE = "polished_deepslate"
+TILES = "deepslate_tiles"
+DARK = "polished_blackstone"
+DARK_BRICK = "polished_blackstone_bricks"
+GOLD = "gold_block"
+COPPER = "waxed_cut_copper"
+TEAL = "waxed_oxidized_cut_copper"
+WALNUT = "dark_oak_planks"
+SPRUCE = "spruce_planks"
+OAK_LOG = "stripped_dark_oak_log[axis=y]"
+RED_CONC = "red_concrete"
+WHITE_CONC = "white_concrete"
+BLACK_CONC = "black_concrete"
+VELVET = "red_terracotta"
+RED_WOOL = "red_wool"
+EMERALD = "green_terracotta"
+GREEN_WOOL = "green_wool"
+SAPPHIRE = "blue_terracotta"
+CYAN_T = "cyan_terracotta"
+PURPLE_T = "purple_terracotta"
+AMBER_T = "orange_terracotta"
+LIGHT_GRAY_T = "light_gray_terracotta"
+WARM_LIGHT = "ochre_froglight"
+COOL_LIGHT = "pearlescent_froglight"
+SEA_LIGHT = "sea_lantern"
+GLASS_CLEAR = "white_stained_glass"
+GLASS_SKY = "light_blue_stained_glass"
+GLASS_CYAN = "cyan_stained_glass"
+GLASS_GOLD = "yellow_stained_glass"
+MOSS = "moss_block"
+LEAVES_AZALEA = "azalea_leaves[persistent=true,waterlogged=false]"
+LEAVES_FLOWER = "flowering_azalea_leaves[persistent=true,waterlogged=false]"
+WATER = "water[level=0]"
+END_ROD = "end_rod[facing=up]"
+CHAIN_Y = "chain[axis=y,waterlogged=false]"
+CHAIN_X = "chain[axis=x,waterlogged=false]"
+CHAIN_Z = "chain[axis=z,waterlogged=false]"
+LANTERN_FLOOR = "lantern[hanging=false,waterlogged=false]"
+LANTERN_HANG = "lantern[hanging=true,waterlogged=false]"
+BOOKSHELF = "bookshelf"
+CAULDRON = "cauldron"
+FLOWER_POT_AZALEA = "potted_azalea_bush"
+FLOWER_POT_TULIP = "potted_red_tulip"
+FLOWER_POT_FERN = "potted_fern"
+
+
+def mc(block):
+    return block if ":" in block else f"minecraft:{block}"
+
+
+def state(name, **props):
+    full = mc(name)
+    return full + "[" + ",".join(f"{k}={v}" for k, v in sorted(props.items())) + "]"
+
+
+def decor(kind, facing="north"):
+    return state(f"{NS}:{kind}", facing=facing)
+
+
+def slab(mat, kind="bottom"):
+    return state(mat, type=kind, waterlogged="false")
+
+
+def stairs(mat, facing="north", half="bottom"):
+    return state(mat, facing=facing, half=half, shape="straight", waterlogged="false")
+
+
+def door_pair(b, x, z, axis, facing):
+    """Place a closed double dark-oak door (2 blocks wide, 2 blocks tall)."""
+    if axis == "x":
+        for i, hinge in ((0, "left"), (1, "right")):
+            for half in ("lower", "upper"):
+                y = 1 if half == "lower" else 2
+                b.set(x + i, y, z, state("dark_oak_door", facing=facing, half=half,
+                                         hinge=hinge, open="false", powered="false"))
+    else:
+        for i, hinge in ((0, "left"), (1, "right")):
+            for half in ("lower", "upper"):
+                y = 1 if half == "lower" else 2
+                b.set(x, y, z + i, state("dark_oak_door", facing=facing, half=half,
+                                         hinge=hinge, open="false", powered="false"))
+
+
+def single_door(b, x, z, facing, hinge="left"):
+    for half in ("lower", "upper"):
+        y = 1 if half == "lower" else 2
+        b.set(x, y, z, state("dark_oak_door", facing=facing, half=half,
+                                 hinge=hinge, open="false", powered="false"))
+
+
+def place_potted_tree(b, x, z, tall=True):
+    """Decorative indoor planter pot with lush flowering azalea canopy."""
+    b.set(x, 1, z, SLATE)
+    b.set(x, 2, z, OAK_LOG if tall else LEAVES_FLOWER)
+    b.set(x, 3, z, LEAVES_FLOWER if tall else LEAVES_AZALEA)
+    if tall:
+        b.set(x, 4, z, LEAVES_AZALEA)
+
+
+def place_bistro_table(b, x, z, chairs=("north", "south")):
+    """Intimate round lounge/bar bistro table (fence pedestal + white cloth top) with sittable velvet chairs."""
+    b.set(x, 1, z, state("dark_oak_fence", east="false", north="false", south="false",
+                         waterlogged="false", west="false"))
+    b.set(x, 2, z, "white_carpet")
+    for side in chairs:
+        dx, dz = DIRECTIONS[side]
+        opposite = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
+        b.set(x + dx, 1, z + dz, decor("velvet_chair", opposite))
+
+
+def place_coffee_table(b, x0, z0, x1, z1):
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            b.set(x, 1, z, slab("dark_oak_slab", "top"))
+    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+    b.set(cx, 2, cz, FLOWER_POT_AZALEA)
+
+
+def paint_zone_floor(b, x0, z0, x1, z1, field, border=GOLD, trim=SLATE, light_step=0):
+    """Luxury flush inlaid floor at y=0 with trim border and optional subtle recessed warm light."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = min(x - x0, x1 - x, z - z0, z1 - z)
+            if edge == 0:
+                mat = trim
+            elif edge == 1:
+                mat = border if ((x + z) % 2 == 0) else field
+            else:
+                mat = field
+                if light_step and (x - x0) % light_step == 3 and (z - z0) % light_step == 3:
+                    mat = WARM_LIGHT
+            b.set(x, 0, z, mat)
+
+
+def paint_circular_plaza(b, cx, cz, radius):
+    """Radial luxury quartz/calcite/gold inlaid floor for the central Poké Ball plaza."""
+    for x in range(cx - radius - 1, cx + radius + 2):
+        for z in range(cz - radius - 1, cz + radius + 2):
+            d = math.hypot(x - cx, z - cz)
+            if d > radius + 0.4:
+                continue
+            if abs(d - radius) <= 0.7:
+                mat = GOLD
+            elif abs(d - (radius - 1.2)) <= 0.65:
+                mat = SLATE
+            elif abs(d - (radius - 4.0)) <= 0.6:
+                mat = GOLD if (x + z) % 2 == 0 else QUARTZ
+            elif d <= radius - 5.0:
+                mat = CALCITE if (x + z) % 2 == 0 else QUARTZ
+            else:
+                mat = QUARTZ if ((x - cx) % 2 == 0 or (z - cz) % 2 == 0) else CALCITE
+            b.set(x, 0, z, mat)
+
+
+def build_pokeball_fountain(b, cx, cz, large=True):
+    """Sculptural 3D Poké Ball Fountain on a stepped circular glowing water basin."""
+    basin_r = 5 if large else 3
+    ball_r = 3 if large else 2
+    ball_cy = 7 if large else 5
+
+    # Circular water basin & quartz rim at y=1
+    for x in range(cx - basin_r, cx + basin_r + 1):
+        for z in range(cz - basin_r, cz + basin_r + 1):
+            d = math.hypot(x - cx, z - cz)
+            if d > basin_r + 0.35:
+                continue
+            if d >= basin_r - 0.75:
+                b.set(x, 0, z, SLATE)
+                b.set(x, 1, z, QUARTZ if (x + z) % 2 == 0 else CHISELED_Q)
+                if (x == cx or z == cz) and large:
+                    b.set(x, 1, z, GOLD)
+            elif d >= 1.6:
+                b.set(x, 0, z, SEA_LIGHT if (abs(x - cx) == 2 and abs(z - cz) == 2) else DIORITE)
+                b.set(x, 1, z, WATER)
+            else:
+                b.set(x, 0, z, SLATE)
+                b.set(x, 1, z, QUARTZ)
+
+    # Central stepped pedestal rising from water to base of sphere
+    ped_top = ball_cy - ball_r
+    for y in range(1, ped_top + 1):
+        for dx, dz in product(range(-1, 2), range(-1, 2)):
+            if y == 1 or abs(dx) + abs(dz) <= 1:
+                mat = GOLD if y == ped_top else (QUARTZ_PILLAR if dx == 0 and dz == 0 else QUARTZ)
+                b.set(cx + dx, y, cz + dz, mat)
+
+    # 3D Sculpted Poké Ball Sphere (sleeker rounded silhouette + clean equatorial seam)
+    for dx, dy, dz in product(range(-ball_r, ball_r + 1),
+                              range(-ball_r, ball_r + 1),
+                              range(-ball_r, ball_r + 1)):
+        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if dist > ball_r + 0.22:
+            continue
+        if dy == 0:
+            mat = BLACK_CONC
+        elif dy > 0:
+            mat = RED_CONC
+        else:
+            mat = QUARTZ
+        b.set(cx + dx, ball_cy + dy, cz + dz, mat)
+
+    # Iconic luminous center Poké Ball button cleanly inset on the black equatorial band
+    faces = [(0, -ball_r), (0, ball_r)] + ([(-ball_r, 0), (ball_r, 0)] if large else [])
+    for fx, fz in faces:
+        b.set(cx + fx, ball_cy, cz + fz, SEA_LIGHT)
+        if large:
+            if fx == 0:
+                b.set(cx - 1, ball_cy, cz + fz, QUARTZ)
+                b.set(cx + 1, ball_cy, cz + fz, QUARTZ)
+            else:
+                b.set(cx + fx, ball_cy, cz - 1, QUARTZ)
+                b.set(cx + fx, ball_cy, cz + 1, QUARTZ)
+
+    # Four diagonal curved lush planter beds ringing the fountain basin
+    planter_dist = 7 if large else 4
+    for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        px, pz = cx + sx * planter_dist, cz + sz * planter_dist
+        if large:
+            # 3x3 diagonal L-shaped planter curb with flowering azalea bushes
+            for ox, oz in ((0, 0), (-sx, 0), (0, -sz)):
+                tx, tz = px + ox, pz + oz
+                b.set(tx, 1, tz, MOSS)
+                b.set(tx, 2, tz, LEAVES_FLOWER if (ox == 0 and oz == 0) else LEAVES_AZALEA)
+                if ox == 0 and oz == 0:
+                    b.set(tx, 3, tz, LEAVES_FLOWER)
+            b.set(px + sx, 1, pz, WARM_LIGHT)
+            b.set(px + sx, 2, pz, slab("smooth_quartz_slab", "bottom"))
+        else:
+            b.set(px, 1, pz, MOSS)
+            b.set(px, 2, pz, LEAVES_FLOWER)
+            b.set(px, 3, pz, LEAVES_AZALEA)
+
+
+def build_facade_pokeball_medallion(b, cx, z_face, cy, r):
+    """Sculpted circular Poké Ball crest on the monumental arched entrance pediment."""
+    for dx in range(-r - 1, r + 2):
+        for dy in range(-r - 1, r + 2):
+            d = math.hypot(dx, dy)
+            if d > r + 1.15:
+                continue
+            if d > r + 0.15:
+                # Gold & quartz neoclassical arch surround
+                mat = GOLD if (abs(dx) + abs(dy)) % 2 == 0 else QUARTZ
+            elif dy == 0:
+                mat = BLACK_CONC
+            elif dy > 0:
+                mat = RED_CONC
+            else:
+                mat = QUARTZ
+            b.set(cx + dx, cy + dy, z_face, mat)
+    b.set(cx, cy, z_face, SEA_LIGHT)
+    if r >= 4:
+        b.set(cx - 1, cy, z_face, QUARTZ)
+        b.set(cx + 1, cy, z_face, QUARTZ)
+
+
+def build_exterior_wall_x(b, z, x0, x1, y_top, window_centers, win_half=2, win_low=3, win_high=9,
+                          outward_dz=-1):
+    """Neoclassical exterior wall running along X with pilasters, arched windows and cornices."""
+    for x in range(x0, x1 + 1):
+        for y in range(1, y_top + 1):
+            if y == 1:
+                mat = SLATE
+            elif y == 2:
+                mat = CHISELED_Q
+            elif y == y_top:
+                mat = SLATE
+            elif y == y_top - 1:
+                mat = GOLD if x % 4 == 0 else QUARTZ
+            elif y == y_top - 2:
+                mat = TEAL
+            else:
+                mat = CALCITE if y % 2 == 0 else QUARTZ
+            b.set(x, y, z, mat)
+    # Recessed neoclassical arched window bays with flanking quartz pilasters
+    for cx in window_centers:
+        for dx in range(-win_half - 1, win_half + 2):
+            wx = cx + dx
+            if wx <= x0 + 1 or wx >= x1 - 1:
+                continue
+            if abs(dx) == win_half + 1:
+                for y in range(2, y_top - 1):
+                    b.set(wx, y, z, QUARTZ_PILLAR)
+                b.set(wx, 2, z + outward_dz, SLATE)
+                for y in range(3, y_top - 2):
+                    b.set(wx, y, z + outward_dz, QUARTZ_PILLAR)
+                b.set(wx, y_top - 2, z + outward_dz, GOLD)
+                b.set(wx, 3, z + outward_dz, WARM_LIGHT)
+            else:
+                b.set(wx, win_low - 1, z, QUARTZ)
+                b.set(wx, win_low - 1, z + outward_dz, slab("smooth_quartz_slab", "top"))
+                for y in range(win_low, win_high + 1):
+                    arch_cut = (y == win_high and abs(dx) == win_half)
+                    b.set(wx, y, z, QUARTZ if arch_cut else (GLASS_GOLD if y == win_high else GLASS_SKY))
+                b.set(wx, win_high + 1, z, GOLD if dx == 0 else QUARTZ)
+
+
+def build_exterior_wall_z(b, x, z0, z1, y_top, window_centers, win_half=2, win_low=3, win_high=9,
+                          outward_dx=-1):
+    """Neoclassical exterior wall running along Z with pilasters, arched windows and cornices."""
+    for z in range(z0, z1 + 1):
+        for y in range(1, y_top + 1):
+            if y == 1:
+                mat = SLATE
+            elif y == 2:
+                mat = CHISELED_Q
+            elif y == y_top:
+                mat = SLATE
+            elif y == y_top - 1:
+                mat = GOLD if z % 4 == 0 else QUARTZ
+            elif y == y_top - 2:
+                mat = TEAL
+            else:
+                mat = CALCITE if y % 2 == 0 else QUARTZ
+            b.set(x, y, z, mat)
+    for cz in window_centers:
+        for dz in range(-win_half - 1, win_half + 2):
+            wz = cz + dz
+            if wz <= z0 + 1 or wz >= z1 - 1:
+                continue
+            if abs(dz) == win_half + 1:
+                for y in range(2, y_top - 1):
+                    b.set(x, y, wz, QUARTZ_PILLAR)
+                b.set(x + outward_dx, 2, wz, SLATE)
+                for y in range(3, y_top - 2):
+                    b.set(x + outward_dx, y, wz, QUARTZ_PILLAR)
+                b.set(x + outward_dx, y_top - 2, wz, GOLD)
+                b.set(x + outward_dx, 3, wz, WARM_LIGHT)
+            else:
+                b.set(x, win_low - 1, wz, QUARTZ)
+                b.set(x + outward_dx, win_low - 1, wz, slab("smooth_quartz_slab", "top"))
+                for y in range(win_low, win_high + 1):
+                    arch_cut = (y == win_high and abs(dz) == win_half)
+                    b.set(x, y, wz, QUARTZ if arch_cut else (GLASS_GOLD if y == win_high else GLASS_SKY))
+                b.set(x, win_high + 1, wz, GOLD if dz == 0 else QUARTZ)
+
+
+def build_arched_partition_z(b, x, z0, z1, y_top, arch_spans):
+    """Elegant interior colonnade divider along Z: low wainscoting + wide open arches + gold entablature."""
+    for z in range(z0, z1 + 1):
+        # Upper entablature beam runs cleanly across the colonnade
+        b.set(x, y_top - 2, z, QUARTZ)
+        b.set(x, y_top - 1, z, GOLD if z % 3 == 0 else TEAL)
+        b.set(x, y_top, z, QUARTZ)
+        in_arch = any(a0 <= z <= a1 for a0, a1 in arch_spans)
+        if in_arch:
+            # Subtle curved arch shoulders at top corners of opening
+            for a0, a1 in arch_spans:
+                if z in (a0, a1):
+                    b.set(x, y_top - 3, z, QUARTZ)
+            continue
+        # Framed pillar/wainscoting section between arches
+        b.set(x, 1, z, WALNUT)
+        b.set(x, 2, z, SLATE)
+        b.set(x, 3, z, slab("smooth_quartz_slab", "bottom"))
+        # Full vertical quartz piers flanking every arch opening
+        is_jamb = any(z == a0 - 1 or z == a1 + 1 for a0, a1 in arch_spans) or z in (z0, z1)
+        if is_jamb:
+            for y in range(1, y_top - 2):
+                b.set(x, y, z, SLATE if y == 1 else (GOLD if y in (2, y_top - 3) else QUARTZ_PILLAR))
+            b.set(x, 4, z, WARM_LIGHT)
+
+
+def build_arched_partition_x(b, z, x0, x1, y_top, arch_spans):
+    """Elegant interior colonnade divider along X: low wainscoting + wide open arches + gold entablature."""
+    for x in range(x0, x1 + 1):
+        b.set(x, y_top - 2, z, QUARTZ)
+        b.set(x, y_top - 1, z, GOLD if x % 3 == 0 else TEAL)
+        b.set(x, y_top, z, QUARTZ)
+        in_arch = any(a0 <= x <= a1 for a0, a1 in arch_spans)
+        if in_arch:
+            for a0, a1 in arch_spans:
+                if x in (a0, a1):
+                    b.set(x, y_top - 3, z, QUARTZ)
+            continue
+        b.set(x, 1, z, WALNUT)
+        b.set(x, 2, z, SLATE)
+        b.set(x, 3, z, slab("smooth_quartz_slab", "bottom"))
+        is_jamb = any(x == a0 - 1 or x == a1 + 1 for a0, a1 in arch_spans) or x in (x0, x1)
+        if is_jamb:
+            for y in range(1, y_top - 2):
+                b.set(x, y, z, SLATE if y == 1 else (GOLD if y in (2, y_top - 3) else QUARTZ_PILLAR))
+            b.set(x, 4, z, WARM_LIGHT)
+
+
+def build_horseshoe_bar(b, cx, front_z, half_w, depth, large=True):
+    """Grand curved horseshoe Bar & Lounge matching Image 1 & Image 2."""
+    # Back-bar wall/cabinetry spine
+    back_z = front_z + depth
+    # Curved U-shaped counter using cobbleroyale:casino_counter
+    for x in range(cx - half_w + 1, cx + half_w):
+        b.set(x, 1, front_z, decor("casino_counter", "north"))
+        # Barstools along front edge (sittable!)
+        if (x - cx) % 2 == 0 or abs(x - cx) <= 2:
+            b.set(x, 1, front_z - 1, decor("dealer_stool", "south"))
+    # Curved corners & side wings of horseshoe counter
+    for dz in range(1, depth - 1):
+        b.set(cx - half_w, 1, front_z + dz, decor("casino_counter", "west"))
+        b.set(cx + half_w, 1, front_z + dz, decor("casino_counter", "east"))
+        if dz % 2 == 1:
+            b.set(cx - half_w - 1, 1, front_z + dz, decor("dealer_stool", "east"))
+            b.set(cx + half_w + 1, 1, front_z + dz, decor("dealer_stool", "west"))
+    # Corner diagonal connectors
+    b.set(cx - half_w, 1, front_z, SLATE)
+    b.set(cx + half_w, 1, front_z, SLATE)
+    b.set(cx - half_w, 2, front_z, LANTERN_FLOOR)
+    b.set(cx + half_w, 2, front_z, LANTERN_FLOOR)
+
+    # Illuminated back-bar bottle wall & display shelving
+    for x in range(cx - half_w + 1, cx + half_w):
+        b.set(x, 1, back_z, WALNUT)
+        b.set(x, 2, back_z, BOOKSHELF if (x - cx) % 2 == 0 else OAK_LOG)
+        b.set(x, 3, back_z, WARM_LIGHT if (x - cx) % 3 == 0 else BOOKSHELF)
+        b.set(x, 4, back_z, GOLD if (x - cx) % 2 == 0 else QUARTZ)
+    # Floating illuminated soffit canopy suspended cleanly from the ceiling by vertical chains + warm pendant lanterns!
+    canopy_y = 6 if large else 5
+    ceil_y = 16 if large else 11
+    for x in range(cx - half_w, cx + half_w + 1):
+        for z in range(front_z, back_z + 1):
+            edge = x in (cx - half_w, cx + half_w) or z in (front_z, back_z)
+            if edge:
+                b.set(x, canopy_y, z, GOLD if (x + z) % 3 == 0 else WALNUT)
+                if x in (cx - half_w, cx + half_w) and z in (front_z, back_z):
+                    for cy in range(canopy_y + 1, ceil_y):
+                        if (x, cy, z) not in b.blocks:
+                            b.set(x, cy, z, CHAIN_Y)
+            elif (x - cx) % 2 == 0 and z == front_z + 1:
+                b.set(x, canopy_y, z, WARM_LIGHT)
+            else:
+                b.set(x, canopy_y, z, SPRUCE)
+    for lx in (cx - half_w + 2, cx, cx + half_w - 2):
+        b.set(lx, canopy_y - 1, front_z, LANTERN_HANG)
+
+
+def build_emergency_exit_x(b, x, cz, facing):
+    """Clearly framed emergency exit double doorway along an X exterior wall."""
+    for dz in (-1, 0):
+        for y in range(1, 5):
+            b.set(x, y, cz + dz, None)
+    door_pair(b, x, cz - 1, "z", facing)
+    b.set(x, 3, cz - 1, GLASS_CYAN)
+    b.set(x, 3, cz, GLASS_CYAN)
+    b.set(x, 4, cz - 1, WARM_LIGHT)
+    b.set(x, 4, cz, WARM_LIGHT)
+    # Clear exterior step pad outside wall
+    out_x = x - 1 if x < b.size[0] // 2 else x + 1
+    for dz in (-1, 0):
+        b.set(out_x, 0, cz + dz, QUARTZ)
+        for y in range(1, 5):
+            b.set(out_x, y, cz + dz, None)
+
+
+def build_domed_skylight(b, cx, cz, half_x, half_z, base_y, peak_y):
+    """Soaring stepped octagonal glass dome skylight flooding the central Poké Ball plaza."""
+    # Clear interior shaft cleanly up to dome
+    for x in range(cx - half_x + 1, cx + half_x):
+        for z in range(cz - half_z + 1, cz + half_z):
+            for y in range(base_y, peak_y):
+                b.set(x, y, z, None)
+    # Stepped concentric skylight drum & glazed dome
+    tiers = peak_y - base_y
+    for step in range(tiers + 1):
+        y = base_y + step
+        rx = max(2, half_x - step)
+        rz = max(2, half_z - step)
+        for x in range(cx - rx, cx + rx + 1):
+            for z in range(cz - rz, cz + rz + 1):
+                # Octagonal bevel at corners
+                corner = abs(x - cx) + abs(z - cz) > (rx + rz - max(2, step // 2 + 2))
+                if corner:
+                    continue
+                on_rim = (abs(x - cx) == rx or abs(z - cz) == rz
+                          or abs(x - cx) + abs(z - cz) == (rx + rz - max(2, step // 2 + 2)))
+                if step == tiers:
+                    # Top crown glass + central gold finial
+                    mat = GOLD if (x == cx and z == cz) else (QUARTZ if on_rim else GLASS_SKY)
+                    b.set(x, y, z, mat)
+                elif on_rim:
+                    is_rib = (x == cx or z == cz or abs(x - cx) == abs(z - cz))
+                    mat = GOLD if (step == 0 and (x + z) % 2 == 0) else (QUARTZ if is_rib else (GLASS_SKY if step >= 2 else TEAL))
+                    b.set(x, y, z, mat)
+
+
+# ==============================================================================
+# 1. GRAND ROYALE PALACE (96 x 28 x 96) — Faithful to Image 2 Floorplan
+# ==============================================================================
+
+def build_grand_royale_palace(Building, manifests):
+    b = Building("grand_royale_palace", (96, 28, 96), manifests)
+    b.entry = (48, 1, 0)
+
+    # --- 1. Base Foundation Floor (y=0) covering [2..93] x [0..94] (zero overhang!) ---
+    for x, z in product(range(2, 94), range(0, 95)):
+        edge = min(x - 2, 93 - x, z, 94 - z)
+        mat = SLATE if edge == 0 else (GOLD if edge == 1 and (x + z) % 4 == 0 else QUARTZ if edge <= 2 else CALCITE)
+        b.set(x, 0, z, mat)
+
+    # --- 2. Zone-Differentiated Luxury Floor Inlays (y=0) ---
+    # Front Arrival Promenade (z=0..16, x=43..53)
+    paint_zone_floor(b, 43, 0, 53, 16, VELVET, border=GOLD, trim=SLATE)
+    # Reception Foyer (x=32..63, z=10..24)
+    paint_zone_floor(b, 32, 10, 63, 24, CALCITE, border=GOLD, trim=SLATE, light_step=8)
+    # Inlaid mini Poké Ball carpet crest right in front of Reception at (48, 0, 14)
+    for dx, dz in product(range(-3, 4), range(-2, 3)):
+        d = math.hypot(dx, dz)
+        if d <= 2.7:
+            b.set(48 + dx, 0, 14 + dz, BLACK_CONC if dz == 0 else (RED_CONC if dz < 0 else QUARTZ))
+    b.set(48, 0, 14, SEA_LIGHT)
+
+    # Symmetrical Waiting Lounges (Front-West & Front-East, z=10..24)
+    paint_zone_floor(b, 5, 10, 30, 24, VELVET, border=GOLD, trim=SLATE, light_step=7)
+    paint_zone_floor(b, 65, 10, 90, 24, VELVET, border=GOLD, trim=SLATE, light_step=7)
+
+    # West Wings: Fast Games (Amber), Card Games (Sapphire), VIP Poker (Emerald)
+    paint_zone_floor(b, 5, 26, 30, 42, AMBER_T, border=TEAL, trim=SLATE, light_step=8)
+    paint_zone_floor(b, 5, 44, 30, 60, SAPPHIRE, border=GOLD, trim=SLATE, light_step=8)
+    paint_zone_floor(b, 5, 62, 30, 78, EMERALD, border=GOLD, trim=SLATE, light_step=8)
+
+    # East Wings: Slots Gallery (Purple/Gold), Special/Arcade (Cyan), VIP Roulette (Crimson)
+    paint_zone_floor(b, 65, 26, 90, 42, PURPLE_T, border=GOLD, trim=SLATE, light_step=8)
+    paint_zone_floor(b, 65, 44, 90, 60, CYAN_T, border=GOLD, trim=SLATE, light_step=8)
+    paint_zone_floor(b, 65, 62, 90, 78, VELVET, border=GOLD, trim=SLATE, light_step=8)
+
+    # Central Grand Atrium & Circular Poké Ball Plaza (x=32..63, z=25..57)
+    paint_zone_floor(b, 32, 25, 63, 57, QUARTZ, border=GOLD, trim=SLATE)
+    paint_circular_plaza(b, 48, 41, 14)
+    # Wide radial main promenade stripes connecting plaza to N/S/E/W
+    for z in range(25, 58):
+        for x in range(46, 51):
+            if math.hypot(x - 48, z - 41) > 6.0:
+                b.set(x, 0, z, VELVET if x in (47, 48, 49) else GOLD)
+    for x in range(31, 65):
+        for z in range(39, 44):
+            if math.hypot(x - 48, z - 41) > 6.0:
+                b.set(x, 0, z, VELVET if z in (40, 41, 42) else GOLD)
+
+    # Bar & Lounge (x=32..63, z=58..78) — warm walnut parquet & gold trim
+    paint_zone_floor(b, 32, 58, 63, 78, SPRUCE, border=GOLD, trim=WALNUT, light_step=8)
+
+    # Rear Service Spine, Restrooms & Back-of-House (z=80..90)
+    paint_zone_floor(b, 5, 80, 17, 90, LIGHT_GRAY_T, border=QUARTZ, trim=SLATE)   # Restrooms H/M
+    paint_zone_floor(b, 18, 80, 77, 82, DIORITE, border=QUARTZ, trim=SLATE)       # Service corridor
+    paint_zone_floor(b, 18, 83, 38, 90, SPRUCE, border=WALNUT, trim=SLATE)        # Storage
+    paint_zone_floor(b, 40, 83, 56, 90, LIGHT_GRAY_T, border=TEAL, trim=SLATE)    # Staff room
+    paint_zone_floor(b, 58, 83, 77, 90, WALNUT, border=GOLD, trim=SLATE)          # Admin office
+    paint_zone_floor(b, 79, 80, 90, 90, VELVET, border=GOLD, trim=SLATE)          # Private VIP vault
+
+    # --- 3. Neoclassical Exterior Perimeter Walls (y=1..13) ---
+    # Front Facade at z=9
+    build_exterior_wall_x(b, 9, 4, 91, 13, (12, 22, 34, 62, 74, 84), win_half=2, win_low=3, win_high=9, outward_dz=-1)
+    # Rear Facade at z=91
+    build_exterior_wall_x(b, 91, 4, 91, 13, (12, 26, 40, 56, 70, 84), win_half=2, win_low=4, win_high=9, outward_dz=1)
+    # West Facade at x=4
+    build_exterior_wall_z(b, 4, 9, 91, 13, (17, 34, 52, 70, 85), win_half=3, win_low=3, win_high=9, outward_dx=-1)
+    # East Facade at x=91
+    build_exterior_wall_z(b, 91, 9, 91, 13, (17, 34, 52, 70, 85), win_half=3, win_low=3, win_high=9, outward_dx=1)
+
+    # Corner solid neoclassical quoins
+    for cx, cz in ((4, 9), (91, 9), (4, 91), (91, 91)):
+        for dx in range(-1, 2):
+            for dz in range(-1, 2):
+                px, pz = cx + dx, cz + dz
+                if 2 <= px <= 93 and 1 <= pz <= 93:
+                    for y in range(1, 14):
+                        b.set(px, y, pz, SLATE if y <= 2 else (GOLD if y == 12 else QUARTZ_PILLAR))
+
+    # --- 4. Monumental Entry Portico, Poké Ball Arch Pediment & Front Gardens (z=0..9) ---
+    # Open grand double-height archway in front wall z=9
+    for x in range(43, 54):
+        for y in range(1, 8):
+            if y == 7 and x in (43, 53):
+                b.set(x, y, 9, QUARTZ)
+            else:
+                b.set(x, y, 9, None)
+    # Portico Columns & Stepped Pediment (z=4..9, strictly within y=0 floor!)
+    for px in (38, 42, 54, 58):
+        for y in range(1, 12):
+            b.set(px, y, 5, SLATE if y == 1 else (GOLD if y in (2, 11) else QUARTZ_PILLAR))
+        b.set(px, 1, 4, SLATE)
+        b.set(px, 2, 4, WARM_LIGHT)
+    # Grand Portico Canopy & Upper Clerestory Pediment (y=11..23, z=5..9)
+    b.fill(37, 11, 5, 59, 12, 9, QUARTZ)
+    b.fill(36, 12, 4, 60, 12, 4, GOLD)
+    b.fill(40, 13, 6, 56, 20, 9, QUARTZ)
+    for step, y in enumerate((21, 22, 23)):
+        b.fill(42 + step * 2, y, 7, 54 - step * 2, y, 9, QUARTZ if step != 1 else GOLD)
+    # Sculpted Circular Poké Ball Medallion right on the Monumental Arch Pediment!
+    build_facade_pokeball_medallion(b, 48, 5, 17, 4)
+    # Hanging vertical crimson-gold facade banners flanking the portico (like Image 1!)
+    for bx in (35, 61):
+        for y in range(5, 12):
+            b.set(bx, y, 8, GOLD if y in (5, 11) else (BLACK_CONC if y == 8 else (RED_CONC if y > 8 else QUARTZ)))
+            b.set(bx, y, 7, None)
+    # Symmetrical Front Landscaped Esplanade Fountains & Topiary Gardens (z=1..7)
+    for fx in (17, 79):
+        for x in range(fx - 8, fx + 9):
+            for z in range(2, 7):
+                if abs(x - fx) <= 3 and 3 <= z <= 5:
+                    b.set(x, 0, z, DIORITE)
+                    b.set(x, 1, z, QUARTZ if (abs(x - fx) == 3 or z in (3, 5)) else WATER)
+                elif z in (2, 6):
+                    b.set(x, 0, z, MOSS)
+                    b.set(x, 1, z, LEAVES_FLOWER if x % 2 == 0 else LEAVES_AZALEA)
+        b.set(fx, 1, 4, QUARTZ)
+        b.set(fx, 2, 4, GOLD)
+        b.set(fx, 3, 4, SEA_LIGHT)
+    # Clear front arrival carpet completely
+    b.fill(43, 1, 0, 53, 6, 8, None)
+
+    # Four Emergency Exits along West/East outer walls (SW, SE, W, E — matching Image 2!)
+    build_emergency_exit_x(b, 4, 17, "east")
+    build_emergency_exit_x(b, 91, 17, "west")
+    build_emergency_exit_x(b, 4, 81, "east")
+    build_emergency_exit_x(b, 91, 81, "west")
+
+    # --- 5. Interior Arched Colonnades & Room Dividers ---
+    # Main West & East Colonnades separating the Central Spine from the 6 Gaming Wings (x=31, x=64)
+    wing_arches = [(14, 21), (30, 38), (48, 56), (66, 74)]
+    build_arched_partition_z(b, 31, 10, 78, 12, wing_arches)
+    build_arched_partition_z(b, 64, 10, 78, 12, wing_arches)
+
+    # Horizontal arched wing dividers between Waiting / Front / Mid / Back rooms (z=25, z=43, z=61)
+    for z_div in (25, 43, 61):
+        build_arched_partition_x(b, z_div, 5, 30, 12, [(14, 22)])
+        build_arched_partition_x(b, z_div, 65, 90, 12, [(73, 81)])
+
+    # Rear solid neoclassical acoustic wall separating Public Casino from Service Spine at z=79
+    for x in range(5, 91):
+        is_pilaster = (x % 6 == 0)
+        for y in range(1, 12):
+            if y == 1:
+                mat = SLATE
+            elif y == 2:
+                mat = WALNUT
+            elif y == 3:
+                mat = GOLD if is_pilaster else CHISELED_Q
+            elif y == 10:
+                mat = TEAL
+            elif y == 11:
+                mat = GOLD
+            elif is_pilaster:
+                mat = QUARTZ_PILLAR
+            elif y == 6 and (x % 6 == 3):
+                mat = WARM_LIGHT
+            else:
+                mat = CALCITE if y % 2 == 0 else QUARTZ
+            b.set(x, y, 79, mat)
+    # Discreet service double doors into the Rear Service Corridor with golden transom lintels (no gap at y=3!)
+    for dx in (19, 36, 58, 75):
+        b.fill(dx, 1, 79, dx + 1, 2, 79, None)
+        door_pair(b, dx, 79, "x", "south")
+        b.set(dx, 3, 79, GLASS_GOLD)
+        b.set(dx + 1, 3, 79, GLASS_GOLD)
+        b.set(dx, 4, 79, GOLD)
+        b.set(dx + 1, 4, 79, GOLD)
+
+    # Interior partitions inside Rear Service Spine (z=80..90)
+    # Restrooms block wall at x=18 (z=80..90) with separate Hombres (z=80..84) and Mujeres (z=86..90) doors
+    for z in range(80, 91):
+        for y in range(1, 12):
+            b.set(18, y, z, SLATE if y == 1 else QUARTZ)
+    b.fill(18, 1, 81, 18, 2, 82, None)
+    single_door(b, 18, 81, "west")
+    # Divider between Men's and Women's restrooms at z=85
+    for x in range(5, 18):
+        for y in range(1, 10):
+            b.set(x, y, 85, QUARTZ)
+    b.fill(15, 1, 85, 16, 2, 85, None)
+    single_door(b, 15, 85, "south")
+    # Rear Service Rooms north wall along service corridor at z=83 (x=19..77)
+    for x in range(19, 78):
+        for y in range(1, 12):
+            b.set(x, y, 83, SLATE if y == 1 else QUARTZ)
+    for rx in (39, 57, 78):
+        for z in range(83 if rx != 78 else 80, 91):
+            for y in range(1, 12):
+                b.set(rx, y, z, SLATE if y == 1 else QUARTZ)
+    # Doorways into Storage (28), Staff Room (48), Admin Office (67), and VIP Vault (78, z=81)
+    for dx in (28, 48, 67):
+        b.fill(dx, 1, 83, dx + 1, 2, 83, None)
+        door_pair(b, dx, 83, "x", "south")
+    b.fill(78, 1, 81, 78, 2, 81, None)
+    single_door(b, 78, 81, "east")
+
+    # --- 6. Bright Coffered Ceilings, Stepped Mansard Roof & Central Domed Skylight ---
+    # Side wings ceiling at y=12 (interior height 11 blocks — airy and bright!)
+    for x0, x1 in ((5, 31), (64, 90)):
+        for x in range(x0, x1 + 1):
+            for z in range(10, 91):
+                is_beam = (x in (x0, x1, (x0 + x1) // 2) or z % 9 == 0)
+                is_skylight = (not is_beam and z in range(28, 76) and abs(x - (x0 + x1) // 2) <= 4 and z % 9 in (3, 4, 5, 6))
+                if is_skylight:
+                    b.set(x, 12, z, GLASS_SKY)
+                elif is_beam:
+                    b.set(x, 12, z, QUARTZ)
+                elif (x + z) % 8 == 0:
+                    b.set(x, 12, z, WARM_LIGHT)
+                else:
+                    b.set(x, 12, z, CALCITE)
+    # Rear Service ceiling at y=12 (x=32..63, z=79..90)
+    for x in range(32, 64):
+        for z in range(79, 91):
+            b.set(x, 12, z, WARM_LIGHT if (x % 6 == 0 and z == 85) else CALCITE)
+
+    # Central Grand Atrium Clerestory Walls rising from y=13..16 around x=31..64, z=10..79
+    for z in range(10, 80):
+        for x in (31, 64):
+            for y in range(13, 17):
+                win = (y in (14, 15) and z % 6 in (2, 3, 4))
+                b.set(x, y, z, GLASS_SKY if win else (GOLD if y == 16 else QUARTZ))
+    for x in range(31, 65):
+        for z in (10, 79):
+            for y in range(13, 17):
+                win = (y in (14, 15) and x % 6 in (2, 3, 4))
+                b.set(x, y, z, GLASS_SKY if win else (GOLD if y == 16 else QUARTZ))
+    # Central Atrium Coffered Ceiling at y=16
+    for x in range(32, 64):
+        for z in range(11, 79):
+            is_beam = (x in (32, 48, 63) or z % 8 == 0)
+            b.set(x, 16, z, QUARTZ if is_beam else (WARM_LIGHT if (x % 6 == 0 and z % 6 == 0) else CALCITE))
+
+    # Exterior Stepped Neoclassical Mansard Roof over Side Wings (y=13..18)
+    for step, y in enumerate((13, 14, 15, 16)):
+        for x0, x1 in ((4, 30), (65, 91)):
+            rx0, rx1 = x0 + step, x1 - step
+            rz0, rz1 = 9 + step, 91 - step
+            if rx0 > rx1 or rz0 > rz1:
+                continue
+            for x in range(rx0, rx1 + 1):
+                for z in range(rz0, rz1 + 1):
+                    on_edge = x in (rx0, rx1) or z in (rz0, rz1)
+                    if step == 3:
+                        # Top cap with skylight glazing over gaming halls
+                        sky = (z in range(28, 76) and abs(x - (x0 + x1) // 2) <= 4 and z % 9 in (3, 4, 5, 6))
+                        b.set(x, y, z, GLASS_SKY if sky else (TEAL if on_edge else TILES))
+                    elif on_edge:
+                        b.set(x, y, z, GOLD if (step == 0 and (x + z) % 6 == 0) else (TILES if step % 2 == 1 else SLATE))
+
+    # Central Atrium Roof Deck (y=17..19)
+    for step, y in enumerate((17, 18, 19)):
+        rx0, rx1 = 31 + step, 64 - step
+        rz0, rz1 = 10 + step, 79 - step
+        for x in range(rx0, rx1 + 1):
+            for z in range(rz0, rz1 + 1):
+                if step == 2 or x in (rx0, rx1) or z in (rz0, rz1):
+                    b.set(x, y, z, TEAL if step == 2 and (x in (rx0, rx1) or z in (rz0, rz1)) else TILES)
+
+    # SOARING CENTRAL OCTAGONAL GLASS DOME SKYLIGHT directly over the Poké Ball Plaza! (y=16..27)
+    build_domed_skylight(b, 48, 41, 11, 11, 16, 26)
+
+    # --- 7. Central Poké Ball Fountain Plaza, Reception & Grand Horseshoe Bar ---
+    build_pokeball_fountain(b, 48, 41, large=True)
+
+    # Curved Reception Desk (x=42..54, z=18..20) — unified continuous luxury counter!
+    b.place("royale_reception", "lobby/reception-west", 44, 1, 18, "north")
+    b.place("royale_reception", "lobby/reception-east", 49, 1, 18, "north")
+    b.set(48, 1, 18, decor("casino_counter", "north"))
+    b.set(48, 2, 18, FLOWER_POT_AZALEA)
+    for cx_wing, f_wing in ((42, "west"), (43, "north"), (53, "north"), (54, "east")):
+        b.set(cx_wing, 1, 19, decor("casino_counter", f_wing))
+    b.set(42, 1, 20, decor("casino_counter", "west"))
+    b.set(54, 1, 20, decor("casino_counter", "east"))
+    b.set(42, 2, 19, decor("art_deco_lamp", "north"))
+    b.set(54, 2, 19, decor("art_deco_lamp", "north"))
+    # Velvet rope stanchions framing the reception queue (z=13, x=37..42 & 54..59)
+    for sx in (37, 40, 56, 59):
+        b.set(sx, 1, 13, GOLD)
+        b.set(sx, 2, 13, END_ROD)
+    for sx in (38, 39, 57, 58):
+        b.set(sx, 1, 13, CHAIN_X)
+
+    # Grand Horseshoe Bar & Lounge (z=68..75, centered at x=48)
+    build_horseshoe_bar(b, 48, 68, 7, 6, large=True)
+    # 4 Cozy Bistro Lounge Tables overlooking the Bar & Central Plaza (z=61..64)
+    place_bistro_table(b, 38, 61, ("north", "south", "west", "east"))
+    place_bistro_table(b, 58, 61, ("north", "south", "west", "east"))
+    place_bistro_table(b, 43, 63, ("north", "south", "west", "east"))
+    place_bistro_table(b, 53, 63, ("north", "south", "west", "east"))
+
+    # --- 8. ALL 17 GAMES — Grouped Symmetrically per Architectural Sketch ---
+    games = [
+        # --- WEST FRONT (z=26..42): JUEGOS RÁPIDOS (5 games, abundant Phase-4 perimeter clearance) ---
+        ("coin_flip", "fast/coin-flip", 8, 1, 29, "north"),
+        ("chuck_a_luck", "fast/chuck-a-luck", 15, 1, 29, "north"),
+        ("fan_tan", "fast/fan-tan", 23, 1, 29, "north"),
+        ("andar_bahar", "fast/andar-bahar", 8, 1, 37, "north"),
+        ("boule", "fast/boule", 20, 1, 36, "north"),
+
+        # --- WEST MID (z=44..60): JUEGOS DE CARTAS (4 games in clean 2x2 salon) ---
+        ("blackjack", "cards/blackjack", 9, 1, 48, "north"),
+        ("stud", "cards/caribbean-stud", 20, 1, 48, "north"),
+        ("red_dog", "cards/red-dog", 9, 1, 55, "north"),
+        ("hilo", "cards/hilo", 21, 1, 55, "north"),
+
+        # --- WEST BACK (z=62..78): SALA VIP DE PÓKER (Hold'em + Omaha) ---
+        ("poker", "poker/texas-holdem", 8, 1, 68, "north"),
+        ("omaha", "poker/omaha", 20, 1, 68, "north"),
+
+        # --- EAST FRONT (z=26..42): GALERÍA DE SLOTS (12 organized back-to-back machines!) ---
+        ("slots", "slots/bank-n-1", 68, 1, 31, "north"),
+        ("slots", "slots/bank-n-2", 70, 1, 31, "north"),
+        ("slots", "slots/bank-n-3", 75, 1, 31, "north"),
+        ("slots", "slots/bank-n-4", 77, 1, 31, "north"),
+        ("slots", "slots/bank-n-5", 82, 1, 31, "north"),
+        ("slots", "slots/bank-n-6", 84, 1, 31, "north"),
+        ("slots", "slots/bank-s-1", 68, 1, 34, "south"),
+        ("slots", "slots/bank-s-2", 70, 1, 34, "south"),
+        ("slots", "slots/bank-s-3", 75, 1, 34, "south"),
+        ("slots", "slots/bank-s-4", 77, 1, 34, "south"),
+        ("slots", "slots/bank-s-5", 82, 1, 34, "south"),
+        ("slots", "slots/bank-s-6", 84, 1, 34, "south"),
+
+        # --- EAST MID (z=44..60): JUEGOS ESPECIALES (Mines, Crash, Limbo — 360° Crash clearance!) ---
+        ("mines", "specials/mines", 68, 1, 50, "north"),
+        ("crash", "specials/crash", 75, 1, 49, "north"),
+        ("limbo", "specials/limbo", 84, 1, 50, "north"),
+
+        # --- EAST BACK (z=62..78): SALA DE RULETAS (Europea + Americana) ---
+        ("european_roulette", "roulette/european", 68, 1, 69, "north"),
+        ("american_roulette", "roulette/american", 80, 1, 69, "north"),
+    ]
+    for key, label, x, y, z, facing in games:
+        b.place(key, label, x, y, z, facing, with_seats=True)
+
+    # Illuminated brass-and-lamp divider spine between the two back-to-back Slot Machine banks (z=33)
+    for x in range(68, 86):
+        b.set(x, 1, 33, SLATE)
+        b.set(x, 2, 33, GOLD if x in (72, 73, 79, 80) else WALNUT)
+        if x in (73, 79):
+            b.set(x, 3, 33, decor("art_deco_lamp", "north"))
+
+    # --- 9. ALL 14 GRAND FURNITURE FAMILIES + Lush Luxury Accents ---
+    furniture = [
+        # Entrance & Reception
+        ("royale_sign_royale", "lobby/sign-royale", 43, 1, 11, "north"),
+        ("royale_automaton_grand", "lobby/greeter-west", 40, 1, 11, "north"),
+        ("royale_automaton_grand", "lobby/greeter-east", 55, 1, 11, "north"),
+        ("royale_automaton_grand", "lobby/concierge", 47, 1, 21, "north"),
+        ("royale_carpet", "lobby/carpet-west", 36, 1, 16, "north"),
+        ("royale_carpet", "lobby/carpet-east", 57, 1, 16, "north"),
+        ("royale_chandelier", "lobby/chandelier", 47, 13, 16, "north"),
+
+        # West & East Waiting Lounges (z=10..24)
+        ("royale_settee", "wait-west/sofa-north", 12, 1, 12, "south"),
+        ("royale_settee", "wait-west/sofa-south", 12, 1, 20, "north"),
+        ("royale_carpet", "wait-west/rug", 21, 1, 17, "north"),
+        ("royale_vitrine", "wait-west/vitrine", 22, 1, 12, "south"),
+        ("royale_floor_lamp", "wait-west/lamp-1", 10, 1, 12, "north"),
+        ("royale_floor_lamp", "wait-west/lamp-2", 16, 1, 12, "north"),
+        ("royale_chandelier", "wait-west/chandelier", 16, 9, 17, "north"),
+
+        ("royale_settee", "wait-east/sofa-north", 81, 1, 12, "south"),
+        ("royale_settee", "wait-east/sofa-south", 81, 1, 20, "north"),
+        ("royale_carpet", "wait-east/rug", 72, 1, 17, "north"),
+        ("royale_vitrine", "wait-east/vitrine", 71, 1, 12, "south"),
+        ("royale_floor_lamp", "wait-east/lamp-1", 79, 1, 12, "north"),
+        ("royale_floor_lamp", "wait-east/lamp-2", 85, 1, 12, "north"),
+        ("royale_chandelier", "wait-east/chandelier", 78, 9, 17, "north"),
+
+        # Central Poké Ball Plaza — 4 Grand Columns + 4 Plaza Benches + Chandeliers + Zone Signs
+        ("royale_column", "plaza/col-nw", 35, 1, 28, "north"),
+        ("royale_column", "plaza/col-ne", 59, 1, 28, "north"),
+        ("royale_column", "plaza/col-sw", 35, 1, 52, "north"),
+        ("royale_column", "plaza/col-se", 59, 1, 52, "north"),
+        ("royale_settee", "plaza/bench-nw", 35, 1, 34, "east"),
+        ("royale_settee", "plaza/bench-ne", 59, 1, 34, "west"),
+        ("royale_settee", "plaza/bench-sw", 35, 1, 46, "east"),
+        ("royale_settee", "plaza/bench-se", 59, 1, 46, "west"),
+        ("royale_chandelier", "plaza/crown-north", 47, 13, 28, "north"),
+        ("royale_chandelier", "plaza/crown-south", 47, 13, 54, "north"),
+        ("royale_chandelier", "plaza/crown-west", 36, 13, 41, "north"),
+        ("royale_chandelier", "plaza/crown-east", 58, 13, 41, "north"),
+
+        # Zone Plaques flanking the Colonnade Arches
+        ("royale_sign_mechanisms", "plaza/sign-fast", 32, 1, 32, "east"),
+        ("royale_sign_cards", "plaza/sign-cards", 32, 1, 50, "east"),
+        ("royale_sign_classic", "plaza/sign-poker", 32, 1, 68, "east"),
+        ("royale_sign_mechanisms", "plaza/sign-slots", 62, 1, 32, "west"),
+        ("royale_sign_mechanisms", "plaza/sign-specials", 62, 1, 50, "west"),
+        ("royale_sign_classic", "plaza/sign-roulette", 62, 1, 68, "west"),
+
+        # Fast Games Hall Decor (West Front)
+        ("royale_chandelier", "fast/chandelier-w", 12, 9, 34, "north"),
+        ("royale_chandelier", "fast/chandelier-e", 23, 9, 34, "north"),
+        ("royale_floor_lamp", "fast/lamp-nw", 6, 1, 27, "north"),
+        ("royale_floor_lamp", "fast/lamp-sw", 6, 1, 41, "north"),
+        ("royale_screen", "fast/divider", 15, 1, 41, "north"),
+
+        # Card Games Hall Decor (West Mid)
+        ("royale_carpet", "cards/center-rug", 16, 1, 51, "north"),
+        ("royale_chandelier", "cards/chandelier-w", 12, 9, 52, "north"),
+        ("royale_chandelier", "cards/chandelier-e", 23, 9, 52, "north"),
+        ("royale_vitrine", "cards/vitrine", 6, 1, 52, "east"),
+        ("royale_floor_lamp", "cards/lamp-nw", 6, 1, 45, "north"),
+        ("royale_floor_lamp", "cards/lamp-sw", 6, 1, 59, "north"),
+
+        # VIP Poker Room Decor (West Back)
+        ("royale_carpet", "poker/center-rug", 16, 1, 69, "north"),
+        ("royale_settee", "poker/vip-sofa", 16, 1, 76, "north"),
+        ("royale_vitrine", "poker/trophy-case", 6, 1, 76, "north"),
+        ("royale_screen", "poker/screen-w", 11, 1, 77, "north"),
+        ("royale_screen", "poker/screen-e", 23, 1, 77, "north"),
+        ("royale_floor_lamp", "poker/lamp-nw", 6, 1, 63, "north"),
+        ("royale_floor_lamp", "poker/lamp-ne", 28, 1, 63, "north"),
+        ("royale_chandelier", "poker/chandelier-holdem", 10, 9, 69, "north"),
+        ("royale_chandelier", "poker/chandelier-omaha", 22, 9, 69, "north"),
+
+        # Slots Gallery Decor (East Front)
+        ("royale_carpet", "slots/aisle-rug-n", 75, 1, 27, "north"),
+        ("royale_carpet", "slots/aisle-rug-s", 75, 1, 39, "north"),
+        ("royale_vitrine", "slots/jackpot-case", 88, 1, 33, "west"),
+        ("royale_floor_lamp", "slots/lamp-ne", 89, 1, 27, "north"),
+        ("royale_floor_lamp", "slots/lamp-se", 89, 1, 41, "north"),
+        ("royale_chandelier", "slots/chandelier-w", 72, 9, 33, "north"),
+        ("royale_chandelier", "slots/chandelier-e", 82, 9, 33, "north"),
+
+        # Special / Arcade Games Decor (East Mid)
+        ("royale_settee", "specials/spectator-sofa", 76, 1, 58, "north"),
+        ("royale_floor_lamp", "specials/lamp-ne", 89, 1, 45, "north"),
+        ("royale_floor_lamp", "specials/lamp-se", 89, 1, 59, "north"),
+        ("royale_chandelier", "specials/chandelier-w", 72, 9, 52, "north"),
+        ("royale_chandelier", "specials/chandelier-e", 82, 9, 52, "north"),
+
+        # VIP Roulette Hall Decor (East Back)
+        ("royale_carpet", "roulette/center-rug", 76, 1, 69, "north"),
+        ("royale_settee", "roulette/vip-sofa", 76, 1, 76, "north"),
+        ("royale_vitrine", "roulette/trophy-case", 86, 1, 76, "north"),
+        ("royale_screen", "roulette/screen-w", 70, 1, 77, "north"),
+        ("royale_screen", "roulette/screen-e", 82, 1, 77, "north"),
+        ("royale_floor_lamp", "roulette/lamp-nw", 66, 1, 63, "north"),
+        ("royale_floor_lamp", "roulette/lamp-ne", 89, 1, 63, "north"),
+        ("royale_chandelier", "roulette/chandelier-eu", 71, 9, 70, "north"),
+        ("royale_chandelier", "roulette/chandelier-us", 83, 9, 70, "north"),
+
+        # Grand Bar & Lounge Decor (Center Back)
+        ("royale_automaton_grand", "bar/bartender", 47, 1, 70, "north"),
+        ("royale_vitrine", "bar/display-w", 42, 1, 76, "north"),
+        ("royale_vitrine", "bar/display-e", 52, 1, 76, "north"),
+        ("royale_settee", "bar/lounge-w", 34, 1, 72, "east"),
+        ("royale_settee", "bar/lounge-e", 60, 1, 72, "west"),
+        ("royale_chandelier", "bar/chandelier-main", 47, 13, 65, "north"),
+        ("royale_floor_lamp", "bar/lamp-w", 34, 1, 60, "north"),
+        ("royale_floor_lamp", "bar/lamp-e", 61, 1, 60, "north"),
+
+        # Back-of-House Admin Office & Private VIP Vault
+        ("royale_reception", "office/executive-desk", 66, 1, 86, "north"),
+        ("royale_carpet", "office/rug", 62, 1, 85, "north"),
+        ("royale_vitrine", "office/cabinet", 73, 1, 88, "west"),
+        ("royale_settee", "staff/break-sofa", 47, 1, 88, "north"),
+        ("royale_settee", "vault/vip-sofa", 83, 1, 87, "north"),
+        ("royale_vitrine", "vault/vault-case", 83, 1, 82, "south"),
+    ]
+    for key, label, x, y, z, facing in furniture:
+        b.place(key, label, x, y, z, facing)
+
+    # Waiting Lounge Coffee Tables, Flanking Armchairs, Side Bistro Vignettes & Potted Luxury Greenery
+    place_coffee_table(b, 12, 16, 14, 17)
+    b.set(10, 1, 16, decor("velvet_chair", "east"))
+    b.set(16, 1, 16, decor("velvet_chair", "west"))
+    place_bistro_table(b, 26, 19, ("north", "south", "west", "east"))
+
+    place_coffee_table(b, 81, 16, 83, 17)
+    b.set(79, 1, 16, decor("velvet_chair", "east"))
+    b.set(85, 1, 16, decor("velvet_chair", "west"))
+    place_bistro_table(b, 69, 19, ("north", "south", "west", "east"))
+
+    for tx, tz in ((6, 11), (28, 11), (67, 11), (89, 11),
+                   (33, 23), (62, 23), (33, 58), (62, 58),
+                   (33, 77), (62, 77), (6, 23), (89, 23)):
+        place_potted_tree(b, tx, tz, tall=True)
+
+    # Restrooms detailing (Baños Hombres z=80..84 & Mujeres z=86..90, x=5..17)
+    for rz in (80, 90):
+        for sx in (6, 8, 10):
+            b.set(sx, 1, rz, CAULDRON)
+            b.set(sx, 2, rz, GLASS_SKY)
+        b.set(12, 1, rz, SLATE)
+        b.set(12, 2, rz, LANTERN_FLOOR)
+    # Privacy stalls along west restroom wall
+    for sz in (82, 88):
+        b.set(6, 1, sz, stairs("smooth_quartz_stairs", "east", "bottom"))
+        b.set(8, 1, sz, WALNUT)
+        b.set(8, 2, sz, WALNUT)
+
+    # Storage shelves & central supply worktable (x=19..38, z=84..90)
+    for sx in (20, 22, 24, 33, 35, 37):
+        for sy in (1, 2, 3):
+            b.set(sx, sy, 89, BOOKSHELF if sy == 2 else SPRUCE)
+    for sx in (25, 26, 27, 30, 31, 32):
+        b.set(sx, 1, 87, WALNUT)
+    b.set(26, 2, 87, LANTERN_FLOOR)
+    b.set(31, 2, 87, LANTERN_FLOOR)
+    # Staff break tables & locker wall (x=40..56, z=84..90)
+    place_bistro_table(b, 43, 86, ("north", "south", "west", "east"))
+    place_bistro_table(b, 53, 86, ("north", "south", "west", "east"))
+    for sx in (41, 42, 54, 55):
+        b.set(sx, 1, 89, SLATE)
+        b.set(sx, 2, 89, SLATE)
+    # Admin office bookshelves, executive chair & visitor seating
+    for sx in (59, 60, 61, 62):
+        for sy in (1, 2, 3):
+            b.set(sx, sy, 89, BOOKSHELF)
+    b.set(67, 1, 88, decor("high_back_chair", "north"))
+    b.set(66, 1, 85, decor("velvet_chair", "south"))
+    b.set(69, 1, 85, decor("velvet_chair", "south"))
+    b.set(60, 1, 85, decor("art_deco_lamp", "north"))
+
+    # Chandelier chains up to solid ceiling
+    b.attach_chandeliers()
+
+    # Key Circulation Passages & Waypoints for strict BFS reachability verification
+    b.path(45, 1, 51, 15, 1)      # Front arrival corridor
+    b.path(34, 21, 38, 25, 1)     # West lobby -> plaza passage
+    b.path(57, 21, 61, 25, 1)     # East lobby -> plaza passage
+    b.path(46, 56, 50, 60, 1)     # Plaza -> Bar & Lounge axis
+    b.waypoints.update({
+        "reception": (48, 1, 15),
+        "wait_west": (18, 1, 17),
+        "wait_east": (77, 1, 17),
+        "plaza_north": (48, 1, 33),
+        "plaza_south": (48, 1, 49),
+        "fast_games": (17, 1, 34),
+        "card_games": (17, 1, 52),
+        "poker_vip": (17, 1, 65),
+        "slots_gallery": (76, 1, 28),
+        "specials": (74, 1, 47),
+        "roulette_vip": (76, 1, 66),
+        "bar_lounge": (48, 1, 65),
+        "service_corridor": (48, 1, 81),
+        "restrooms_m": (12, 1, 82),
+        "restrooms_f": (12, 1, 87),
+        "storage": (28, 1, 86),
+        "staff_room": (48, 1, 85),
+        "admin_office": (67, 1, 85),
+    })
+    return b
+
+
+# ==============================================================================
+# 2. SALON ROYALE (48 x 23 x 56) — Faithful to Image 1 (48x56 Isometric)
+# ==============================================================================
+
+def build_salon_royale(Building, manifests):
+    b = Building("salon_royale", (48, 23, 56), manifests)
+    b.entry = (24, 1, 0)
+
+    # --- 1. Base Foundation Floor (y=0) covering [1..46] x [0..54] (zero overhang!) ---
+    for x, z in product(range(1, 47), range(0, 55)):
+        edge = min(x - 1, 46 - x, z, 54 - z)
+        mat = SLATE if edge == 0 else (GOLD if edge == 1 and (x + z) % 4 == 0 else QUARTZ if edge <= 2 else CALCITE)
+        b.set(x, 0, z, mat)
+
+    # --- 2. Zone-Differentiated Luxury Floor Inlays (y=0) ---
+    paint_zone_floor(b, 3, 8, 19, 16, CALCITE, border=GOLD, trim=SLATE)          # Reception
+    paint_zone_floor(b, 29, 8, 44, 16, VELVET, border=GOLD, trim=SLATE)          # Waiting lounge
+    paint_zone_floor(b, 3, 17, 15, 42, SAPPHIRE, border=GOLD, trim=SLATE, light_step=7)  # West Cards
+    paint_zone_floor(b, 32, 17, 44, 29, PURPLE_T, border=GOLD, trim=SLATE)       # East Slots Bank
+    paint_zone_floor(b, 32, 30, 44, 42, CYAN_T, border=TEAL, trim=SLATE)         # East Quick/Specials
+    paint_zone_floor(b, 16, 17, 31, 37, QUARTZ, border=GOLD, trim=SLATE)         # Central Plaza
+    paint_circular_plaza(b, 24, 26, 6)
+    # Continuous crimson arrival runway flowing seamlessly from Entrance into Central Plaza!
+    for x in range(21, 28):
+        for z in range(0, 20):
+            b.set(x, 0, z, GOLD if x in (21, 27) else VELVET)
+    paint_zone_floor(b, 16, 38, 31, 52, SPRUCE, border=GOLD, trim=WALNUT)        # Curved Bar & Lounge
+    paint_zone_floor(b, 3, 43, 14, 52, LIGHT_GRAY_T, border=QUARTZ, trim=SLATE)  # Restrooms/Service
+    paint_zone_floor(b, 33, 43, 44, 52, VELVET, border=GOLD, trim=SLATE)         # VIP Roulette Salon
+
+    # --- 3. Neoclassical Exterior Perimeter Walls (y=1..12) ---
+    build_exterior_wall_x(b, 7, 2, 45, 12, (9, 38), win_half=2, win_low=3, win_high=8, outward_dz=-1)
+    build_exterior_wall_x(b, 53, 2, 45, 12, (9, 24, 38), win_half=2, win_low=4, win_high=8, outward_dz=1)
+    build_exterior_wall_z(b, 2, 7, 53, 12, (12, 23, 35, 47), win_half=2, win_low=3, win_high=8, outward_dx=-1)
+    build_exterior_wall_z(b, 45, 7, 53, 12, (12, 23, 35, 47), win_half=2, win_low=3, win_high=8, outward_dx=1)
+
+    for cx, cz in ((2, 7), (45, 7), (2, 53), (45, 53)):
+        for y in range(1, 13):
+            b.set(cx, y, cz, SLATE if y <= 2 else (GOLD if y == 11 else QUARTZ_PILLAR))
+
+    # --- 4. Monumental Entry Portico & Poké Ball Arch Pediment (z=0..7) ---
+    for x in range(21, 28):
+        for y in range(1, 7):
+            if y == 6 and x in (21, 27):
+                b.set(x, y, 7, QUARTZ)
+            else:
+                b.set(x, y, 7, None)
+    for px in (18, 20, 28, 30):
+        for y in range(1, 10):
+            b.set(px, y, 4, SLATE if y == 1 else (GOLD if y in (2, 9) else QUARTZ_PILLAR))
+        b.set(px, 1, 3, SLATE)
+        b.set(px, 2, 3, WARM_LIGHT)
+    b.fill(17, 10, 4, 31, 10, 7, QUARTZ)
+    b.fill(17, 11, 3, 31, 11, 3, GOLD)
+    b.fill(18, 11, 5, 30, 18, 7, QUARTZ)
+    for step, y in enumerate((19, 20)):
+        b.fill(20 + step * 2, y, 5, 28 - step * 2, y, 7, QUARTZ if step == 0 else GOLD)
+    build_facade_pokeball_medallion(b, 24, 4, 15, 3)
+    # Hanging crimson-gold facade banners
+    for bx in (15, 33):
+        for y in range(4, 10):
+            b.set(bx, y, 6, GOLD if y in (4, 9) else (BLACK_CONC if y == 7 else (RED_CONC if y > 7 else QUARTZ)))
+    # Front landscaped hedges & lanterns
+    for x0, x1 in ((4, 13), (35, 44)):
+        for x in range(x0, x1 + 1):
+            b.set(x, 0, 2, MOSS)
+            b.set(x, 1, 2, LEAVES_FLOWER if x % 2 == 0 else LEAVES_AZALEA)
+        b.set((x0 + x1) // 2, 1, 3, SLATE)
+        b.set((x0 + x1) // 2, 2, 3, LANTERN_FLOOR)
+    b.fill(21, 1, 0, 27, 5, 6, None)
+
+    # Three Emergency Exits (matching Image 1: Exit 1 West-Front, Exit 2 East-Back, Exit 3 East-Front!)
+    build_emergency_exit_x(b, 2, 12, "east")
+    build_emergency_exit_x(b, 45, 12, "west")
+    build_emergency_exit_x(b, 45, 47, "west")
+
+    # --- 5. Interior Partitions (Service Alcove + VIP Roulette Arch) ---
+    # Rear-Left Restrooms & Service Alcove (x=3..14, z=43..52) with neoclassical paneling & warm sconces
+    for x in range(3, 15):
+        for y in range(1, 11):
+            mat = SLATE if y == 1 else (WALNUT if y == 2 else (GOLD if y == 10 else (TEAL if y == 9 else (QUARTZ_PILLAR if x % 4 == 0 else (WARM_LIGHT if y == 6 and x % 4 == 2 else QUARTZ)))))
+            b.set(x, y, 43, mat)
+    for z in range(43, 53):
+        for y in range(1, 11):
+            mat = SLATE if y == 1 else (WALNUT if y == 2 else (GOLD if y == 10 else (TEAL if y == 9 else (QUARTZ_PILLAR if z % 4 == 0 else (WARM_LIGHT if y == 6 and z % 4 == 2 else QUARTZ)))))
+            b.set(15, y, z, mat)
+    b.fill(15, 1, 45, 15, 2, 45, None)
+    single_door(b, 15, 45, "west")
+    b.set(15, 3, 45, GLASS_GOLD)
+    # VIP Roulette Salon Arched Entrance (x=32, z=43..52 & z=43, x=32..44)
+    build_arched_partition_z(b, 32, 43, 52, 11, [(45, 50)])
+    build_arched_partition_x(b, 43, 33, 44, 11, [(36, 41)])
+
+    # --- 6. Bright Coffered Ceiling, Stepped Mansard Roof & Central Skylight Lantern ---
+    for x in range(3, 45):
+        for z in range(8, 53):
+            is_beam = (x in (15, 32) or z in (17, 36, 43))
+            b.set(x, 11, z, QUARTZ if is_beam else (WARM_LIGHT if (x % 7 == 0 and z % 7 == 0) else CALCITE))
+    # Stepped exterior mansard roof (y=12..17)
+    for step, y in enumerate((12, 13, 14, 15)):
+        rx0, rx1 = 2 + step, 45 - step
+        rz0, rz1 = 7 + step, 53 - step
+        for x in range(rx0, rx1 + 1):
+            for z in range(rz0, rz1 + 1):
+                on_edge = x in (rx0, rx1) or z in (rz0, rz1)
+                if step == 3:
+                    b.set(x, y, z, TEAL if on_edge else TILES)
+                elif on_edge:
+                    b.set(x, y, z, GOLD if (step == 0 and (x + z) % 5 == 0) else (TILES if step % 2 == 1 else SLATE))
+    # Soaring Central Skylight Dome crowning Salon Royale's roofline above the Poké Ball Plaza (y=11..22)
+    build_domed_skylight(b, 24, 26, 8, 8, 11, 22)
+
+    # --- 7. Central Poké Ball Fountain, Reception & Horseshoe Bar ---
+    build_pokeball_fountain(b, 24, 26, large=False)
+
+    # Reception Counter (West-Front, x=8..14, z=11..13)
+    b.place("royale_reception", "lobby/reception", 9, 1, 11, "north")
+    b.set(8, 1, 12, decor("casino_counter", "west"))
+    b.set(13, 1, 12, decor("casino_counter", "east"))
+    b.set(8, 2, 12, decor("art_deco_lamp", "north"))
+    b.set(13, 2, 12, decor("art_deco_lamp", "north"))
+
+    # Curved Horseshoe Bar & Lounge (Rear-Center, x=18..30, z=45..50)
+    build_horseshoe_bar(b, 24, 45, 5, 5, large=False)
+    # 2 Cozy Lounge Bistro Tables overlooking the Bar & Plaza
+    place_bistro_table(b, 19, 40, ("west", "east"))
+    place_bistro_table(b, 29, 40, ("west", "east"))
+
+    # --- 8. ALL 8 EXISTING SALON ROYALE GAMES (Organized Symmetrically) ---
+    games = [
+        # West Card & Classic Salon (z=17..42)
+        ("blackjack", "cards/blackjack", 6, 1, 20, "north"),
+        ("andar_bahar", "cards/andar-bahar", 6, 1, 27, "north"),
+        ("red_dog", "cards/red-dog", 6, 1, 34, "north"),
+        ("hilo", "cards/hilo", 6, 1, 40, "north"),
+
+        # East Slots Gallery (8 gleaming machines in 2 facing arcade rows — matching Image 1!)
+        ("slots", "slots/west-1", 34, 1, 18, "east"),
+        ("slots", "slots/west-2", 34, 1, 20, "east"),
+        ("slots", "slots/west-3", 34, 1, 24, "east"),
+        ("slots", "slots/west-4", 34, 1, 26, "east"),
+        ("slots", "slots/east-1", 41, 1, 18, "west"),
+        ("slots", "slots/east-2", 41, 1, 20, "west"),
+        ("slots", "slots/east-3", 41, 1, 24, "west"),
+        ("slots", "slots/east-4", 41, 1, 26, "west"),
+
+        # East Quick & Special Bay
+        ("coin_flip", "specials/coin-flip", 36, 1, 31, "north"),
+        ("mines", "specials/mines", 36, 1, 37, "north"),
+
+        # Rear-Right VIP Roulette Salon (Salón VIP in Image 1!)
+        ("european_roulette", "vip/european-roulette", 34, 1, 47, "north"),
+    ]
+    for key, label, x, y, z, facing in games:
+        b.place(key, label, x, y, z, facing, with_seats=True)
+    # Lamp between paired Slot Machines
+    b.set(42, 1, 22, SLATE)
+    b.set(42, 2, 22, decor("art_deco_lamp", "west"))
+
+    # --- 9. ALL 14 GRAND FURNITURE FAMILIES ---
+    furniture = [
+        # Lobby & Waiting Lounge
+        ("royale_sign_royale", "lobby/sign", 17, 1, 11, "north"),
+        ("royale_automaton_grand", "lobby/concierge", 10, 1, 14, "north"),
+        ("royale_carpet", "lobby/runner", 23, 1, 13, "north"),
+        ("royale_settee", "wait/sofa-n", 35, 1, 9, "south"),
+        ("royale_settee", "wait/sofa-s", 35, 1, 14, "north"),
+        ("royale_vitrine", "wait/vitrine", 30, 1, 9, "south"),
+        ("royale_floor_lamp", "wait/lamp-e", 42, 1, 9, "north"),
+        ("royale_chandelier", "lobby/chandelier", 23, 8, 13, "north"),
+
+        # Central Plaza — 4 Framing Columns + Zone Signs
+        ("royale_column", "plaza/col-nw", 17, 1, 19, "north"),
+        ("royale_column", "plaza/col-ne", 29, 1, 19, "north"),
+        ("royale_column", "plaza/col-sw", 17, 1, 31, "north"),
+        ("royale_column", "plaza/col-se", 29, 1, 31, "north"),
+        ("royale_sign_cards", "west/sign-cards", 17, 1, 18, "north"),
+        ("royale_sign_mechanisms", "east/sign-arcade", 29, 1, 18, "north"),
+        ("royale_sign_classic", "vip/sign-roulette", 33, 1, 44, "north"),
+
+        # West & East Wing Lighting, Screens & Accents
+        ("royale_screen", "west/divider", 3, 1, 24, "north"),
+        ("royale_screen", "east/divider", 40, 1, 29, "north"),
+        ("royale_floor_lamp", "west/lamp-1", 4, 1, 18, "north"),
+        ("royale_floor_lamp", "west/lamp-2", 4, 1, 41, "north"),
+        ("royale_floor_lamp", "east/lamp-2", 43, 1, 41, "north"),
+        ("royale_chandelier", "west/chandelier-n", 9, 8, 23, "north"),
+        ("royale_chandelier", "west/chandelier-s", 9, 8, 36, "north"),
+        ("royale_chandelier", "east/chandelier-n", 37, 8, 22, "north"),
+        ("royale_chandelier", "east/chandelier-s", 37, 8, 36, "north"),
+
+        # Bar & VIP Salon Decor
+        ("royale_automaton_grand", "bar/bartender", 23, 1, 47, "north"),
+        ("royale_vitrine", "bar/display", 23, 1, 51, "north"),
+        ("royale_chandelier", "bar/chandelier", 23, 8, 41, "north"),
+        ("royale_carpet", "vip/rug", 37, 1, 42, "north"),
+        ("royale_settee", "vip/sofa", 37, 1, 51, "north"),
+        ("royale_chandelier", "vip/chandelier", 37, 8, 47, "north"),
+        ("royale_floor_lamp", "vip/lamp", 43, 1, 51, "north"),
+    ]
+    for key, label, x, y, z, facing in furniture:
+        b.place(key, label, x, y, z, facing)
+
+    # Waiting Lounge Coffee Table & Lush Potted Trees
+    place_coffee_table(b, 35, 11, 37, 12)
+    for tx, tz in ((4, 9), (16, 9), (29, 9), (43, 15), (17, 41), (31, 41)):
+        place_potted_tree(b, tx, tz, tall=True)
+
+    # Compact Restroom & Service Alcove detailing (x=3..14, z=44..52)
+    for sx in (5, 7):
+        b.set(sx, 1, 52, CAULDRON)
+        b.set(sx, 2, 52, GLASS_SKY)
+    b.set(4, 1, 46, stairs("smooth_quartz_stairs", "east", "bottom"))
+    b.set(6, 1, 46, WALNUT)
+    b.set(6, 2, 46, WALNUT)
+    for sx in (11, 12, 13):
+        b.set(sx, 1, 51, BOOKSHELF)
+        b.set(sx, 2, 51, SPRUCE)
+    b.set(10, 1, 49, decor("art_deco_lamp", "north"))
+
+    b.attach_chandeliers()
+
+    b.path(22, 1, 26, 16, 1)
+    b.path(15, 21, 16, 33, 1)
+    b.path(31, 21, 33, 33, 1)
+    b.waypoints.update({
+        "reception": (11, 1, 10),
+        "wait_lounge": (33, 1, 13),
+        "plaza_north": (24, 1, 21),
+        "plaza_south": (24, 1, 31),
+        "cards_west": (13, 1, 28),
+        "slots_east": (38, 1, 22),
+        "specials_east": (34, 1, 34),
+        "bar_lounge": (24, 1, 42),
+        "vip_roulette": (37, 1, 45),
+        "service_restroom": (10, 1, 46),
+    })
+    return b
+
+
+# ==============================================================================
+# 3. DEEP ARCHITECTURAL, COLLISION, OVERHANG & PHASE-4 SEAT AUDIT + BLUEPRINTS
+# ==============================================================================
+
+PHASE4_OUTER_SEAT_REQUIREMENTS = {
+    "boule": 2,
+    "chuck_a_luck": 3,
+    "fan_tan": 1,
+    "crash": 5,
+}
+ALL_17_GAMES = {
+    "slots", "blackjack", "european_roulette", "american_roulette", "poker",
+    "omaha", "stud", "red_dog", "hilo", "coin_flip", "chuck_a_luck",
+    "fan_tan", "andar_bahar", "boule", "crash", "mines", "limbo",
+}
+SALON_8_GAMES = {
+    "slots", "blackjack", "european_roulette", "coin_flip",
+    "hilo", "mines", "red_dog", "andar_bahar",
+}
+ALL_14_FURNITURE = {
+    "royale_automaton_grand", "royale_carpet", "royale_chandelier", "royale_column",
+    "royale_floor_lamp", "royale_reception", "royale_screen", "royale_settee",
+    "royale_sign_cards", "royale_sign_classic", "royale_sign_mechanisms", "royale_sign_royale",
+    "royale_table_perch", "royale_vitrine",
+}
+
+
+def passable_v43(b, p):
+    v = b.blocks.get(p, "")
+    return (not v or v.startswith(f"{NS}:royale_carpet[")
+            or "dark_oak_door[" in v)
+
+
+def walkable_v43(b, p):
+    x, y, z = p
+    return (0 <= x < b.size[0] and 1 <= y < b.size[1] - 2 and 0 <= z < b.size[2]
+            and not passable_v43(b, (x, y - 1, z))
+            and all(passable_v43(b, (x, y + dy, z)) for dy in range(2)))
+
+
+def audit_redesign(b):
+    """Comprehensive verification: zero overhang, all games/furniture, BFS routes, Phase-4 perimeter seats."""
+    # 1. Zero roof overhang beyond y=0 floor footprint (critical for FloorFootprint & natural worldgen!)
+    floor_cols = {(x, z) for (x, y, z) in b.blocks if y == 0}
+    overhangs = [(x, y, z) for (x, y, z) in b.blocks if y > 0 and (x, z) not in floor_cols]
+    assert not overhangs, f"{b.name}: {len(overhangs)} overhang blocks outside y=0 floor, e.g. {overhangs[:5]}"
+
+    # 2. Verify all required games & all 14 furniture families are present
+    ids = Counter(p["id"] for p in b.placements)
+    required_games = ALL_17_GAMES if b.name == "grand_royale_palace" else SALON_8_GAMES
+    missing_games = required_games - set(ids)
+    assert not missing_games, f"{b.name}: missing games {missing_games}"
+    missing_furn = ALL_14_FURNITURE - set(ids)
+    assert not missing_furn, f"{b.name}: missing furniture families {missing_furn}"
+
+    # 3. Full BFS walkability from b.entry (allowing passing through doors!)
+    assert walkable_v43(b, b.entry), f"{b.name}: entry {b.entry} not walkable"
+    visited = {b.entry}
+    q = deque([b.entry])
+    while q:
+        x, y, z = q.popleft()
+        for dx, dz in DIRECTIONS.values():
+            nxt = (x + dx, y, z + dz)
+            if nxt not in visited and walkable_v43(b, nxt):
+                visited.add(nxt)
+                q.append(nxt)
+
+    for label, pt in b.waypoints.items():
+        assert pt in visited, f"{b.name}: waypoint {label} at {pt} unreachable (block={b.blocks.get(pt)})"
+    for x0, z0, x1, z1, y in b.passages:
+        for x, z in product(range(x0, x1 + 1), range(z0, z1 + 1)):
+            assert (x, y, z) in visited, f"{b.name}: passage {(x, y, z)} obstructed by {b.blocks.get((x, y, z))}"
+
+    # 4. Verify every manifest seat & its approach + Phase-4 outer perimeter clearance
+    p4_report = {}
+    for p in b.placements:
+        for seat in p["seats"]:
+            sx, sy, sz = seat["position"]
+            assert (sx, sy - 1, sz) in b.blocks and b.owners.get((sx, sy, sz)) == seat["perch"], (b.name, p["label"], seat)
+            assert all(passable_v43(b, (sx, sy + dy, sz)) for dy in (1, 2)), (b.name, p["label"], seat, "headroom blocked")
+            assert seat["approach"] in visited, (b.name, p["label"], seat, "approach unreachable")
+        if p["id"] in PHASE4_OUTER_SEAT_REQUIREMENTS:
+            (x0, y0, z0), (x1, _, z1) = p["bounding_box"]
+            ring = []
+            for x in range(x0 - 1, x1 + 2):
+                ring.append((x, y0, z0 - 1))
+                ring.append((x, y0, z1 + 1))
+            for z in range(z0, z1 + 1):
+                ring.append((x0 - 1, y0, z))
+                ring.append((x1 + 1, y0, z))
+            free = [pos for pos in ring if pos in visited and pos not in b.owners]
+            needed = PHASE4_OUTER_SEAT_REQUIREMENTS[p["id"]]
+            assert len(free) >= needed + 4, f"{b.name}: {p['label']} only {len(free)}/{len(ring)} free perimeter seats (need {needed})"
+            p4_report[p["label"]] = (len(free), len(ring), needed)
+
+    return visited, p4_report
+
+
+def render_topdown_blueprint(b, out_path: Path):
+    """Render a crisp color-coded block-scale top-down floorplan PNG for visual comparison against sketches."""
+    w, _, d = b.size
+    scale = 10 if w > 60 else 16
+    pad = 24
+    img = Image.new("RGB", (w * scale + pad * 2, d * scale + pad * 2), (245, 242, 234))
+    draw = ImageDraw.Draw(img)
+
+    floor_colors = {
+        mc(QUARTZ): (236, 232, 224),
+        mc(CALCITE): (228, 225, 218),
+        mc(DIORITE): (208, 206, 202),
+        mc(SLATE): (82, 86, 94),
+        mc(GOLD): (232, 192, 74),
+        mc(TEAL): (94, 158, 148),
+        mc(VELVET): (158, 56, 56),
+        mc(EMERALD): (62, 118, 72),
+        mc(SAPPHIRE): (68, 92, 146),
+        mc(AMBER_T): (178, 108, 62),
+        mc(PURPLE_T): (122, 76, 134),
+        mc(CYAN_T): (78, 128, 136),
+        mc(SPRUCE): (148, 108, 74),
+        mc(WALNUT): (98, 68, 44),
+        mc(LIGHT_GRAY_T): (186, 182, 174),
+        mc(MOSS): (96, 146, 68),
+        mc(RED_CONC): (204, 42, 42),
+        mc(BLACK_CONC): (36, 36, 42),
+        mc(SEA_LIGHT): (182, 240, 236),
+        mc(WARM_LIGHT): (248, 226, 156),
+    }
+
+    # Draw y=0 floor
+    for x in range(w):
+        for z in range(d):
+            blk = b.blocks.get((x, 0, z))
+            if not blk:
+                continue
+            c = floor_colors.get(blk, (210, 205, 195))
+            x0, y0 = pad + x * scale, pad + z * scale
+            draw.rectangle((x0, y0, x0 + scale - 1, y0 + scale - 1), fill=c)
+
+    # Draw y=1..2 interior structures (walls, water, Poké Ball fountain, greenery, counters, chairs)
+    for x in range(w):
+        for z in range(d):
+            b1 = b.blocks.get((x, 1, z), "")
+            if not b1 or b1.startswith(f"{NS}:royale_carpet["):
+                continue
+            x0, y0 = pad + x * scale, pad + z * scale
+            if b1 == mc(WATER):
+                c = (74, 158, 224)
+            elif "azalea_leaves" in b1 or b1 == mc(MOSS):
+                c = (52, 138, 62)
+            elif "casino_counter" in b1:
+                c = (118, 64, 34)
+            elif "dealer_stool" in b1 or "velvet_chair" in b1 or "high_back_chair" in b1:
+                c = (196, 122, 64)
+            elif "royale_table_perch" in b1:
+                c = (212, 162, 86)
+            elif "royale_column" in b1 or "quartz_pillar" in b1:
+                c = (248, 246, 240)
+            elif "dark_oak_door" in b1:
+                c = (176, 126, 68)
+            elif b1.startswith(f"{NS}:"):
+                c = (44, 146, 132)
+            elif b1 in (mc(SLATE), mc(QUARTZ), mc(WALNUT), mc(CHISELED_Q), mc(CALCITE)):
+                c = (54, 58, 66)
+            else:
+                c = (142, 136, 128)
+            draw.rectangle((x0, y0, x0 + scale - 1, y0 + scale - 1), fill=c)
+
+    # Highlight Poké Ball fountain top in red/black/white!
+    cx, cz = (48, 41) if w > 60 else (24, 26)
+    br = 3 if w > 60 else 2
+    for dx in range(-br, br + 1):
+        for dz in range(-br, br + 1):
+            if math.hypot(dx, dz) <= br + 0.3:
+                x0, y0 = pad + (cx + dx) * scale, pad + (cz + dz) * scale
+                c = (32, 32, 38) if dz == 0 else ((218, 44, 44) if dz < 0 else (248, 248, 248))
+                if dx == 0 and dz == 0:
+                    c = (160, 242, 240)
+                draw.rectangle((x0, y0, x0 + scale - 1, y0 + scale - 1), fill=c)
+
+    # Outline & label every game table cleanly
+    game_colors = {
+        "poker": (24, 152, 72), "omaha": (24, 152, 72),
+        "european_roulette": (196, 46, 56), "american_roulette": (196, 46, 56),
+        "blackjack": (46, 98, 192), "stud": (46, 98, 192), "red_dog": (46, 98, 192), "hilo": (46, 98, 192),
+        "coin_flip": (214, 126, 38), "chuck_a_luck": (214, 126, 38), "fan_tan": (214, 126, 38),
+        "andar_bahar": (214, 126, 38), "boule": (214, 126, 38),
+        "slots": (152, 66, 186), "mines": (34, 162, 174), "crash": (34, 162, 174), "limbo": (34, 162, 174),
+    }
+    for p in b.placements:
+        if p["id"] not in game_colors:
+            continue
+        (x0, _, z0), (x1, _, z1) = p["bounding_box"]
+        rx0, ry0 = pad + x0 * scale, pad + z0 * scale
+        rx1, ry1 = pad + (x1 + 1) * scale - 1, pad + (z1 + 1) * scale - 1
+        draw.rectangle((rx0, ry0, rx1, ry1), fill=game_colors[p["id"]], outline=(255, 240, 180), width=2)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+    print(f"Blueprint rendered: {out_path} ({img.size[0]}x{img.size[1]})")

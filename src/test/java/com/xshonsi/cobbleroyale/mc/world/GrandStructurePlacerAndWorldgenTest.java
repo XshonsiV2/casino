@@ -109,9 +109,20 @@ final class GrandStructurePlacerAndWorldgenTest {
                 }
             }
 
+            // Verify zero roof overhang beyond y=0 floor footprint (required for FloorFootprint worldgen clearing)
+            GrandStructureCatalog.FloorFootprint fp = spec.floorFootprint();
+            for (BlockPos wp : assembled.keySet()) {
+                if (wp.getY() > 0) {
+                    assertTrue(fp.hasFloorUnrotated(wp.getX(), wp.getZ()),
+                            "Overhang outside y=0 floor in " + spec.id() + " at " + wp);
+                }
+            }
+
             // Verify EVERY declared placement anchor has exact root + every part present in assembled NBT
+            Set<String> presentKeys = new HashSet<>();
             for (GrandStructureCatalog.AnchorPlacement anchor : spec.placements()) {
                 totalRoots++;
+                presentKeys.add(anchor.assemblyKey());
                 GrandAssemblySpec assembly = GrandAssemblyCatalog.byKey(anchor.assemblyKey());
                 String expectedId = "cobbleroyale:" + assembly.blockId();
                 BlockStateEntry rootEntry = assembled.get(anchor.rootOffset());
@@ -128,9 +139,31 @@ final class GrandStructurePlacerAndWorldgenTest {
                     assertEquals(pe.getKey(), partEntry.part());
                 }
             }
+            if ("grand_royale_palace".equals(spec.id())) {
+                for (String game : List.of("slots", "blackjack", "european_roulette", "american_roulette", "poker",
+                        "omaha", "stud", "red_dog", "hilo", "coin_flip", "chuck_a_luck", "fan_tan",
+                        "andar_bahar", "boule", "crash", "mines", "limbo")) {
+                    assertTrue(presentKeys.contains(game), "Palace missing game: " + game);
+                }
+            } else {
+                for (String game : List.of("slots", "blackjack", "european_roulette", "coin_flip",
+                        "hilo", "mines", "red_dog", "andar_bahar")) {
+                    assertTrue(presentKeys.contains(game), "Salon missing game: " + game);
+                }
+            }
+            for (String furn : List.of("royale_automaton_grand", "royale_carpet", "royale_chandelier",
+                    "royale_column", "royale_floor_lamp", "royale_reception", "royale_screen", "royale_settee",
+                    "royale_sign_cards", "royale_sign_classic", "royale_sign_mechanisms", "royale_sign_royale",
+                    "royale_table_perch", "royale_vitrine")) {
+                assertTrue(presentKeys.contains(furn), spec.id() + " missing furniture: " + furn);
+            }
         }
         assertEquals(13, totalTemplates);
-        assertEquals(249, totalRoots); // 180 Grand Royale Palace + 69 Salon Royale
+        assertEquals(
+                GrandStructureCatalog.byId("grand_royale_palace").placements().size()
+                        + GrandStructureCatalog.byId("salon_royale").placements().size(),
+                totalRoots);
+        assertTrue(totalRoots >= 249, "Expected rich furnished anchor count >= 249, got " + totalRoots);
     }
 
     @Test
@@ -255,12 +288,12 @@ final class GrandStructurePlacerAndWorldgenTest {
 
         // Wrong actor cannot redeem token
         assertFalse(GrandStructurePlacer.confirmAndPlace(world, adminB, token, GrandStructurePlacer.DEFAULT_MAX_VOLUME).success());
-        // Valid actor redeems token and succeeds with all 69 anchors verified
+        // Valid actor redeems token and succeeds with all Salon anchors verified
         GrandStructurePlacer.PlacementResult confirmed = GrandStructurePlacer.confirmAndPlace(
                 world, adminA, token, GrandStructurePlacer.DEFAULT_MAX_VOLUME);
         assertTrue(confirmed.success());
         assertEquals(4, confirmed.segmentsPlaced());
-        assertEquals(69, confirmed.anchorsVerified());
+        assertEquals(GrandStructureCatalog.byId("salon_royale").placements().size(), confirmed.anchorsVerified());
 
         // Token cannot be replayed twice
         assertFalse(GrandStructurePlacer.confirmAndPlace(world, adminA, token, GrandStructurePlacer.DEFAULT_MAX_VOLUME).success());

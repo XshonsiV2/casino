@@ -10,6 +10,12 @@ from generate_grand_v3 import ART, NS, ROOT, json_file
 from grand_v3_nbt import template
 
 from grand_v4_architecture import palace as palace_overhaul, station as station_overhaul
+from grand_v43_redesign import (
+    audit_redesign,
+    build_grand_royale_palace,
+    build_salon_royale,
+    render_topdown_blueprint,
+)
 
 HERE=ART / "structures"
 ACTIVE=ROOT / "src/main/resources/data" / NS
@@ -656,7 +662,8 @@ def audit_routes(b, *, coordinates=False):
 
 def export_building(b):
     w,h,d=b.size
-    route_count=audit_routes(b)
+    visited, p4_report = audit_redesign(b)
+    route_count = len(visited)
     output=HERE / "staging/data" / NS / "structure/grand_v3" / b.name
     files=[]
     for x0,z0 in product(range(0,w,SEGMENT),range(0,d,SEGMENT)):
@@ -664,6 +671,7 @@ def export_building(b):
         cells={(x-x0,y,z-z0):v for (x,y,z),v in b.blocks.items() if x0<=x<x0+sx and z0<=z<z0+sz}
         key=f"segment_{x0//SEGMENT}_{z0//SEGMENT}"
         path=output / (key+".nbt")
+        path.parent.mkdir(parents=True, exist_ok=True)
         template(path,(sx,h,sz),cells,DATA_VERSION)
         active=ACTIVE / "structure/grand_v3" / b.name / path.name
         active.parent.mkdir(parents=True, exist_ok=True)
@@ -678,18 +686,23 @@ def export_building(b):
           "import":None}
     json_file(HERE / f"{b.name}.json",meta)
     json_file(ACTIVE / "grand_v3/structures" / f"{b.name}.json",meta)
+    bp_name = "palace_blueprint_topdown.png" if b.name == "grand_royale_palace" else "salon_blueprint_topdown.png"
+    render_topdown_blueprint(b, ROOT / "docs/evidence/v43-redesign" / bp_name)
     print(f"{b.name}: {len(b.blocks):,} blocks / {len(files)} NBT / {len(b.placements)} furnished anchors "
-          f"/ {route_count:,} walkable cells")
+          f"/ {route_count:,} walkable cells / phase4_outer={p4_report}")
 
 
 def read_manifests():
     import json
-    return {p.stem:json.loads(p.read_text()) for p in (ART/"manifests").glob("*.json")}
+    return {p.stem:json.loads(p.read_text()) for p in (ACTIVE / "grand_v3/manifests").glob("*.json")}
 
 
 def main():
     parser=ArgumentParser(description=__doc__)
-    kinds={"grand_royale_palace":palace,"salon_royale":medium}
+    kinds={
+        "grand_royale_palace": lambda m: build_grand_royale_palace(Building, m),
+        "salon_royale": lambda m: build_salon_royale(Building, m),
+    }
     parser.add_argument("structure",nargs="?",choices=kinds)
     args=parser.parse_args()
     manifests=read_manifests()
