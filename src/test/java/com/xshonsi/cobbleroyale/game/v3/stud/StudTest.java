@@ -7,6 +7,7 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.TestSessionContext;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,7 +16,7 @@ import static com.xshonsi.cobbleroyale.game.cards.Card.Rank.*;
 import static com.xshonsi.cobbleroyale.game.cards.Card.Suit.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class StudTest {
@@ -83,11 +84,20 @@ final class StudTest {
     }
 
     @Test
-    void handlerEnforcesStrictMultiSeatAndDealerCardPrivacy() {
-        UUID p1 = UUID.randomUUID();
-        UUID p2 = UUID.randomUUID();
-        UUID spectator = UUID.randomUUID();
-        TestSessionContext ctx = new TestSessionContext(TestSessionContext.sequenceRng(1, 5, 9, 13, 17, 21));
+    void handlerRevealsOnlyDealerCardsAndAwardsEachSeatOnce() {
+        UUID p1 = new UUID(0, 1);
+        UUID p2 = new UUID(0, 2);
+        UUID spectator = new UUID(0, 3);
+        record Award(UUID player, int practicePoints, int grossPermille) {}
+        List<Award> awards = new ArrayList<>();
+        var ctx = new TestSessionContext(TestSessionContext.sequenceRng(
+                1, 5, 9, 13, 17, 17, 1, 5, 9, 13, 29, 17, 1, 5, 9)) {
+            @Override
+            public void award(UUID player, int practicePoints, int grossPermille) {
+                awards.add(new Award(player, practicePoints, grossPermille));
+                super.award(player, practicePoints, grossPermille);
+            }
+        };
         ctx.seat(p1, "Alice");
         ctx.seat(p2, "Bob");
         StudHandler handler = new StudHandler();
@@ -99,16 +109,33 @@ final class StudTest {
         MinigameProjection proj2 = handler.project(ctx, p2);
         MinigameProjection projSpec = handler.project(ctx, spectator);
 
-        assertEquals(1, proj1.publicCards().size(), "Dealer must expose only 1 card while active");
-        assertEquals(5, proj1.privateCards().size());
-        assertEquals(5, proj2.privateCards().size());
-        assertNotEquals(proj1.privateCards(), proj2.privateCards());
-        assertTrue(projSpec.privateCards().isEmpty(), "Spectators must receive 0 private cards");
+        assertEquals(List.of("5H"), proj1.publicCards());
+        assertEquals(proj1.publicCards(), projSpec.publicCards());
+        assertEquals(proj1.publicCards(), ctx.lastVisualState().publicCards());
+        assertEquals(List.of("3C", "7C", "JC", "2D", "6D"), proj1.privateCards());
+        assertEquals(List.of("10S", "AS", "KS", "QS", "JS"), proj2.privateCards());
+        assertTrue(projSpec.privateCards().isEmpty());
+        assertFalse(projSpec.publicFields().containsKey("dealer_qualified"));
+        assertFalse(projSpec.publicFields().containsKey("dealer_rank"));
 
-        assertTrue(handler.onAction(ctx, p1, "play", ""));
+        assertTrue(handler.onAction(ctx, p2, "play", ""));
         assertEquals(MinigamePhase.PLAYING, handler.phase());
-        assertTrue(handler.onPlayerLeave(ctx, p2)); // Leaving auto-folds pending seat and resolves round
+        assertTrue(awards.isEmpty());
+        assertTrue(handler.onPlayerLeave(ctx, p1)); // Leaving auto-folds the pending seat.
         assertEquals(MinigamePhase.SHOWING, handler.phase());
-        assertEquals(5, handler.project(ctx, p1).publicCards().size());
+        List<String> dealer = List.of("5H", "9S", "8S", "7S", "6S");
+        assertEquals(dealer, handler.project(ctx, spectator).publicCards());
+        assertEquals(dealer, ctx.lastVisualState().publicCards());
+        assertTrue(handler.project(ctx, spectator).privateCards().isEmpty());
+        assertFalse(handler.project(ctx, spectator).publicFields().containsKey("round_points"));
+        assertEquals(proj2.privateCards(), handler.project(ctx, p2).privateCards());
+        assertEquals("win", handler.project(ctx, p2).privateFields().get("own_outcome"));
+        assertEquals("true", handler.project(ctx, spectator).publicFields().get("dealer_qualified"));
+        assertEquals(List.of(new Award(p1, 0, 0), new Award(p2, 50, 2_000)), awards);
+
+        assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, p2, "play", ""));
+        assertFalse(handler.onPlayerLeave(ctx, p1));
+        assertEquals(2, awards.size());
+        assertEquals(50, ctx.sessionPoints(p2));
     }
 }
