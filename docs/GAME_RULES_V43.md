@@ -29,3 +29,23 @@ Cada jugador recibe dos cartas privadas. El servidor reparte cartas comunes en f
 ## Slots
 
 El servidor toma nueve símbolos, distribuidos en tres carretes de tres filas, y fija el resultado antes de animar. Usa por defecto 35 % brote, 26 % gota, 18 % brasa, 16 % baya y 5 % nueve dorado. Hay tres horizontales y dos diagonales. La suma de los retornos de las líneas pagadas multiplica la apuesta original. Los triples pagan respectivamente 2×, 3×, 4×, 6× y 40×. Las configuraciones de una línea permiten un multiplicador de par. Se muestra jackpot si tres nueves dorados forman una línea con pago positivo.
+
+## Boule
+
+La rueda tiene nueve sectores en orden `1, 4, 7, 2, 5, 8, 3, 6, 9`. Cada participante elige un número o una opción exterior de color, paridad o rango. El número cinco es dorado y sólo gana una selección directa. Un acierto directo da 40 puntos de práctica o 9× de retorno bruto. Una opción exterior acertada da 15 puntos o 2×. Cada selección se liquida individualmente con el mismo sector.
+
+## Coin Flip y Chuck-a-Luck
+
+Coin Flip recibe una elección de cara o sello de un solo asiento. La tirada acierta con retorno bruto de 2× o 10 puntos de práctica y falla con cero. Chuck-a-Luck recibe una cara de dado por asiento y comparte tres dados de seis caras independientes. Las coincidencias 0, 1, 2 y 3 devuelven 0×, 2×, 3× y 4×, respectivamente. Los puntos de práctica por esos cuatro resultados son 0, 10, 25 y 50.
+
+## Hi-Lo y Red Dog
+
+En Hi-Lo el asiento predice si la siguiente carta del zapato es mayor o menor. Un empate conserva la escalera. Acertar agrega puntos y ajusta el retorno con la probabilidad condicionada del zapato restante. El jugador puede cobrar después de acertar. Fallar termina la ronda. El tope de práctica es 200 puntos y el multiplicador bruto máximo es 97×.
+
+Red Dog muestra dos extremos. Rangos consecutivos empatan automáticamente. En un par se debe sacar una tercera carta. Si su rango coincide, el retorno bruto es 2×, y en otro caso se devuelve la apuesta. Con un intervalo positivo, la tercera debe quedar estrictamente entre extremos. El retorno ganador se calcula en milésimos por amplitud. Pasar con intervalo positivo termina sin premio.
+
+## Fan-Tan y Andar Bahar
+
+Fan-Tan elige un conteo uniforme de 20 a 47 cuentas. El resto al agrupar por cuatro determina el sector, con cero representado como cuatro. Coincidir devuelve 4× o 25 puntos de práctica. El conteo exacto permanece interno.
+
+Andar Bahar elige una carta objetivo de un mazo. Si es negra, Andar recibe primero, y si es roja, Bahar recibe primero. La ronda alterna bandejas hasta encontrar otra carta de su rango. Una selección acertada devuelve 1,9× o 15 puntos. El motor contempla devolución si se agota un mazo incompleto sin coincidencia. En una baraja completa quedan tres coincidencias posibles tras elegir la carta objetivo.

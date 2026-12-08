@@ -17,3 +17,21 @@ El oráculo agrupa rangos de cinco cartas por multiplicidad, calcula secuencia y
 ## Slots
 
 En una línea, la suma `∑ peso³ × multiplicador` es `85.750 + 52.728 + 23.328 + 24.576 + 5.000 = 191.382` sobre un millón de resultados ponderados. Con cinco líneas, la linealidad de la esperanza permite sumar los cinco retornos aunque las líneas compartan símbolos. El retorno bruto exacto es **95,691 %**. El conjunto histórico configurable de una línea devuelve **94,5913 %** con los multiplicadores y el par de aquel preset. Se enumeraron los tríos de símbolos y se verificó el caso en que todas las líneas pagan simultáneamente.
+
+## Boule
+
+Los nueve sectores son equiprobables. Cada número directo cubre 1/9 con retorno de 9×, para un retorno esperado de 100 %. Cada zona exterior cubre 4/9 con retorno de 2×, para un retorno esperado de 8/9. `BouleTest` verifica las 135 combinaciones y que el sector dorado pierde en las seis zonas exteriores.
+
+## Coin Flip y Chuck-a-Luck
+
+Una moneda uniforme tiene dos resultados y devuelve 2× en uno de ellos. El retorno esperado es 100 %. Para una cara elegida, el número de coincidencias en Chuck-a-Luck es binomial con tres dados y probabilidad 1/6 por dado. Hay 125, 75, 15 y 1 tiradas ordenadas con 0 a 3 coincidencias. El retorno bruto es `(75 × 2 + 15 × 3 + 1 × 4) / 216 = 199/216`, aproximadamente 92,1296 %. Se probaron las 1.296 combinaciones de las 216 tiradas ordenadas para cada una de las seis caras.
+
+## Hi-Lo y Red Dog
+
+En Hi-Lo, cada dirección produce inicialmente 1.248 aciertos, 156 empates y 1.248 fallos entre 2.652 pares ordenados de cartas. Las probabilidades de la ronda se condicionan al zapato que queda. Las pruebas cotejan las 51 decisiones ganadoras de una secuencia y los topes, aplicando el ajuste de 97 % al cobrar una vez.
+
+En Red Dog, los 132.600 triples ordenados dan 19.200 consecutivos, 312 triples del mismo rango, 7.488 pares con devolución, 36.608 terceras dentro del intervalo y 68.992 fuera. Para amplitud positiva `s`, quedan `4s` cartas ganadoras de 50 y el bruto es `⌊12.125 / s⌋` milésimos. El retorno esperado si se extrae siempre que se permite es `405406/414375`, aproximadamente 97,8355 % antes de redondear la cantidad individual en moneda entera.
+
+## Fan-Tan y Andar Bahar
+
+Los 28 conteos de Fan-Tan dan siete casos por sector. Con un retorno bruto de 4×, la esperanza es 100 %. En Andar Bahar, para la primera coincidencia en posición `i` pueden colocarse las otras dos en `C(51 − i, 2)` posiciones. De los 20.825 tríos de posiciones, 10.725 favorecen la bandeja inicial y 10.100 la segunda. La ventaja de posición depende del color de la carta objetivo y cada bandeja nominal empieza con la mitad de una baraja uniforme. El multiplicador es 1,9× en ambas. La prueba enumera las posiciones sin recomendar una estrategia.

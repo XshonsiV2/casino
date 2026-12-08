@@ -4,6 +4,8 @@
 
 - **3A.** Clásicos verificados en JUnit focalizado. Slots usa las líneas pagadas para la proyección visual. Ruletas cubren todos sus resultados, Blackjack cubre un zapato agotado y Hold’em contrasta un oráculo independiente. Los GameTests finales cotejarán la integración de nuevo. [Auditoría](GAME_ENGINE_AUDIT_V43.md) · [Matriz](GAME_TEST_MATRIX_V43.csv)
 
+- **3B.** Motores rápidos verificados en JUnit. Se corrigieron la acción de pasar ante un par en Red Dog y las proyecciones de Chuck-a-Luck y de la coincidencia tardía de Andar Bahar. El checkpoint integrado Beta 5.1 también pasó 39 GameTests, incluido el dato visual actualizado de Slots.
+
 ## Fase 2C · rendimiento de la economía
 
 Sobre `a9ea0af`, el worker confirma hasta 32 mutaciones contiguas con un forzado compartido. Java 21 verificó 422 pruebas JUnit, 45 GameTests en cada modo del laboratorio Beta 5.1, 39 GameTests Beta 6.1 y `verifyReleaseJar`. El diario aislado ganó 9,3× en la mediana de throughput con 20 clientes simulados. En Minecraft, el p95 de `STRICT` a 20 mesas quedó en 50,62 ms en la muestra final y no permite afirmar una mejora de ticks. [Informe 2C](ECONOMY_PERFORMANCE_V43.md)

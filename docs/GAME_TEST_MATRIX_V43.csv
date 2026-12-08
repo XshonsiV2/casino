@@ -4,13 +4,13 @@ id,juego,motor_determinista,matematica,servidor_economia,cliente_grafico,evidenc
 03,Ruleta europea,PASS,PASS,NOT RUN,NOT RUN,EuropeanRouletteAuditTest; RouletteGameTest; RouletteBetLedgerTest,37 índices y 157 apuestas; cliente actual pendiente
 04,Ruleta americana,PASS,PASS,NOT RUN,NOT RUN,AmericanRouletteAuditTest; RouletteGameTest,38 índices y 158 apuestas; historial 0/00 por codec
 05,Texas Hold'em,PASS,PASS,NOT RUN,NOT RUN,HoldemRoundTest; PokerHandRankTest; CasinoEndToEndTest.pokerMultiplayerCardPrivacyAndTurnEnforcement,Mesa abierta de nueve y reconexión sin clientes reales
-06,Coin Flip,NOT RUN,NOT RUN,NOT RUN,NOT RUN,CoinFlipTest,Pendiente 3B
-07,Hi-Lo,NOT RUN,NOT RUN,NOT RUN,NOT RUN,HiLoTest,Pendiente 3B
-08,Chuck-a-Luck,NOT RUN,NOT RUN,NOT RUN,NOT RUN,ChuckALuckTest,Pendiente 3B
-09,Red Dog,NOT RUN,NOT RUN,NOT RUN,NOT RUN,RedDogTest,Pendiente 3B
-10,Fan-Tan,NOT RUN,NOT RUN,NOT RUN,NOT RUN,FanTanTest,Pendiente 3B
-11,Andar Bahar,NOT RUN,NOT RUN,NOT RUN,NOT RUN,AndarBaharTest,Pendiente 3B
-12,Boule,NOT RUN,NOT RUN,NOT RUN,NOT RUN,BouleTest,Pendiente 3B
+06,Coin Flip,PASS,PASS,NOT RUN,NOT RUN,CoinFlipTest,Cuatro combinaciones y un draw tras financiar en contexto aislado
+07,Hi-Lo,PASS,PASS,NOT RUN,NOT RUN,HiLoTest,2652 comparaciones por dirección y topes del zapato
+08,Chuck-a-Luck,PASS,PASS,NOT RUN,NOT RUN,ChuckALuckTest,1296 combinaciones con privacidad por participante
+09,Red Dog,PASS,PASS,NOT RUN,NOT RUN,RedDogTest,132600 triples; tercera carta obligatoria en par
+10,Fan-Tan,PASS,PASS,NOT RUN,NOT RUN,FanTanTest,28 conteos y cuatro asientos con elección privada
+11,Andar Bahar,PASS,PASS,NOT RUN,NOT RUN,AndarBaharTest; AndarBaharPresentationTest,49 posiciones por palo y bandeja de coincidencia tardía
+12,Boule,PASS,PASS,NOT RUN,NOT RUN,BouleTest,135 combinaciones y tres liquidaciones privadas; falta recorrido financiado propio
 13,Caribbean Stud,NOT RUN,NOT RUN,NOT RUN,NOT RUN,StudTest,Pendiente 3C
 14,Mines,NOT RUN,NOT RUN,NOT RUN,NOT RUN,MinesTest,Pendiente 3C
 15,Limbo,NOT RUN,NOT RUN,NOT RUN,NOT RUN,LimboTest,Pendiente 3C
