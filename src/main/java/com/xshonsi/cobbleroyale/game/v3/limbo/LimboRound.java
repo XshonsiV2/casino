@@ -37,7 +37,7 @@ public final class LimboRound {
         if (lower.contains("nan") || lower.contains("inf") || lower.contains("e")) {
             throw new IllegalArgumentException("Non-finite or scientific Limbo target rejected: " + raw);
         }
-        int basis;
+        long basis;
         if (trimmed.indexOf('.') >= 0) {
             int dot = trimmed.indexOf('.');
             if (trimmed.indexOf('.', dot + 1) >= 0) {
@@ -51,17 +51,17 @@ public final class LimboRound {
             }
             int whole = Integer.parseInt(wholePart);
             int frac = fracPart.length() == 1 ? Integer.parseInt(fracPart) * 10 : Integer.parseInt(fracPart);
-            basis = Math.addExact(Math.multiplyExact(whole, SCALE), frac);
+            basis = (long) whole * SCALE + frac;
         } else {
             if (!isDigits(trimmed)) {
                 throw new IllegalArgumentException("Invalid integer Limbo target: " + raw);
             }
-            basis = Integer.parseInt(trimmed);
+            basis = Long.parseLong(trimmed);
         }
         if (basis < MIN_TARGET_BASIS || basis > MAX_TARGET_BASIS) {
             throw new IllegalArgumentException("Limbo target out of range [105..10000]: " + basis);
         }
-        return basis;
+        return (int) basis;
     }
 
     private static boolean isDigits(String s) {
