@@ -292,18 +292,17 @@ public final class GrandPresentationAdapter {
                         "bahar".equals(matched) ? Icon.CHECK : Icon.STAR,
                         "bahar".equals(matched) ? TileState.REVEALED : "bahar".equals(ownSide) ? TileState.SELECTED : TileState.DISPLAY,
                         canSelect ? new Action(ui("bahar"), true, () -> submit.accept("select_side", "bahar")) : null));
-                // Show most recent revealed cards in slots 6..9 and 11..14
-                int aSlot = 6;
-                int bSlot = 11;
+                int andarSlot = 6;
+                int baharSlot = 11;
                 String firstSide = pub.getOrDefault("first_visible_side", pub.getOrDefault("starting_side", "andar"));
-                boolean andarTurn = "andar".equals(firstSide);
-                for (int i = 1; i < cards.size(); i++) {
+                // The joker occupies index 0; dropping an odd number of deals swaps the first side.
+                int firstRecentCard = Math.max(1, cards.size() - 8);
+                int skippedDeals = firstRecentCard - 1;
+                boolean andarTurn = "andar".equals(firstSide) == (skippedDeals % 2 == 0);
+                for (int i = firstRecentCard; i < cards.size(); i++) {
+                    int slot = andarTurn ? andarSlot++ : baharSlot++;
                     String label = prettyCode(cards.get(i));
-                    if (andarTurn && aSlot <= 9) {
-                        list.set(aSlot++, new Tile(Component.literal(label), Icon.DIAMOND, TileState.DISPLAY, null));
-                    } else if (!andarTurn && bSlot <= 14) {
-                        list.set(bSlot++, new Tile(Component.literal(label), Icon.DIAMOND, TileState.DISPLAY, null));
-                    }
+                    list.set(slot, new Tile(Component.literal(label), Icon.DIAMOND, TileState.DISPLAY, null));
                     andarTurn = !andarTurn;
                 }
                 yield list;
