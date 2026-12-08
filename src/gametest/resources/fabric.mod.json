@@ -12,6 +12,7 @@
       "com.xshonsi.cobbleroyale.gametest.CasinoEndToEndTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoHardeningGameTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoGrandV3GameTest",
+      "com.xshonsi.cobbleroyale.gametest.GrandEnginePracticeGameTest",
       "com.xshonsi.cobbleroyale.service.table.TableWatchGameTest",
       "com.xshonsi.cobbleroyale.service.economy.CasinoEconomyIntegrityGameTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoIdleBenchmark"
