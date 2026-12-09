@@ -1,5 +1,31 @@
 # Traspaso V4.3
 
+## Fase 8 · certificación final de lanzamiento `4.3.0` (`STABLE READY`)
+
+- **Rama:** `release/v4.3` sobre la base auditada `725027e8ccf108a247088dc544fe9f0dba864a89` (`design/v4.3-art-overhaul`).
+- **Commit de código certificado:** `41be6ac` (precedido por `6e31ac6` para `AUDIT-01..04` y `10d4892` para P0/P2/P3 + crash/migration labs).
+- **Auditoría obligatoria (`6e31ac6`):**
+  - **AUDIT-01:** Versión `4.3.0` unificada en `gradle.properties`, `fabric.mod.json`, artefacto `cobble-royale-casino-4.3.0.jar`, `verifyReleaseJar`, log de arranque (`CobbleRoyale.modVersion()`) y prueba automática de versión + escaneo bytecode común/servidor (`ReleaseMetadataAndVersionTest`: `126` clases comunes/servidor con `0` referencias cliente).
+  - **AUDIT-02:** `CasinoConfig` distingue `minigameWagers` ausente (aplica defaults adaptados a límites), `{}` explícito (respeta práctica) y `null`/malformados (fail-closed) (`CasinoConfigTest`).
+  - **AUDIT-03:** `fabric.mod.json` restringe `cobbledollars` a `>=2.0.0 <3.0.0`; `CobbleDollarsAdapter` valida versión (`Beta-5.1+`, `Beta-6.x`, `2.x`) y contrato ABI fail-closed (`Availability.PROVIDER_INCOMPATIBLE`, `CobbleDollarsCompatibilityTest`).
+  - **AUDIT-04:** HUD económico autoritativo de 10 estados, `0` restos de `"Free points"` en las `435` claves EN/ES_ES/ES_MX y aislamiento estricto de saldos privados respecto a espectadores (`EconomicHudAndPrivacyTest`, `TranslationParityTest`).
+- **Auditoría profunda de economía, 17 motores, privacidad y recuperación (`10d4892`, `41be6ac`):**
+  - Corregidos **2 P0** (NPE/evasión de forfeit al desmontar `Shift` en `Hi-Lo`/`Mines`/`Red Dog` financiados; exploit de reembolso total al abandonar Blackjack durante `DOUBLE`/`SPLIT`), **4 P1** (`ConcurrentModificationException` en `CasinoEconomy.close()` + REV-01 tri-estado `PlayerCheckpoint` + REV-02 confirmación real `STRICT` + REV-03 guarda FIFO en `journal.snapshot()`), **3 P2** (multiplicador `payout_permille` en Crash financiado, adaptación `defaultMinigameWagersForJson()` a cotas personalizadas, retención en `reservations` hasta cancelar) y **6 P3** (carrera `BusyException`, efecto choque Crash, invariante carta oculta Blackjack en `GrandVisualState`, recorte de badges largos, `crash.result` en `SHOWING` y validación `Beta-N[.M[.P]]`/rechazo `Alpha`).
+  - **Recuperación física (`SIGKILL`):** `PhysicalCrashRecoveryCertificationTest` + `CasinoProcessRecoveryTest` + `CasinoJournalStorageFaultTest` (`26/26 PASS`).
+  - **Migración real V4.2→V4.3:** `RealV42MigrationCertificationTest` (`5/5 PASS`, preserva config `{}`, `CROYALE1` → `CROYALE2`, `.dat` witness, NBT e IDs).
+  - **Congelación Fase 7:** `1.338/1.338` recursos verificados por SHA-256 contra `725027e8cc` (`0` discrepancias).
+- **Verificación integral final (`41be6ac`, Java 21, copia aislada):**
+  - **JUnit:** **522 / 522 PASS** (`66` suites, `0` fallos).
+  - **GameTests Beta 5.1 (`cqsHXSXe`):** **82 / 82 PASS**.
+  - **GameTests Beta 6.1 (`NQdxKsW7`):** **82 / 82 PASS** (`28,63 s`).
+  - **Cliente físico RTX 5060 (Minecraft 1.21.1 Fabric, sin Prism Launcher):** `art_showcase` **`207,4 FPS`** promedio / **`87,2 FPS`** 1% low (`1.867` frames, 23 capturas) + `full_playthrough` **`17/17` juegos en vivo con CobbleDollars (`0` defectos)** + persistencia tras reinicio (`balance=9441`, `witness_operation=30`).
+  - **Benchmarks servidor (20 mesas activas):** `INSTANT` `p50=1,20 ms` / `p95=4,06 ms` / `p99=43,93 ms` / TPS `20,00`; `STRICT` `p50=1,29 ms` / `p95=16,42 ms` / `p99=48,47 ms` / TPS `20,00`.
+  - **Artefacto final reproducible (`verifyReleaseJar` PASS en 2 compilaciones limpias independientes):**
+    - Ruta de distribución: `dist/v4.3.0/cobble-royale-casino-4.3.0.jar`
+    - Tamaño: **`3.068.894` bytes** (`2,93 MiB`)
+    - SHA-256: **`e1bb1de325a8ffea243605b7d68d0f9070cf6db014f702443e25a9cce346ff2d`**
+- **Documentos y grafo final:** [Certificación](RELEASE_CERTIFICATION_V43.md) · [Auditoría final](FINAL_CODE_AUDIT_V43.md) · [Cobertura](FINAL_AUDIT_COVERAGE_V43.csv) · [Matriz QA](FINAL_QA_MATRIX_V43.csv) · [Migración](MIGRATION_V43.md) · [Compatibilidad](COMPATIBILITY_V43.md) · [Limitaciones](KNOWN_ISSUES_V43.md) · [Instalación](INSTALLATION_V43.md) · [Changelog](../CHANGELOG_V43.md) · [Notas de lanzamiento](../RELEASE_NOTES_V43.md) · [Subgrafo final](architecture/release-v43-graph.json)
+
 ## Fase 7 · rediseño visual AAA y dirección de arte Pokémon
 
 - **Rama:** `design/v4.3-art-overhaul` sobre `3581f65` (punta congelada de `engineering/v4.3-architectural-redesign`).

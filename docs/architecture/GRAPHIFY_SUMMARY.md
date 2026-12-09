@@ -1,5 +1,16 @@
 # Grafo de Cobble Royale V4.3
 
+## Certificación final de lanzamiento `4.3.0`, fase 8
+
+Base auditada `725027e` (`design/v4.3-art-overhaul`) y código certificado en `41be6acdc487afd832b237c8fe580351b122f3da` (`release/v4.3`). La actualización incremental (`graphify update .`) sobre el índice local produjo **5.582 nodos, 21.117 aristas y 152 comunidades**. El [subgrafo final de certificación de lanzamiento](release-v43-graph.json) conserva **1.442 nodos y 3.849 aristas** usando exclusivamente rutas relativas al repositorio, incluyendo el commit analizado (`41be6acdc487afd832b237c8fe580351b122f3da`), enlaces explícitos `REVIEWED_SOURCE` hacia `fabric.mod.json`, traducciones (`en_us`/`es_es`/`es_mx`), los 31 manifiestos Grand congelados, las 13 plantillas NBT, los 5 datapacks de worldgen 1.21.1 y las 15 pistas `.ogg` originales, junto con las limitaciones documentadas. Exportable con `python3 tools/release_v43_graph.py`. [Certificación final](../RELEASE_CERTIFICATION_V43.md) · [Auditoría final](../FINAL_CODE_AUDIT_V43.md) · [Matriz QA](../FINAL_QA_MATRIX_V43.csv)
+
+| Dominio certificado | Componentes y pruebas |
+| --- | --- |
+| Release, config y compatibilidad | `CobbleRoyale`, `CasinoConfig`, `CobbleDollarsAdapter`, `fabric.mod.json`, `ReleaseMetadataAndVersionTest`, `CasinoConfigTest`, `CobbleDollarsCompatibilityTest`. |
+| Economía, diario y recuperación física | `CasinoEconomy`, `CasinoJournal`, `PlayerCheckpoint`, `PlayerWitness`, `PlayerStatistics`, `PhysicalCrashRecoveryCertificationTest`, `RealV42MigrationCertificationTest`, `CasinoProcessRecoveryTest`, `CasinoJournalStorageFaultTest`. |
+| Sesiones, 17 motores, privacidad y HUD | `TableSession`, `MinigameSession`, `TableSnapshotBuilder`, `GrandPresentationAdapter`, `GrandTableScreen`, `CasinoTableScreen`, `TableUiState`, `GrandVisualState`, `BlackjackRound`, `HoldemRound`, `OmahaRound`, `MinesHandler`, `CrashHandler`, `EconomicHudAndPrivacyTest`, `AuditHardeningRegressionTest`, `GrandFundedValidationGameTest`. |
+| Arquitectura congelada y worldgen | `GrandStructurePlacer`, `GrandWorldgen`, `GrandWorldgenPlanner`, `GrandCasinoStructure`, `GrandAssemblyCatalog`, `GrandAssemblySpec`, `CasinoEffects`. |
+
 ## Rediseño visual AAA y dirección de arte Pokémon, fase 7
 
 Base `3581f65` (punta aprobada y congelada de `engineering/v4.3-architectural-redesign`) y código verificado en `46ac15f` (`design/v4.3-art-overhaul`). La actualización incremental (`graphify update .`) sobre el índice local produjo **5.431 nodos, 20.545 aristas y 159 comunidades**. El [subgrafo de dirección de arte y UI](art-overhaul-v43-graph.json) conserva **809 nodos y 1.959 aristas** usando exclusivamente rutas relativas al repositorio, incluyendo el commit analizado (`46ac15f773`), enlaces explícitos `REVIEWED_SOURCE` hacia los atlas GUI, materiales Grand, modelos 3D, 31 proyectos `.bbmodel`, 15 sonidos sintetizados `.ogg` y los 31 manifiestos congelados (7A), junto con las limitaciones documentadas. Exportable con `python3 tools/art_overhaul_v43_graph.py`. [Dirección de arte](../ART_DIRECTION_V43.md) · [UI/UX](../UI_UX_V43_REPORT.md) · [Modelos 3D](../MODEL_OVERHAUL_V43.md) · [Animación y VFX](../ANIMATION_V43_REPORT.md) · [Sonido](../SOUND_DESIGN_V43.md)

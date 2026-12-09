@@ -2,6 +2,7 @@
 /libs/
 /.gradle/
 /build/
+/dist/
 /run/
 /out/
 /logs/
