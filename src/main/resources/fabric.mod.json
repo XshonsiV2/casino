@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "Casinomon Royale",
   "description": "Casinomon Royale — luxury Pokémon-themed casino for Cobblemon with 17 CobbleDollars-funded games, Grand Royale Palace & Salon Royale, natural worldgen, and transactional economy persistence.",
-  "authors": ["Xshonsi"],
+  "authors": [
+    "Xshonsi"
+  ],
   "contact": {
     "sources": "https://github.com/XshonsiV2/casino",
     "issues": "https://github.com/XshonsiV2/casino/issues"
@@ -13,10 +15,16 @@
   "icon": "assets/cobbleroyale/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.xshonsi.cobbleroyale.CobbleRoyale"],
-    "client": ["com.xshonsi.cobbleroyale.client.CobbleRoyaleClient"]
+    "main": [
+      "com.xshonsi.cobbleroyale.CobbleRoyale"
+    ],
+    "client": [
+      "com.xshonsi.cobbleroyale.client.CobbleRoyaleClient"
+    ]
   },
-  "mixins": ["cobbleroyale.mixins.json"],
+  "mixins": [
+    "cobbleroyale.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loader_min_version}",
     "minecraft": "${minecraft_version}",
@@ -24,5 +32,9 @@
     "fabric-api": ">=0.116.6+1.21.1",
     "cobblemon": ">=1.8.0",
     "cobbledollars": ">=2.0.0 <3.0.0"
+  },
+  "suggests": {
+    "tmcraft": "*",
+    "cobblecuisine": "*"
   }
 }

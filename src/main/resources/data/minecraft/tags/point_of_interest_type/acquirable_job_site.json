@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "cobbleroyale:royale_cashier",
+    "cobbleroyale:royale_chip_dealer",
+    "cobbleroyale:royale_banker",
+    "cobbleroyale:royale_prize_dealer",
+    "cobbleroyale:royale_tm_instructor",
+    "cobbleroyale:royale_battle_gear",
+    "cobbleroyale:royale_snackmaster",
+    "cobbleroyale:royale_mr_lucky"
+  ]
+}

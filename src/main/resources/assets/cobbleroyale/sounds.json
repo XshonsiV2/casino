@@ -88,5 +88,53 @@
     "sounds": [
       "cobbleroyale:win_fanfare"
     ]
+  },
+  "entity.villager.work_royale_cashier": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_cashier",
+    "sounds": [
+      "cobbleroyale:coin_flip"
+    ]
+  },
+  "entity.villager.work_royale_chip_dealer": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_chip_dealer",
+    "sounds": [
+      "cobbleroyale:chip_place"
+    ]
+  },
+  "entity.villager.work_royale_banker": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_banker",
+    "sounds": [
+      "cobbleroyale:ui_click"
+    ]
+  },
+  "entity.villager.work_royale_prize_dealer": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_prize_dealer",
+    "sounds": [
+      "cobbleroyale:win_fanfare"
+    ]
+  },
+  "entity.villager.work_royale_tm_instructor": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_tm_instructor",
+    "sounds": [
+      "cobbleroyale:limbo_pulse"
+    ]
+  },
+  "entity.villager.work_royale_battle_gear": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_battle_gear",
+    "sounds": [
+      "cobbleroyale:mine_gem"
+    ]
+  },
+  "entity.villager.work_royale_snackmaster": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_snackmaster",
+    "sounds": [
+      "cobbleroyale:cards_deal"
+    ]
+  },
+  "entity.villager.work_royale_mr_lucky": {
+    "subtitle": "subtitles.cobbleroyale.work_royale_mr_lucky",
+    "sounds": [
+      "cobbleroyale:dice_roll"
+    ]
   }
 }
