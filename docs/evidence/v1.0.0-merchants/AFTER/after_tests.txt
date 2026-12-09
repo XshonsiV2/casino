@@ -1,0 +1,52 @@
+Casinomon Royale — Merchant Expansion V3 — AFTER Verification Evidence
+======================================================================
+Branch: design/v1.0.0-merchant-expansion
+Base Commit: efba316ba809f8ae2746043f688e252fbb135899 (release/v1.0.0 with CobbleDollars funding fixes 6463c41 + Interior Expansion efba316)
+Toolchain: Java 21 (/usr/lib/jvm/java-21-openjdk), Fabric Loom 1.13.6, Minecraft 1.21.1, Official Mojang Mappings
+Isolated Execution Workspace: /tmp/cobble-royale-merchants-iso
+
+1. JUnit Suite (`./gradlew --offline test`)
+   - BEFORE: 533/533 PASS
+   - AFTER:  540/540 PASS (+7 new MerchantExpansionUnitTest tests including real OS SIGKILL subprocess crash-recovery harness)
+
+2. Fabric GameTests — CobbleDollars Beta 5.1 (`cqsHXSXe`)
+   - BEFORE: 87/87 PASS
+   - AFTER:  91/91 PASS (+4 new MerchantExpansionGameTest tests: 8/8 registries/POIs/professions/rotations, 270/270 live Cobblemon 1.8.4 validation + Party/PC idempotent delivery, server-authoritative barter/replay/concurrency/gate enforcement, 17-game & default funding regression intact)
+
+3. Fabric GameTests — CobbleDollars Beta 6.1 (`NQdxKsW7`)
+   - BEFORE: 87/87 PASS
+   - AFTER:  91/91 PASS (All 91 required tests passed in 29.77 s)
+
+4. Release JAR Integrity (`./gradlew --offline verifyReleaseJar`)
+   - STATUS: PASS
+   - Separated Test JAR: /home/xshonsi/Proyectos/Minecraft/Cobble-Royale/dist/testing/casinomon-royale-1.0.0-merchants-v3-test.jar
+   - SHA-256: 1f22682b01e04320e3baa621d66b2d89b68e70f1bd4cfc9ff7d8eaf8ab25988b
+   - Forbidden test/QA/gametest/junit classes inside JAR: 0
+   - Merchant module classes packaged: 31
+   - Merchant assets/data/tags packaged: 66
+   - Official dist/v1.0.0/ untouched: YES
+
+5. Dedicated Server Clean Boot Smoke Test (`./gradlew --offline runServer -PqaServerDir=run-dedi-smoke`)
+   - STATUS: PASS (see dedicated_server_smoke.log)
+   - Key lines:
+     [main/INFO] (cobbleroyale) Initializing Casinomon Royale v1.0.0
+     [Server thread/INFO] (Minecraft) Done (1.001s)! For help, type "help"
+     [Server thread/INFO] (Minecraft) Stopping the server
+     [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+   - Zero client-only classload errors, zero new exceptions.
+
+6. Real Minecraft 1.21.1 Client Visual & Performance QA (`runQaClient -PenableQaClient=true -PqaMode=merchants`)
+   - Resolution: 1280x720, enableVsync=false, guiScale=2, renderDistance=12
+   - Real Screenshots Captured: 51 PNGs (8x5 merchant angles, day/night lineups, 8x4 Atelier rotations day/night + closeups, 4-biome check, 4 UI states)
+   - Frames Sampled: 4,845
+   - Avg FPS: 807.99
+   - 1% Low FPS: 222.68
+   - Frametime p50 / p95 / p99: 1.10 ms / 1.93 ms / 2.99 ms
+   - Server MSPT: 3.83 ms
+
+7. Live Cobblemon 1.8.4 270/270 Pokemon Reward Validation
+   - Total Audited: 270/270 (common 45, uncommon 41, rare 47, ultrarare 45, legendary 49, bonus 43)
+   - Valid in Cobblemon 1.8.4: 268
+   - Rejected with explicit reason (preserved in pokemon_rejected.csv): 2
+     * Row 88 (rare): alolan_pikachu — Aspect 'alolan' does not match any registered form of cobblemon:pikachu
+     * Row 225 (legendary): netherite_gholdengo — Unknown Cobblemon species 'netherite_gholdengo'

@@ -1,0 +1,3 @@
+row_index,pool,raw_pokemon_id,level,ivs_per_stat,shiny_mode,weight,rejection_reason
+88,rare,alolan_pikachu,20,21,default,2,Species 'Pikachu' has no registered Cobblemon form for aspect 'alolan'
+225,legendary,netherite_gholdengo,100,31,boosted,1,Species 'netherite_gholdengo' (raw='netherite_gholdengo') not registered in Cobblemon
