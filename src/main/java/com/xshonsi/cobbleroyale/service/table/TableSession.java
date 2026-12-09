@@ -104,6 +104,7 @@ public final class TableSession implements SessionHandle {
     private UUID fundingPlayer;
     private UUID fundingRequest;
     private boolean fundingAbandoning;
+    private long fundingAbandonRetryAt;
     private long fundingStarted;
     private boolean closed;
     private UUID roundId;
@@ -274,7 +275,7 @@ public final class TableSession implements SessionHandle {
                 reset();
                 return;
             }
-            if (!fundingAbandoning && (player(fundingPlayer) == null
+            if (!fundingAbandoning && now >= fundingAbandonRetryAt && (player(fundingPlayer) == null
                     || now - fundingStarted >= effectiveRules().reservationTicks())) {
                 // Never refund an already-dealt Blackjack round when an optional DOUBLE/SPLIT disconnects or times out.
                 fundingAbandoning = true;
@@ -286,10 +287,12 @@ public final class TableSession implements SessionHandle {
                             level.getServer().execute(() -> {
                                 if (!closed && expectedRound.equals(roundId) && !Boolean.TRUE.equals(handled)) {
                                     fundingAbandoning = false;
+                                    fundingAbandonRetryAt = now() + 20L;
                                 }
                             }));
                 } else {
                     fundingAbandoning = false;
+                    fundingAbandonRetryAt = now + 20L;
                 }
             }
         }
@@ -1348,6 +1351,7 @@ public final class TableSession implements SessionHandle {
         fundingPlayer = null;
         fundingRequest = null;
         fundingAbandoning = false;
+        fundingAbandonRetryAt = 0L;
         fundingRequests.clear();
         rouletteLedger.clearRound();
         payouts = Map.of();

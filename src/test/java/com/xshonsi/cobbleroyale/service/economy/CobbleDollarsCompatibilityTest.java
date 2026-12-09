@@ -152,6 +152,8 @@ final class CobbleDollarsCompatibilityTest {
                 "3.0.0",
                 "3.0.0+1.21.1",
                 "2.0.0+Beta-5.0+1.21.1",
+                "2.0.0+Beta-5.0.1+1.21.1",
+                "2.0.0+Alpha-1+1.21.1",
                 "2.0.0+Beta-5+1.21.1",
                 "2.0.0+Beta-4.9+1.21.1",
                 "2.0.0-alpha.1",

@@ -23,6 +23,13 @@ final class PlayerCheckpoint {
     private static final long NBT_HEAP_LIMIT = 64L * 1024 * 1024;
     static final int MAX_BALANCE_BITS = 8192;
 
+    enum DurabilityCheck {
+        DURABLE_MATCH,
+        DEFINITELY_UNAPPLIED,
+        AMBIGUOUS_OR_CONFLICT,
+        RETRY
+    }
+
     private PlayerCheckpoint() {}
 
     static void requireSupportedDirectory(Path directory) throws IOException {
@@ -39,6 +46,58 @@ final class PlayerCheckpoint {
 
     static boolean isOwnerDurable(Path worldDirectory, Witness expected) throws IOException {
         return isDurable(worldDirectory.resolve("level.dat"), expected, true);
+    }
+
+    static DurabilityCheck checkOperationDurability(Path directory, UUID player, UUID journalId,
+                                                    long confirmedOperation, long pendingOperation) throws IOException {
+        Path path = directory.resolve(player + ".dat");
+        try {
+            BasicFileAttributes before = Files.readAttributes(path, BasicFileAttributes.class);
+            if (!before.isRegularFile()) {
+                throw new IOException("Player checkpoint is not a regular file");
+            }
+            try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+                FilterInputStream input = new FilterInputStream(Channels.newInputStream(channel)) {
+                    @Override
+                    public void close() {}
+                };
+                CompoundTag tag = NbtIo.readCompressed(input, NbtAccounter.create(NBT_HEAP_LIMIT));
+                Witness disk = Witness.read(tag);
+                if (disk.ambiguous() || (disk.operation() != 0 && !journalId.equals(disk.journal()))
+                        || disk.operation() < confirmedOperation || disk.operation() > pendingOperation) {
+                    return sameFile(before, Files.readAttributes(path, BasicFileAttributes.class))
+                            ? DurabilityCheck.AMBIGUOUS_OR_CONFLICT : DurabilityCheck.RETRY;
+                }
+                if (disk.operation() == pendingOperation) {
+                    validateBalance(tag);
+                    if (!sameFile(before, Files.readAttributes(path, BasicFileAttributes.class))) {
+                        return DurabilityCheck.RETRY;
+                    }
+                    channel.force(true);
+                    forceDirectory(path.getParent());
+                    return sameFile(before, Files.readAttributes(path, BasicFileAttributes.class))
+                            ? DurabilityCheck.DURABLE_MATCH : DurabilityCheck.RETRY;
+                }
+                return sameFile(before, Files.readAttributes(path, BasicFileAttributes.class))
+                        ? DurabilityCheck.DEFINITELY_UNAPPLIED : DurabilityCheck.RETRY;
+            }
+        } catch (NoSuchFileException error) {
+            return confirmedOperation == 0 ? DurabilityCheck.DEFINITELY_UNAPPLIED : DurabilityCheck.RETRY;
+        }
+    }
+
+    private static void validateBalance(CompoundTag tag) throws IOException {
+        if (!tag.contains("CobbleDollars", Tag.TAG_STRING)) {
+            throw new IOException("Checkpoint witness has no CobbleDollars balance");
+        }
+        try {
+            BigInteger amount = new BigInteger(tag.getString("CobbleDollars"));
+            if (amount.signum() < 0 || amount.bitLength() > MAX_BALANCE_BITS) {
+                throw new IOException("Checkpoint has a CobbleDollars balance outside supported bounds");
+            }
+        } catch (NumberFormatException error) {
+            throw new IOException("Checkpoint witness has an invalid CobbleDollars balance", error);
+        }
     }
 
     private static boolean isDurable(Path path, Witness expected, boolean owner) throws IOException {

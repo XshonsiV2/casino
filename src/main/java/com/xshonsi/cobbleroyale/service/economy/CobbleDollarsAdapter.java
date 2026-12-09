@@ -18,7 +18,8 @@ public final class CobbleDollarsAdapter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String PLAYER_INTERFACE = "fr.harmex.cobbledollars.common.utils.CobbleDollarsPlayer";
     private static final Pattern SEMVER = Pattern.compile("^(\\d+)\\.(\\d+)\\.(\\d+)(?:-([^+]+))?(?:\\+(.*))?$");
-    private static final Pattern BETA_META = Pattern.compile("^Beta-(\\d+)(?:\\.(\\d+))?(?:\\+.*)?$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BETA_META = Pattern.compile("^Beta-(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?(?:\\+.*)?$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ALPHA_META = Pattern.compile("^Alpha(?:[-.+].*)?$", Pattern.CASE_INSENSITIVE);
 
     /** Raised when the CobbleDollars mod is not installed. */
     public static final class MissingProviderException extends ReflectiveOperationException {
@@ -99,6 +100,10 @@ public final class CobbleDollarsAdapter {
                     "Unsupported CobbleDollars pre-release " + version + " (minimum verified: 2.0.0+Beta-5.1)");
             }
             if (buildMeta != null) {
+                if (ALPHA_META.matcher(buildMeta).matches()) {
+                    throw new IncompatibleProviderException(
+                        "CobbleDollars " + version + " is an unsupported alpha build (minimum verified: 2.0.0+Beta-5.1)");
+                }
                 Matcher beta = BETA_META.matcher(buildMeta);
                 if (beta.matches()) {
                     BigInteger betaMajor = new BigInteger(beta.group(1));

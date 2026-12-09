@@ -227,6 +227,15 @@ public final class GrandPresentationAdapter {
                         LimboRound.formatBasis(displayAlt), tick);
             }
         }
+        if (game == GrandLayout.Game.CRASH && MinigamePhase.SHOWING.equals(snap.phase())
+                && !snap.lines().isEmpty()
+                && "casino.cobbleroyale.v3.crash.result".equals(snap.lines().getLast().key())
+                && snap.publicFields().containsKey("wager")) {
+            int payoutPermille = parseIntSafe(snap.publicFields().get("payout_permille"), -1);
+            if (payoutPermille >= 0) {
+                return Component.translatable("casino.cobbleroyale.v3.crash.result", formatPermille(payoutPermille));
+            }
+        }
         if (!snap.lines().isEmpty()) {
             return localizedStatus(snap.lines().getLast());
         }

@@ -333,4 +333,34 @@ class CasinoConfigTest {
         assertFalse(loaded.demoOnlyMode());
         assertEquals(CasinoConfig.DEFAULT_MINIGAME_WAGERS, loaded.minigameWagers());
     }
+
+    @Test
+    void schemaSixAbsentMinigameWagersAdaptsCleanlyToCustomWagerBounds() throws IOException {
+        Path lowCap = temporaryDirectory.resolve("schema6-lowcap.json");
+        CasinoConfig.load(lowCap);
+        JsonObject obj = JsonParser.parseString(Files.readString(lowCap)).getAsJsonObject();
+        obj.addProperty("minimumWager", 1);
+        obj.addProperty("maximumWager", 500);
+        obj.addProperty("maximumRoundTotal", 500);
+        obj.remove("minigameWagers");
+        Files.writeString(lowCap, obj.toString());
+
+        CasinoConfig loadedLow = CasinoConfig.load(lowCap);
+        assertEquals(BigInteger.valueOf(100), loadedLow.minigameWager(MinigameId.COIN_FLIP));
+        assertNull(loadedLow.minigameWager(MinigameId.OMAHA),
+                "Omaha must be omitted rather than crashing config load when cap < 1000");
+
+        Path highMin = temporaryDirectory.resolve("schema6-highmin.json");
+        CasinoConfig.load(highMin);
+        JsonObject obj2 = JsonParser.parseString(Files.readString(highMin)).getAsJsonObject();
+        obj2.addProperty("minimumWager", 250);
+        obj2.addProperty("maximumWager", 5000);
+        obj2.addProperty("maximumRoundTotal", 5000);
+        obj2.remove("minigameWagers");
+        Files.writeString(highMin, obj2.toString());
+
+        CasinoConfig loadedHighMin = CasinoConfig.load(highMin);
+        assertEquals(BigInteger.valueOf(250), loadedHighMin.minigameWager(MinigameId.COIN_FLIP));
+        assertEquals(BigInteger.valueOf(1000), loadedHighMin.minigameWager(MinigameId.OMAHA));
+    }
 }

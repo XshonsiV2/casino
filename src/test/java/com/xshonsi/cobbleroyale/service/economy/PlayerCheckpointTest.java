@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.service.economy;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,6 +60,46 @@ final class PlayerCheckpointTest {
         assertFalse(PlayerCheckpoint.isOwnerDurable(directory, current));
         replaceLevelData(current, "100");
         assertTrue(PlayerCheckpoint.isOwnerDurable(directory, current));
+    }
+
+    @Test
+    void triStateOperationDurabilityDistinguishesMatchUnappliedRetryAndConflict() throws IOException {
+        UUID player = UUID.randomUUID();
+        UUID journal = UUID.randomUUID();
+        UUID otherJournal = UUID.randomUUID();
+
+        // Missing .dat when confirmedOp == 0 -> DEFINITELY_UNAPPLIED; when confirmedOp > 0 -> RETRY (never cancel!)
+        assertEquals(PlayerCheckpoint.DurabilityCheck.DEFINITELY_UNAPPLIED,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 0L, 1L));
+        assertEquals(PlayerCheckpoint.DurabilityCheck.RETRY,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
+
+        // Stable disk witness == confirmedOp -> DEFINITELY_UNAPPLIED
+        replacePlayerData(player, new Witness(journal, 3L, false), "500");
+        assertEquals(PlayerCheckpoint.DurabilityCheck.DEFINITELY_UNAPPLIED,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
+
+        // Stable disk witness == pendingOp -> DURABLE_MATCH
+        replacePlayerData(player, new Witness(journal, 4L, false), "400");
+        assertEquals(PlayerCheckpoint.DurabilityCheck.DURABLE_MATCH,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
+
+        // Ambiguous witness, foreign journal, rolled-back witness, or unknown future op -> AMBIGUOUS_OR_CONFLICT
+        replacePlayerData(player, new Witness(journal, 4L, true), "400");
+        assertEquals(PlayerCheckpoint.DurabilityCheck.AMBIGUOUS_OR_CONFLICT,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
+
+        replacePlayerData(player, new Witness(otherJournal, 4L, false), "400");
+        assertEquals(PlayerCheckpoint.DurabilityCheck.AMBIGUOUS_OR_CONFLICT,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
+
+        replacePlayerData(player, new Witness(journal, 2L, false), "500");
+        assertEquals(PlayerCheckpoint.DurabilityCheck.AMBIGUOUS_OR_CONFLICT,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
+
+        replacePlayerData(player, new Witness(journal, 9L, false), "400");
+        assertEquals(PlayerCheckpoint.DurabilityCheck.AMBIGUOUS_OR_CONFLICT,
+                PlayerCheckpoint.checkOperationDurability(directory, player, journal, 3L, 4L));
     }
 
     private void replaceLevelData(Witness witness, String balance) throws IOException {

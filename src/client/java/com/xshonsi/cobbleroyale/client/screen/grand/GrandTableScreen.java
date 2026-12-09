@@ -286,9 +286,10 @@ public final class GrandTableScreen extends Screen {
         modeBadgeRect = UiRect.EMPTY;
         int titleMaxWidth = header.width();
         String badge = presentation.headerBadge().getString();
-        if (!badge.isEmpty() && header.width() >= 140) {
-            int badgeW = font.width(badge) + 18;
-            if (badgeW <= header.width() * 3 / 5) {
+        if (!badge.isEmpty() && header.width() >= 100) {
+            int maxBadgeW = header.width() * 3 / 5;
+            int badgeW = Math.min(font.width(badge) + 18, maxBadgeW);
+            if (badgeW >= 36) {
                 int bx = header.right() - badgeW;
                 int by = header.y() + 1;
                 int borderColor = switch (presentation.economyTone()) {

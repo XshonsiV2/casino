@@ -321,10 +321,9 @@ public final class CasinoEconomy implements AutoCloseable {
 
     /**
      * Resolves or cancels a single in-flight additional reservation (e.g. Blackjack DOUBLE/SPLIT)
-     * without refunding the already-dealt round. Returns {@code true} once the request has been
-     * accepted for final resolution (confirm if already durable on disk, cancel otherwise) or was
-     * already completed, and {@code false} if a checkpoint for this player is already in flight
-     * (caller may retry next tick).
+     * without refunding the already-dealt round. Returns {@code true} only once the request has
+     * been terminally confirmed or cancelled (or was already completed), and {@code false} if an
+     * earlier FIFO operation, concurrent checkpoint/save, or STRICT durability wait requires retry.
      */
     public CompletableFuture<Boolean> resolveOrCancelPendingReservation(UUID round, UUID request, UUID playerId) {
         requireServerThread();
@@ -339,7 +338,8 @@ public final class CasinoEconomy implements AutoCloseable {
             return CompletableFuture.completedFuture(false);
         }
         updating.add(playerId);
-        return journal.nextOperations(List.of(playerId)).handle((snapshot, error) -> {
+        // Use full snapshot (firstOnly=false) so a reservation queued behind a prior credit is never misclassified.
+        return journal.snapshot(List.of(playerId)).handle((snapshot, error) -> {
             CompletableFuture<Boolean> outcome = new CompletableFuture<>();
             server.execute(() -> {
                 if (closed) {
@@ -369,19 +369,32 @@ public final class CasinoEconomy implements AutoCloseable {
                     outcome.complete(true);
                     return;
                 }
+                // Preserve FIFO ordering: if an earlier op sits ahead of this reservation, let the head op drain first.
+                if (!match.equals(account.pending().getFirst())) {
+                    updating.remove(playerId);
+                    pollDelay = 0;
+                    outcome.complete(false);
+                    return;
+                }
                 ServerPlayer online = server.getPlayerList().getPlayer(playerId);
                 if (online != null) {
                     Witness w = ((PlayerWitness) online).cobbleroyale$getWitness();
+                    if (w.ambiguous() || (w.operation() != 0 && !journal.identity().equals(w.journal()))
+                            || w.operation() < account.confirmedOperation() || w.operation() > match.id()) {
+                        updating.remove(playerId);
+                        fail(new IllegalStateException("Player economy witness conflicts with the journal for " + playerId));
+                        outcome.complete(false);
+                        return;
+                    }
                     if (w.operation() == match.id()) {
                         if (settlementMode == SettlementMode.INSTANT) {
                             savePlayerCheckpointWithTiming(online);
                         }
-                        confirmAfterCheckpoint(online, match, w);
-                        outcome.complete(true);
+                        confirmAfterCheckpoint(online, match, w).whenComplete((confirmed, ignoredErr) ->
+                                outcome.complete(Boolean.TRUE.equals(confirmed)));
                         return;
                     }
-                    // Not yet debited in memory: cancel this single extra reservation without refunding the round.
-                    reservations.remove(request);
+                    // Not yet debited in memory: keep reservation in map while updating holds lock; cancel cleanly.
                     final Operation toCancel = match;
                     journal.cancelReservation(toCancel.id()).whenComplete((ignored, cancelErr) -> server.execute(() -> {
                         updating.remove(playerId);
@@ -391,48 +404,86 @@ public final class CasinoEconomy implements AutoCloseable {
                         }
                         if (cancelErr != null) {
                             failUnlessBusy(cancelErr);
-                            reservations.putIfAbsent(request, active);
                             outcome.complete(false);
                         } else {
                             reservationsCancelled++;
-                            active.result().complete(false);
+                            completeReservation(request, false, null);
                             pollDelay = 0;
                             outcome.complete(true);
                         }
                     }));
                     return;
                 }
-                // Player disconnected: check disk durability before cancelling so an already-saved debit is confirmed.
+                // Player disconnected: use tri-state durability check so transient races or ambiguous witnesses NEVER cancel a debit.
                 final Operation op = match;
-                final Witness expectedWitness = new Witness(journal.identity(), op.id(), false);
+                final long confirmedOp = account.confirmedOperation();
                 CompletableFuture.supplyAsync(() -> {
                     try {
-                        return PlayerCheckpoint.isDurable(playerData, playerId, expectedWitness);
+                        return PlayerCheckpoint.checkOperationDurability(
+                                playerData, playerId, journal.identity(), confirmedOp, op.id());
                     } catch (IOException ioError) {
                         throw new UncheckedIOException(ioError);
                     }
-                }, checkpointWorker).thenCompose(durable -> durable
-                        ? journal.confirm(op.id()).thenApply(ignored -> true)
-                        : journal.cancelReservation(op.id()).thenApply(ignored -> false)
-                ).whenComplete((confirmed, resolveErr) -> server.execute(() -> {
-                    updating.remove(playerId);
+                }, checkpointWorker).whenComplete((check, checkErr) -> server.execute(() -> {
                     if (closed) {
+                        updating.remove(playerId);
                         outcome.complete(false);
                         return;
                     }
-                    if (resolveErr != null) {
-                        failUnlessBusy(resolveErr);
+                    if (checkErr != null) {
+                        updating.remove(playerId);
+                        failUnlessBusy(checkErr);
                         outcome.complete(false);
-                    } else if (Boolean.TRUE.equals(confirmed)) {
-                        checkpointsConfirmed++;
-                        completeReservation(request, true, null);
-                        pollDelay = 0;
-                        outcome.complete(true);
-                    } else {
-                        reservationsCancelled++;
-                        completeReservation(request, false, null);
-                        pollDelay = 0;
-                        outcome.complete(true);
+                        return;
+                    }
+                    switch (check) {
+                        case DURABLE_MATCH -> journal.confirm(op.id()).whenComplete((ignored, confErr) -> server.execute(() -> {
+                            updating.remove(playerId);
+                            if (closed) {
+                                outcome.complete(false);
+                            } else if (confErr != null) {
+                                failUnlessBusy(confErr);
+                                outcome.complete(false);
+                            } else {
+                                checkpointsConfirmed++;
+                                completeReservation(request, true, null);
+                                pollDelay = 0;
+                                outcome.complete(true);
+                            }
+                        }));
+                        case DEFINITELY_UNAPPLIED -> {
+                            // Re-verify player is still offline on the server thread before cancelling.
+                            if (server.getPlayerList().getPlayer(playerId) != null) {
+                                updating.remove(playerId);
+                                pollDelay = 0;
+                                outcome.complete(false);
+                                return;
+                            }
+                            journal.cancelReservation(op.id()).whenComplete((ignored, cancelErr) -> server.execute(() -> {
+                                updating.remove(playerId);
+                                if (closed) {
+                                    outcome.complete(false);
+                                } else if (cancelErr != null) {
+                                    failUnlessBusy(cancelErr);
+                                    outcome.complete(false);
+                                } else {
+                                    reservationsCancelled++;
+                                    completeReservation(request, false, null);
+                                    pollDelay = 0;
+                                    outcome.complete(true);
+                                }
+                            }));
+                        }
+                        case AMBIGUOUS_OR_CONFLICT -> {
+                            updating.remove(playerId);
+                            fail(new IllegalStateException(
+                                    "Offline player checkpoint witness conflicts with journal for " + playerId));
+                            outcome.complete(false);
+                        }
+                        case RETRY -> {
+                            updating.remove(playerId);
+                            outcome.complete(false);
+                        }
                     }
                 }));
             });
@@ -671,9 +722,10 @@ public final class CasinoEconomy implements AutoCloseable {
         }
     }
 
-    private void confirmAfterCheckpoint(ServerPlayer player, Operation operation, Witness witness) {
+    private CompletableFuture<Boolean> confirmAfterCheckpoint(ServerPlayer player, Operation operation, Witness witness) {
         boolean integratedOwner = server.isSingleplayerOwner(player.getGameProfile());
         Path worldDirectory = server.getWorldPath(LevelResource.ROOT);
+        CompletableFuture<Boolean> finished = new CompletableFuture<>();
         updating.add(operation.player());
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -688,27 +740,34 @@ public final class CasinoEconomy implements AutoCloseable {
         ).whenComplete((confirmed, error) -> server.execute(() -> {
             updating.remove(operation.player());
             if (closed) {
+                finished.complete(false);
                 return;
             }
             if (error != null) {
                 failUnlessBusy(error);
+                finished.complete(false);
             } else if (Boolean.TRUE.equals(confirmed)) {
                 instantResaveNeeded.remove(operation.player());
                 checkpointsConfirmed++;
                 completeReservation(operation.request(), true, null);
                 pollDelay = 0;
-            } else if (isAvailable()) {
-                if (settlementMode == SettlementMode.INSTANT) {
-                    ServerPlayer online = server.getPlayerList().getPlayer(operation.player());
-                    if (online != null && witness.equals(((PlayerWitness) online).cobbleroyale$getWitness())) {
-                        instantResaveNeeded.add(operation.player());
+                finished.complete(true);
+            } else {
+                if (isAvailable()) {
+                    if (settlementMode == SettlementMode.INSTANT) {
+                        ServerPlayer online = server.getPlayerList().getPlayer(operation.player());
+                        if (online != null && witness.equals(((PlayerWitness) online).cobbleroyale$getWitness())) {
+                            instantResaveNeeded.add(operation.player());
+                        }
+                    }
+                    if (joinVerificationPending.contains(operation.player())) {
+                        pollDelay = 0;
                     }
                 }
-                if (joinVerificationPending.contains(operation.player())) {
-                    pollDelay = 0;
-                }
+                finished.complete(false);
             }
         }));
+        return finished;
     }
 
     private void cancel(Operation operation) {
@@ -796,10 +855,11 @@ public final class CasinoEconomy implements AutoCloseable {
         }
         closed = true;
         instantResaveNeeded.clear();
-        for (var result : refunds.values()) {
+        List<CompletableFuture<Void>> pendingRefunds = new ArrayList<>(refunds.values());
+        refunds.clear();
+        for (var result : pendingRefunds) {
             result.completeExceptionally(new IllegalStateException("Cobble Royale economy is closing"));
         }
-        refunds.clear();
         for (UUID request : new ArrayList<>(reservations.keySet())) {
             completeReservation(request, false, new IllegalStateException("Casino economy is closing"));
         }

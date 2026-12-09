@@ -425,6 +425,9 @@ public record CasinoConfig(
                 }
             }
 
+            if (!object.has("minigameWagers")) {
+                migrated.add("minigameWagers", GSON.toJsonTree(defaultMinigameWagersForJson(migrated)));
+            }
             migrated.addProperty("schemaVersion", SCHEMA);
             CasinoConfig config = GSON.fromJson(migrated, CasinoConfig.class);
             write(path, config);
@@ -439,7 +442,7 @@ public record CasinoConfig(
             AiProfile.valueOf(savedAi.getAsString());
         }
         if (!object.has("minigameWagers")) {
-            object.add("minigameWagers", GSON.toJsonTree(DEFAULT_MINIGAME_WAGERS));
+            object.add("minigameWagers", GSON.toJsonTree(defaultMinigameWagersForJson(object)));
             LOGGER.info("Cobble Royale config (schema {}): absent minigameWagers field defaulted to CobbleDollars wagers", SCHEMA);
         }
         JsonElement savedWorldgen = object.get("worldgen");
@@ -450,6 +453,47 @@ public record CasinoConfig(
             object.add("worldgen", mergedWorldgen);
         }
         return GSON.fromJson(object, CasinoConfig.class);
+    }
+
+    private static Map<String, BigInteger> defaultMinigameWagersForJson(JsonObject object) {
+        BigInteger min = readPositiveBigIntOrDefault(object, "minimumWager", BigInteger.ONE);
+        BigInteger max = readPositiveBigIntOrDefault(object, "maximumWager", DEFAULT_MAXIMUM_WAGER);
+        BigInteger roundMax = readPositiveBigIntOrDefault(object, "maximumRoundTotal", max);
+        BigInteger upper = max.min(roundMax);
+        if (min.compareTo(upper) > 0) {
+            return DEFAULT_MINIGAME_WAGERS; // Let compact constructor fail on the real wager-bounds error.
+        }
+        Map<String, BigInteger> adapted = new java.util.LinkedHashMap<>();
+        BigInteger omahaUnit = BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS);
+        for (MinigameId id : MinigameId.values()) {
+            if (id == MinigameId.OMAHA) {
+                BigInteger units = min.add(omahaUnit.subtract(BigInteger.ONE)).divide(omahaUnit);
+                BigInteger buyIn = units.max(BigInteger.ONE).multiply(omahaUnit);
+                if (buyIn.compareTo(upper) <= 0) {
+                    adapted.put(id.id(), buyIn);
+                } else {
+                    LOGGER.warn("Cobble Royale config: omitting default omaha wager because configured wager cap {} is below {}",
+                            upper, omahaUnit);
+                }
+            } else {
+                BigInteger stake = DEFAULT_MINIGAME_WAGER.max(min).min(upper);
+                adapted.put(id.id(), stake);
+            }
+        }
+        return Map.copyOf(adapted);
+    }
+
+    private static BigInteger readPositiveBigIntOrDefault(JsonObject object, String key, BigInteger fallback) {
+        JsonElement el = object.get(key);
+        if (el == null || !el.isJsonPrimitive() || !el.getAsJsonPrimitive().isNumber()) {
+            return fallback;
+        }
+        try {
+            BigInteger val = new BigInteger(el.getAsString());
+            return val.signum() > 0 ? val : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     private static void validateMinigameWagersJson(JsonObject object) {
