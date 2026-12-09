@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "WVW",
+    "GGG"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:azalea_leaves"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "W": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "V": {
+      "item": "minecraft:vine"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_planter_divider",
+    "count": 1
+  }
+}

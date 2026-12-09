@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "WKW",
+    "WGW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "K": {
+      "item": "minecraft:bookshelf"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_trophy_shelf",
+    "count": 1
+  }
+}

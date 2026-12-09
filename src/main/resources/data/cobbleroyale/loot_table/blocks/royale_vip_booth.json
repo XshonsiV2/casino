@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobbleroyale:royale_vip_booth",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:royale_vip_booth",
+              "properties": {
+                "part": "p_1_0_0"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

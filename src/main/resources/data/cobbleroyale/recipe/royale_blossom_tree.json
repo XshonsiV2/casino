@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    " W ",
+    "QGQ"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:cherry_leaves"
+    },
+    "W": {
+      "item": "minecraft:dark_oak_log"
+    },
+    "Q": {
+      "item": "minecraft:smooth_quartz"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_blossom_tree",
+    "count": 1
+  }
+}

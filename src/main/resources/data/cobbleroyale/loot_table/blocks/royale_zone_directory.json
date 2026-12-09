@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobbleroyale:royale_zone_directory",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "cobbleroyale:royale_zone_directory",
+              "properties": {
+                "part": "p_0_0_0"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

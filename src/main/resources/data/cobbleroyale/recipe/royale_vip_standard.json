@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    " P ",
+    " Q "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "P": {
+      "item": "minecraft:purple_banner"
+    },
+    "Q": {
+      "item": "minecraft:smooth_quartz"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_vip_standard",
+    "count": 1
+  }
+}

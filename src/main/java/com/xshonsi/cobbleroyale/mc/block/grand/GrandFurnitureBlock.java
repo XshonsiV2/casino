@@ -42,29 +42,50 @@ public final class GrandFurnitureBlock extends AbstractGrandMultiblock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         String key = spec().key();
-        if (!"royale_table_perch".equals(key) && !"royale_settee".equals(key)) {
+        boolean isPerch = "royale_table_perch".equals(key);
+        if (!isPerch && spec().seatCount() <= 0) {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
-            if ("royale_table_perch".equals(key)) {
+            if (serverPlayer.isShiftKeyDown()) {
+                return InteractionResult.PASS;
+            }
+            if (isPerch) {
                 if (tryDelegatePerchToAdjacentTable(serverLevel, pos, serverPlayer)) {
                     return InteractionResult.CONSUME;
                 }
                 mountStandalone(serverLevel, serverPlayer,
-                        new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
+                        new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5),
+                        state.getValue(FACING).toYRot(), this);
                 return InteractionResult.CONSUME;
             }
-            // royale_settee: mount on nearest manifest seat
+            // Any sittable Grand furniture (settee, armchair, loveseat, ottoman bench, VIP booth, planter bench)
             BlockPos root = rootPos(pos, state);
             Direction facing = state.getValue(FACING);
             int seatIdx = spec().nearestSeatIndex(facing, state.getValue(partProperty()));
             Vec3 mountPos = spec().seatWorldPos(root, facing, Math.max(0, seatIdx));
             if (mountPos != null) {
-                mountStandalone(serverLevel, serverPlayer, mountPos);
+                var seats = spec().seats(facing);
+                float yaw = (seatIdx >= 0 && seatIdx < seats.size())
+                        ? seats.get(seatIdx).facing().toYRot()
+                        : facing.toYRot();
+                mountStandalone(serverLevel, serverPlayer, mountPos, yaw, this);
                 return InteractionResult.CONSUME;
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel
+                && ("royale_table_perch".equals(spec().key()) || spec().seatCount() > 0)) {
+            for (CasinoSeat seat : serverLevel.getEntitiesOfClass(CasinoSeat.class, new AABB(pos).inflate(0.35))) {
+                seat.ejectPassengers();
+                seat.discard();
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     /**
@@ -99,12 +120,23 @@ public final class GrandFurnitureBlock extends AbstractGrandMultiblock {
         return false;
     }
 
-    private static void mountStandalone(ServerLevel level, ServerPlayer player, Vec3 pos) {
+    private static void mountStandalone(ServerLevel level, ServerPlayer player, Vec3 pos, float yaw,
+                                        GrandFurnitureBlock owningBlock) {
         if (player.serverLevel() != level || player.isPassenger() || player.isSpectator()) {
             return;
         }
         BlockPos headPos = BlockPos.containing(pos.x, pos.y + 1.0, pos.z);
-        if (!level.isLoaded(headPos) || !level.getBlockState(headPos).getCollisionShape(level, headPos).isEmpty()) {
+        if (!level.isLoaded(headPos)) {
+            return;
+        }
+        BlockState headState = level.getBlockState(headPos);
+        if (headState.is(owningBlock)) {
+            // High-back chairs/planter benches own a thin backrest in the upper part; ensure above is clear
+            BlockPos aboveHead = headPos.above();
+            if (!level.isLoaded(aboveHead) || !level.getBlockState(aboveHead).getCollisionShape(level, aboveHead).isEmpty()) {
+                return;
+            }
+        } else if (!headState.getCollisionShape(level, headPos).isEmpty()) {
             return;
         }
         // Prevent duplicate overlapping seats on the same furniture anchor
@@ -118,6 +150,7 @@ public final class GrandFurnitureBlock extends AbstractGrandMultiblock {
         }
         CasinoSeat seat = new CasinoSeat(CasinoBlocks.SEAT_ENTITY, level);
         seat.setPos(pos.x, pos.y, pos.z);
+        seat.setYRot(yaw);
         if (!level.addFreshEntity(seat) || !player.startRiding(seat, true)) {
             seat.discard();
         }

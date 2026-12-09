@@ -97,7 +97,7 @@ final class GrandMultiblockCleanupLedgerTest {
 
     @Test
     void allThirtyOneGrandAssemblySpecsHaveBijectiveOffsetsValidLightAndConsistentRoots() {
-        assertEquals(31, GrandAssemblyCatalog.all().size());
+        assertEquals(61, GrandAssemblyCatalog.all().size());
         for (GrandAssemblySpec spec : GrandAssemblyCatalog.all()) {
             assertNotNull(spec.rootPart(), "Missing rootPart in " + spec.key());
             assertTrue(spec.parts().contains(spec.rootPart()));

@@ -28,7 +28,7 @@ class GrandFurnitureRecipesTest {
     @Test
     void allFourteenGrandDecorativeFurnishingsHaveUniqueValidShapedRecipes() throws IOException {
         Map<String, String> signatures = new HashMap<>();
-        for (String id : GRAND_FURNITURE) {
+        for (String id : com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog.FURNITURE_KEYS) {
             String path = "data/cobbleroyale/recipe/" + id + ".json";
             try (InputStream in = getClass().getClassLoader().getResourceAsStream(path)) {
                 assertNotNull(in, "Missing recipe JSON for decorative furnishing: " + path);

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "BBB",
+    "WQW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "Q": {
+      "item": "minecraft:smooth_quartz"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_bar_backbar",
+    "count": 1
+  }
+}

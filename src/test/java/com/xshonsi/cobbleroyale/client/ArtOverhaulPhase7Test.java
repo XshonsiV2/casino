@@ -112,6 +112,6 @@ final class ArtOverhaulPhase7Test {
         try (var stream = Files.list(bbDir)) {
             count = stream.filter(p -> p.toString().endsWith(".bbmodel")).count();
         }
-        assertEquals(31L, count, "Expected 31 editable .bbmodel exports");
+        assertEquals(61L, count, "Expected 61 editable .bbmodel exports (31 base + 30 interior expansion)");
     }
 }

@@ -327,7 +327,20 @@ tasks.register('verifyReleaseJar') {
                 'grand_v3/baize', 'grand_v3/instruments', 'grand_v3/terminal_icons'].each { name ->
                 requireEntry("assets/cobbleroyale/textures/gui/${name}.png")
             }
-            ['slots_grand', 'blackjack_grand', 'poker_grand',
+            def expansionFurniture = [
+                'royale_lounge_armchair', 'royale_loveseat', 'royale_ottoman_bench',
+                'royale_coffee_table', 'royale_bistro_table',
+                'royale_velvet_stanchion', 'royale_zone_directory', 'royale_lectern_welcome',
+                'royale_vip_booth', 'royale_vip_table', 'royale_vip_standard',
+                'royale_trophy_vitrine', 'royale_trophy_shelf', 'royale_medal_display',
+                'royale_sculpture_flame', 'royale_sculpture_tide', 'royale_sculpture_astral', 'royale_sculpture_nature',
+                'royale_blossom_tree', 'royale_planter_bench', 'royale_planter_divider',
+                'royale_grand_chandelier', 'royale_wall_sconce', 'royale_elemental_lamp',
+                'royale_bar_backbar', 'royale_bar_high_table',
+                'royale_wall_banner', 'royale_accent_fountain',
+                'royale_grand_clock', 'royale_crown_monument'
+            ]
+            (['slots_grand', 'blackjack_grand', 'poker_grand',
                 'european_roulette_grand_v3', 'american_roulette_grand_v3',
                 'coin_flip_grand', 'hilo_grand', 'chuck_a_luck_grand', 'red_dog_grand',
                 'fan_tan_grand', 'andar_bahar_grand', 'boule_grand', 'stud_grand',
@@ -335,15 +348,15 @@ tasks.register('verifyReleaseJar') {
                 'royale_automaton_grand', 'royale_carpet', 'royale_chandelier', 'royale_column',
                 'royale_floor_lamp', 'royale_reception', 'royale_screen', 'royale_settee',
                 'royale_sign_cards', 'royale_sign_classic', 'royale_sign_mechanisms', 'royale_sign_royale',
-                'royale_table_perch', 'royale_vitrine'].each { name ->
+                'royale_table_perch', 'royale_vitrine'] + expansionFurniture).each { name ->
                 requireEntry("assets/cobbleroyale/blockstates/${name}.json")
                 requireEntry("assets/cobbleroyale/models/item/${name}.json")
                 requireEntry("data/cobbleroyale/loot_table/blocks/${name}.json")
             }
-            ['royale_automaton_grand', 'royale_carpet', 'royale_chandelier', 'royale_column',
+            (['royale_automaton_grand', 'royale_carpet', 'royale_chandelier', 'royale_column',
                 'royale_floor_lamp', 'royale_reception', 'royale_screen', 'royale_settee',
                 'royale_sign_cards', 'royale_sign_classic', 'royale_sign_mechanisms', 'royale_sign_royale',
-                'royale_table_perch', 'royale_vitrine'].each { name ->
+                'royale_table_perch', 'royale_vitrine'] + expansionFurniture).each { name ->
                 requireEntry("data/cobbleroyale/recipe/${name}.json")
             }
             ['grand_royale_palace/segment_0_0', 'grand_royale_palace/segment_0_1', 'grand_royale_palace/segment_0_2',

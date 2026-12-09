@@ -28,12 +28,28 @@ public final class GrandAssemblyCatalog {
             "fan_tan", "andar_bahar", "boule", "stud",
             "mines", "limbo", "crash", "omaha"
     );
-    public static final List<String> FURNITURE_KEYS = List.of(
+    public static final List<String> ORIGINAL_FURNITURE_KEYS = List.of(
             "royale_automaton_grand", "royale_carpet", "royale_chandelier", "royale_column",
             "royale_floor_lamp", "royale_reception", "royale_screen", "royale_settee",
             "royale_sign_cards", "royale_sign_classic", "royale_sign_mechanisms", "royale_sign_royale",
             "royale_table_perch", "royale_vitrine"
     );
+    public static final List<String> EXPANSION_FURNITURE_KEYS = List.of(
+            "royale_lounge_armchair", "royale_loveseat", "royale_ottoman_bench",
+            "royale_coffee_table", "royale_bistro_table",
+            "royale_velvet_stanchion", "royale_zone_directory", "royale_lectern_welcome",
+            "royale_vip_booth", "royale_vip_table", "royale_vip_standard",
+            "royale_trophy_vitrine", "royale_trophy_shelf", "royale_medal_display",
+            "royale_sculpture_flame", "royale_sculpture_tide", "royale_sculpture_astral", "royale_sculpture_nature",
+            "royale_blossom_tree", "royale_planter_bench", "royale_planter_divider",
+            "royale_grand_chandelier", "royale_wall_sconce", "royale_elemental_lamp",
+            "royale_bar_backbar", "royale_bar_high_table",
+            "royale_wall_banner", "royale_accent_fountain",
+            "royale_grand_clock", "royale_crown_monument"
+    );
+    public static final List<String> FURNITURE_KEYS = java.util.stream.Stream
+            .concat(ORIGINAL_FURNITURE_KEYS.stream(), EXPANSION_FURNITURE_KEYS.stream())
+            .toList();
 
     private static final Map<String, GrandAssemblySpec> BY_KEY;
     private static final Map<String, GrandAssemblySpec> BY_BLOCK_ID;

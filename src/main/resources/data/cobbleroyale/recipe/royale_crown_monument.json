@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "GOG",
+    "QBQ"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "R": {
+      "item": "minecraft:red_concrete"
+    },
+    "O": {
+      "item": "minecraft:ochre_froglight"
+    },
+    "Q": {
+      "item": "minecraft:smooth_quartz"
+    },
+    "B": {
+      "item": "minecraft:polished_blackstone"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_crown_monument",
+    "count": 1
+  }
+}

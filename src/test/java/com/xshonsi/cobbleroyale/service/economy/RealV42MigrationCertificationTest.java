@@ -216,7 +216,8 @@ final class RealV42MigrationCertificationTest {
         }
         assertEquals(5, GameKind.values().length);
         assertEquals(12, MinigameId.values().length);
-        assertEquals(31, GrandAssemblyCatalog.all().size());
+        assertEquals(14, GrandAssemblyCatalog.ORIGINAL_FURNITURE_KEYS.size());
+        assertEquals(61, GrandAssemblyCatalog.all().size());
         assertEquals(List.of("grand_royale_palace", "salon_royale"), GrandStructureCatalog.STRUCTURE_IDS);
 
         // Verify legacy V4.2 table NBT (V1/V2 visual tag) decodes cleanly without exception

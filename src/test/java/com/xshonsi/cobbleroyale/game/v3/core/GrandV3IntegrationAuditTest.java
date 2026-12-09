@@ -58,8 +58,12 @@ final class GrandV3IntegrationAuditTest {
         }
         assertEquals(5, GrandAssemblyCatalog.CLASSIC_GAME_KEYS.size());
         assertEquals(12, GrandAssemblyCatalog.EXPANSION_GAME_KEYS.size());
-        assertEquals(14, GrandAssemblyCatalog.FURNITURE_KEYS.size());
+        assertEquals(14, GrandAssemblyCatalog.ORIGINAL_FURNITURE_KEYS.size());
+        assertEquals(30, GrandAssemblyCatalog.EXPANSION_FURNITURE_KEYS.size());
+        assertEquals(44, GrandAssemblyCatalog.FURNITURE_KEYS.size());
         assertTrue(GrandAssemblyCatalog.byKey("royale_vitrine").isCutout());
+        assertTrue(GrandAssemblyCatalog.byKey("royale_trophy_vitrine").isCutout());
+        assertTrue(GrandAssemblyCatalog.byKey("royale_grand_clock").isCutout());
     }
 
     @Test

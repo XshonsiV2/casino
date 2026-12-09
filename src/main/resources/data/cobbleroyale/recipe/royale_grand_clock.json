@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "WCW",
+    "WKW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "K": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_grand_clock",
+    "count": 1
+  }
+}

@@ -72,14 +72,18 @@ public final class MinigameBlocks {
             minigameEntityBlocks.add(registered);
         }
 
-        // 3. Register 14 Grand V3 static furniture assemblies (ZERO BlockEntities!)
+        // 3. Register all 44 Grand static furniture assemblies (14 original + 30 interior expansion, ZERO BlockEntities!)
         for (String key : GrandAssemblyCatalog.FURNITURE_KEYS) {
             GrandAssemblySpec spec = GrandAssemblyCatalog.byKey(key);
             SoundType sound = switch (key) {
-                case "royale_automaton_grand", "royale_chandelier", "royale_floor_lamp" -> SoundType.METAL;
-                case "royale_column" -> SoundType.STONE;
-                case "royale_carpet" -> SoundType.WOOL;
-                case "royale_vitrine" -> SoundType.GLASS;
+                case "royale_automaton_grand", "royale_chandelier", "royale_floor_lamp",
+                     "royale_grand_chandelier", "royale_wall_sconce", "royale_elemental_lamp",
+                     "royale_velvet_stanchion", "royale_crown_monument" -> SoundType.METAL;
+                case "royale_column", "royale_sculpture_flame", "royale_sculpture_tide",
+                     "royale_sculpture_astral", "royale_sculpture_nature", "royale_accent_fountain" -> SoundType.STONE;
+                case "royale_carpet", "royale_ottoman_bench", "royale_vip_booth",
+                     "royale_vip_standard", "royale_wall_banner" -> SoundType.WOOL;
+                case "royale_vitrine", "royale_trophy_vitrine" -> SoundType.GLASS;
                 default -> SoundType.WOOD;
             };
             GrandFurnitureBlock block = GrandFurnitureBlock.create(spec,

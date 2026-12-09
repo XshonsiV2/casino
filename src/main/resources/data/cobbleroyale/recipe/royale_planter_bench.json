@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "QRQ",
+    "QGQ"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:flowering_azalea_leaves"
+    },
+    "Q": {
+      "item": "minecraft:smooth_quartz"
+    },
+    "R": {
+      "item": "minecraft:red_wool"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "cobbleroyale:royale_planter_bench",
+    "count": 1
+  }
+}

@@ -20,6 +20,7 @@
       "com.xshonsi.cobbleroyale.service.table.TableWatchGameTest",
       "com.xshonsi.cobbleroyale.service.economy.CasinoEconomyIntegrityGameTest",
       "com.xshonsi.cobbleroyale.gametest.GrandWorldgenAndRollbackGameTest",
+      "com.xshonsi.cobbleroyale.gametest.InteriorExpansionGameTest",
       "com.xshonsi.cobbleroyale.gametest.CasinoIdleBenchmark"
     ]
   },
