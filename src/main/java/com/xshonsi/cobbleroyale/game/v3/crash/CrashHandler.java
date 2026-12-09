@@ -301,6 +301,7 @@ public final class CrashHandler implements MinigameHandler {
             pub.put("server_tick", Long.toString(now));
             pub.put("elapsed_ticks", Integer.toString(elapsed));
             pub.put("current_altitude_basis", Integer.toString(curAlt));
+            pub.put("payout_permille", Integer.toString(CrashRound.grossPermilleAtElapsed(elapsed)));
             pub.put("max_ticks", Integer.toString(CrashRound.MAX_CRASH_TICKS));
             pub.put("active_riders", Integer.toString(active));
             pub.put("ejected_riders", Integer.toString(ejected));
@@ -311,6 +312,8 @@ public final class CrashHandler implements MinigameHandler {
             priv.put("own_boarded", Boolean.toString(own != null));
             if (own != null && own.stopped()) {
                 priv.put("own_stopped_altitude", Integer.toString(own.stoppedAltitudeBasis()));
+                int stoppedElapsed = (int) Math.clamp(own.stoppedTick() - round.startTick(), 0L, CrashRound.MAX_CRASH_TICKS);
+                priv.put("own_payout_permille", Integer.toString(CrashRound.grossPermilleAtElapsed(stoppedElapsed)));
                 priv.put("own_round_points", Integer.toString(own.roundPoints()));
             }
             lines.add(v3Text("crash.status", LimboRound.formatBasis(curAlt),

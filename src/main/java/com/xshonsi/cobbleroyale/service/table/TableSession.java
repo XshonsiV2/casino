@@ -102,6 +102,8 @@ public final class TableSession implements SessionHandle {
     private boolean pending;
     private final Map<UUID, CompletableFuture<Boolean>> fundingRequests = new LinkedHashMap<>();
     private UUID fundingPlayer;
+    private UUID fundingRequest;
+    private boolean fundingAbandoning;
     private long fundingStarted;
     private boolean closed;
     private UUID roundId;
@@ -260,12 +262,36 @@ public final class TableSession implements SessionHandle {
                     ServerPlayer participant = player(id);
                     return participant == null || !seated(participant);
                 }));
-        if (interruptedBatch || (pending && (ecoDown || player(fundingPlayer) == null
-                || now - fundingStarted >= effectiveRules().reservationTicks()))) {
+        if (interruptedBatch) {
             publishNotice(ecoDown ? "economy.failed" : "wager.cancelled");
             refund(roundId);
             reset();
             return;
+        }
+        if (pending) {
+            if (ecoDown) {
+                publishNotice("economy.failed");
+                reset();
+                return;
+            }
+            if (!fundingAbandoning && (player(fundingPlayer) == null
+                    || now - fundingStarted >= effectiveRules().reservationTicks())) {
+                // Never refund an already-dealt Blackjack round when an optional DOUBLE/SPLIT disconnects or times out.
+                fundingAbandoning = true;
+                UUID expectedRound = roundId;
+                UUID reqId = fundingRequest;
+                UUID playerId = fundingPlayer;
+                if (eco != null && reqId != null && playerId != null) {
+                    eco.resolveOrCancelPendingReservation(expectedRound, reqId, playerId).whenComplete((handled, err) ->
+                            level.getServer().execute(() -> {
+                                if (!closed && expectedRound.equals(roundId) && !Boolean.TRUE.equals(handled)) {
+                                    fundingAbandoning = false;
+                                }
+                            }));
+                } else {
+                    fundingAbandoning = false;
+                }
+            }
         }
         if (phase == Phase.SAVING) {
             int watchdog = Math.max(effectiveRules().reservationTicks(), MIN_SAVING_WATCHDOG_TICKS);
@@ -986,34 +1012,39 @@ public final class TableSession implements SessionHandle {
             return;
         }
         UUID expected = roundId;
+        UUID requestId = UUID.randomUUID();
         pending = true;
         fundingPlayer = player.getUUID();
+        fundingRequest = requestId;
+        fundingAbandoning = false;
         fundingStarted = now();
         changed();
-        runtime.economy().reserve(expected, UUID.randomUUID(), player, amount).whenComplete((funded, failure) ->
+        runtime.economy().reserve(expected, requestId, player, amount).whenComplete((funded, failure) ->
                 level.getServer().execute(() -> {
                     if (closed || !expected.equals(roundId)) {
                         return;
                     }
                     pending = false;
                     fundingPlayer = null;
+                    fundingRequest = null;
+                    fundingAbandoning = false;
                     deadline += now() - fundingStarted;
                     if (failure != null) {
-                        CobbleRoyale.LOGGER.error("Wager reservation failed for round {}", expected, failure);
-                        fail(player, "economy.failed");
-                        refund(expected);
-                        reset();
+                        CobbleRoyale.LOGGER.error("Additional wager reservation failed for round {}", expected, failure);
+                        if (player(player.getUUID()) == player) {
+                            fail(player, "economy.failed");
+                        }
+                        changed();
                     } else if (Boolean.TRUE.equals(funded)) {
-                        if (phase != Phase.PLAYING || blackjack == null || blackjack.finished()
-                                || player(player.getUUID()) != player || !seated(player)) {
-                            publishNotice("wager.cancelled");
-                            refund(expected);
-                            reset();
+                        if (phase != Phase.PLAYING || blackjack == null || blackjack.finished()) {
                             return;
                         }
+                        // Extra stake is already durably committed; always apply it even if the player dismounted/disconnected.
                         onFunded.run();
                     } else {
-                        fail(player, "wager.insufficient");
+                        if (player(player.getUUID()) == player) {
+                            fail(player, "wager.insufficient");
+                        }
                         changed();
                     }
                 }));
@@ -1105,6 +1136,10 @@ public final class TableSession implements SessionHandle {
                 BigInteger total = stakes.get(id).add(extra);
                 if (!roundIsPractice && !runtime.canWager()) {
                     fail(player, runtime.unavailableReasonKey());
+                    return;
+                }
+                if (!roundIsPractice && runtime.economy().balance(player).compareTo(extra) < 0) {
+                    fail(player, "wager.insufficient");
                     return;
                 }
                 if (handWager.compareTo(rules.maximumWager()) > 0) {
@@ -1311,6 +1346,8 @@ public final class TableSession implements SessionHandle {
         stakes.clear();
         stakedSeats.clear();
         fundingPlayer = null;
+        fundingRequest = null;
+        fundingAbandoning = false;
         fundingRequests.clear();
         rouletteLedger.clearRound();
         payouts = Map.of();

@@ -436,6 +436,10 @@ public final class MinigameSession implements SessionHandle {
         }
         boolean changed = periodicUpdate && pruneViewers();
         FundedRound round = fundedRound;
+        if (changed && round != null && round.state == Settlement.PLAYING && !round.id.equals(roundId)) {
+            publishMutation();
+            return;
+        }
         if (round != null && round.state == Settlement.FUNDING) {
             if (isEconomyUnavailable(round.economy)) {
                 failRound(round, "economy.failed", null);
@@ -455,8 +459,8 @@ public final class MinigameSession implements SessionHandle {
             }
             return;
         }
-        if (round != null && round.state == Settlement.PLAYING && hasSoloDecisions()
-                && now - lastDecisionAt >= roundConfig.actionTicks()) {
+        if (round != null && round.state == Settlement.PLAYING && round.id.equals(roundId) && hasSoloDecisions()
+                && now - lastDecisionAt >= effectiveActionTicks()) {
             handler.cancel(context);
             publishMutation();
             return;
@@ -600,6 +604,11 @@ public final class MinigameSession implements SessionHandle {
     private int effectiveReservationTicks() {
         CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
         return config.reservationTicks();
+    }
+
+    private int effectiveActionTicks() {
+        CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
+        return config.actionTicks();
     }
 
     private void publishMutation() {

@@ -344,6 +344,10 @@ public record GrandVisualState(
             if (publicCards.size() > 1) {
                 throw new IllegalArgumentException("Hi-Lo privacy violation: at most 1 current card allowed");
             }
+        } else if ("blackjack".equals(gameId)) {
+            if (STATE_PLAYING.equals(state) && publicCards.size() > 1) {
+                throw new IllegalArgumentException("Blackjack privacy violation: only 1 dealer upcard allowed while playing");
+            }
         } else if ("omaha".equals(gameId) || "poker".equals(gameId)) {
             if (publicCards.size() > 5) {
                 throw new IllegalArgumentException(gameId + " privacy violation: at most 5 community cards allowed");

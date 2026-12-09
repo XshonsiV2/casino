@@ -113,7 +113,7 @@ public final class CasinoEffects {
                 playIfAudible(level, pos, CRASH_LAUNCH, volume * 0.9F, 1.0F);
                 level.sendParticles(ParticleTypes.FLAME, cx, cy + 0.2, cz, 6, 0.25, 0.10, 0.25, 0.04);
             } else if (enteredShowing) {
-                boolean busted = next.intField("crashed", 0) == 1 || "bust".equals(nextEvent);
+                boolean busted = "crashed".equals(next.stringField("finish_reason", ""));
                 playIfAudible(level, pos, busted ? MINE_HAZARD : CRASH_CASHOUT, volume * 0.9F, 1.0F);
                 level.sendParticles(busted ? ParticleTypes.SMOKE : ParticleTypes.FIREWORK,
                         cx, cy + 0.3, cz, 6, 0.28, 0.14, 0.28, 0.05);

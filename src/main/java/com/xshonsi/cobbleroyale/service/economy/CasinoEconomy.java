@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -318,16 +319,142 @@ public final class CasinoEconomy implements AutoCloseable {
         return result;
     }
 
+    /**
+     * Resolves or cancels a single in-flight additional reservation (e.g. Blackjack DOUBLE/SPLIT)
+     * without refunding the already-dealt round. Returns {@code true} once the request has been
+     * accepted for final resolution (confirm if already durable on disk, cancel otherwise) or was
+     * already completed, and {@code false} if a checkpoint for this player is already in flight
+     * (caller may retry next tick).
+     */
+    public CompletableFuture<Boolean> resolveOrCancelPendingReservation(UUID round, UUID request, UUID playerId) {
+        requireServerThread();
+        if (request == null || playerId == null || !isAvailable()) {
+            return CompletableFuture.completedFuture(false);
+        }
+        Reservation active = reservations.get(request);
+        if (active == null || !active.round().equals(round) || !active.player().equals(playerId)) {
+            return CompletableFuture.completedFuture(true);
+        }
+        if (updating.contains(playerId)) {
+            return CompletableFuture.completedFuture(false);
+        }
+        updating.add(playerId);
+        return journal.nextOperations(List.of(playerId)).handle((snapshot, error) -> {
+            CompletableFuture<Boolean> outcome = new CompletableFuture<>();
+            server.execute(() -> {
+                if (closed) {
+                    updating.remove(playerId);
+                    outcome.complete(false);
+                    return;
+                }
+                if (error != null) {
+                    updating.remove(playerId);
+                    failUnlessBusy(error);
+                    outcome.complete(false);
+                    return;
+                }
+                Account account = snapshot.accounts().get(playerId);
+                Operation match = null;
+                if (account != null) {
+                    for (Operation op : account.pending()) {
+                        if (op.kind() == Kind.RESERVATION && request.equals(op.request()) && round.equals(op.round())) {
+                            match = op;
+                            break;
+                        }
+                    }
+                }
+                if (match == null) {
+                    updating.remove(playerId);
+                    completeReservation(request, false, null);
+                    outcome.complete(true);
+                    return;
+                }
+                ServerPlayer online = server.getPlayerList().getPlayer(playerId);
+                if (online != null) {
+                    Witness w = ((PlayerWitness) online).cobbleroyale$getWitness();
+                    if (w.operation() == match.id()) {
+                        if (settlementMode == SettlementMode.INSTANT) {
+                            savePlayerCheckpointWithTiming(online);
+                        }
+                        confirmAfterCheckpoint(online, match, w);
+                        outcome.complete(true);
+                        return;
+                    }
+                    // Not yet debited in memory: cancel this single extra reservation without refunding the round.
+                    reservations.remove(request);
+                    final Operation toCancel = match;
+                    journal.cancelReservation(toCancel.id()).whenComplete((ignored, cancelErr) -> server.execute(() -> {
+                        updating.remove(playerId);
+                        if (closed) {
+                            outcome.complete(false);
+                            return;
+                        }
+                        if (cancelErr != null) {
+                            failUnlessBusy(cancelErr);
+                            reservations.putIfAbsent(request, active);
+                            outcome.complete(false);
+                        } else {
+                            reservationsCancelled++;
+                            active.result().complete(false);
+                            pollDelay = 0;
+                            outcome.complete(true);
+                        }
+                    }));
+                    return;
+                }
+                // Player disconnected: check disk durability before cancelling so an already-saved debit is confirmed.
+                final Operation op = match;
+                final Witness expectedWitness = new Witness(journal.identity(), op.id(), false);
+                CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return PlayerCheckpoint.isDurable(playerData, playerId, expectedWitness);
+                    } catch (IOException ioError) {
+                        throw new UncheckedIOException(ioError);
+                    }
+                }, checkpointWorker).thenCompose(durable -> durable
+                        ? journal.confirm(op.id()).thenApply(ignored -> true)
+                        : journal.cancelReservation(op.id()).thenApply(ignored -> false)
+                ).whenComplete((confirmed, resolveErr) -> server.execute(() -> {
+                    updating.remove(playerId);
+                    if (closed) {
+                        outcome.complete(false);
+                        return;
+                    }
+                    if (resolveErr != null) {
+                        failUnlessBusy(resolveErr);
+                        outcome.complete(false);
+                    } else if (Boolean.TRUE.equals(confirmed)) {
+                        checkpointsConfirmed++;
+                        completeReservation(request, true, null);
+                        pollDelay = 0;
+                        outcome.complete(true);
+                    } else {
+                        reservationsCancelled++;
+                        completeReservation(request, false, null);
+                        pollDelay = 0;
+                        outcome.complete(true);
+                    }
+                }));
+            });
+            return outcome;
+        }).thenCompose(f -> f);
+    }
+
     private void submitRefund(UUID round, CompletableFuture<Void> result) {
         activeRefunds.add(round);
         journal.refund(round).whenComplete((ignored, error) -> {
             boolean retry = error != null && underlying(error) instanceof BusyException && !closed && !failed;
             server.execute(() -> {
                 activeRefunds.remove(round);
-                if (retry) {
+                if (retry && !closed && !failed) {
                     return;
                 }
                 refunds.remove(round, result);
+                if (retry) {
+                    result.completeExceptionally(new IllegalStateException(
+                            closed ? "Cobble Royale economy is closing" : "Cobble Royale economy is paused"));
+                    return;
+                }
                 if (error != null) {
                     reportJournalFailure(error);
                     return;

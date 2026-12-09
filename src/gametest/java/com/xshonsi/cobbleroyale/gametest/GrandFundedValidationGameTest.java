@@ -566,4 +566,287 @@ public final class GrandFundedValidationGameTest {
                 .map(l -> l.args().getFirst())
                 .findFirst().orElse("");
     }
+
+    /**
+     * P0-1 regression: Shift-dismounting during a funded solo minigame (Mines) must NOT throw NPE
+     * in MinigameSession.tick() and must commit a forfeit RESULT (never refunding the wager).
+     */
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_mines_dismount", timeoutTicks = 300)
+    public void fundedMinesShiftDismountForfeitsWithoutCrash(GameTestHelper test) {
+        BlockPos rel = new BlockPos(3, 2, 4);
+        BlockPos root = test.absolutePos(rel);
+        var level = test.getLevel();
+        level.setBlockAndUpdate(root, MinigameBlocks.rootBlock(MinigameId.MINES).defaultBlockState());
+        MinigameBlockEntity table = (MinigameBlockEntity) level.getBlockEntity(root);
+        BigInteger starting = BigInteger.valueOf(2_000);
+        ServerPlayer player = spawnWithBalance(test, rel, starting);
+        advertiseEconomyClient(player);
+        UUID playerId = player.getUUID();
+
+        final int[] step = {0};
+        final BigInteger[] stake = {null};
+        final CompletableFuture<PlayerStatistics>[] statsFuture = new CompletableFuture[1];
+
+        test.onEachTick(() -> {
+            MinecraftServer server = level.getServer();
+            CasinoServer runtime = CobbleRoyale.runtime(server);
+            if (runtime == null || !runtime.canWager()) {
+                return;
+            }
+            if (test.getTick() >= 280) {
+                cleanupPlayer(test, player);
+                level.setBlockAndUpdate(root, Blocks.AIR.defaultBlockState());
+                test.fail("P0-1 Mines Shift-dismount test timed out at step " + step[0]);
+                return;
+            }
+            try {
+                switch (step[0]) {
+                    case 0 -> {
+                        stake[0] = runtime.config().minigameWager(MinigameId.MINES);
+                        test.assertTrue(stake[0] != null && stake[0].signum() > 0, "Mines must be funded by default");
+                        table.interact(player, 0);
+                        MinigameSnapshotPayload snap = table.snapshotFor(player);
+                        test.assertTrue(snap != null && snap.seated(), "Player seated at Mines table");
+                        table.onAction(player, new MinigameActionPayload(root, snap.sessionId(), snap.revision(),
+                                MinigameId.MINES.id(), "start_round", "5"));
+                        step[0] = 1;
+                    }
+                    case 1 -> {
+                        MinigameSnapshotPayload snap = table.snapshotFor(player);
+                        if (snap != null && MinigamePhase.PLAYING.equals(snap.phase())) {
+                            // Simulate Shift-dismount WITHOUT clicking UI leave
+                            player.stopRiding();
+                            step[0] = 2;
+                        }
+                    }
+                    case 2 -> {
+                        // Tick past pruneViewers() interval (20 ticks) and confirm forfeit RESULT commits cleanly with zero NPE
+                        if (table.seatedOccupantCount() != 0 || table.hasPendingEconomicSettlement()) {
+                            return;
+                        }
+                        if (statsFuture[0] == null) {
+                            statsFuture[0] = runtime.economy().statistics(playerId);
+                        }
+                        if (!statsFuture[0].isDone()) {
+                            return;
+                        }
+                        PlayerStatistics stats = statsFuture[0].join();
+                        test.assertValueEqual(stats.rounds(), 1L, "Forfeited funded Mines round recorded as completed");
+                        test.assertValueEqual(stats.wagered(), stake[0], "Forfeited Mines wager accounted");
+                        test.assertValueEqual(stats.paid(), BigInteger.ZERO, "Forfeited Mines pays 0 (no refund)");
+                        test.assertValueEqual(runtime.economy().balance(player), starting.subtract(stake[0]),
+                                "Balance stays debited after Shift-dismount forfeit");
+                        cleanupPlayer(test, player);
+                        level.setBlockAndUpdate(root, Blocks.AIR.defaultBlockState());
+                        test.succeed();
+                    }
+                }
+            } catch (RuntimeException ex) {
+                cleanupPlayer(test, player);
+                level.setBlockAndUpdate(root, Blocks.AIR.defaultBlockState());
+                throw ex;
+            }
+        });
+    }
+
+    /**
+     * P0-2a regression: Clicking DOUBLE in funded Blackjack and immediately Shift-dismounting must NEVER
+     * refund the dealt initial wager; DOUBLE must execute and settle normally.
+     */
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_bj_double_dismount", timeoutTicks = 320)
+    public void fundedBlackjackDoubleShiftDismountNeverRefundsDealtRound(GameTestHelper test) {
+        BlockPos relPos = new BlockPos(2, 1, 2);
+        test.setBlock(relPos, CasinoBlocks.block(GameKind.BLACKJACK));
+        CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(relPos);
+        BigInteger starting = BigInteger.valueOf(2_000);
+        ServerPlayer player = spawnWithBalance(test, relPos, starting);
+        UUID playerId = player.getUUID();
+        long pairSeed = findSplittableBlackjackSeed(playerId);
+
+        final int[] step = {0};
+        final long[] lastActionTick = {-10L};
+        final BigInteger[] priorWagered = {BigInteger.ZERO};
+        final CompletableFuture<PlayerStatistics>[] statsFuture = new CompletableFuture[1];
+
+        test.onEachTick(() -> {
+            MinecraftServer server = test.getLevel().getServer();
+            CasinoServer runtime = CobbleRoyale.runtime(server);
+            if (runtime == null || !runtime.canWager()) {
+                return;
+            }
+            long tick = test.getTick();
+            if (tick >= 300) {
+                cleanupPlayer(test, player);
+                test.fail("P0-2a Blackjack DOUBLE Shift-dismount timed out at step " + step[0]);
+                return;
+            }
+            if (tick - lastActionTick[0] < 3 && step[0] < 3) {
+                return;
+            }
+            try {
+                switch (step[0]) {
+                    case 0 -> {
+                        table.interact(player);
+                        TableVisualSnapshot snap = table.snapshotFor(player);
+                        table.onAction(player, new TableAction(snap.table().pos(), snap.table().revision(), "join", "", ""));
+                        step[0] = 1;
+                        lastActionTick[0] = tick;
+                    }
+                    case 1 -> {
+                        TableVisualSnapshot snap = table.snapshotFor(player);
+                        if (!hasClassicLine(snap, "phase.lobby")) {
+                            return;
+                        }
+                        table.onAction(player, new TableAction(snap.table().pos(), snap.table().revision(), "bet", "100", ""));
+                        step[0] = 2;
+                        lastActionTick[0] = tick;
+                    }
+                    case 2 -> {
+                        TableVisualSnapshot snap = table.snapshotFor(player);
+                        if (hasClassicLine(snap, "phase.playing")) {
+                            injectSplittableBlackjackRound(table, playerId, pairSeed);
+                            TableVisualSnapshot ready = table.snapshotFor(player);
+                            test.assertTrue(hasClassicControl(ready, "double"), "DOUBLE offered");
+                            table.onAction(player, new TableAction(ready.table().pos(), ready.table().revision(), "double", "", ""));
+                            // Immediately Shift-dismount on the very same tick while DOUBLE reservation is pending!
+                            player.stopRiding();
+                            step[0] = 3;
+                            lastActionTick[0] = tick;
+                        } else if (table.visualPhase() == 2) {
+                            priorWagered[0] = priorWagered[0].add(BigInteger.valueOf(100));
+                            step[0] = 1;
+                            lastActionTick[0] = tick;
+                        }
+                    }
+                    case 3 -> {
+                        if (table.visualPhase() == 2 || !table.hasActiveSession()) {
+                            if (table.hasPendingEconomicSettlement()) {
+                                return;
+                            }
+                            if (statsFuture[0] == null) {
+                                statsFuture[0] = runtime.economy().statistics(playerId);
+                            }
+                            if (!statsFuture[0].isDone()) {
+                                return;
+                            }
+                            PlayerStatistics stats = statsFuture[0].join();
+                            test.assertTrue(stats.rounds() >= 1L, "Dealt Blackjack round MUST settle, never refund");
+                            test.assertValueEqual(stats.wagered(), priorWagered[0].add(BigInteger.valueOf(200)),
+                                    "Total wagered reflects committed 100 initial + 100 DOUBLE (zero free-roll refund)");
+                            cleanupPlayer(test, player);
+                            test.succeed();
+                        }
+                    }
+                }
+            } catch (RuntimeException ex) {
+                cleanupPlayer(test, player);
+                throw ex;
+            }
+        });
+    }
+
+    /**
+     * P0-2b regression: Clicking DOUBLE in funded Blackjack and immediately disconnecting on the same tick
+     * must NEVER refund the already-dealt initial 100 CD hand; it must settle cleanly and record stats.
+     */
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_bj_double_disconnect", timeoutTicks = 320)
+    public void fundedBlackjackDoubleDisconnectNeverRefundsDealtRound(GameTestHelper test) {
+        BlockPos relPos = new BlockPos(2, 1, 2);
+        test.setBlock(relPos, CasinoBlocks.block(GameKind.BLACKJACK));
+        CasinoBlockEntity table = (CasinoBlockEntity) test.getBlockEntity(relPos);
+        BigInteger starting = BigInteger.valueOf(2_000);
+        ServerPlayer player = spawnWithBalance(test, relPos, starting);
+        UUID playerId = player.getUUID();
+        long pairSeed = findSplittableBlackjackSeed(playerId);
+
+        final int[] step = {0};
+        final long[] lastActionTick = {-10L};
+        final boolean[] disconnected = {false};
+        final CompletableFuture<PlayerStatistics>[] statsFuture = new CompletableFuture[1];
+
+        test.onEachTick(() -> {
+            MinecraftServer server = test.getLevel().getServer();
+            CasinoServer runtime = CobbleRoyale.runtime(server);
+            if (runtime == null || !runtime.canWager()) {
+                return;
+            }
+            long tick = test.getTick();
+            if (tick >= 300) {
+                if (!disconnected[0]) {
+                    cleanupPlayer(test, player);
+                }
+                test.fail("P0-2b Blackjack DOUBLE disconnect timed out at step " + step[0]);
+                return;
+            }
+            if (tick - lastActionTick[0] < 3 && step[0] < 3) {
+                return;
+            }
+            try {
+                switch (step[0]) {
+                    case 0 -> {
+                        table.interact(player);
+                        TableVisualSnapshot snap = table.snapshotFor(player);
+                        table.onAction(player, new TableAction(snap.table().pos(), snap.table().revision(), "join", "", ""));
+                        step[0] = 1;
+                        lastActionTick[0] = tick;
+                    }
+                    case 1 -> {
+                        TableVisualSnapshot snap = table.snapshotFor(player);
+                        if (!hasClassicLine(snap, "phase.lobby")) {
+                            return;
+                        }
+                        table.onAction(player, new TableAction(snap.table().pos(), snap.table().revision(), "bet", "100", ""));
+                        step[0] = 2;
+                        lastActionTick[0] = tick;
+                    }
+                    case 2 -> {
+                        TableVisualSnapshot snap = table.snapshotFor(player);
+                        if (hasClassicLine(snap, "phase.playing")) {
+                            injectSplittableBlackjackRound(table, playerId, pairSeed);
+                            TableVisualSnapshot ready = table.snapshotFor(player);
+                            test.assertTrue(hasClassicControl(ready, "double"), "DOUBLE offered");
+                            table.onAction(player, new TableAction(ready.table().pos(), ready.table().revision(), "double", "", ""));
+                            // Immediately disconnect player on the exact same tick!
+                            if (player.isPassenger()) {
+                                player.stopRiding();
+                            }
+                            server.getPlayerList().remove(player);
+                            runtime.onDisconnect(player);
+                            disconnected[0] = true;
+                            step[0] = 3;
+                            lastActionTick[0] = tick;
+                        } else if (table.visualPhase() == 2) {
+                            step[0] = 1;
+                            lastActionTick[0] = tick;
+                        }
+                    }
+                    case 3 -> {
+                        if (table.visualPhase() != 2 && (table.hasActiveSession() || table.hasPendingEconomicSettlement())) {
+                            return;
+                        }
+                        if (table.hasPendingEconomicSettlement()) {
+                            return;
+                        }
+                        if (statsFuture[0] == null) {
+                            statsFuture[0] = runtime.economy().statistics(playerId);
+                        }
+                        if (!statsFuture[0].isDone()) {
+                            return;
+                        }
+                        PlayerStatistics stats = statsFuture[0].join();
+                        test.assertTrue(stats.rounds() >= 1L,
+                                "Dealt Blackjack round MUST settle after disconnect on DOUBLE, never refund");
+                        test.assertTrue(stats.wagered().compareTo(BigInteger.valueOf(100)) >= 0,
+                                "Initial 100 CD stake must be settled (wagered=" + stats.wagered() + ")");
+                        test.succeed();
+                    }
+                }
+            } catch (RuntimeException ex) {
+                if (!disconnected[0]) {
+                    cleanupPlayer(test, player);
+                }
+                throw ex;
+            }
+        });
+    }
 }

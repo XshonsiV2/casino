@@ -196,6 +196,11 @@ public final class GrandPresentationAdapter {
         }
     }
 
+    static String formatPermille(int permille) {
+        int clamped = Math.max(0, permille);
+        return String.format(java.util.Locale.US, "%d.%02d", clamped / 1000, (clamped % 1000) / 10);
+    }
+
     public static int limboBasisForPreset(int index) {
         return LIMBO_PRESETS[Math.floorMod(index, LIMBO_PRESETS.length)];
     }
@@ -207,6 +212,13 @@ public final class GrandPresentationAdapter {
     private static Component buildStatus(GrandLayout.Game game, MinigameSnapshotPayload snap,
                                          CrashTelemetry crashTelemetry) {
         if (game == GrandLayout.Game.CRASH && MinigamePhase.PLAYING.equals(snap.phase())) {
+            int payoutPermille = snap.publicFields().containsKey("wager")
+                    ? parseIntSafe(snap.publicFields().get("payout_permille"), -1) : -1;
+            if (payoutPermille >= 0) {
+                String tick = snap.publicFields().getOrDefault("elapsed_ticks", "0");
+                return Component.translatable("casino.cobbleroyale.v3.crash.status",
+                        formatPermille(payoutPermille), tick);
+            }
             int confirmedAlt = parseIntSafe(snap.publicFields().get("current_altitude_basis"), -1);
             int displayAlt = resolveCrashDisplayAlt(confirmedAlt, crashTelemetry);
             if (validAltitude(displayAlt)) {
@@ -491,9 +503,16 @@ public final class GrandPresentationAdapter {
                             && "crashed".equals(pub.get("outcome"));
                     int ownStopped = parseIntSafe(priv.get("own_stopped_altitude"), -1);
                     boolean playerSafe = validAltitude(ownStopped);
+                    boolean fundedCrash = pub.containsKey("wager") && pub.containsKey("payout_permille");
+                    String curDisplay = fundedCrash
+                            ? formatPermille(parseIntSafe(pub.get("payout_permille"), 0))
+                            : LimboRound.formatBasis(alt);
+                    String ownDisplay = fundedCrash && priv.containsKey("own_payout_permille")
+                            ? formatPermille(parseIntSafe(priv.get("own_payout_permille"), 0))
+                            : LimboRound.formatBasis(ownStopped);
                     Component label = playerSafe && !crashed
-                            ? Component.literal("x" + LimboRound.formatBasis(alt) + " · ✓ x" + LimboRound.formatBasis(ownStopped))
-                            : Component.literal("x" + LimboRound.formatBasis(alt));
+                            ? Component.literal("x" + curDisplay + " · ✓ x" + ownDisplay)
+                            : Component.literal("x" + curDisplay);
                     Icon icon = crashed ? Icon.DANGER : playerSafe ? Icon.CHECK : Icon.ROCKET;
                     TileState state = crashed ? TileState.ERROR : playerSafe ? TileState.SELECTED : TileState.REVEALED;
                     yield List.of(new Tile(label, icon, state, null));
