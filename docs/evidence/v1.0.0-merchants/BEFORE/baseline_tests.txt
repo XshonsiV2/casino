@@ -1,0 +1,7 @@
+Base commit: efba316ba809f8ae2746043f688e252fbb135899 (release/v1.0.0)
+Java: OpenJDK 21 (/usr/lib/jvm/java-21-openjdk)
+Mappings: loom.officialMojangMappings() (Minecraft 1.21.1)
+JUnit BEFORE: 533 tests | 0 failures | 0 errors | 0 skipped | 70 suites
+GameTests BEFORE (CobbleDollars 2.0.0+Beta-5.1 cqsHXSXe): 87/87 PASS
+GameTests BEFORE (CobbleDollars 2.0.0+Beta-6.1 NQdxKsW7): 87/87 PASS
+verifyReleaseJar BEFORE: PASS

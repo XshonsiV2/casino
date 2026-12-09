@@ -1,0 +1,8 @@
+base_branch=release/v1.0.0
+base_sha=efba316ba809f8ae2746043f688e252fbb135899
+merchant_branch=design/v1.0.0-merchant-expansion
+contains_cobbledollars_funding_fix_6463c41=YES
+contains_interior_expansion_efba316=YES
+reference_jar=/home/xshonsi/.var/app/com.modrinth.ModrinthApp/data/ModrinthApp/profiles/COBBLE FRIENDS 1.0.0/mods/casinorocket-1.0.0.jar
+reference_jar_sha256=c54e6fefc9210dd3bd31c535acfcfa6aba5df06bf50a79f573be2ff2a5d09b65
+reconstructed_spec_zip_sha256=aa79b1b80db41092256e119ce3948ebd7b6c105e00bdc92eba2263ee5471cf9c

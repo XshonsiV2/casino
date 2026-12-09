@@ -1,0 +1,9 @@
+role_id,display_name,reference_profession,reference_workstation,casinomon_profession,casinomon_workstation,palette_identity,reference_categories
+cashier,Cashier,casinorocket:casino_worker,casinorocket:chip_table,cobbleroyale:royale_cashier,cobbleroyale:royale_trade_atelier_cashier,Granate Royale + laton,Chips->Bills reverse conversion (10 denominations)
+chip_dealer,Chip Dealer,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_chip_dealer,cobbleroyale:royale_trade_atelier_chip_dealer,Violeta Royale + oro,Sells 10 chip denominations
+banker,Banker,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_banker,cobbleroyale:royale_trade_atelier_banker,Verde Esmeralda + laton,Sells 14 bill denominations
+prize_dealer,Prize Dealer,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_prize_dealer,cobbleroyale:royale_trade_atelier_prize_dealer,Granate Imperial + oro (insignia premio),10 thematic pins + 5 Cobblemon fossils
+tm_instructor,TM Instructor,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_tm_instructor,cobbleroyale:royale_trade_atelier_tm_instructor,Violeta-Cian academico + oro,"14 TMs (8 Attack + 6 Status, tmcraft optional)"
+battle_gear,Battle Gear,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_battle_gear,cobbleroyale:royale_trade_atelier_battle_gear,Carbon-Rojo tactico + laton,9 Battle Items + 18 Type Boosters (cobblemon)
+snackmaster,Snackmaster,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_snackmaster,cobbleroyale:royale_trade_atelier_snackmaster,Crema-Verde chef + laton,9 Curries + 9 Sandwiches + 5 Special Food (cobblecuisine optional)
+mr_lucky,Mr. Lucky,cobbledollars:cobble_merchant,cobblemon:display_case,cobbleroyale:royale_mr_lucky,cobbleroyale:royale_trade_atelier_mr_lucky,Violeta Estrella + cian + oro,6 Gacha Coins + 6 Item Gachapons + 6 Pokemon Gachapons

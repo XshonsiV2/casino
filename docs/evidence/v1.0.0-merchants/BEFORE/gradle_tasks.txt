@@ -1,0 +1,153 @@
+
+> Configure project :
+Fabric Loom: 1.13.6
+
+> Task :tasks
+
+------------------------------------------------------------
+Tasks runnable from root project 'casinomon-royale'
+------------------------------------------------------------
+
+Build tasks
+-----------
+assemble - Assembles the outputs of this project.
+build - Assembles and tests this project.
+buildDependents - Assembles and tests this project and all projects that depend on it.
+buildKotlinToolingMetadata - Build metadata json file containing information about the used Kotlin tooling
+buildNeeded - Assembles and tests this project and all projects it depends on.
+classes - Assembles main classes.
+clean - Deletes the build directory.
+clientClasses - Assembles client classes.
+gametestClasses - Assembles gametest classes.
+jar - Assembles a jar archive containing the classes of the 'main' feature.
+kotlinSourcesJar - Assembles a jar archive containing the sources of target 'kotlin'.
+sourcesJar - Assembles a jar archive containing the main sources.
+testClasses - Assembles test classes.
+
+Build Setup tasks
+-----------------
+init - Initializes a new Gradle build.
+updateDaemonJvm - Generates or updates the Gradle Daemon JVM criteria.
+wrapper - Generates Gradle wrapper files.
+
+Documentation tasks
+-------------------
+javadoc - Generates Javadoc API documentation for the 'main' feature.
+
+Fabric tasks
+------------
+configureClientLaunch - Setup the required files to launch the Minecraft client
+configureLaunch - Setup the required files to launch Minecraft
+downloadAssets - Downloads required game assets for Minecraft.
+downloadRenderDoc
+exportClasspath
+extractRenderDoc
+genClientOnlySources - Decompile minecraft (ClientOnly) using the default decompiler.
+genClientOnlySourcesWithCfr - Decompile minecraft using Cfr.
+genClientOnlySourcesWithFernFlower - Decompile minecraft using FernFlower.
+genClientOnlySourcesWithVineflower - Decompile minecraft using Vineflower.
+genCommonSources - Decompile minecraft (Common) using the default decompiler.
+genCommonSourcesWithCfr - Decompile minecraft using Cfr.
+genCommonSourcesWithFernFlower - Decompile minecraft using FernFlower.
+genCommonSourcesWithVineflower - Decompile minecraft using Vineflower.
+generateDLIConfig - Generate the DevLaunchInjector config file
+generateLog4jConfig - Generate the log4j config file
+generateRemapClasspath - Generate the remap classpath file
+genSources - Decompile minecraft using the default decompiler.
+genSourcesWithCfr - Decompile minecraft using Cfr.
+genSourcesWithFernFlower - Decompile minecraft using FernFlower.
+genSourcesWithVineflower - Decompile minecraft using Vineflower.
+migrateClassTweakerMappings - Migrates access widener and class tweaker mappings to a new version.
+migrateClientMappings - Migrates source code mappings to a new version.
+migrateGametestMappings - Migrates source code mappings to a new version.
+migrateMappings - Migrates source code mappings to a new version.
+migrateTestMappings - Migrates source code mappings to a new version.
+processIncludeJars
+remapJar - Remaps the built project jar to intermediary mappings.
+remapSourcesJar - Remaps the default sources jar to intermediary mappings.
+runClient - Starts the 'null' run configuration
+runClientRenderDoc
+runDatagen - Starts the 'Data Generation' run configuration
+runGameTest - Starts the 'null' run configuration
+runServer - Starts the 'null' run configuration
+startRenderDocUI
+
+Help tasks
+----------
+artifactTransforms - Displays the Artifact Transforms that can be executed in root project 'casinomon-royale'.
+buildEnvironment - Displays all buildscript dependencies declared in root project 'casinomon-royale'.
+dependencies - Displays all dependencies declared in root project 'casinomon-royale'.
+dependencyInsight - Displays the insight into a specific dependency in root project 'casinomon-royale'.
+help - Displays a help message.
+javaToolchains - Displays the detected java toolchains.
+outgoingVariants - Displays the outgoing variants of root project 'casinomon-royale'.
+projects - Displays the sub-projects of root project 'casinomon-royale'.
+properties - Displays the properties of root project 'casinomon-royale'.
+resolvableConfigurations - Displays the configurations that can be resolved in root project 'casinomon-royale'.
+tasks - Displays the tasks runnable from root project 'casinomon-royale'.
+
+IDE tasks
+---------
+cleanEclipse - Cleans all Eclipse files.
+eclipse - Generates all Eclipse files.
+genEclipseRuns - Generates Eclipse run configurations for this project.
+ideaSyncTask
+vscode - Generates VSCode launch configurations.
+
+Signing tasks
+-------------
+generatePgpKeys - Generates a new PGP keypair.
+
+Usage: 
+gradlew generatePgpKeys --name "Jane Doe <janedoe@example.com>" --password YOUR_PASSWORD
+
+Validation tasks
+----------------
+checkSigningConfiguration - Checks that a signing configuration is set up correctly.
+
+Verification tasks
+------------------
+check - Runs all checks.
+checkKotlinGradlePluginConfigurationErrors - Checks that Kotlin Gradle Plugin hasn't reported project configuration errors, failing otherwise. This task always runs before compileKotlin* or similar tasks.
+test - Runs the test suite.
+validateAccessWidener - Validate all the rules in the access widener against the Minecraft jar
+verifyReleaseJar - Verifies the distributable Fabric JAR and records its SHA-256.
+
+Other tasks
+-----------
+benchmarkCasinoFixtures
+benchmarkGrandGeometry
+checkLegacyAbi
+cleanEclipseClasspath
+cleanEclipseJdt
+cleanEclipseProject
+compileClientJava - Compiles client Java source.
+compileClientKotlin - Compiles the compilation 'client' in target ''.
+compileGametestJava - Compiles gametest Java source.
+compileGametestKotlin - Compiles the compilation 'gametest' in target ''.
+compileJava - Compiles main Java source.
+compileKotlin - Compiles the compilation 'main' in target ''.
+compileTestJava - Compiles test Java source.
+compileTestKotlin - Compiles the compilation 'test' in target ''.
+components - Displays the components produced by root project 'casinomon-royale'. [deprecated]
+dependentComponents - Displays the dependent components of components in root project 'casinomon-royale'. [deprecated]
+dumpLegacyAbi
+eclipseClasspath - Generates the Eclipse classpath file.
+eclipseJdt - Generates the Eclipse JDT settings file.
+eclipseProject - Generates the Eclipse project file.
+mainClasses
+model - Displays the configuration model of root project 'casinomon-royale'. [deprecated]
+prepareKotlinBuildScriptModel
+processClientResources - Processes client resources.
+processGametestResources - Processes gametest resources.
+processResources - Processes main resources.
+processTestResources - Processes test resources.
+updateLegacyAbi
+
+Rules
+-----
+Pattern: clean<TaskName>: Cleans the output files of a task.
+Pattern: build<ConfigurationName>: Assembles the artifacts of a configuration.
+
+BUILD SUCCESSFUL in 2s
+1 actionable task: 1 executed

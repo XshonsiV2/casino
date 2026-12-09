@@ -1,0 +1,132 @@
+row_index,role_id,category,trade_class,source_item_id,quantity,reference_price_cd,reference_enabled_by_default,dependency_mod_id,reference_notes
+1,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:basic_chip,1,10,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+2,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:red_chip,1,50,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+3,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:blue_chip,1,100,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+4,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:purple_chip,1,500,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+5,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:copper_chip,1,1000,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+6,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:iron_chip,1,10000,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+7,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:emerald_chip,1,100000,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+8,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:gold_chip,1,1000000,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+9,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:diamond_chip,1,10000000,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+10,cashier,Chip Cashout,ITEM_FOR_ITEM,casinorocket:netherite_chip,1,50000000,true,casinorocket,Reverse conversion chip->bills; Casino Rocket currency NOT duplicated in Casinomon Royale
+11,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:basic_chip,1,10,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+12,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:red_chip,1,50,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+13,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:blue_chip,1,100,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+14,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:purple_chip,1,500,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+15,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:copper_chip,1,1000,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+16,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:iron_chip,1,10000,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+17,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:emerald_chip,1,100000,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+18,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:gold_chip,1,1000000,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+19,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:diamond_chip,1,10000000,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+20,chip_dealer,Chips,CD_FOR_ITEM,casinorocket:netherite_chip,1,50000000,true,casinorocket,Chip currency item from reference; NOT duplicated as second currency
+21,banker,Bills,CD_FOR_ITEM,casinorocket:bill_10,1,10,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+22,banker,Bills,CD_FOR_ITEM,casinorocket:bill_50,1,50,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+23,banker,Bills,CD_FOR_ITEM,casinorocket:bill_100,1,100,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+24,banker,Bills,CD_FOR_ITEM,casinorocket:bill_500,1,500,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+25,banker,Bills,CD_FOR_ITEM,casinorocket:bill_1k,1,1000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+26,banker,Bills,CD_FOR_ITEM,casinorocket:bill_5k,1,5000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+27,banker,Bills,CD_FOR_ITEM,casinorocket:bill_10k,1,10000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+28,banker,Bills,CD_FOR_ITEM,casinorocket:bill_25k,1,25000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+29,banker,Bills,CD_FOR_ITEM,casinorocket:bill_50k,1,50000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+30,banker,Bills,CD_FOR_ITEM,casinorocket:bill_100k,1,100000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+31,banker,Bills,CD_FOR_ITEM,casinorocket:bill_500k,1,500000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+32,banker,Bills,CD_FOR_ITEM,casinorocket:bill_1m,1,1000000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+33,banker,Bills,CD_FOR_ITEM,casinorocket:bill_10m,1,10000000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+34,banker,Bills,CD_FOR_ITEM,casinorocket:bill_100m,1,100000000,true,casinorocket,Bill currency item from reference; NOT duplicated as second currency
+35,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:litwick_pin,1,10000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+36,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:staryu_pin,1,10000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+37,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:bellsprout_pin,1,10000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+38,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:tyrogue_pin,1,25000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+39,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:scyther_pin,1,50000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+40,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:eevee_pin,1,75000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+41,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:dratini_pin,1,100000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+42,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:rotom_pin,1,250000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+43,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:ditto_pin,1,500000,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+44,prize_dealer,Pokemon Pins,CD_FOR_ITEM,casinorocket:porygon_pin,1,999999,true,casinorocket,Reference-only collectible pin; not copied from Casino Rocket
+45,prize_dealer,Fossils,CD_FOR_ITEM,cobblemon:helix_fossil,1,50000,true,cobblemon,Native Cobblemon fossil item
+46,prize_dealer,Fossils,CD_FOR_ITEM,cobblemon:dome_fossil,1,50000,true,cobblemon,Native Cobblemon fossil item
+47,prize_dealer,Fossils,CD_FOR_ITEM,cobblemon:root_fossil,1,75000,true,cobblemon,Native Cobblemon fossil item
+48,prize_dealer,Fossils,CD_FOR_ITEM,cobblemon:claw_fossil,1,75000,true,cobblemon,Native Cobblemon fossil item
+49,prize_dealer,Fossils,CD_FOR_ITEM,cobblemon:old_amber_fossil,1,100000,true,cobblemon,Native Cobblemon fossil item
+50,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_ember,1,1000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+51,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_watergun,1,1000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+52,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_razorleaf,1,1000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+53,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_mudslap,1,1000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+54,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_thundershock,1,1500,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+55,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_icywind,1,2000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+56,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_confusion,1,3000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+57,tm_instructor,Attack TMs,CD_FOR_ITEM,tmcraft:tm_rockthrow,1,3000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+58,tm_instructor,Status TMs,CD_FOR_ITEM,tmcraft:tm_supersonic,1,1500,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+59,tm_instructor,Status TMs,CD_FOR_ITEM,tmcraft:tm_protect,1,2000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+60,tm_instructor,Status TMs,CD_FOR_ITEM,tmcraft:tm_leechseed,1,2500,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+61,tm_instructor,Status TMs,CD_FOR_ITEM,tmcraft:tm_thunderwave,1,3000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+62,tm_instructor,Status TMs,CD_FOR_ITEM,tmcraft:tm_substitute,1,5000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+63,tm_instructor,Status TMs,CD_FOR_ITEM,tmcraft:tm_taunt,1,5000,true,tmcraft,Optional dependency tmcraft; disabled cleanly when tmcraft is absent
+64,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:sitrus_berry,1,500,true,cobblemon,Native Cobblemon battle held item
+65,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:muscle_band,1,2500,true,cobblemon,Native Cobblemon battle held item
+66,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:wise_glasses,1,2500,true,cobblemon,Native Cobblemon battle held item
+67,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:metronome,1,5000,true,cobblemon,Native Cobblemon battle held item
+68,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:shell_bell,1,7500,true,cobblemon,Native Cobblemon battle held item
+69,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:focus_band,1,10000,true,cobblemon,Native Cobblemon battle held item
+70,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:scope_lens,1,10000,true,cobblemon,Native Cobblemon battle held item
+71,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:quick_claw,1,10000,true,cobblemon,Native Cobblemon battle held item
+72,battle_gear,Battle Items,CD_FOR_ITEM,cobblemon:eviolite,1,20000,true,cobblemon,Native Cobblemon battle held item
+73,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:silk_scarf,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+74,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:charcoal_stick,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+75,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:mystic_water,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+76,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:miracle_seed,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+77,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:magnet,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+78,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:never_melt_ice,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+79,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:hard_stone,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+80,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:sharp_beak,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+81,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:black_belt,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+82,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:soft_sand,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+83,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:silver_powder,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+84,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:poison_barb,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+85,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:twisted_spoon,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+86,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:spell_tag,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+87,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:black_glasses,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+88,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:metal_coat,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+89,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:dragon_fang,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+90,battle_gear,Type Boost,CD_FOR_ITEM,cobblemon:fairy_feather,1,10000,true,cobblemon,Native Cobblemon type-boosting held item
+91,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:bitter_leek_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+92,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:dry_frozen_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+93,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:salty_boiled_egg_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+94,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:bitter_herb_medley_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+95,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:dry_bone_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+96,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:spicy_mushroom_medley_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+97,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:sweet_apple_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+98,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:spicy_potato_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+99,snackmaster,Curries,CD_FOR_ITEM,cobblecuisine:sweet_whipped_cream_curry,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+100,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:sour_pickle_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+101,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:spicy_five_alarm_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+102,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:salty_vegetable_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+103,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:sour_zesty_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+104,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:sweet_potato_salad_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+105,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:sweet_jam_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+106,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:spicy_claw_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+107,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:bitter_jambon_beurre,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+108,snackmaster,Sandwiches,CD_FOR_ITEM,cobblecuisine:salty_egg_sandwich,1,10000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+109,snackmaster,Special Food,CD_FOR_ITEM,cobblecuisine:dry_curry,1,25000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+110,snackmaster,Special Food,CD_FOR_ITEM,cobblecuisine:fruity_flan,1,50000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+111,snackmaster,Special Food,CD_FOR_ITEM,cobblecuisine:eclair,1,50000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+112,snackmaster,Special Food,CD_FOR_ITEM,cobblecuisine:dry_smoked_tail_curry,1,100000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+113,snackmaster,Special Food,CD_FOR_ITEM,cobblecuisine:bean_medley_curry,1,1000000,true,cobblecuisine,Optional dependency cobblecuisine; disabled cleanly when absent
+114,mr_lucky,Gacha Coins,CD_FOR_ITEM,casinorocket:copper_coin,1,1000,true,casinorocket,Reference gacha token currency; NOT duplicated as second currency
+115,mr_lucky,Gacha Coins,CD_FOR_ITEM,casinorocket:iron_coin,1,10000,true,casinorocket,Reference gacha token currency; NOT duplicated as second currency
+116,mr_lucky,Gacha Coins,CD_FOR_ITEM,casinorocket:gold_coin,1,100000,true,casinorocket,Reference gacha token currency; NOT duplicated as second currency
+117,mr_lucky,Gacha Coins,CD_FOR_ITEM,casinorocket:diamond_coin,1,500000,true,casinorocket,Reference gacha token currency; NOT duplicated as second currency
+118,mr_lucky,Gacha Coins,CD_FOR_ITEM,casinorocket:event_coin,1,50000,true,casinorocket,Reference gacha token currency; NOT duplicated as second currency
+119,mr_lucky,Gacha Coins,CD_FOR_ITEM,casinorocket:primogem,1,50000,true,casinorocket,Reference gacha token currency; NOT duplicated as second currency
+120,mr_lucky,Item Gacha,ITEM_GACHA,casinorocket:poke_gachapon,1,5000,true,casinorocket,Item gachapon capsule; NOT converted to direct sale; enableToBuy preserved
+121,mr_lucky,Item Gacha,ITEM_GACHA,casinorocket:great_gachapon,1,50000,true,casinorocket,Item gachapon capsule; NOT converted to direct sale; enableToBuy preserved
+122,mr_lucky,Item Gacha,ITEM_GACHA,casinorocket:ultra_gachapon,1,500000,true,casinorocket,Item gachapon capsule; NOT converted to direct sale; enableToBuy preserved
+123,mr_lucky,Item Gacha,ITEM_GACHA,casinorocket:master_gachapon,1,2500000,false,casinorocket,Item gachapon capsule; NOT converted to direct sale; enableToBuy preserved
+124,mr_lucky,Item Gacha,ITEM_GACHA,casinorocket:cherish_gachapon,1,10000000,false,casinorocket,Item gachapon capsule; NOT converted to direct sale; enableToBuy preserved
+125,mr_lucky,Item Gacha,ITEM_GACHA,casinorocket:premier_gachapon,1,10000,false,casinorocket,Item gachapon capsule; NOT converted to direct sale; enableToBuy preserved
+126,mr_lucky,Pokemon Gacha,GACHA_POKEMON,casinorocket:pokemon_poke_gachapon,1,5000,true,casinorocket,Pokemon gachapon pool reward; pokemonRewardsEnabled=false by default until balance + durable gate
+127,mr_lucky,Pokemon Gacha,GACHA_POKEMON,casinorocket:pokemon_great_gachapon,1,50000,true,casinorocket,Pokemon gachapon pool reward; pokemonRewardsEnabled=false by default until balance + durable gate
+128,mr_lucky,Pokemon Gacha,GACHA_POKEMON,casinorocket:pokemon_ultra_gachapon,1,500000,true,casinorocket,Pokemon gachapon pool reward; pokemonRewardsEnabled=false by default until balance + durable gate
+129,mr_lucky,Pokemon Gacha,GACHA_POKEMON,casinorocket:pokemon_master_gachapon,1,2500000,false,casinorocket,Pokemon gachapon pool reward; pokemonRewardsEnabled=false by default until balance + durable gate
+130,mr_lucky,Pokemon Gacha,GACHA_POKEMON,casinorocket:pokemon_cherish_gachapon,1,10000000,false,casinorocket,Pokemon gachapon pool reward; pokemonRewardsEnabled=false by default until balance + durable gate
+131,mr_lucky,Pokemon Gacha,GACHA_POKEMON,casinorocket:pokemon_premier_gachapon,1,10000,false,casinorocket,Pokemon gachapon pool reward; pokemonRewardsEnabled=false by default until balance + durable gate
