@@ -110,7 +110,7 @@ public final class CasinoEconomy implements AutoCloseable {
         this.settlementMode = Objects.requireNonNull(settlementMode, "settlementMode");
         this.initialAvailability = Objects.requireNonNull(initialAvailability, "initialAvailability");
         this.checkpointWorker = journal == null ? null : Executors.newSingleThreadExecutor(task ->
-            Thread.ofPlatform().name("Cobble Royale player checkpoints").unstarted(task));
+            Thread.ofPlatform().name("Casinomon Royale player checkpoints").unstarted(task));
     }
 
     public static CompletableFuture<CasinoEconomy> open(MinecraftServer server, boolean enabled) {
@@ -127,7 +127,7 @@ public final class CasinoEconomy implements AutoCloseable {
                                                  boolean enabled, SettlementMode settlementMode) {
         SettlementMode mode = Objects.requireNonNull(settlementMode, "settlementMode");
         if (!enabled) {
-            LOGGER.info("Cobble Royale economy is disabled in config/cobbleroyale.json (set economyEnabled=true to enable wagers).");
+            LOGGER.info("Casinomon Royale economy is disabled in config/cobbleroyale.json (set economyEnabled=true to enable wagers).");
             return CompletableFuture.completedFuture(
                 new CasinoEconomy(server, playerData, null, null, mode, Availability.DISABLED));
         }
@@ -135,12 +135,12 @@ public final class CasinoEconomy implements AutoCloseable {
         try {
             adapter = CobbleDollarsAdapter.link(server);
         } catch (CobbleDollarsAdapter.MissingProviderException error) {
-            LOGGER.error("Cobble Royale cannot enable CobbleDollars operations: provider missing", error);
+            LOGGER.error("Casinomon Royale cannot enable CobbleDollars operations: provider missing", error);
             CasinoEconomy unavailable = new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_UNAVAILABLE);
             unavailable.lastFailureReason = error.getMessage();
             return CompletableFuture.completedFuture(unavailable);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            LOGGER.error("Cobble Royale cannot enable CobbleDollars operations: incompatible provider", error);
+            LOGGER.error("Casinomon Royale cannot enable CobbleDollars operations: incompatible provider", error);
             CasinoEconomy incompatible = new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_INCOMPATIBLE);
             incompatible.lastFailureReason = error.getMessage();
             return CompletableFuture.completedFuture(incompatible);
@@ -153,11 +153,11 @@ public final class CasinoEconomy implements AutoCloseable {
             }
         }).thenCompose(ignored -> CasinoJournal.open(journalFile))
             .thenApply(journal -> {
-                LOGGER.info("Cobble Royale economy enabled with CobbleDollars (settlementMode={})", mode);
+                LOGGER.info("Casinomon Royale economy enabled with CobbleDollars (settlementMode={})", mode);
                 return new CasinoEconomy(server, playerData, adapter, journal, mode, Availability.AVAILABLE);
             })
             .exceptionally(error -> {
-                LOGGER.error("Cobble Royale cannot verify its journal or player checkpoint directory", error);
+                LOGGER.error("Casinomon Royale cannot verify its journal or player checkpoint directory", error);
                 CasinoEconomy unavailable = new CasinoEconomy(server, playerData, null, null, mode, Availability.STORAGE_FAILED);
                 unavailable.lastFailureReason = underlying(error).getMessage();
                 return unavailable;
@@ -189,7 +189,7 @@ public final class CasinoEconomy implements AutoCloseable {
     public BigInteger balance(ServerPlayer player) {
         requireServerThread();
         if (!isAvailable()) {
-            throw new IllegalStateException("Cobble Royale economy is unavailable");
+            throw new IllegalStateException("Casinomon Royale economy is unavailable");
         }
         return provider.balance(player);
     }
@@ -287,7 +287,7 @@ public final class CasinoEconomy implements AutoCloseable {
     public CompletableFuture<Void> commitResult(UUID round, String encodedOutcome, Map<UUID, BigInteger> payouts) {
         requireServerThread();
         if (!isAvailable()) {
-            return CompletableFuture.failedFuture(new IllegalStateException("Cobble Royale economy is unavailable"));
+            return CompletableFuture.failedFuture(new IllegalStateException("Casinomon Royale economy is unavailable"));
         }
         return journal.commitResult(round, encodedOutcome, payouts).whenComplete((ignored, error) -> {
             if (error != null) {
@@ -308,10 +308,10 @@ public final class CasinoEconomy implements AutoCloseable {
             return existing;
         }
         if (closed) {
-            return CompletableFuture.failedFuture(new IllegalStateException("Cobble Royale economy is closing"));
+            return CompletableFuture.failedFuture(new IllegalStateException("Casinomon Royale economy is closing"));
         }
         if (failed) {
-            return CompletableFuture.failedFuture(new IllegalStateException("Cobble Royale economy is paused"));
+            return CompletableFuture.failedFuture(new IllegalStateException("Casinomon Royale economy is paused"));
         }
         CompletableFuture<Void> result = new CompletableFuture<>();
         refunds.put(round, result);
@@ -503,7 +503,7 @@ public final class CasinoEconomy implements AutoCloseable {
                 refunds.remove(round, result);
                 if (retry) {
                     result.completeExceptionally(new IllegalStateException(
-                            closed ? "Cobble Royale economy is closing" : "Cobble Royale economy is paused"));
+                            closed ? "Casinomon Royale economy is closing" : "Casinomon Royale economy is paused"));
                     return;
                 }
                 if (error != null) {
@@ -829,8 +829,8 @@ public final class CasinoEconomy implements AutoCloseable {
         failed = true;
         instantResaveNeeded.clear();
         lastFailureReason = error == null ? "Unknown error" : error.getClass().getSimpleName() + ": " + error.getMessage();
-        LOGGER.error("Cobble Royale paused its economy because a durable settlement cannot be verified", error);
-        Throwable pauseError = error != null ? error : new IllegalStateException("Cobble Royale economy is paused");
+        LOGGER.error("Casinomon Royale paused its economy because a durable settlement cannot be verified", error);
+        Throwable pauseError = error != null ? error : new IllegalStateException("Casinomon Royale economy is paused");
         for (Map.Entry<UUID, CompletableFuture<Void>> entry : new ArrayList<>(refunds.entrySet())) {
             if (!activeRefunds.contains(entry.getKey())) {
                 refunds.remove(entry.getKey(), entry.getValue());
@@ -858,7 +858,7 @@ public final class CasinoEconomy implements AutoCloseable {
         List<CompletableFuture<Void>> pendingRefunds = new ArrayList<>(refunds.values());
         refunds.clear();
         for (var result : pendingRefunds) {
-            result.completeExceptionally(new IllegalStateException("Cobble Royale economy is closing"));
+            result.completeExceptionally(new IllegalStateException("Casinomon Royale economy is closing"));
         }
         for (UUID request : new ArrayList<>(reservations.keySet())) {
             completeReservation(request, false, new IllegalStateException("Casino economy is closing"));
@@ -880,7 +880,7 @@ public final class CasinoEconomy implements AutoCloseable {
             } catch (InterruptedException error) {
                 interrupted = true;
             } catch (Exception error) {
-                LOGGER.warn("Cobble Royale journal shutdown did not finish cleanly", error);
+                LOGGER.warn("Casinomon Royale journal shutdown did not finish cleanly", error);
             } finally {
                 if (interrupted) {
                     Thread.currentThread().interrupt();

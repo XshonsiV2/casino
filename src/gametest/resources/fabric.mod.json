@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cobbleroyale-gametest",
   "version": "1.0.0",
-  "name": "Cobble Royale Dedicated Game Tests",
+  "name": "Casinomon Royale Dedicated Game Tests",
   "environment": "server",
   "entrypoints": {
     "fabric-gametest": [

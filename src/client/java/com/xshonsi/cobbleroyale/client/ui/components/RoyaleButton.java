@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import java.util.function.Supplier;
 
 /**
- * Reusable Cobble Royale interactive button supporting every required state:
+ * Reusable Casinomon Royale interactive button supporting every required state:
  * Normal, Hover, Pressed, Selected, Disabled, Waiting, and Error, with optional
  * custom pixel-art icon and smooth time-based hover interpolation.
  */

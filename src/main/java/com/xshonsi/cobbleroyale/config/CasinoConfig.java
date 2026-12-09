@@ -388,7 +388,7 @@ public record CasinoConfig(
                         migrated.addProperty("maximumWager", DEFAULT_MAXIMUM_WAGER);
                     } else {
                         effectiveMax = parsedMax;
-                        LOGGER.info("Cobble Royale config migration (v{} -> v{}): preserving customized maximumWager={}",
+                        LOGGER.info("Casinomon Royale config migration (v{} -> v{}): preserving customized maximumWager={}",
                                 version, SCHEMA, parsedMax);
                     }
                 } else {
@@ -443,7 +443,7 @@ public record CasinoConfig(
         }
         if (!object.has("minigameWagers")) {
             object.add("minigameWagers", GSON.toJsonTree(defaultMinigameWagersForJson(object)));
-            LOGGER.info("Cobble Royale config (schema {}): absent minigameWagers field defaulted to CobbleDollars wagers", SCHEMA);
+            LOGGER.info("Casinomon Royale config (schema {}): absent minigameWagers field defaulted to CobbleDollars wagers", SCHEMA);
         }
         JsonElement savedWorldgen = object.get("worldgen");
         if (savedWorldgen != null && savedWorldgen.isJsonObject()) {
@@ -472,7 +472,7 @@ public record CasinoConfig(
                 if (buyIn.compareTo(upper) <= 0) {
                     adapted.put(id.id(), buyIn);
                 } else {
-                    LOGGER.warn("Cobble Royale config: omitting default omaha wager because configured wager cap {} is below {}",
+                    LOGGER.warn("Casinomon Royale config: omitting default omaha wager because configured wager cap {} is below {}",
                             upper, omahaUnit);
                 }
             } else {

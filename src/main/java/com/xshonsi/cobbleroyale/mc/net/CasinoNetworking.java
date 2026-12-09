@@ -56,7 +56,7 @@ public final class CasinoNetworking {
     public static void requireProtocolVersion(int version) {
         if (version != PROTOCOL_VERSION) {
             throw new IllegalArgumentException(
-                    "Incompatible Cobble Royale protocol version " + version + " (expected " + PROTOCOL_VERSION + ")");
+                    "Incompatible Casinomon Royale protocol version " + version + " (expected " + PROTOCOL_VERSION + ")");
         }
     }
 

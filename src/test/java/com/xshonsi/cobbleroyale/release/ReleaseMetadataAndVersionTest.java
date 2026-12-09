@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.release;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -24,34 +27,54 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * AUDIT-01 + Section 13 release metadata, dependency constraint, cleanliness,
- * and dedicated-server client-classload isolation verification.
+ * Release metadata, official Casinomon Royale 1.0.0 branding, dependency constraint,
+ * cleanliness, and dedicated-server client-classload isolation verification.
  */
 final class ReleaseMetadataAndVersionTest {
-    private static final String EXPECTED_VERSION = "4.3.0";
+    private static final String EXPECTED_VERSION = "1.0.0";
+    private static final String EXPECTED_ARCHIVES_BASE = "casinomon-royale";
+    private static final String EXPECTED_MOD_NAME = "Casinomon Royale";
     private static final String EXPECTED_CD_RANGE = ">=2.0.0 <3.0.0";
 
     @Test
-    void gradlePropertiesAndFabricModMetadataDeclareReleaseVersion430AndCobbleDollarsConstraint() throws IOException {
+    void gradlePropertiesFabricMetadataAndLangDeclareCasinomonRoyale100() throws IOException {
         Properties props = new Properties();
         try (InputStream in = Files.newInputStream(Path.of("gradle.properties"))) {
             props.load(in);
         }
         assertEquals(EXPECTED_VERSION, props.getProperty("mod_version"),
                 "gradle.properties mod_version must be " + EXPECTED_VERSION);
-        assertEquals("cobble-royale-casino", props.getProperty("archives_base_name"));
+        assertEquals(EXPECTED_ARCHIVES_BASE, props.getProperty("archives_base_name"));
 
         JsonObject modJson = JsonParser.parseString(
                 Files.readString(Path.of("src/main/resources/fabric.mod.json"), StandardCharsets.UTF_8))
                 .getAsJsonObject();
-        assertEquals("cobbleroyale", modJson.get("id").getAsString());
+        assertEquals("cobbleroyale", modJson.get("id").getAsString(),
+                "Internal mod id must stay cobbleroyale for world/config/journal compatibility");
+        assertEquals(EXPECTED_MOD_NAME, modJson.get("name").getAsString());
         assertEquals("${version}", modJson.get("version").getAsString());
+        String description = modJson.get("description").getAsString().toLowerCase(Locale.ROOT);
+        assertFalse(description.contains("free points"));
+        assertFalse(description.contains("cobble royale"),
+                "fabric.mod.json description must not contain legacy brand name");
         JsonObject depends = modJson.getAsJsonObject("depends");
         assertEquals(EXPECTED_CD_RANGE, depends.get("cobbledollars").getAsString(),
                 "fabric.mod.json must bound cobbledollars strictly to " + EXPECTED_CD_RANGE);
         assertEquals(">=1.8.0", depends.get("cobblemon").getAsString());
         assertEquals(">=21", depends.get("java").getAsString());
-        assertFalse(modJson.get("description").getAsString().toLowerCase().contains("free points"));
+
+        for (String lang : List.of("en_us", "es_es", "es_mx")) {
+            Path langPath = Path.of("src/main/resources/assets/cobbleroyale/lang/" + lang + ".json");
+            JsonObject entries = JsonParser.parseString(Files.readString(langPath, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals(EXPECTED_MOD_NAME, entries.get("itemGroup.cobbleroyale.casino").getAsString(),
+                    "Creative tab title must be Casinomon Royale in " + lang);
+            for (Map.Entry<String, JsonElement> entry : entries.entrySet()) {
+                String value = entry.getValue().getAsString().toLowerCase(Locale.ROOT);
+                assertFalse(value.contains("cobble royale"),
+                        "Legacy brand leaked in " + lang + " key " + entry.getKey() + ": " + entry.getValue());
+            }
+        }
     }
 
     @Test
@@ -89,7 +112,7 @@ final class ReleaseMetadataAndVersionTest {
             jarPath = Path.of(configured);
             assertTrue(Files.isRegularFile(jarPath), "Specified releaseJar does not exist: " + jarPath);
         } else {
-            Path defaultBuild = Path.of("build/libs/cobble-royale-casino-" + EXPECTED_VERSION + ".jar");
+            Path defaultBuild = Path.of("build/libs/" + EXPECTED_ARCHIVES_BASE + "-" + EXPECTED_VERSION + ".jar");
             if (Files.isRegularFile(defaultBuild)) {
                 jarPath = defaultBuild;
             }
@@ -98,7 +121,7 @@ final class ReleaseMetadataAndVersionTest {
             return; // Executed explicitly against the built release JAR during release certification
         }
 
-        assertEquals("cobble-royale-casino-" + EXPECTED_VERSION + ".jar", jarPath.getFileName().toString());
+        assertEquals(EXPECTED_ARCHIVES_BASE + "-" + EXPECTED_VERSION + ".jar", jarPath.getFileName().toString());
         try (ZipFile zip = new ZipFile(jarPath.toFile())) {
             ZipEntry modEntry = zip.getEntry("fabric.mod.json");
             assertNotNull(modEntry, "fabric.mod.json missing inside release JAR");
@@ -107,6 +130,8 @@ final class ReleaseMetadataAndVersionTest {
                 modText = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             JsonObject modJson = JsonParser.parseString(modText).getAsJsonObject();
+            assertEquals("cobbleroyale", modJson.get("id").getAsString());
+            assertEquals(EXPECTED_MOD_NAME, modJson.get("name").getAsString());
             assertEquals(EXPECTED_VERSION, modJson.get("version").getAsString(),
                     "Built JAR fabric.mod.json version must be " + EXPECTED_VERSION);
             assertEquals(EXPECTED_CD_RANGE, modJson.getAsJsonObject("depends").get("cobbledollars").getAsString());

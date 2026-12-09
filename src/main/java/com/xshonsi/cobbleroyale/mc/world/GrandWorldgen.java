@@ -6,7 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Registers Cobble Royale's native Minecraft 1.21.1 world generation registries:
+ * Registers Casinomon Royale's native Minecraft 1.21.1 world generation registries:
  * {@link GrandCasinoStructure}, {@link GrandCasinoStructurePiece}, and {@link GrandCasinoStructurePlacement}.
  */
 public final class GrandWorldgen {

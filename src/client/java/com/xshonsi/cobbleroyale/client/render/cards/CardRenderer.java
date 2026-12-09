@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import java.util.List;
 
 /**
- * High-legibility playing card renderer with soft drop shadows, exclusive Cobble Royale
+ * High-legibility playing card renderer with soft drop shadows, exclusive Casinomon Royale
  * backs, crisp suit/rank corners, empty felt outlines, and time-based deal/reveal motion.
  */
 public final class CardRenderer {
@@ -21,7 +21,7 @@ public final class CardRenderer {
 
     private CardRenderer() {}
 
-    /** Renders a single card (or face-down Cobble Royale back if {@code card == null}). */
+    /** Renders a single card (or face-down Casinomon Royale back if {@code card == null}). */
     public static void drawCard(GuiGraphics graphics, Font font, Card card, int x, int y,
                                 int width, int height, float horizontalScale) {
         if (width < 6 || height < 8) {

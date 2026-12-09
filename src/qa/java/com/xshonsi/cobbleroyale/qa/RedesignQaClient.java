@@ -64,7 +64,7 @@ final class RedesignQaClient {
     private List<Shot> cutawayShots = List.of();
 
     void initialize() {
-        LOGGER.info("Cobble Royale Architectural Redesign QA Client initialized -> {}", outDir.toAbsolutePath());
+        LOGGER.info("Casinomon Royale Architectural Redesign QA Client initialized -> {}", outDir.toAbsolutePath());
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
     }
 

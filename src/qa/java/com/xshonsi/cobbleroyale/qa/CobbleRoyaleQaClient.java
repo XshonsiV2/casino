@@ -138,7 +138,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
     public void onInitializeClient() {
         String mode = System.getProperty("cobbleroyale.qa.mode", "gallery");
         if ("full_playthrough".equalsIgnoreCase(mode)) {
-            LOGGER.info("Cobble Royale V3.2 Live QA Client dispatching to GrandFullPlaythroughQa");
+            LOGGER.info("Casinomon Royale V3.2 Live QA Client dispatching to GrandFullPlaythroughQa");
             new GrandFullPlaythroughQa().initialize();
             return;
         }
@@ -167,7 +167,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
         if (v4CompactOnly) {
             phase = 53;
         }
-        LOGGER.info("Cobble Royale live QA client initialized (out={}, perf={})", outDir, perfDir);
+        LOGGER.info("Casinomon Royale live QA client initialized (out={}, perf={})", outDir, perfDir);
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
         WorldRenderEvents.END.register(ctx -> {
             capturedRenderFrames++;

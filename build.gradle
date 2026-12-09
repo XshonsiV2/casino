@@ -262,7 +262,7 @@ tasks.register('verifyReleaseJar') {
             throw new GradleException("Unexpected release JAR filename: ${artifact.name} (expected ${expectedFileName})")
         }
         def expectedMetadata = [
-            schemaVersion: 1, id: 'cobbleroyale', name: 'Cobble Royale Casino',
+            schemaVersion: 1, id: 'cobbleroyale', name: 'Casinomon Royale',
             version: inputs.properties.modVersion.toString(), license: 'MIT', environment: '*',
             icon: 'assets/cobbleroyale/icon.png'
         ]
@@ -354,15 +354,16 @@ tasks.register('verifyReleaseJar') {
                 requireEntry("data/cobbleroyale/structure/grand_v3/${seg}.nbt")
             }
             requireEntry('data/cobbleroyale/grand_v3/structures/credits.json')
+            def licenseEntry = "LICENSE_${project.archives_base_name}".toString()
             requireEntry('assets/cobbleroyale/sounds.json')
-            requireEntry('LICENSE_cobble-royale-casino')
+            requireEntry(licenseEntry)
 
             def icon = archive.getInputStream(requireEntry(metadata.icon)).withCloseable { ImageIO.read(it) }
             if (icon == null || icon.width != icon.height || icon.width < 64) {
                 throw new GradleException('The release icon must be a square image of at least 64 pixels')
             }
             def releaseFiles = [
-                'fabric.mod.json', 'cobbleroyale.mixins.json', 'LICENSE_cobble-royale-casino', 'META-INF/MANIFEST.MF'
+                'fabric.mod.json', 'cobbleroyale.mixins.json', licenseEntry, 'META-INF/MANIFEST.MF'
             ]
             archive.entries().each { entry ->
                 if (entry.directory) {

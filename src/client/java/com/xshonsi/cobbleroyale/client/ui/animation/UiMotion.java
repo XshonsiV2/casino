@@ -1,7 +1,7 @@
 package com.xshonsi.cobbleroyale.client.ui.animation;
 
 /**
- * Centralized wall-clock motion engine for Cobble Royale 2D interfaces.
+ * Centralized wall-clock motion engine for Casinomon Royale 2D interfaces.
  * All transitions are driven by monotonic elapsed time (milliseconds), completely
  * independent of client FPS and completely decoupled from server outcomes.
  */

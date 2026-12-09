@@ -64,7 +64,7 @@ public final class CobbleRoyale implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("Initializing Cobble Royale Casino v{}", modVersion());
+        LOGGER.info("Initializing Casinomon Royale v{}", modVersion());
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve(ID + ".json");
         CasinoBlocks.initialize();
         V3MinigameBootstrap.initialize();
@@ -265,7 +265,7 @@ public final class CobbleRoyale implements ModInitializer {
                             .then(Commands.literal("structure")
                                     .then(Commands.literal("list").executes(context -> {
                                         String ids = String.join(", ", GrandStructureCatalog.STRUCTURE_IDS);
-                                        context.getSource().sendSuccess(() -> Component.literal("Grand V3 structures: " + ids), false);
+                                        context.getSource().sendSuccess(() -> Component.literal("Casinomon Royale structures: " + ids), false);
                                         return Command.SINGLE_SUCCESS;
                                     }))
                                     .then(Commands.literal("status").executes(context -> {

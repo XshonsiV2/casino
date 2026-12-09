@@ -20,7 +20,7 @@ public final class MinigameNetworking {
     public static void requireV3Protocol(int version) {
         if (version != PROTOCOL_VERSION_V3) {
             throw new IllegalArgumentException(
-                    "Incompatible Cobble Royale V3 protocol version " + version
+                    "Incompatible Casinomon Royale V3 protocol version " + version
                             + " (expected " + PROTOCOL_VERSION_V3 + ")");
         }
     }

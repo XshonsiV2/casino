@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cobbleroyale-qa",
   "version": "1.0.0",
-  "name": "Cobble Royale V3.2 Live QA Harness (Dev-Only)",
+  "name": "Casinomon Royale Live QA Harness (Dev-Only)",
   "environment": "client",
   "entrypoints": {
     "client": [

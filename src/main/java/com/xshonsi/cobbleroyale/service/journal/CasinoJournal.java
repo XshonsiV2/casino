@@ -222,7 +222,7 @@ public final class CasinoJournal implements AutoCloseable {
 
     private final IoProbe probe;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task ->
-        Thread.ofPlatform().name("Cobble Royale journal").unstarted(task));
+        Thread.ofPlatform().name("Casinomon Royale journal").unstarted(task));
     private final ArrayDeque<Work<?>> queue = new ArrayDeque<>();
     private boolean draining;
     private boolean grouping;

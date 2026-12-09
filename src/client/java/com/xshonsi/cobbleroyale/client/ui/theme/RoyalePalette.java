@@ -1,7 +1,7 @@
 package com.xshonsi.cobbleroyale.client.ui.theme;
 
 /**
- * Global Cobble Royale V4.3 Phase 7 Art Déco Pokémon Luxury palette and semantic tokens.
+ * Global Casinomon Royale Art Déco Pokémon Luxury palette and semantic tokens.
  * Master identity: Midnight Royal Navy, Obsidian Plum, Brushed Art Déco Gold, Crisp Ivory,
  * and Poké Ball Crimson, with rich secondary game accents.
  */

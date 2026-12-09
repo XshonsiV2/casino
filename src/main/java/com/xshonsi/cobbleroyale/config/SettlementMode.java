@@ -1,6 +1,6 @@
 package com.xshonsi.cobbleroyale.config;
 
-/** Controls how Cobble Royale persists player checkpoints when settling economy operations. */
+/** Controls how Casinomon Royale persists player checkpoints when settling economy operations. */
 public enum SettlementMode {
     /**
      * Triggers an immediate per-player vanilla save (and singleplayer level.dat tag when hosting)

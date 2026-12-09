@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "cobbleroyale",
   "version": "${version}",
-  "name": "Cobble Royale Casino",
-  "description": "Cobblemon luxury casino with 17 CobbleDollars-funded games, 2 architectural venues, natural worldgen, and transactional economy persistence.",
+  "name": "Casinomon Royale",
+  "description": "Casinomon Royale — luxury Pokémon-themed casino for Cobblemon with 17 CobbleDollars-funded games, Grand Royale Palace & Salon Royale, natural worldgen, and transactional economy persistence.",
   "authors": ["Xshonsi"],
   "contact": {
     "sources": "https://github.com/XshonsiV2/casino",

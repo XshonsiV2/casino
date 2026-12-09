@@ -46,7 +46,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Modular, event-invalidated client screen coordinator for all 5 Cobble Royale tables:
+ * Modular, event-invalidated client screen coordinator for all 5 Casinomon Royale tables:
  * - {@link GameTheme} / {@link RoyalePalette}: Master brand + 5 per-game chromatic identities.
  * - {@link UiMotion}: FPS-independent wall-clock animations and Reduced Motion support.
  * - {@link LayoutCache}: Cached geometry invalidated only on resize or structural changes.
