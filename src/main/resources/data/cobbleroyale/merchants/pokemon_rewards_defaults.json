@@ -1,0 +1,2436 @@
+{
+  "schema": 1,
+  "totalRows": 270,
+  "entries": [
+    {
+      "rowIndex": 1,
+      "pool": "common",
+      "pokemonId": "weedle",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 2,
+      "pool": "common",
+      "pokemonId": "pidgey",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 3,
+      "pool": "common",
+      "pokemonId": "clefable",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 4,
+      "pool": "common",
+      "pokemonId": "abra",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 5,
+      "pool": "common",
+      "pokemonId": "bellsprout",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 6,
+      "pool": "common",
+      "pokemonId": "slowpoke",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 7,
+      "pool": "common",
+      "pokemonId": "gastly",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 8,
+      "pool": "common",
+      "pokemonId": "kangaskhan",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 9,
+      "pool": "common",
+      "pokemonId": "staryu",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 10,
+      "pool": "common",
+      "pokemonId": "pinsir",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 11,
+      "pool": "common",
+      "pokemonId": "magikarp",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 12,
+      "pool": "common",
+      "pokemonId": "mareep",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 13,
+      "pool": "common",
+      "pokemonId": "onix",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 14,
+      "pool": "common",
+      "pokemonId": "scyther",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 15,
+      "pool": "common",
+      "pokemonId": "heracross",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 16,
+      "pool": "common",
+      "pokemonId": "skarmory",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 17,
+      "pool": "common",
+      "pokemonId": "houndour",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 18,
+      "pool": "common",
+      "pokemonId": "ralts",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 19,
+      "pool": "common",
+      "pokemonId": "sableye",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 20,
+      "pool": "common",
+      "pokemonId": "mawile",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 21,
+      "pool": "common",
+      "pokemonId": "aron",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 22,
+      "pool": "common",
+      "pokemonId": "meditite",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 23,
+      "pool": "common",
+      "pokemonId": "electrike",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 24,
+      "pool": "common",
+      "pokemonId": "carvanha",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 25,
+      "pool": "common",
+      "pokemonId": "numel",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 26,
+      "pool": "common",
+      "pokemonId": "swablu",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 27,
+      "pool": "common",
+      "pokemonId": "shuppet",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 28,
+      "pool": "common",
+      "pokemonId": "chingling",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 29,
+      "pool": "common",
+      "pokemonId": "absol",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 30,
+      "pool": "common",
+      "pokemonId": "snorunt",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 31,
+      "pool": "common",
+      "pokemonId": "buneary",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 32,
+      "pool": "common",
+      "pokemonId": "riolu",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 33,
+      "pool": "common",
+      "pokemonId": "snover",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 34,
+      "pool": "common",
+      "pokemonId": "drilbur",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 35,
+      "pool": "common",
+      "pokemonId": "audino",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 36,
+      "pool": "common",
+      "pokemonId": "venipede",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 37,
+      "pool": "common",
+      "pokemonId": "scraggy",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 38,
+      "pool": "common",
+      "pokemonId": "tynamo",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 39,
+      "pool": "common",
+      "pokemonId": "litwick",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 40,
+      "pool": "common",
+      "pokemonId": "litleo",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 41,
+      "pool": "common",
+      "pokemonId": "inkay",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 42,
+      "pool": "common",
+      "pokemonId": "binacle",
+      "level": 5,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 43,
+      "pool": "common",
+      "pokemonId": "hawlucha",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 44,
+      "pool": "common",
+      "pokemonId": "drampa",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 45,
+      "pool": "common",
+      "pokemonId": "falinks",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 46,
+      "pool": "uncommon",
+      "pokemonId": "caterpie",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 47,
+      "pool": "uncommon",
+      "pokemonId": "meowth",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 48,
+      "pool": "uncommon",
+      "pokemonId": "machop",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 49,
+      "pool": "uncommon",
+      "pokemonId": "gastly",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 50,
+      "pool": "uncommon",
+      "pokemonId": "krabby",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 51,
+      "pool": "uncommon",
+      "pokemonId": "lapras",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 52,
+      "pool": "uncommon",
+      "pokemonId": "eevee",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 53,
+      "pool": "uncommon",
+      "pokemonId": "munchlax",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 54,
+      "pool": "uncommon",
+      "pokemonId": "trubbish",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 55,
+      "pool": "uncommon",
+      "pokemonId": "rookidee",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 56,
+      "pool": "uncommon",
+      "pokemonId": "blipbug",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 57,
+      "pool": "uncommon",
+      "pokemonId": "chewtle",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 58,
+      "pool": "uncommon",
+      "pokemonId": "rolycoly",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 59,
+      "pool": "uncommon",
+      "pokemonId": "applin",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 60,
+      "pool": "uncommon",
+      "pokemonId": "silicobra",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 61,
+      "pool": "uncommon",
+      "pokemonId": "toxel",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 62,
+      "pool": "uncommon",
+      "pokemonId": "sizzlipede",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 63,
+      "pool": "uncommon",
+      "pokemonId": "hatenna",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 64,
+      "pool": "uncommon",
+      "pokemonId": "impidimp",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 65,
+      "pool": "uncommon",
+      "pokemonId": "milcery",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 66,
+      "pool": "uncommon",
+      "pokemonId": "cufant",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 67,
+      "pool": "uncommon",
+      "pokemonId": "duraludon",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 68,
+      "pool": "uncommon",
+      "pokemonId": "pinsir",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 69,
+      "pool": "uncommon",
+      "pokemonId": "scyther",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 70,
+      "pool": "uncommon",
+      "pokemonId": "numel",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 71,
+      "pool": "uncommon",
+      "pokemonId": "absol",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 72,
+      "pool": "uncommon",
+      "pokemonId": "riolu",
+      "level": 15,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 73,
+      "pool": "uncommon",
+      "pokemonId": "trapinch",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 74,
+      "pool": "uncommon",
+      "pokemonId": "salandit",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 75,
+      "pool": "uncommon",
+      "pokemonId": "tyrogue",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 76,
+      "pool": "uncommon",
+      "pokemonId": "shinx",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 77,
+      "pool": "uncommon",
+      "pokemonId": "rockruff",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 78,
+      "pool": "uncommon",
+      "pokemonId": "foongus",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 79,
+      "pool": "uncommon",
+      "pokemonId": "cottonee",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 80,
+      "pool": "uncommon",
+      "pokemonId": "wingull",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 81,
+      "pool": "uncommon",
+      "pokemonId": "bounsweet",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 82,
+      "pool": "uncommon",
+      "pokemonId": "fletchling",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 83,
+      "pool": "uncommon",
+      "pokemonId": "pawniard",
+      "level": 10,
+      "ivsPerStat": 21,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 84,
+      "pool": "uncommon",
+      "pokemonId": "ponyta",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 85,
+      "pool": "uncommon",
+      "pokemonId": "growlithe",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 86,
+      "pool": "uncommon",
+      "pokemonId": "vulpix",
+      "level": 10,
+      "ivsPerStat": 18,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 87,
+      "pool": "rare",
+      "pokemonId": "alolan_rattata",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 88,
+      "pool": "rare",
+      "pokemonId": "alolan_pikachu",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 89,
+      "pool": "rare",
+      "pokemonId": "alolan_sandshrew",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 90,
+      "pool": "rare",
+      "pokemonId": "alolan_vulpix",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 91,
+      "pool": "rare",
+      "pokemonId": "alolan_diglett",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 92,
+      "pool": "rare",
+      "pokemonId": "alolan_meowth",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 93,
+      "pool": "rare",
+      "pokemonId": "alolan_geodude",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 94,
+      "pool": "rare",
+      "pokemonId": "alolan_grimer",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 95,
+      "pool": "rare",
+      "pokemonId": "alolan_exeggutor",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 96,
+      "pool": "rare",
+      "pokemonId": "alolan_marowak",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 97,
+      "pool": "rare",
+      "pokemonId": "galarian_meowth",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 98,
+      "pool": "rare",
+      "pokemonId": "galarian_ponyta",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 99,
+      "pool": "rare",
+      "pokemonId": "galarian_slowpoke",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 100,
+      "pool": "rare",
+      "pokemonId": "galarian_farfetchd",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 101,
+      "pool": "rare",
+      "pokemonId": "galarian_weezing",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 102,
+      "pool": "rare",
+      "pokemonId": "galarian_mrmime",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 103,
+      "pool": "rare",
+      "pokemonId": "galarian_corsola",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 104,
+      "pool": "rare",
+      "pokemonId": "galarian_zigzagoon",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 105,
+      "pool": "rare",
+      "pokemonId": "galarian_darumaka",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 106,
+      "pool": "rare",
+      "pokemonId": "galarian_yamask",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 107,
+      "pool": "rare",
+      "pokemonId": "galarian_stunfisk",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 108,
+      "pool": "rare",
+      "pokemonId": "hisuian_growlithe",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 109,
+      "pool": "rare",
+      "pokemonId": "hisuian_voltorb",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 110,
+      "pool": "rare",
+      "pokemonId": "hisuian_qwilfish",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 111,
+      "pool": "rare",
+      "pokemonId": "hisuian_sneasel",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 112,
+      "pool": "rare",
+      "pokemonId": "hisuian_lilligant",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 113,
+      "pool": "rare",
+      "pokemonId": "hisuian_zorua",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 114,
+      "pool": "rare",
+      "pokemonId": "hisuian_braviary",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 115,
+      "pool": "rare",
+      "pokemonId": "hisuian_sliggoo",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 116,
+      "pool": "rare",
+      "pokemonId": "hisuian_avalugg",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 2
+    },
+    {
+      "rowIndex": 117,
+      "pool": "rare",
+      "pokemonId": "paldean_tauros",
+      "level": 25,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 1
+    },
+    {
+      "rowIndex": 118,
+      "pool": "rare",
+      "pokemonId": "paldean_wooper",
+      "level": 20,
+      "ivsPerStat": 21,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 119,
+      "pool": "rare",
+      "pokemonId": "mimikyu",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 120,
+      "pool": "rare",
+      "pokemonId": "eevee",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 121,
+      "pool": "rare",
+      "pokemonId": "rotom",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 122,
+      "pool": "rare",
+      "pokemonId": "toxel",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 123,
+      "pool": "rare",
+      "pokemonId": "honedge",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 124,
+      "pool": "rare",
+      "pokemonId": "pikachu",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 125,
+      "pool": "rare",
+      "pokemonId": "zorua",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 126,
+      "pool": "rare",
+      "pokemonId": "smeargle",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 127,
+      "pool": "rare",
+      "pokemonId": "torkoal",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 128,
+      "pool": "rare",
+      "pokemonId": "mienfoo",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 2
+    },
+    {
+      "rowIndex": 129,
+      "pool": "rare",
+      "pokemonId": "tinkatink",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 130,
+      "pool": "rare",
+      "pokemonId": "shellos",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 131,
+      "pool": "rare",
+      "pokemonId": "gligar",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 132,
+      "pool": "rare",
+      "pokemonId": "charcadet",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 3
+    },
+    {
+      "rowIndex": 133,
+      "pool": "rare",
+      "pokemonId": "ferroseed",
+      "level": 20,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 4
+    },
+    {
+      "rowIndex": 134,
+      "pool": "ultrarare",
+      "pokemonId": "dratini",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 16
+    },
+    {
+      "rowIndex": 135,
+      "pool": "ultrarare",
+      "pokemonId": "larvitar",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 16
+    },
+    {
+      "rowIndex": 136,
+      "pool": "ultrarare",
+      "pokemonId": "bagon",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 18
+    },
+    {
+      "rowIndex": 137,
+      "pool": "ultrarare",
+      "pokemonId": "beldum",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 14
+    },
+    {
+      "rowIndex": 138,
+      "pool": "ultrarare",
+      "pokemonId": "gible",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 16
+    },
+    {
+      "rowIndex": 139,
+      "pool": "ultrarare",
+      "pokemonId": "deino",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 16
+    },
+    {
+      "rowIndex": 140,
+      "pool": "ultrarare",
+      "pokemonId": "goomy",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 16
+    },
+    {
+      "rowIndex": 141,
+      "pool": "ultrarare",
+      "pokemonId": "jangmoo",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 18
+    },
+    {
+      "rowIndex": 142,
+      "pool": "ultrarare",
+      "pokemonId": "dreepy",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 14
+    },
+    {
+      "rowIndex": 143,
+      "pool": "ultrarare",
+      "pokemonId": "frigibax",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 18
+    },
+    {
+      "rowIndex": 144,
+      "pool": "ultrarare",
+      "pokemonId": "omanyte",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 15
+    },
+    {
+      "rowIndex": 145,
+      "pool": "ultrarare",
+      "pokemonId": "kabuto",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 15
+    },
+    {
+      "rowIndex": 146,
+      "pool": "ultrarare",
+      "pokemonId": "aerodactyl",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 15
+    },
+    {
+      "rowIndex": 147,
+      "pool": "ultrarare",
+      "pokemonId": "lileep",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 148,
+      "pool": "ultrarare",
+      "pokemonId": "anorith",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 149,
+      "pool": "ultrarare",
+      "pokemonId": "cranidos",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 150,
+      "pool": "ultrarare",
+      "pokemonId": "shieldon",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 151,
+      "pool": "ultrarare",
+      "pokemonId": "tirtouga",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 152,
+      "pool": "ultrarare",
+      "pokemonId": "archen",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 153,
+      "pool": "ultrarare",
+      "pokemonId": "tyrunt",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 154,
+      "pool": "ultrarare",
+      "pokemonId": "amaura",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 155,
+      "pool": "ultrarare",
+      "pokemonId": "dracozolt",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 156,
+      "pool": "ultrarare",
+      "pokemonId": "dracovish",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 157,
+      "pool": "ultrarare",
+      "pokemonId": "arctozolt",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 158,
+      "pool": "ultrarare",
+      "pokemonId": "arctovish",
+      "level": 30,
+      "ivsPerStat": 24,
+      "shinyMode": "boosted",
+      "weight": 17
+    },
+    {
+      "rowIndex": 159,
+      "pool": "ultrarare",
+      "pokemonId": "ditto",
+      "level": 35,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 8
+    },
+    {
+      "rowIndex": 160,
+      "pool": "ultrarare",
+      "pokemonId": "porygon",
+      "level": 30,
+      "ivsPerStat": 27,
+      "shinyMode": "boosted",
+      "weight": 10
+    },
+    {
+      "rowIndex": 161,
+      "pool": "ultrarare",
+      "pokemonId": "indeedee_f",
+      "level": 35,
+      "ivsPerStat": 27,
+      "shinyMode": "boosted",
+      "weight": 12
+    },
+    {
+      "rowIndex": 162,
+      "pool": "ultrarare",
+      "pokemonId": "meltan",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 6
+    },
+    {
+      "rowIndex": 163,
+      "pool": "ultrarare",
+      "pokemonId": "larvesta",
+      "level": 35,
+      "ivsPerStat": 27,
+      "shinyMode": "boosted",
+      "weight": 12
+    },
+    {
+      "rowIndex": 164,
+      "pool": "ultrarare",
+      "pokemonId": "eevee",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "yes",
+      "weight": 1
+    },
+    {
+      "rowIndex": 165,
+      "pool": "ultrarare",
+      "pokemonId": "ditto",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "yes",
+      "weight": 1
+    },
+    {
+      "rowIndex": 166,
+      "pool": "ultrarare",
+      "pokemonId": "greattusk",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 167,
+      "pool": "ultrarare",
+      "pokemonId": "screamtail",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 168,
+      "pool": "ultrarare",
+      "pokemonId": "brutebonnet",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 169,
+      "pool": "ultrarare",
+      "pokemonId": "fluttermane",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 170,
+      "pool": "ultrarare",
+      "pokemonId": "slitherwing",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 171,
+      "pool": "ultrarare",
+      "pokemonId": "sandyshocks",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 172,
+      "pool": "ultrarare",
+      "pokemonId": "irontreads",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 173,
+      "pool": "ultrarare",
+      "pokemonId": "ironbundle",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 174,
+      "pool": "ultrarare",
+      "pokemonId": "ironhands",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 175,
+      "pool": "ultrarare",
+      "pokemonId": "ironjugulis",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 176,
+      "pool": "ultrarare",
+      "pokemonId": "ironmoth",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 177,
+      "pool": "ultrarare",
+      "pokemonId": "ironthorns",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 178,
+      "pool": "ultrarare",
+      "pokemonId": "feebas",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 7
+    },
+    {
+      "rowIndex": 179,
+      "pool": "legendary",
+      "pokemonId": "bulbasaur",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 180,
+      "pool": "legendary",
+      "pokemonId": "charmander",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 181,
+      "pool": "legendary",
+      "pokemonId": "squirtle",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 182,
+      "pool": "legendary",
+      "pokemonId": "chikorita",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 183,
+      "pool": "legendary",
+      "pokemonId": "cyndaquil",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 184,
+      "pool": "legendary",
+      "pokemonId": "totodile",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 185,
+      "pool": "legendary",
+      "pokemonId": "treecko",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 186,
+      "pool": "legendary",
+      "pokemonId": "torchic",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 187,
+      "pool": "legendary",
+      "pokemonId": "totodile",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 188,
+      "pool": "legendary",
+      "pokemonId": "snivy",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 189,
+      "pool": "legendary",
+      "pokemonId": "tepig",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 190,
+      "pool": "legendary",
+      "pokemonId": "oshawott",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 191,
+      "pool": "legendary",
+      "pokemonId": "chespin",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 192,
+      "pool": "legendary",
+      "pokemonId": "fennekin",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 193,
+      "pool": "legendary",
+      "pokemonId": "froakie",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 194,
+      "pool": "legendary",
+      "pokemonId": "rowlet",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 195,
+      "pool": "legendary",
+      "pokemonId": "litten",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 196,
+      "pool": "legendary",
+      "pokemonId": "popplio",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 197,
+      "pool": "legendary",
+      "pokemonId": "grookey",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 198,
+      "pool": "legendary",
+      "pokemonId": "scorbunny",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 199,
+      "pool": "legendary",
+      "pokemonId": "sobble",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 200,
+      "pool": "legendary",
+      "pokemonId": "sprigatito",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 201,
+      "pool": "legendary",
+      "pokemonId": "fuecoco",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 202,
+      "pool": "legendary",
+      "pokemonId": "quaxly",
+      "level": 10,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 48
+    },
+    {
+      "rowIndex": 203,
+      "pool": "legendary",
+      "pokemonId": "roaringmoon",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 32
+    },
+    {
+      "rowIndex": 204,
+      "pool": "legendary",
+      "pokemonId": "ironvaliant",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 32
+    },
+    {
+      "rowIndex": 205,
+      "pool": "legendary",
+      "pokemonId": "articuno",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 206,
+      "pool": "legendary",
+      "pokemonId": "zapdos",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 207,
+      "pool": "legendary",
+      "pokemonId": "moltres",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 208,
+      "pool": "legendary",
+      "pokemonId": "raikou",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 209,
+      "pool": "legendary",
+      "pokemonId": "entei",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 210,
+      "pool": "legendary",
+      "pokemonId": "suicune",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 211,
+      "pool": "legendary",
+      "pokemonId": "regirock",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 212,
+      "pool": "legendary",
+      "pokemonId": "regice",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 213,
+      "pool": "legendary",
+      "pokemonId": "registeel",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 214,
+      "pool": "legendary",
+      "pokemonId": "regieleki",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 215,
+      "pool": "legendary",
+      "pokemonId": "regidrago",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 216,
+      "pool": "legendary",
+      "pokemonId": "regigigas",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 217,
+      "pool": "legendary",
+      "pokemonId": "heatran",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 218,
+      "pool": "legendary",
+      "pokemonId": "cresselia",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 219,
+      "pool": "legendary",
+      "pokemonId": "tapukoko",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 220,
+      "pool": "legendary",
+      "pokemonId": "tapulele",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 221,
+      "pool": "legendary",
+      "pokemonId": "tapubulu",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 222,
+      "pool": "legendary",
+      "pokemonId": "tapufini",
+      "level": 75,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 16
+    },
+    {
+      "rowIndex": 223,
+      "pool": "legendary",
+      "pokemonId": "magikarp",
+      "level": 100,
+      "ivsPerStat": 31,
+      "shinyMode": "yes",
+      "weight": 8
+    },
+    {
+      "rowIndex": 224,
+      "pool": "legendary",
+      "pokemonId": "gholdengo",
+      "level": 50,
+      "ivsPerStat": 31,
+      "shinyMode": "default",
+      "weight": 32
+    },
+    {
+      "rowIndex": 225,
+      "pool": "legendary",
+      "pokemonId": "netherite_gholdengo",
+      "level": 100,
+      "ivsPerStat": 31,
+      "shinyMode": "boosted",
+      "weight": 1
+    },
+    {
+      "rowIndex": 226,
+      "pool": "legendary",
+      "pokemonId": "mew",
+      "level": 100,
+      "ivsPerStat": 31,
+      "shinyMode": "yes",
+      "weight": 8
+    },
+    {
+      "rowIndex": 227,
+      "pool": "legendary",
+      "pokemonId": "diancie",
+      "level": 100,
+      "ivsPerStat": 31,
+      "shinyMode": "yes",
+      "weight": 1
+    },
+    {
+      "rowIndex": 228,
+      "pool": "bonus",
+      "pokemonId": "pidgey",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 229,
+      "pool": "bonus",
+      "pokemonId": "spearow",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 230,
+      "pool": "bonus",
+      "pokemonId": "hoothoot",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 231,
+      "pool": "bonus",
+      "pokemonId": "taillow",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 232,
+      "pool": "bonus",
+      "pokemonId": "starly",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 233,
+      "pool": "bonus",
+      "pokemonId": "pidove",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 234,
+      "pool": "bonus",
+      "pokemonId": "fletchling",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 235,
+      "pool": "bonus",
+      "pokemonId": "pikipek",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 236,
+      "pool": "bonus",
+      "pokemonId": "rookidee",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 237,
+      "pool": "bonus",
+      "pokemonId": "flamigo",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 238,
+      "pool": "bonus",
+      "pokemonId": "rattata",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 239,
+      "pool": "bonus",
+      "pokemonId": "sentret",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 240,
+      "pool": "bonus",
+      "pokemonId": "zigzagoon",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 241,
+      "pool": "bonus",
+      "pokemonId": "bidoof",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 242,
+      "pool": "bonus",
+      "pokemonId": "lechonk",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 243,
+      "pool": "bonus",
+      "pokemonId": "bunnelby",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 244,
+      "pool": "bonus",
+      "pokemonId": "yungoos",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 245,
+      "pool": "bonus",
+      "pokemonId": "skwovet",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 246,
+      "pool": "bonus",
+      "pokemonId": "lechonk",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 5
+    },
+    {
+      "rowIndex": 247,
+      "pool": "bonus",
+      "pokemonId": "abra",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 248,
+      "pool": "bonus",
+      "pokemonId": "ralts",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 249,
+      "pool": "bonus",
+      "pokemonId": "gastly",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 250,
+      "pool": "bonus",
+      "pokemonId": "geodude",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 251,
+      "pool": "bonus",
+      "pokemonId": "vullaby",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 252,
+      "pool": "bonus",
+      "pokemonId": "wooper",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 253,
+      "pool": "bonus",
+      "pokemonId": "sandile",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 254,
+      "pool": "bonus",
+      "pokemonId": "golett",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 255,
+      "pool": "bonus",
+      "pokemonId": "slugma",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 256,
+      "pool": "bonus",
+      "pokemonId": "litwick",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 257,
+      "pool": "bonus",
+      "pokemonId": "bellsprout",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 258,
+      "pool": "bonus",
+      "pokemonId": "staryu",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 259,
+      "pool": "bonus",
+      "pokemonId": "salandit",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 260,
+      "pool": "bonus",
+      "pokemonId": "rolycoly",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 261,
+      "pool": "bonus",
+      "pokemonId": "goldeen",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 262,
+      "pool": "bonus",
+      "pokemonId": "psyduck",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 263,
+      "pool": "bonus",
+      "pokemonId": "lotad",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 264,
+      "pool": "bonus",
+      "pokemonId": "seedot",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 265,
+      "pool": "bonus",
+      "pokemonId": "gossifleur",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 266,
+      "pool": "bonus",
+      "pokemonId": "mareep",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 6
+    },
+    {
+      "rowIndex": 267,
+      "pool": "bonus",
+      "pokemonId": "wooloo",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 6
+    },
+    {
+      "rowIndex": 268,
+      "pool": "bonus",
+      "pokemonId": "klink",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 4
+    },
+    {
+      "rowIndex": 269,
+      "pool": "bonus",
+      "pokemonId": "spheal",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 3
+    },
+    {
+      "rowIndex": 270,
+      "pool": "bonus",
+      "pokemonId": "spiritomb",
+      "level": 10,
+      "ivsPerStat": 15,
+      "shinyMode": "default",
+      "weight": 1
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package com.xshonsi.cobbleroyale.client;
 import com.xshonsi.cobbleroyale.client.render.CasinoRenderers;
 import com.xshonsi.cobbleroyale.client.screen.CasinoTableScreen;
 import com.xshonsi.cobbleroyale.client.screen.grand.GrandClientBridge;
+import com.xshonsi.cobbleroyale.client.screen.merchant.MerchantClientBridge;
 import com.xshonsi.cobbleroyale.mc.net.TableNotice;
 import com.xshonsi.cobbleroyale.mc.net.TableSnapshot;
 import com.xshonsi.cobbleroyale.mc.net.TableVisualSnapshot;
@@ -42,6 +43,7 @@ public final class CobbleRoyaleClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> GrandClientBridge.onDisconnect(client));
         ClientTickEvents.END_CLIENT_TICK.register(GrandClientBridge::onClientTick);
+        MerchantClientBridge.register();
     }
 
     private static void show(Minecraft client, TableVisualSnapshot snapshot) {

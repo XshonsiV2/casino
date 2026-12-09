@@ -13,6 +13,7 @@ import com.xshonsi.cobbleroyale.mc.net.CasinoNetworking;
 import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNetworking;
+import com.xshonsi.cobbleroyale.merchant.MerchantModule;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructureCatalog;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacer;
 import com.xshonsi.cobbleroyale.mc.world.GrandWorldgen;
@@ -70,6 +71,7 @@ public final class CobbleRoyale implements ModInitializer {
         CasinoBlocks.initialize();
         V3MinigameBootstrap.initialize();
         CasinoEffects.initialize();
+        MerchantModule.initialize();
         GrandWorldgen.initialize();
         GrandWorldgenRuntime.setActiveConfig(readConfig(configPath));
         CasinoNetworking.registerServer(CobbleRoyale::onAction);
