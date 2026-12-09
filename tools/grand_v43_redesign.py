@@ -125,32 +125,41 @@ def single_door(b, x, z, facing, hinge="left"):
                                  hinge=hinge, open="false", powered="false"))
 
 
-def place_potted_tree(b, x, z, tall=True):
-    """Decorative indoor planter pot with lush flowering azalea canopy."""
-    b.set(x, 1, z, SLATE)
-    b.set(x, 2, z, OAK_LOG if tall else LEAVES_FLOWER)
-    b.set(x, 3, z, LEAVES_FLOWER if tall else LEAVES_AZALEA)
-    if tall:
-        b.set(x, 4, z, LEAVES_AZALEA)
+def place_potted_tree(b, x, z, tall=True, label=None):
+    """Decorative indoor cherry-blossom ornamental tree in a marble-and-gold planter."""
+    tag = label or f"decor/blossom-tree-{x}-{z}"
+    b.place("royale_blossom_tree", tag, x, 1, z, "north")
 
 
-def place_bistro_table(b, x, z, chairs=("north", "south")):
-    """Intimate round lounge/bar bistro table (fence pedestal + white cloth top) with sittable velvet chairs."""
-    b.set(x, 1, z, state("dark_oak_fence", east="false", north="false", south="false",
-                         waterlogged="false", west="false"))
-    b.set(x, 2, z, "white_carpet")
+def place_bistro_table(b, x, z, chairs=("north", "south"), label=None):
+    """Luxury octagonal bistro table with warm tabletop lantern & sittable velvet chairs."""
+    tag = label or f"decor/bistro-{x}-{z}"
+    b.place("royale_bistro_table", tag, x, 1, z, "north")
     for side in chairs:
         dx, dz = DIRECTIONS[side]
         opposite = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
         b.set(x + dx, 1, z + dz, decor("velvet_chair", opposite))
 
 
-def place_coffee_table(b, x0, z0, x1, z1):
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            b.set(x, 1, z, slab("dark_oak_slab", "top"))
-    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
-    b.set(cx, 2, cz, FLOWER_POT_AZALEA)
+def place_coffee_table(b, x, z, facing="north", label=None):
+    """Luxury walnut & marble lounge coffee table (2x1x1)."""
+    tag = label or f"decor/coffee-table-{x}-{z}"
+    b.place("royale_coffee_table", tag, x, 1, z, facing)
+
+
+def try_place_wall_decor(b, key, label, x, y, z, facing):
+    """Place upper-wall sconces/banners strictly against solid opaque masonry (never on windows or air)."""
+    # Backplate sits on the side opposite `facing` (e.g. facing=north -> wall is at z+1)
+    dx, dz = DIRECTIONS[facing]
+    wx, wz = x - dx, z - dz
+    for wy in (y, y + 1):
+        backing = b.blocks.get((wx, wy, wz), "")
+        if not backing or "glass" in backing or "door" in backing:
+            return
+    try:
+        b.place(key, label, x, y, z, facing)
+    except ValueError:
+        pass
 
 
 def paint_zone_floor(b, x0, z0, x1, z1, field, border=GOLD, trim=SLATE, light_step=0):
@@ -443,12 +452,19 @@ def build_horseshoe_bar(b, cx, front_z, half_w, depth, large=True):
     b.set(cx - half_w, 2, front_z, LANTERN_FLOOR)
     b.set(cx + half_w, 2, front_z, LANTERN_FLOOR)
 
-    # Illuminated back-bar bottle wall & display shelving
-    for x in range(cx - half_w + 1, cx + half_w):
-        b.set(x, 1, back_z, WALNUT)
-        b.set(x, 2, back_z, BOOKSHELF if (x - cx) % 2 == 0 else OAK_LOG)
-        b.set(x, 3, back_z, WARM_LIGHT if (x - cx) % 3 == 0 else BOOKSHELF)
-        b.set(x, 4, back_z, GOLD if (x - cx) % 2 == 0 else QUARTZ)
+    # Symmetrical illuminated luxury back-bar crystal bottle cabinetry + central trophy centerpiece!
+    back_x0 = cx - half_w + 1
+    back_x1 = cx + half_w - 1
+    # Place symmetrical 2-wide backbar cabinets left & right of center x=cx
+    idx = 0
+    for bx in range(cx - 2, back_x0 - 1, -2):
+        b.place("royale_bar_backbar", f"bar/backbar-l-{idx}", bx, 1, back_z, "north")
+        idx += 1
+    b.place("royale_trophy_vitrine", "bar/backbar-center-trophy", cx, 1, back_z, "north")
+    idx = 0
+    for bx in range(cx + 1, back_x1, 2):
+        b.place("royale_bar_backbar", f"bar/backbar-r-{idx}", bx, 1, back_z, "north")
+        idx += 1
     # Floating illuminated soffit canopy suspended cleanly from the ceiling by vertical chains + warm pendant lanterns!
     canopy_y = 6 if large else 5
     ceil_y = 16 if large else 11
@@ -799,20 +815,17 @@ def build_grand_royale_palace(Building, manifests):
     b.set(54, 1, 20, decor("casino_counter", "east"))
     b.set(42, 2, 19, decor("art_deco_lamp", "north"))
     b.set(54, 2, 19, decor("art_deco_lamp", "north"))
-    # Velvet rope stanchions framing the reception queue (z=13, x=37..42 & 54..59)
-    for sx in (37, 40, 56, 59):
-        b.set(sx, 1, 13, GOLD)
-        b.set(sx, 2, 13, END_ROD)
-    for sx in (38, 39, 57, 58):
-        b.set(sx, 1, 13, CHAIN_X)
+    # Seamless connected velvet rope stanchions framing the reception queue (z=13, x=37..40 & 56..59)
+    for idx_s, sx in enumerate((37, 38, 39, 40, 56, 57, 58, 59)):
+        b.place("royale_velvet_stanchion", f"lobby/stanchion-{idx_s}", sx, 1, 13, "north")
 
     # Grand Horseshoe Bar & Lounge (z=68..75, centered at x=48)
     build_horseshoe_bar(b, 48, 68, 7, 6, large=True)
-    # 4 Cozy Bistro Lounge Tables overlooking the Bar & Central Plaza (z=61..64)
-    place_bistro_table(b, 38, 61, ("north", "south", "west", "east"))
-    place_bistro_table(b, 58, 61, ("north", "south", "west", "east"))
-    place_bistro_table(b, 43, 63, ("north", "south", "west", "east"))
-    place_bistro_table(b, 53, 63, ("north", "south", "west", "east"))
+    # 4 Luxury Bistro Lounge Tables overlooking the Bar & Central Plaza (z=61..64)
+    place_bistro_table(b, 38, 61, ("north", "south", "west", "east"), "bar/bistro-nw")
+    place_bistro_table(b, 58, 61, ("north", "south", "west", "east"), "bar/bistro-ne")
+    place_bistro_table(b, 43, 63, ("north", "south", "west", "east"), "bar/bistro-sw")
+    place_bistro_table(b, 53, 63, ("north", "south", "west", "east"), "bar/bistro-se")
 
     # --- 8. ALL 17 GAMES — Grouped Symmetrically per Architectural Sketch ---
     games = [
@@ -868,33 +881,57 @@ def build_grand_royale_palace(Building, manifests):
 
     # --- 9. ALL 14 GRAND FURNITURE FAMILIES + Lush Luxury Accents ---
     furniture = [
-        # Entrance & Reception
+        # Entrance & Reception (Grand Arrival Hall)
         ("royale_sign_royale", "lobby/sign-royale", 43, 1, 11, "north"),
         ("royale_automaton_grand", "lobby/greeter-west", 40, 1, 11, "north"),
         ("royale_automaton_grand", "lobby/greeter-east", 55, 1, 11, "north"),
         ("royale_automaton_grand", "lobby/concierge", 47, 1, 21, "north"),
         ("royale_carpet", "lobby/carpet-west", 36, 1, 16, "north"),
         ("royale_carpet", "lobby/carpet-east", 57, 1, 16, "north"),
-        ("royale_chandelier", "lobby/chandelier", 47, 13, 16, "north"),
+        ("royale_grand_chandelier", "lobby/chandelier", 47, 13, 16, "north"),
+        ("royale_zone_directory", "lobby/directory-west", 33, 1, 10, "south"),
+        ("royale_zone_directory", "lobby/directory-east", 61, 1, 10, "south"),
+        ("royale_lectern_welcome", "lobby/lectern-west", 42, 1, 16, "north"),
+        ("royale_lectern_welcome", "lobby/lectern-east", 54, 1, 16, "north"),
+        ("royale_grand_clock", "lobby/clock-west", 36, 1, 10, "south"),
+        ("royale_grand_clock", "lobby/clock-east", 59, 1, 10, "south"),
+        ("royale_ottoman_bench", "lobby/bench-west", 34, 1, 20, "north"),
+        ("royale_ottoman_bench", "lobby/bench-east", 60, 1, 20, "north"),
+        ("royale_vip_standard", "lobby/standard-west", 44, 1, 10, "south"),
+        ("royale_vip_standard", "lobby/standard-east", 52, 1, 10, "south"),
 
-        # West & East Waiting Lounges (z=10..24)
+        # West & East Waiting Lounges (z=10..24) — Rich Social & Art Gallery Lounges
         ("royale_settee", "wait-west/sofa-north", 12, 1, 12, "south"),
         ("royale_settee", "wait-west/sofa-south", 12, 1, 20, "north"),
+        ("royale_lounge_armchair", "wait-west/armchair-w", 9, 1, 16, "east"),
+        ("royale_lounge_armchair", "wait-west/armchair-e", 17, 1, 16, "west"),
         ("royale_carpet", "wait-west/rug", 21, 1, 17, "north"),
-        ("royale_vitrine", "wait-west/vitrine", 22, 1, 12, "south"),
+        ("royale_vitrine", "wait-west/vitrine", 22, 1, 11, "south"),
+        ("royale_accent_fountain", "wait-west/fountain", 20, 1, 21, "north"),
+        ("royale_trophy_shelf", "wait-west/shelf-n", 17, 1, 10, "south"),
+        ("royale_medal_display", "wait-west/medals-s", 16, 1, 23, "north"),
+        ("royale_sculpture_flame", "wait-west/sculpt-flame", 7, 1, 12, "east"),
+        ("royale_sculpture_tide", "wait-west/sculpt-tide", 7, 1, 21, "east"),
         ("royale_floor_lamp", "wait-west/lamp-1", 10, 1, 12, "north"),
         ("royale_floor_lamp", "wait-west/lamp-2", 16, 1, 12, "north"),
-        ("royale_chandelier", "wait-west/chandelier", 16, 9, 17, "north"),
+        ("royale_grand_chandelier", "wait-west/chandelier", 16, 9, 17, "north"),
 
         ("royale_settee", "wait-east/sofa-north", 81, 1, 12, "south"),
         ("royale_settee", "wait-east/sofa-south", 81, 1, 20, "north"),
+        ("royale_lounge_armchair", "wait-east/armchair-w", 78, 1, 16, "east"),
+        ("royale_lounge_armchair", "wait-east/armchair-e", 86, 1, 16, "west"),
         ("royale_carpet", "wait-east/rug", 72, 1, 17, "north"),
-        ("royale_vitrine", "wait-east/vitrine", 71, 1, 12, "south"),
+        ("royale_vitrine", "wait-east/vitrine", 71, 1, 11, "south"),
+        ("royale_accent_fountain", "wait-east/fountain", 74, 1, 21, "north"),
+        ("royale_trophy_shelf", "wait-east/shelf-n", 77, 1, 10, "south"),
+        ("royale_medal_display", "wait-east/medals-s", 78, 1, 23, "north"),
+        ("royale_sculpture_astral", "wait-east/sculpt-astral", 88, 1, 12, "west"),
+        ("royale_sculpture_nature", "wait-east/sculpt-nature", 88, 1, 21, "west"),
         ("royale_floor_lamp", "wait-east/lamp-1", 79, 1, 12, "north"),
         ("royale_floor_lamp", "wait-east/lamp-2", 85, 1, 12, "north"),
-        ("royale_chandelier", "wait-east/chandelier", 78, 9, 17, "north"),
+        ("royale_grand_chandelier", "wait-east/chandelier", 78, 9, 17, "north"),
 
-        # Central Poké Ball Plaza — 4 Grand Columns + 4 Plaza Benches + Chandeliers + Zone Signs
+        # Central Poké Ball Plaza — 4 Columns + 4 Benches + Peripheral Sculptures & Planter Benches (Fountain 100% intact!)
         ("royale_column", "plaza/col-nw", 35, 1, 28, "north"),
         ("royale_column", "plaza/col-ne", 59, 1, 28, "north"),
         ("royale_column", "plaza/col-sw", 35, 1, 52, "north"),
@@ -903,10 +940,22 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_settee", "plaza/bench-ne", 59, 1, 34, "west"),
         ("royale_settee", "plaza/bench-sw", 35, 1, 46, "east"),
         ("royale_settee", "plaza/bench-se", 59, 1, 46, "west"),
-        ("royale_chandelier", "plaza/crown-north", 47, 13, 28, "north"),
-        ("royale_chandelier", "plaza/crown-south", 47, 13, 54, "north"),
-        ("royale_chandelier", "plaza/crown-west", 36, 13, 41, "north"),
-        ("royale_chandelier", "plaza/crown-east", 58, 13, 41, "north"),
+        ("royale_planter_bench", "plaza/pbench-nw", 40, 1, 26, "south"),
+        ("royale_planter_bench", "plaza/pbench-ne", 55, 1, 26, "south"),
+        ("royale_planter_bench", "plaza/pbench-sw", 40, 1, 56, "north"),
+        ("royale_planter_bench", "plaza/pbench-se", 55, 1, 56, "north"),
+        ("royale_sculpture_flame", "plaza/sculpt-nw", 38, 1, 27, "south"),
+        ("royale_sculpture_tide", "plaza/sculpt-ne", 58, 1, 27, "south"),
+        ("royale_sculpture_nature", "plaza/sculpt-sw", 38, 1, 55, "north"),
+        ("royale_sculpture_astral", "plaza/sculpt-se", 58, 1, 55, "north"),
+        ("royale_elemental_lamp", "plaza/lamp-nw", 33, 1, 27, "north"),
+        ("royale_elemental_lamp", "plaza/lamp-ne", 62, 1, 27, "north"),
+        ("royale_elemental_lamp", "plaza/lamp-sw", 33, 1, 55, "north"),
+        ("royale_elemental_lamp", "plaza/lamp-se", 62, 1, 55, "north"),
+        ("royale_grand_chandelier", "plaza/crown-north", 47, 13, 28, "north"),
+        ("royale_grand_chandelier", "plaza/crown-south", 47, 13, 54, "north"),
+        ("royale_grand_chandelier", "plaza/crown-west", 36, 13, 41, "north"),
+        ("royale_grand_chandelier", "plaza/crown-east", 58, 13, 41, "north"),
 
         # Zone Plaques flanking the Colonnade Arches
         ("royale_sign_mechanisms", "plaza/sign-fast", 32, 1, 32, "east"),
@@ -916,95 +965,170 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_sign_mechanisms", "plaza/sign-specials", 62, 1, 50, "west"),
         ("royale_sign_classic", "plaza/sign-roulette", 62, 1, 68, "west"),
 
-        # Fast Games Hall Decor (West Front)
+        # Fast Games Hall Decor (West Front — Amber/Fire Accent)
         ("royale_chandelier", "fast/chandelier-w", 12, 9, 34, "north"),
         ("royale_chandelier", "fast/chandelier-e", 23, 9, 34, "north"),
         ("royale_floor_lamp", "fast/lamp-nw", 6, 1, 27, "north"),
         ("royale_floor_lamp", "fast/lamp-sw", 6, 1, 41, "north"),
         ("royale_screen", "fast/divider", 15, 1, 41, "north"),
+        ("royale_elemental_lamp", "fast/elamp-ne", 29, 1, 27, "north"),
+        ("royale_elemental_lamp", "fast/elamp-se", 29, 1, 41, "north"),
+        ("royale_planter_divider", "fast/trellis-n", 10, 1, 26, "south"),
+        ("royale_ottoman_bench", "fast/bench-e", 28, 1, 35, "west"),
+        ("royale_trophy_vitrine", "fast/trophy-w", 6, 1, 34, "east"),
 
-        # Card Games Hall Decor (West Mid)
+        # Card Games Hall Decor (West Mid — Sapphire/Tide Accent)
         ("royale_carpet", "cards/center-rug", 16, 1, 51, "north"),
         ("royale_chandelier", "cards/chandelier-w", 12, 9, 52, "north"),
         ("royale_chandelier", "cards/chandelier-e", 23, 9, 52, "north"),
         ("royale_vitrine", "cards/vitrine", 6, 1, 52, "east"),
         ("royale_floor_lamp", "cards/lamp-nw", 6, 1, 45, "north"),
         ("royale_floor_lamp", "cards/lamp-sw", 6, 1, 59, "north"),
+        ("royale_lounge_armchair", "cards/armchair-n1", 15, 1, 45, "south"),
+        ("royale_lounge_armchair", "cards/armchair-s1", 15, 1, 59, "north"),
+        ("royale_sculpture_tide", "cards/sculpt-ne", 29, 1, 45, "west"),
+        ("royale_sculpture_tide", "cards/sculpt-se", 29, 1, 59, "west"),
+        ("royale_medal_display", "cards/medals-s", 23, 1, 59, "north"),
+        ("royale_trophy_vitrine", "cards/trophy-n", 26, 1, 45, "south"),
 
-        # VIP Poker Room Decor (West Back)
+        # VIP Poker Room Decor (West Back — Emerald High-Roller VIP Sanctuary)
         ("royale_carpet", "poker/center-rug", 16, 1, 69, "north"),
-        ("royale_settee", "poker/vip-sofa", 16, 1, 76, "north"),
+        ("royale_vip_booth", "poker/vip-booth", 15, 1, 76, "north"),
+        ("royale_vip_table", "poker/vip-table", 15, 1, 73, "north"),
         ("royale_vitrine", "poker/trophy-case", 6, 1, 76, "north"),
         ("royale_screen", "poker/screen-w", 11, 1, 77, "north"),
         ("royale_screen", "poker/screen-e", 23, 1, 77, "north"),
+        ("royale_trophy_shelf", "poker/shelf-n", 7, 1, 62, "south"),
+        ("royale_medal_display", "poker/medals-n", 25, 1, 62, "south"),
+        ("royale_crown_monument", "poker/crown-w", 6, 1, 65, "east"),
+        ("royale_vip_standard", "poker/std-ne", 29, 1, 65, "west"),
+        ("royale_vip_standard", "poker/std-se", 29, 1, 75, "west"),
+        ("royale_lectern_welcome", "poker/lectern", 29, 1, 70, "west"),
+        ("royale_trophy_vitrine", "poker/trophy-se", 28, 1, 77, "north"),
+        ("royale_grand_clock", "poker/clock-nw", 11, 1, 62, "south"),
         ("royale_floor_lamp", "poker/lamp-nw", 6, 1, 63, "north"),
         ("royale_floor_lamp", "poker/lamp-ne", 28, 1, 63, "north"),
-        ("royale_chandelier", "poker/chandelier-holdem", 10, 9, 69, "north"),
-        ("royale_chandelier", "poker/chandelier-omaha", 22, 9, 69, "north"),
+        ("royale_grand_chandelier", "poker/chandelier-holdem", 10, 9, 69, "north"),
+        ("royale_grand_chandelier", "poker/chandelier-omaha", 22, 9, 69, "north"),
 
-        # Slots Gallery Decor (East Front)
+        # Slots Gallery Decor (East Front — Amethyst/Gold Arcade Elegance)
         ("royale_carpet", "slots/aisle-rug-n", 75, 1, 27, "north"),
         ("royale_carpet", "slots/aisle-rug-s", 75, 1, 39, "north"),
         ("royale_vitrine", "slots/jackpot-case", 88, 1, 33, "west"),
         ("royale_floor_lamp", "slots/lamp-ne", 89, 1, 27, "north"),
         ("royale_floor_lamp", "slots/lamp-se", 89, 1, 41, "north"),
+        ("royale_elemental_lamp", "slots/elamp-nw", 66, 1, 27, "north"),
+        ("royale_elemental_lamp", "slots/elamp-sw", 66, 1, 41, "north"),
+        ("royale_trophy_vitrine", "slots/trophy-n", 69, 1, 27, "south"),
+        ("royale_trophy_vitrine", "slots/trophy-s", 69, 1, 41, "north"),
+        ("royale_ottoman_bench", "slots/bench-s", 81, 1, 41, "north"),
+        ("royale_sculpture_astral", "slots/sculpt-n", 83, 1, 27, "south"),
         ("royale_chandelier", "slots/chandelier-w", 72, 9, 33, "north"),
         ("royale_chandelier", "slots/chandelier-e", 82, 9, 33, "north"),
 
-        # Special / Arcade Games Decor (East Mid)
+        # Special / Arcade Games Decor (East Mid — Cyan, preserving full 360° Crash clearance!)
         ("royale_settee", "specials/spectator-sofa", 76, 1, 58, "north"),
         ("royale_floor_lamp", "specials/lamp-ne", 89, 1, 45, "north"),
         ("royale_floor_lamp", "specials/lamp-se", 89, 1, 59, "north"),
+        ("royale_planter_divider", "specials/trellis-n", 81, 1, 44, "south"),
+        ("royale_sculpture_astral", "specials/sculpt-nw", 66, 1, 45, "east"),
+        ("royale_sculpture_tide", "specials/sculpt-sw", 66, 1, 59, "east"),
+        ("royale_trophy_vitrine", "specials/trophy-s", 83, 1, 59, "north"),
+        ("royale_lounge_armchair", "specials/chair-s1", 72, 1, 59, "north"),
+        ("royale_lounge_armchair", "specials/chair-s2", 80, 1, 59, "north"),
         ("royale_chandelier", "specials/chandelier-w", 72, 9, 52, "north"),
         ("royale_chandelier", "specials/chandelier-e", 82, 9, 52, "north"),
 
-        # VIP Roulette Hall Decor (East Back)
+        # VIP Roulette Hall Decor (East Back — Crimson Grand Salon)
         ("royale_carpet", "roulette/center-rug", 76, 1, 69, "north"),
-        ("royale_settee", "roulette/vip-sofa", 76, 1, 76, "north"),
+        ("royale_vip_booth", "roulette/vip-booth", 75, 1, 76, "north"),
+        ("royale_vip_table", "roulette/vip-table", 75, 1, 73, "north"),
         ("royale_vitrine", "roulette/trophy-case", 86, 1, 76, "north"),
         ("royale_screen", "roulette/screen-w", 70, 1, 77, "north"),
         ("royale_screen", "roulette/screen-e", 82, 1, 77, "north"),
+        ("royale_trophy_shelf", "roulette/shelf-n", 85, 1, 62, "south"),
+        ("royale_medal_display", "roulette/medals-n", 68, 1, 62, "south"),
+        ("royale_crown_monument", "roulette/crown-e", 88, 1, 65, "west"),
+        ("royale_vip_standard", "roulette/std-nw", 66, 1, 65, "east"),
+        ("royale_vip_standard", "roulette/std-sw", 66, 1, 75, "east"),
+        ("royale_lectern_welcome", "roulette/lectern", 66, 1, 70, "east"),
+        ("royale_trophy_vitrine", "roulette/trophy-sw", 67, 1, 77, "north"),
+        ("royale_grand_clock", "roulette/clock-ne", 83, 1, 62, "south"),
         ("royale_floor_lamp", "roulette/lamp-nw", 66, 1, 63, "north"),
         ("royale_floor_lamp", "roulette/lamp-ne", 89, 1, 63, "north"),
-        ("royale_chandelier", "roulette/chandelier-eu", 71, 9, 70, "north"),
-        ("royale_chandelier", "roulette/chandelier-us", 83, 9, 70, "north"),
+        ("royale_grand_chandelier", "roulette/chandelier-eu", 71, 9, 70, "north"),
+        ("royale_grand_chandelier", "roulette/chandelier-us", 83, 9, 70, "north"),
 
-        # Grand Bar & Lounge Decor (Center Back)
+        # Grand Bar & Lounge Decor (Center Back — Luxury Cocktail Social Hub)
         ("royale_automaton_grand", "bar/bartender", 47, 1, 70, "north"),
         ("royale_vitrine", "bar/display-w", 42, 1, 76, "north"),
         ("royale_vitrine", "bar/display-e", 52, 1, 76, "north"),
         ("royale_settee", "bar/lounge-w", 34, 1, 72, "east"),
         ("royale_settee", "bar/lounge-e", 60, 1, 72, "west"),
-        ("royale_chandelier", "bar/chandelier-main", 47, 13, 65, "north"),
+        ("royale_loveseat", "bar/loveseat-nw", 34, 1, 65, "east"),
+        ("royale_loveseat", "bar/loveseat-ne", 60, 1, 65, "west"),
+        ("royale_bar_high_table", "bar/high-w1", 37, 1, 68, "north"),
+        ("royale_bar_high_table", "bar/high-e1", 59, 1, 68, "north"),
+        ("royale_bar_high_table", "bar/high-w2", 37, 1, 74, "north"),
+        ("royale_bar_high_table", "bar/high-e2", 59, 1, 74, "north"),
+        ("royale_planter_divider", "bar/trellis-w", 34, 1, 77, "north"),
+        ("royale_planter_divider", "bar/trellis-e", 59, 1, 77, "north"),
+        ("royale_grand_chandelier", "bar/chandelier-main", 47, 13, 65, "north"),
         ("royale_floor_lamp", "bar/lamp-w", 34, 1, 60, "north"),
         ("royale_floor_lamp", "bar/lamp-e", 61, 1, 60, "north"),
 
-        # Back-of-House Admin Office & Private VIP Vault
+        # Back-of-House Admin Office, Staff Room & Private VIP Vault
         ("royale_reception", "office/executive-desk", 66, 1, 86, "north"),
         ("royale_carpet", "office/rug", 62, 1, 85, "north"),
         ("royale_vitrine", "office/cabinet", 73, 1, 88, "west"),
+        ("royale_trophy_shelf", "office/shelf-1", 59, 1, 89, "north"),
+        ("royale_trophy_shelf", "office/shelf-2", 61, 1, 89, "north"),
+        ("royale_grand_clock", "office/clock", 76, 1, 84, "west"),
+        ("royale_medal_display", "office/medals", 69, 1, 89, "north"),
         ("royale_settee", "staff/break-sofa", 47, 1, 88, "north"),
-        ("royale_settee", "vault/vip-sofa", 83, 1, 87, "north"),
-        ("royale_vitrine", "vault/vault-case", 83, 1, 82, "south"),
+        ("royale_vip_booth", "vault/vip-booth", 83, 1, 87, "north"),
+        ("royale_crown_monument", "vault/crown", 84, 1, 82, "south"),
+        ("royale_trophy_vitrine", "vault/trophy-w", 80, 1, 89, "north"),
+        ("royale_trophy_vitrine", "vault/trophy-e", 89, 1, 89, "north"),
     ]
     for key, label, x, y, z, facing in furniture:
         b.place(key, label, x, y, z, facing)
 
-    # Waiting Lounge Coffee Tables, Flanking Armchairs, Side Bistro Vignettes & Potted Luxury Greenery
-    place_coffee_table(b, 12, 16, 14, 17)
-    b.set(10, 1, 16, decor("velvet_chair", "east"))
-    b.set(16, 1, 16, decor("velvet_chair", "west"))
-    place_bistro_table(b, 26, 19, ("north", "south", "west", "east"))
+    # Waiting Lounge Luxury Coffee Tables, Side Bistro Vignettes & Indoor Blossom Trees
+    place_coffee_table(b, 12, 16, "north", "wait-west/coffee")
+    place_bistro_table(b, 26, 19, ("north", "south", "west", "east"), "wait-west/bistro")
 
-    place_coffee_table(b, 81, 16, 83, 17)
-    b.set(79, 1, 16, decor("velvet_chair", "east"))
-    b.set(85, 1, 16, decor("velvet_chair", "west"))
-    place_bistro_table(b, 69, 19, ("north", "south", "west", "east"))
+    place_coffee_table(b, 81, 16, "north", "wait-east/coffee")
+    place_bistro_table(b, 69, 19, ("north", "south", "west", "east"), "wait-east/bistro")
 
     for tx, tz in ((6, 11), (28, 11), (67, 11), (89, 11),
                    (33, 23), (62, 23), (33, 58), (62, 58),
                    (33, 77), (62, 77), (6, 23), (89, 23)):
         place_potted_tree(b, tx, tz, tall=True)
+
+    # Architectural Upper-Wall Sconces & Tapestry Banners (y=5..6 — completely above player headroom, zero obstruction!)
+    # Rear acoustic wall z=78 (facing north into Poker VIP, Grand Bar, Roulette VIP)
+    for wx in (8, 14, 21, 27, 35, 42, 48, 54, 61, 69, 75, 82, 88):
+        key = "royale_wall_banner" if wx in (14, 21, 42, 54, 75, 82) else "royale_wall_sconce"
+        try_place_wall_decor(b, key, f"wall-rear/{key}-{wx}", wx, 5, 78, "north")
+    # Front interior wall z=10 (facing south into Waiting Lounges & Lobby — strictly between windows!)
+    for wx in (8, 17, 27, 38, 58, 69, 79, 88):
+        key = "royale_wall_banner" if wx in (17, 38, 58, 79) else "royale_wall_sconce"
+        try_place_wall_decor(b, key, f"wall-front/{key}-{wx}", wx, 5, 10, "south")
+    # West & East outer interior walls (x=5 facing east, x=90 facing west — between arched window piers)
+    for wz in (11, 23, 28, 40, 46, 58, 64, 76):
+        key = "royale_wall_banner" if wz in (28, 46, 64) else "royale_wall_sconce"
+        try_place_wall_decor(b, key, f"wall-west/{key}-{wz}", 5, 5, wz, "east")
+        try_place_wall_decor(b, key, f"wall-east/{key}-{wz}", 90, 5, wz, "west")
+    # Service corridor warm sconces (z=82 facing north)
+    for wx in (24, 36, 48, 60, 72):
+        try_place_wall_decor(b, "royale_wall_sconce", f"service/sconce-{wx}", wx, 4, 82, "north")
+    # Private VIP Vault tapestries & sconces (strictly on solid masonry piers, never glass!)
+    try_place_wall_decor(b, "royale_wall_banner", "vault/banner-w", 79, 5, 85, "east")
+    try_place_wall_decor(b, "royale_wall_sconce", "vault/sconce-sw", 80, 5, 90, "north")
+    try_place_wall_decor(b, "royale_wall_sconce", "vault/sconce-se", 88, 5, 90, "north")
+    try_place_wall_decor(b, "royale_wall_sconce", "vault/sconce-nw", 80, 5, 80, "south")
+    try_place_wall_decor(b, "royale_wall_sconce", "vault/sconce-ne", 88, 5, 80, "south")
 
     # Restrooms detailing (Baños Hombres z=80..84 & Mujeres z=86..90, x=5..17)
     for rz in (80, 90):
@@ -1028,15 +1152,12 @@ def build_grand_royale_palace(Building, manifests):
     b.set(26, 2, 87, LANTERN_FLOOR)
     b.set(31, 2, 87, LANTERN_FLOOR)
     # Staff break tables & locker wall (x=40..56, z=84..90)
-    place_bistro_table(b, 43, 86, ("north", "south", "west", "east"))
-    place_bistro_table(b, 53, 86, ("north", "south", "west", "east"))
+    place_bistro_table(b, 43, 86, ("north", "south", "west", "east"), "staff/bistro-w")
+    place_bistro_table(b, 53, 86, ("north", "south", "west", "east"), "staff/bistro-e")
     for sx in (41, 42, 54, 55):
         b.set(sx, 1, 89, SLATE)
         b.set(sx, 2, 89, SLATE)
-    # Admin office bookshelves, executive chair & visitor seating
-    for sx in (59, 60, 61, 62):
-        for sy in (1, 2, 3):
-            b.set(sx, sy, 89, BOOKSHELF)
+    # Admin office executive chair & visitor seating (vanilla bookshelves upgraded to royale_trophy_shelf above!)
     b.set(67, 1, 88, decor("high_back_chair", "north"))
     b.set(66, 1, 85, decor("velvet_chair", "south"))
     b.set(69, 1, 85, decor("velvet_chair", "south"))
@@ -1198,8 +1319,8 @@ def build_salon_royale(Building, manifests):
     # Curved Horseshoe Bar & Lounge (Rear-Center, x=18..30, z=45..50)
     build_horseshoe_bar(b, 24, 45, 5, 5, large=False)
     # 2 Cozy Lounge Bistro Tables overlooking the Bar & Plaza
-    place_bistro_table(b, 19, 40, ("west", "east"))
-    place_bistro_table(b, 29, 40, ("west", "east"))
+    place_bistro_table(b, 19, 40, ("west", "east"), "salon-bar/bistro-w")
+    place_bistro_table(b, 29, 40, ("west", "east"), "salon-bar/bistro-e")
 
     # --- 8. ALL 8 EXISTING SALON ROYALE GAMES (Organized Symmetrically) ---
     games = [
@@ -1232,30 +1353,52 @@ def build_salon_royale(Building, manifests):
     b.set(42, 1, 22, SLATE)
     b.set(42, 2, 22, decor("art_deco_lamp", "west"))
 
-    # --- 9. ALL 14 GRAND FURNITURE FAMILIES ---
+    # --- 9. ALL 14 GRAND FURNITURE FAMILIES + BOUTIQUE INTERIOR EXPANSION (SALON ROYALE) ---
     furniture = [
-        # Lobby & Waiting Lounge
+        # Lobby, Reception & Boutique Waiting Lounge
         ("royale_sign_royale", "lobby/sign", 17, 1, 11, "north"),
         ("royale_automaton_grand", "lobby/concierge", 10, 1, 14, "north"),
         ("royale_carpet", "lobby/runner", 23, 1, 13, "north"),
+        ("royale_zone_directory", "lobby/directory", 5, 1, 15, "north"),
+        ("royale_lectern_welcome", "lobby/lectern", 15, 1, 14, "north"),
+        ("royale_grand_clock", "lobby/clock", 6, 1, 8, "south"),
+        ("royale_velvet_stanchion", "lobby/stanchion-w", 20, 1, 10, "east"),
+        ("royale_velvet_stanchion", "lobby/stanchion-e", 28, 1, 10, "west"),
         ("royale_settee", "wait/sofa-n", 35, 1, 9, "south"),
         ("royale_settee", "wait/sofa-s", 35, 1, 14, "north"),
-        ("royale_vitrine", "wait/vitrine", 30, 1, 9, "south"),
+        ("royale_lounge_armchair", "wait/armchair-e", 40, 1, 12, "west"),
+        ("royale_lounge_armchair", "wait/armchair-w", 32, 1, 12, "east"),
+        ("royale_vitrine", "wait/vitrine", 30, 1, 8, "south"),
+        ("royale_medal_display", "wait/medals", 39, 1, 15, "north"),
+        ("royale_trophy_vitrine", "wait/trophy", 43, 1, 11, "west"),
         ("royale_floor_lamp", "wait/lamp-e", 42, 1, 9, "north"),
-        ("royale_chandelier", "lobby/chandelier", 23, 8, 13, "north"),
+        ("royale_grand_chandelier", "lobby/chandelier", 23, 8, 13, "north"),
 
-        # Central Plaza — 4 Framing Columns + Zone Signs
+        # Central Plaza — 4 Framing Columns + 4 Elemental Sculptures + Zone Signs (Fountain 100% intact!)
         ("royale_column", "plaza/col-nw", 17, 1, 19, "north"),
         ("royale_column", "plaza/col-ne", 29, 1, 19, "north"),
         ("royale_column", "plaza/col-sw", 17, 1, 31, "north"),
         ("royale_column", "plaza/col-se", 29, 1, 31, "north"),
+        ("royale_sculpture_flame", "plaza/sculpt-nw", 20, 1, 18, "south"),
+        ("royale_sculpture_tide", "plaza/sculpt-ne", 28, 1, 18, "south"),
+        ("royale_sculpture_nature", "plaza/sculpt-sw", 20, 1, 35, "north"),
+        ("royale_sculpture_astral", "plaza/sculpt-se", 28, 1, 35, "north"),
+        ("royale_ottoman_bench", "plaza/bench-s", 23, 1, 36, "north"),
         ("royale_sign_cards", "west/sign-cards", 17, 1, 18, "north"),
         ("royale_sign_mechanisms", "east/sign-arcade", 29, 1, 18, "north"),
         ("royale_sign_classic", "vip/sign-roulette", 33, 1, 44, "north"),
 
-        # West & East Wing Lighting, Screens & Accents
+        # West & East Wing Boutique Lighting, Dividers & Accents
         ("royale_screen", "west/divider", 3, 1, 24, "north"),
         ("royale_screen", "east/divider", 40, 1, 29, "north"),
+        ("royale_planter_divider", "west/trellis-n", 10, 1, 17, "south"),
+        ("royale_trophy_shelf", "west/shelf-w", 3, 1, 30, "east"),
+        ("royale_lounge_armchair", "west/chair-1", 13, 1, 24, "west"),
+        ("royale_lounge_armchair", "west/chair-2", 13, 1, 37, "west"),
+        ("royale_elemental_lamp", "east/elamp-n", 33, 1, 17, "north"),
+        ("royale_elemental_lamp", "east/elamp-s", 33, 1, 41, "north"),
+        ("royale_ottoman_bench", "east/bench-mid", 33, 1, 35, "east"),
+        ("royale_trophy_vitrine", "east/trophy-se", 43, 1, 34, "west"),
         ("royale_floor_lamp", "west/lamp-1", 4, 1, 18, "north"),
         ("royale_floor_lamp", "west/lamp-2", 4, 1, 41, "north"),
         ("royale_floor_lamp", "east/lamp-2", 43, 1, 41, "north"),
@@ -1264,22 +1407,43 @@ def build_salon_royale(Building, manifests):
         ("royale_chandelier", "east/chandelier-n", 37, 8, 22, "north"),
         ("royale_chandelier", "east/chandelier-s", 37, 8, 36, "north"),
 
-        # Bar & VIP Salon Decor
+        # Bar & Boutique VIP Roulette Salon Decor
         ("royale_automaton_grand", "bar/bartender", 23, 1, 47, "north"),
         ("royale_vitrine", "bar/display", 23, 1, 51, "north"),
-        ("royale_chandelier", "bar/chandelier", 23, 8, 41, "north"),
+        ("royale_bar_high_table", "bar/high-w", 17, 1, 44, "north"),
+        ("royale_bar_high_table", "bar/high-e", 30, 1, 44, "north"),
+        ("royale_grand_chandelier", "bar/chandelier", 23, 8, 41, "north"),
         ("royale_carpet", "vip/rug", 37, 1, 42, "north"),
         ("royale_settee", "vip/sofa", 37, 1, 51, "north"),
-        ("royale_chandelier", "vip/chandelier", 37, 8, 47, "north"),
+        ("royale_vip_standard", "vip/std-nw", 33, 1, 46, "east"),
+        ("royale_vip_standard", "vip/std-sw", 33, 1, 51, "east"),
+        ("royale_medal_display", "vip/medals-e", 42, 1, 44, "south"),
+        ("royale_grand_chandelier", "vip/chandelier", 37, 8, 47, "north"),
         ("royale_floor_lamp", "vip/lamp", 43, 1, 51, "north"),
     ]
     for key, label, x, y, z, facing in furniture:
         b.place(key, label, x, y, z, facing)
 
-    # Waiting Lounge Coffee Table & Lush Potted Trees
-    place_coffee_table(b, 35, 11, 37, 12)
+    # Waiting Lounge Luxury Coffee Table & Indoor Blossom Trees
+    place_coffee_table(b, 35, 11, "north", "wait/coffee")
     for tx, tz in ((4, 9), (16, 9), (29, 9), (43, 15), (17, 41), (31, 41)):
         place_potted_tree(b, tx, tz, tall=True)
+
+    # Boutique Upper-Wall Sconces & Tapestry Banners (y=4..5 — zero floor obstruction!)
+    for wx in (6, 14, 33, 41):
+        key = "royale_wall_banner" if wx in (14, 33) else "royale_wall_sconce"
+        try_place_wall_decor(b, key, f"salon-front/{key}-{wx}", wx, 4, 8, "south")
+    for wx in (18, 24, 30, 36, 42):
+        key = "royale_wall_banner" if wx in (24, 36) else "royale_wall_sconce"
+        try_place_wall_decor(b, key, f"salon-rear/{key}-{wx}", wx, 4, 52, "north")
+    for wz in (16, 28, 40):
+        key = "royale_wall_banner" if wz == 28 else "royale_wall_sconce"
+        try_place_wall_decor(b, key, f"salon-west/{key}-{wz}", 3, 4, wz, "east")
+        try_place_wall_decor(b, key, f"salon-east/{key}-{wz}", 44, 4, wz, "west")
+    # Partition wall sconces facing bar & cards
+    try_place_wall_decor(b, "royale_wall_sconce", "salon-part/sconce-w1", 7, 4, 42, "north")
+    try_place_wall_decor(b, "royale_wall_sconce", "salon-part/sconce-w2", 11, 4, 42, "north")
+    try_place_wall_decor(b, "royale_wall_sconce", "salon-part/sconce-bar", 16, 4, 48, "east")
 
     # Compact Restroom & Service Alcove detailing (x=3..14, z=44..52)
     for sx in (5, 7):

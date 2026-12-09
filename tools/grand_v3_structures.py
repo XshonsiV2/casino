@@ -181,7 +181,7 @@ class Building:
 
     def attach_chandeliers(self):
         for placement in self.placements:
-            if placement["id"] != "royale_chandelier":
+            if placement["id"] not in ("royale_chandelier", "royale_grand_chandelier"):
                 continue
             x,y,z=placement["root"]
             for above in range(y+1,self.size[1]):
