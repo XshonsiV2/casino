@@ -143,23 +143,25 @@ public final class MerchantModule {
                         || offer.costItemId().isBlank() || offer.costQuantity() <= 0) {
                     continue;
                 }
-                TradeOfferHelper.registerVillagerOffers(profession, 1, factories -> factories.add((entity, random) -> {
-                    ResourceLocation costId = ResourceLocation.tryParse(offer.costItemId());
-                    ResourceLocation rewardId = ResourceLocation.tryParse(offer.rewardItemId());
-                    if (costId == null || rewardId == null
-                            || !BuiltInRegistries.ITEM.containsKey(costId)
-                            || !BuiltInRegistries.ITEM.containsKey(rewardId)) {
-                        return null;
-                    }
-                    Item costItem = BuiltInRegistries.ITEM.get(costId);
-                    Item rewardItem = BuiltInRegistries.ITEM.get(rewardId);
-                    return new MerchantOffer(
-                            new ItemCost(costItem, offer.costQuantity()),
-                            new ItemStack(rewardItem, offer.rewardQuantity()),
-                            offer.maxStock(),
-                            2,
-                            0.05F);
-                }));
+                for (int tradeLevel = 1; tradeLevel <= 2; tradeLevel++) {
+                    TradeOfferHelper.registerVillagerOffers(profession, tradeLevel, factories -> factories.add((entity, random) -> {
+                        ResourceLocation costId = ResourceLocation.tryParse(offer.costItemId());
+                        ResourceLocation rewardId = ResourceLocation.tryParse(offer.rewardItemId());
+                        if (costId == null || rewardId == null
+                                || !BuiltInRegistries.ITEM.containsKey(costId)
+                                || !BuiltInRegistries.ITEM.containsKey(rewardId)) {
+                            return null;
+                        }
+                        Item costItem = BuiltInRegistries.ITEM.get(costId);
+                        Item rewardItem = BuiltInRegistries.ITEM.get(rewardId);
+                        return new MerchantOffer(
+                                new ItemCost(costItem, offer.costQuantity()),
+                                new ItemStack(rewardItem, offer.rewardQuantity()),
+                                offer.maxStock(),
+                                2,
+                                0.05F);
+                    }));
+                }
             }
         }
     }

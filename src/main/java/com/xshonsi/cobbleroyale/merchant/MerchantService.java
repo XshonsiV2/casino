@@ -120,6 +120,11 @@ public final class MerchantService {
         this.config = loadConfigSafe(configPath);
     }
 
+    public String currentPurchaseToken(UUID playerUuid) {
+        ActiveSession s = sessions.get(playerUuid);
+        return s == null ? "" : s.purchaseToken();
+    }
+
     public MerchantOperationLedger ledger() {
         return ledger;
     }

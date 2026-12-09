@@ -366,6 +366,24 @@ tasks.register('verifyReleaseJar') {
                 'salon_royale/segment_1_0', 'salon_royale/segment_1_1'].each { seg ->
                 requireEntry("data/cobbleroyale/structure/grand_v3/${seg}.nbt")
             }
+            def merchantRoles = [
+                'cashier', 'chip_dealer', 'banker', 'prize_dealer',
+                'tm_instructor', 'battle_gear', 'snackmaster', 'mr_lucky'
+            ]
+            merchantRoles.each { role ->
+                requireEntry("assets/cobbleroyale/blockstates/royale_trade_atelier_${role}.json")
+                requireEntry("assets/cobbleroyale/models/block/merchant/royale_trade_atelier_${role}.json")
+                requireEntry("assets/cobbleroyale/models/item/royale_trade_atelier_${role}.json")
+                requireEntry("assets/cobbleroyale/textures/block/merchant/atelier_${role}.png")
+                requireEntry("data/cobbleroyale/loot_table/blocks/royale_trade_atelier_${role}.json")
+                requireEntry("assets/cobbleroyale/textures/entity/villager/profession/royale_${role}.png")
+                requireEntry("assets/cobbleroyale/textures/entity/villager/profession/royale_${role}.png.mcmeta")
+                requireEntry("assets/cobbleroyale/textures/entity/zombie_villager/profession/royale_${role}.png")
+                requireEntry("assets/cobbleroyale/textures/entity/zombie_villager/profession/royale_${role}.png.mcmeta")
+            }
+            requireEntry('data/minecraft/tags/point_of_interest_type/acquirable_job_site.json')
+            requireEntry('data/cobbleroyale/merchants/reference_trades_defaults.json')
+            requireEntry('data/cobbleroyale/merchants/pokemon_rewards_defaults.json')
             requireEntry('data/cobbleroyale/grand_v3/structures/credits.json')
             def licenseEntry = "LICENSE_${project.archives_base_name}".toString()
             requireEntry('assets/cobbleroyale/sounds.json')
@@ -376,7 +394,9 @@ tasks.register('verifyReleaseJar') {
                 throw new GradleException('The release icon must be a square image of at least 64 pixels')
             }
             def releaseFiles = [
-                'fabric.mod.json', 'cobbleroyale.mixins.json', licenseEntry, 'META-INF/MANIFEST.MF'
+                'fabric.mod.json', 'cobbleroyale.mixins.json', licenseEntry, 'META-INF/MANIFEST.MF',
+                'data/minecraft/tags/point_of_interest_type/acquirable_job_site.json',
+                'data/minecraft/tags/block/mineable/axe.json'
             ]
             archive.entries().each { entry ->
                 if (entry.directory) {

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/cobbleroyale"
 DATA = ROOT / "src/main/resources/data"
-BB_ART = ROOT / "art/grand_v3/blockbench"
+BB_ART = ROOT / "art/merchants/blockbench"
 EV_SRC = ROOT / "docs/evidence/v1.0.0-merchants/sources/atelier"
 
 # 8 Royale Trade Atelier variants: (role_key, accent_rgb, accent_dark_rgb, prop_kind, en_name, es_name, mx_name)

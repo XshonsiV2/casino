@@ -52,6 +52,27 @@ public final class RoyaleMerchantScreen extends Screen {
                 Component.translatable(snapshot.villagerTranslationKey())));
         this.snapshot = snapshot;
         rebuildCategories();
+        selectFirstActiveOffer();
+    }
+
+    private void selectFirstActiveOffer() {
+        List<OfferView> list = filteredOffers();
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).active()) {
+                selectedOfferIndex = i;
+                scrollOffset = Math.max(0, Math.min(Math.max(0, list.size() - VISIBLE_ROWS), i));
+                return;
+            }
+        }
+        for (int i = 0; i < list.size(); i++) {
+            if ("GACHA_POKEMON".equals(list.get(i).tradeClass())) {
+                selectedOfferIndex = i;
+                scrollOffset = Math.max(0, Math.min(Math.max(0, list.size() - VISIBLE_ROWS), i));
+                return;
+            }
+        }
+        selectedOfferIndex = list.isEmpty() ? -1 : 0;
+        scrollOffset = 0;
     }
 
     public boolean matches(int entityId) {
@@ -219,15 +240,21 @@ public final class RoyaleMerchantScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // Clean dark scrim (overrides Minecraft 1.21.1 menu blur so panel text & Cobblemon icons stay razor-sharp)
+        renderTransparentBackground(g);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+        super.render(g, mouseX, mouseY, partialTick);
         int left = (width - PANEL_W) / 2;
         int top = (height - PANEL_H) / 2;
         int accent = 0xFF000000 | (snapshot.accentColor() & 0xFFFFFF);
 
         // Luxury Royale dark walnut panel + aged gold border + role accent header bar
         g.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xFFE5BF5E);
-        g.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF2191220);
+        g.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF5191220);
         g.fill(left, top, left + PANEL_W, top + 28, accent);
         g.fill(left, top + 28, left + PANEL_W, top + 29, 0xFFE5BF5E);
 
@@ -281,16 +308,28 @@ public final class RoyaleMerchantScreen extends Screen {
             g.renderFakeItem(icon, detX + 6, detY + 6);
             g.drawString(font, truncate(shortItemLabel(cur.rewardItemId(), cur.rewardQuantity()), 16),
                     detX + 26, detY + 10, 0xFFFCEBC0, true);
-            g.drawString(font, cur.category() + " · " + cur.tradeClass(), detX + 6, detY + 28, 0xFFB8AFC4, false);
+            g.drawString(font, truncate(cur.category() + " · " + cur.tradeClass(), 20), detX + 6, detY + 28, 0xFFB8AFC4, false);
             g.drawString(font, Component.translatable("screen.cobbleroyale.merchant.stock",
                     Integer.toString(cur.remainingStock()), Integer.toString(cur.maxStock())),
                     detX + 6, detY + 40, 0xFFD9D0E3, false);
 
             int badgeCol = cur.active() ? 0xFF56D68B : 0xFFE87A7A;
             String badge = cur.active() ? "ACTIVE" : "LOCKED / PREVIEW";
-            g.drawString(font, badge, detX + 6, detY + 54, badgeCol, true);
-            g.drawWordWrap(font, Component.literal(cur.statusReason()), detX + 6, detY + 66, detW - 12, 0xFFD0C4DC);
-            g.drawWordWrap(font, Component.literal(cur.previewSummary()), detX + 6, detY + 94, detW - 12, 0xFF9EDAE6);
+            g.drawString(font, badge, detX + 6, detY + 53, badgeCol, true);
+            int maxTextY = detY + 112;
+            int textY = detY + 64;
+            int wrapW = detW - 12;
+            for (var line : font.split(Component.literal(cur.statusReason()), wrapW)) {
+                if (textY + 9 > maxTextY) break;
+                g.drawString(font, line, detX + 6, textY, 0xFFD0C4DC, false);
+                textY += 9;
+            }
+            textY += 3;
+            for (var line : font.split(Component.literal(cur.previewSummary()), wrapW)) {
+                if (textY + 9 > maxTextY) break;
+                g.drawString(font, line, detX + 6, textY, 0xFF9EDAE6, false);
+                textY += 9;
+            }
         }
 
         // Bottom notice bar
@@ -300,7 +339,12 @@ public final class RoyaleMerchantScreen extends Screen {
                     noticeSuccess ? 0xFF88F5A8 : 0xFFFF8F8F, false);
         }
 
-        super.render(g, mouseX, mouseY, partialTick);
+        // Render buttons on top of the panel
+        for (var child : this.children()) {
+            if (child instanceof net.minecraft.client.gui.components.Renderable r) {
+                r.render(g, mouseX, mouseY, partialTick);
+            }
+        }
     }
 
     @Override

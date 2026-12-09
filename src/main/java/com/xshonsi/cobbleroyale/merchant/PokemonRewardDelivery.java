@@ -3,11 +3,11 @@ package com.xshonsi.cobbleroyale.merchant;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.stats.Stats;
-import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
-import com.cobblemon.mod.common.api.storage.pc.PCStore;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,7 +16,8 @@ import java.util.UUID;
  * Stamps a durable operationId in Pokemon.getPersistentData() and records the persistent
  * Pokemon UUID so delivery evidence survives slot moves and server restarts across Party & PC.
  *
- * Only invoked when BOTH pokemonRewardsEnabled=true AND cdPurchasesEnabled=true (both false by default).
+ * Uses dynamic dispatch on Cobblemon's storage objects so Java compilation does not require
+ * kotlin-stdlib KMappedMarker on compileClasspath (kotlin.stdlib.default.dependency=false).
  */
 public final class PokemonRewardDelivery {
     public static final String NBT_OPERATION_ID_KEY = "cobbleroyale_merchant_op_id";
@@ -27,12 +28,16 @@ public final class PokemonRewardDelivery {
 
     /** Checks whether the player has at least one open slot in Party or PC BEFORE debiting. */
     public static boolean hasStorageCapacity(ServerPlayer player) {
-        PlayerPartyStore party = Cobblemon.INSTANCE.getStorage().getParty(player);
-        if (party.getFirstAvailablePosition() != null) {
+        Object party = getPartyStore(player);
+        if (invokeInt(party, "occupied") < invokeInt(party, "size")) {
             return true;
         }
-        PCStore pc = Cobblemon.INSTANCE.getStorage().getPC(player);
-        return pc.getFirstAvailablePosition() != null;
+        Object pc = getPcStore(player);
+        return invokeNoArg(pc, "getFirstAvailablePosition") != null;
+    }
+
+    public static int partyOccupiedCount(ServerPlayer player) {
+        return invokeInt(getPartyStore(player), "occupied");
     }
 
     /**
@@ -43,16 +48,25 @@ public final class PokemonRewardDelivery {
         if (operationId == null || operationId.isBlank()) {
             return Optional.empty();
         }
-        PlayerPartyStore party = Cobblemon.INSTANCE.getStorage().getParty(player);
-        for (Pokemon p : party) {
+        Object party = getPartyStore(player);
+        int partySize = invokeInt(party, "size");
+        for (int i = 0; i < partySize; i++) {
+            Pokemon p = invokeGetByIndex(party, i);
             if (p != null && operationId.equals(p.getPersistentData().getString(NBT_OPERATION_ID_KEY))) {
                 return Optional.of(p.getUuid());
             }
         }
-        PCStore pc = Cobblemon.INSTANCE.getStorage().getPC(player);
-        for (Pokemon p : pc) {
-            if (p != null && operationId.equals(p.getPersistentData().getString(NBT_OPERATION_ID_KEY))) {
-                return Optional.of(p.getUuid());
+        Object pc = getPcStore(player);
+        @SuppressWarnings("unchecked")
+        List<Object> boxes = (List<Object>) invokeNoArg(pc, "getBoxes");
+        if (boxes != null) {
+            for (Object box : boxes) {
+                for (int slot = 0; slot < 30; slot++) {
+                    Pokemon p = invokeGetByIndex(box, slot);
+                    if (p != null && operationId.equals(p.getPersistentData().getString(NBT_OPERATION_ID_KEY))) {
+                        return Optional.of(p.getUuid());
+                    }
+                }
             }
         }
         return Optional.empty();
@@ -69,7 +83,6 @@ public final class PokemonRewardDelivery {
             PokemonRewardCatalog.ValidatedEntry entry,
             boolean shiny
     ) {
-        // Idempotency guard: if this operationId is already present anywhere in Party or PC, do not duplicate!
         Optional<UUID> existing = findDeliveredPokemonUuid(player, operationId);
         if (existing.isPresent()) {
             return new DeliveryResult(true, "ALREADY_PRESENT", existing.get(),
@@ -91,16 +104,67 @@ public final class PokemonRewardDelivery {
         pokemon.setShiny(shiny);
         pokemon.getPersistentData().putString(NBT_OPERATION_ID_KEY, operationId);
 
-        PlayerPartyStore party = Cobblemon.INSTANCE.getStorage().getParty(player);
-        if (party.getFirstAvailablePosition() != null && party.add(pokemon)) {
+        Object party = getPartyStore(player);
+        if (invokeInt(party, "occupied") < invokeInt(party, "size") && invokeAdd(party, pokemon)) {
             return new DeliveryResult(true, "PARTY", pokemon.getUuid(),
                     entry.resolvedSpeciesName() + " Lv." + entry.raw().level() + (shiny ? " [Shiny]" : ""));
         }
-        PCStore pc = Cobblemon.INSTANCE.getStorage().getPC(player);
-        if (pc.getFirstAvailablePosition() != null && pc.add(pokemon)) {
+        Object pc = getPcStore(player);
+        if (invokeNoArg(pc, "getFirstAvailablePosition") != null && invokeAdd(pc, pokemon)) {
             return new DeliveryResult(true, "PC", pokemon.getUuid(),
                     entry.resolvedSpeciesName() + " Lv." + entry.raw().level() + (shiny ? " [Shiny]" : ""));
         }
         return new DeliveryResult(false, "FULL", null, "Party and PC storage became full before delivery");
+    }
+
+    private static Object getPartyStore(ServerPlayer player) {
+        try {
+            Object storage = Cobblemon.INSTANCE.getStorage();
+            Method m = storage.getClass().getMethod("getParty", ServerPlayer.class);
+            return m.invoke(storage, player);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cobblemon StorageManager.getParty(ServerPlayer) unavailable", e);
+        }
+    }
+
+    private static Object getPcStore(ServerPlayer player) {
+        try {
+            Object storage = Cobblemon.INSTANCE.getStorage();
+            Method m = storage.getClass().getMethod("getPC", ServerPlayer.class);
+            return m.invoke(storage, player);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cobblemon StorageManager.getPC(ServerPlayer) unavailable", e);
+        }
+    }
+
+    private static Object invokeNoArg(Object target, String name) {
+        try {
+            return target.getClass().getMethod(name).invoke(target);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Missing Cobblemon method " + name, e);
+        }
+    }
+
+    private static int invokeInt(Object target, String name) {
+        Object res = invokeNoArg(target, name);
+        return res instanceof Number n ? n.intValue() : 0;
+    }
+
+    private static Pokemon invokeGetByIndex(Object target, int idx) {
+        try {
+            Method m = target.getClass().getMethod("get", int.class);
+            return (Pokemon) m.invoke(target, idx);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Missing Cobblemon method get(int)", e);
+        }
+    }
+
+    private static boolean invokeAdd(Object store, Pokemon pokemon) {
+        try {
+            Method m = store.getClass().getMethod("add", Pokemon.class);
+            return Boolean.TRUE.equals(m.invoke(store, pokemon));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cobblemon store missing add(Pokemon)", e);
+        }
     }
 }
