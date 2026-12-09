@@ -1,0 +1,16 @@
+{
+  "minecraft_version": "1.21.1",
+  "renderer": "LWJGL version 3.3.3-snapshot",
+  "framebuffer": "1900x1032",
+  "render_distance": 12,
+  "simulation_distance": 12,
+  "screenshots": [
+    "gallery_overview_day.png",
+    "gallery_overview_night.png",
+    "gallery_row1_closeup.png",
+    "gallery_row2_closeup.png",
+    "gallery_row3_closeup.png",
+    "gallery_row4_closeup.png"
+  ],
+  "benchmarks": []
+}

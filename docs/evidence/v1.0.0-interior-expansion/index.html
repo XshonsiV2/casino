@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Casinomon Royale — Interior Expansion Evidence Gallery</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #14101a; color: #f2ece0; margin: 0; padding: 0; }
+  header { background: linear-gradient(135deg, #2b1422, #181326); border-bottom: 2px solid #e5bf5e; padding: 24px 36px; }
+  header h1 { margin: 0; color: #f6d983; font-size: 26px; }
+  header p { margin: 8px 0 0; color: #cfc6d8; }
+  nav { background: #1c1626; padding: 12px 36px; border-bottom: 1px solid #3c3048; position: sticky; top: 0; z-index: 10; }
+  nav a { color: #e5bf5e; text-decoration: none; margin-right: 22px; font-weight: 600; }
+  nav a:hover { text-decoration: underline; }
+  section { padding: 28px 36px; border-bottom: 1px solid #2b2336; }
+  h2 { color: #f6d983; margin-top: 0; }
+  .note { background: #221b2e; border-left: 4px solid #e5bf5e; padding: 12px 16px; margin-bottom: 20px; border-radius: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 20px; }
+  .grid.small { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  .card { background: #1e1828; border: 1px solid #3c3048; border-radius: 8px; padding: 12px; }
+  .card h3, .card h4 { margin: 4px 0 10px; color: #f6e7c4; }
+  .card img { width: 100%; border-radius: 4px; border: 1px solid #4d3d30; display: block; }
+  .badge { display: inline-block; background: #5b2d82; color: #ffe8a3; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-bottom: 4px; font-weight: 700; }
+  .links { margin-top: 8px; font-size: 13px; }
+  .links a { color: #79d8ff; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Casinomon Royale 1.0.0 — Interior Expansion &amp; Premium Furniture Overhaul</h1>
+  <p>Rama <code>design/v1.0.0-interior-expansion</code> · 30 nuevos muebles originales (C1–C10, 0 BlockEntities) · Grand Royale Palace (372 anclajes) &amp; Salon Royale (136 anclajes)</p>
+</header>
+<nav>
+  <a href="#comparisons">1. Comparativas (Sin Shaders)</a>
+  <a href="#shaders">2. Capturas con Shaders</a>
+  <a href="#plans">3. Planos Anotados</a>
+  <a href="#ingame-gallery">4. Galería In-Game</a>
+  <a href="#blender-renders">5. Renders 6 Vistas (Blender)</a>
+</nav>
+
+<section id="comparisons">
+  <h2>1. Capturas Reales de Minecraft 1.21.1 (RTX 5060) — BEFORE vs AFTER (27 ángulos idénticos)</h2>
+  <div class="note"><strong>Evidencia real in-game (sin shaders, Fabric 1.21.1, 1900×1032):</strong> Cada par compara exactamente la misma cámara, FOV y hora del día antes y después de la expansión interior, con enlaces directos a las capturas en Fabric estándar, Sodium 0.6.13 + Iris 1.8.8 (sin shaders) y ComplementaryUnbound r5.9.3.</div>
+  <div class="grid">
+        <div class="card">
+          <h3>Palace Bar Lounge</h3>
+          <a href="comparisons/compare_palace_bar_lounge.png" target="_blank">
+            <img src="comparisons/compare_palace_bar_lounge.png" loading="lazy" alt="Palace Bar Lounge">
+          </a>
+          <div class="links">
+            <a href="before/palace_bar_lounge.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_bar_lounge.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_bar_lounge.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_bar_lounge.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Bar Lounge Night</h3>
+          <a href="comparisons/compare_palace_bar_lounge_night.png" target="_blank">
+            <img src="comparisons/compare_palace_bar_lounge_night.png" loading="lazy" alt="Palace Bar Lounge Night">
+          </a>
+          <div class="links">
+            <a href="before/palace_bar_lounge_night.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_bar_lounge_night.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_bar_lounge_night.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_bar_lounge_night.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Card Games</h3>
+          <a href="comparisons/compare_palace_card_games.png" target="_blank">
+            <img src="comparisons/compare_palace_card_games.png" loading="lazy" alt="Palace Card Games">
+          </a>
+          <div class="links">
+            <a href="before/palace_card_games.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_card_games.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_card_games.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_card_games.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Corridor West</h3>
+          <a href="comparisons/compare_palace_corridor_west.png" target="_blank">
+            <img src="comparisons/compare_palace_corridor_west.png" loading="lazy" alt="Palace Corridor West">
+          </a>
+          <div class="links">
+            <a href="before/palace_corridor_west.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_corridor_west.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_corridor_west.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_corridor_west.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Entry Player</h3>
+          <a href="comparisons/compare_palace_entry_player.png" target="_blank">
+            <img src="comparisons/compare_palace_entry_player.png" loading="lazy" alt="Palace Entry Player">
+          </a>
+          <div class="links">
+            <a href="before/palace_entry_player.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_entry_player.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_entry_player.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_entry_player.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Fast Games</h3>
+          <a href="comparisons/compare_palace_fast_games.png" target="_blank">
+            <img src="comparisons/compare_palace_fast_games.png" loading="lazy" alt="Palace Fast Games">
+          </a>
+          <div class="links">
+            <a href="before/palace_fast_games.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_fast_games.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_fast_games.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_fast_games.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Isometric Cutaway</h3>
+          <a href="comparisons/compare_palace_isometric_cutaway.png" target="_blank">
+            <img src="comparisons/compare_palace_isometric_cutaway.png" loading="lazy" alt="Palace Isometric Cutaway">
+          </a>
+          <div class="links">
+            <a href="before/palace_isometric_cutaway.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_isometric_cutaway.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_isometric_cutaway.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_isometric_cutaway.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Lobby Reception</h3>
+          <a href="comparisons/compare_palace_lobby_reception.png" target="_blank">
+            <img src="comparisons/compare_palace_lobby_reception.png" loading="lazy" alt="Palace Lobby Reception">
+          </a>
+          <div class="links">
+            <a href="before/palace_lobby_reception.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_lobby_reception.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_lobby_reception.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_lobby_reception.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Plaza Fountain</h3>
+          <a href="comparisons/compare_palace_plaza_fountain.png" target="_blank">
+            <img src="comparisons/compare_palace_plaza_fountain.png" loading="lazy" alt="Palace Plaza Fountain">
+          </a>
+          <div class="links">
+            <a href="before/palace_plaza_fountain.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_plaza_fountain.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_plaza_fountain.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_plaza_fountain.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Plaza Night</h3>
+          <a href="comparisons/compare_palace_plaza_night.png" target="_blank">
+            <img src="comparisons/compare_palace_plaza_night.png" loading="lazy" alt="Palace Plaza Night">
+          </a>
+          <div class="links">
+            <a href="before/palace_plaza_night.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_plaza_night.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_plaza_night.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_plaza_night.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Poker Vip</h3>
+          <a href="comparisons/compare_palace_poker_vip.png" target="_blank">
+            <img src="comparisons/compare_palace_poker_vip.png" loading="lazy" alt="Palace Poker Vip">
+          </a>
+          <div class="links">
+            <a href="before/palace_poker_vip.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_poker_vip.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_poker_vip.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_poker_vip.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Roulette Vip</h3>
+          <a href="comparisons/compare_palace_roulette_vip.png" target="_blank">
+            <img src="comparisons/compare_palace_roulette_vip.png" loading="lazy" alt="Palace Roulette Vip">
+          </a>
+          <div class="links">
+            <a href="before/palace_roulette_vip.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_roulette_vip.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_roulette_vip.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_roulette_vip.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Slots Gallery</h3>
+          <a href="comparisons/compare_palace_slots_gallery.png" target="_blank">
+            <img src="comparisons/compare_palace_slots_gallery.png" loading="lazy" alt="Palace Slots Gallery">
+          </a>
+          <div class="links">
+            <a href="before/palace_slots_gallery.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_slots_gallery.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_slots_gallery.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_slots_gallery.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Specials Hall</h3>
+          <a href="comparisons/compare_palace_specials_hall.png" target="_blank">
+            <img src="comparisons/compare_palace_specials_hall.png" loading="lazy" alt="Palace Specials Hall">
+          </a>
+          <div class="links">
+            <a href="before/palace_specials_hall.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_specials_hall.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_specials_hall.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_specials_hall.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Topdown Cutaway</h3>
+          <a href="comparisons/compare_palace_topdown_cutaway.png" target="_blank">
+            <img src="comparisons/compare_palace_topdown_cutaway.png" loading="lazy" alt="Palace Topdown Cutaway">
+          </a>
+          <div class="links">
+            <a href="before/palace_topdown_cutaway.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_topdown_cutaway.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_topdown_cutaway.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_topdown_cutaway.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Vip Vault</h3>
+          <a href="comparisons/compare_palace_vip_vault.png" target="_blank">
+            <img src="comparisons/compare_palace_vip_vault.png" loading="lazy" alt="Palace Vip Vault">
+          </a>
+          <div class="links">
+            <a href="before/palace_vip_vault.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_vip_vault.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_vip_vault.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_vip_vault.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Waiting East</h3>
+          <a href="comparisons/compare_palace_waiting_east.png" target="_blank">
+            <img src="comparisons/compare_palace_waiting_east.png" loading="lazy" alt="Palace Waiting East">
+          </a>
+          <div class="links">
+            <a href="before/palace_waiting_east.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_waiting_east.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_waiting_east.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_waiting_east.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Palace Waiting West</h3>
+          <a href="comparisons/compare_palace_waiting_west.png" target="_blank">
+            <img src="comparisons/compare_palace_waiting_west.png" loading="lazy" alt="Palace Waiting West">
+          </a>
+          <div class="links">
+            <a href="before/palace_waiting_west.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/palace_waiting_west.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/palace_waiting_west.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/palace_waiting_west.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Bar Lounge</h3>
+          <a href="comparisons/compare_salon_bar_lounge.png" target="_blank">
+            <img src="comparisons/compare_salon_bar_lounge.png" loading="lazy" alt="Salon Bar Lounge">
+          </a>
+          <div class="links">
+            <a href="before/salon_bar_lounge.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_bar_lounge.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_bar_lounge.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_bar_lounge.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Bar Vip Night</h3>
+          <a href="comparisons/compare_salon_bar_vip_night.png" target="_blank">
+            <img src="comparisons/compare_salon_bar_vip_night.png" loading="lazy" alt="Salon Bar Vip Night">
+          </a>
+          <div class="links">
+            <a href="before/salon_bar_vip_night.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_bar_vip_night.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_bar_vip_night.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_bar_vip_night.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Cards West</h3>
+          <a href="comparisons/compare_salon_cards_west.png" target="_blank">
+            <img src="comparisons/compare_salon_cards_west.png" loading="lazy" alt="Salon Cards West">
+          </a>
+          <div class="links">
+            <a href="before/salon_cards_west.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_cards_west.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_cards_west.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_cards_west.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Entry Player</h3>
+          <a href="comparisons/compare_salon_entry_player.png" target="_blank">
+            <img src="comparisons/compare_salon_entry_player.png" loading="lazy" alt="Salon Entry Player">
+          </a>
+          <div class="links">
+            <a href="before/salon_entry_player.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_entry_player.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_entry_player.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_entry_player.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Isometric Cutaway</h3>
+          <a href="comparisons/compare_salon_isometric_cutaway.png" target="_blank">
+            <img src="comparisons/compare_salon_isometric_cutaway.png" loading="lazy" alt="Salon Isometric Cutaway">
+          </a>
+          <div class="links">
+            <a href="before/salon_isometric_cutaway.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_isometric_cutaway.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_isometric_cutaway.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_isometric_cutaway.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Lobby Reception</h3>
+          <a href="comparisons/compare_salon_lobby_reception.png" target="_blank">
+            <img src="comparisons/compare_salon_lobby_reception.png" loading="lazy" alt="Salon Lobby Reception">
+          </a>
+          <div class="links">
+            <a href="before/salon_lobby_reception.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_lobby_reception.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_lobby_reception.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_lobby_reception.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Slots Specials</h3>
+          <a href="comparisons/compare_salon_slots_specials.png" target="_blank">
+            <img src="comparisons/compare_salon_slots_specials.png" loading="lazy" alt="Salon Slots Specials">
+          </a>
+          <div class="links">
+            <a href="before/salon_slots_specials.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_slots_specials.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_slots_specials.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_slots_specials.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Topdown Cutaway</h3>
+          <a href="comparisons/compare_salon_topdown_cutaway.png" target="_blank">
+            <img src="comparisons/compare_salon_topdown_cutaway.png" loading="lazy" alt="Salon Topdown Cutaway">
+          </a>
+          <div class="links">
+            <a href="before/salon_topdown_cutaway.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_topdown_cutaway.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_topdown_cutaway.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_topdown_cutaway.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Salon Waiting East</h3>
+          <a href="comparisons/compare_salon_waiting_east.png" target="_blank">
+            <img src="comparisons/compare_salon_waiting_east.png" loading="lazy" alt="Salon Waiting East">
+          </a>
+          <div class="links">
+            <a href="before/salon_waiting_east.png" target="_blank">BEFORE (Fabric)</a> ·
+            <a href="after/salon_waiting_east.png" target="_blank">AFTER (Fabric)</a> ·
+            <a href="after_sodium_iris/salon_waiting_east.png" target="_blank">AFTER (Sodium+Iris)</a> ·
+            <a href="after_shaders/salon_waiting_east.png" target="_blank">AFTER (Shaders)</a>
+          </div>
+        </div></div>
+</section>
+
+<section id="shaders">
+  <h2>2. Capturas Reales In-Game con Shaders (Sodium 0.6.13 + Iris 1.8.8 + ComplementaryUnbound r5.9.3)</h2>
+  <div class="note"><strong>Evidencia real in-game con shaders (1900×1032, 173–208 FPS en RTX 5060):</strong> Verificación de iluminación cálida, cristales, fuentes, vitrinas y zonas nocturnas con shaders activos.</div>
+  <div class="grid"><div class="card"><h3>Shaders: Palace Entry Player</h3><a href="after_shaders/palace_entry_player.png" target="_blank"><img src="after_shaders/palace_entry_player.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Palace Lobby Reception</h3><a href="after_shaders/palace_lobby_reception.png" target="_blank"><img src="after_shaders/palace_lobby_reception.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Palace Plaza Night</h3><a href="after_shaders/palace_plaza_night.png" target="_blank"><img src="after_shaders/palace_plaza_night.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Palace Bar Lounge Night</h3><a href="after_shaders/palace_bar_lounge_night.png" target="_blank"><img src="after_shaders/palace_bar_lounge_night.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Palace Vip Vault</h3><a href="after_shaders/palace_vip_vault.png" target="_blank"><img src="after_shaders/palace_vip_vault.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Salon Lobby Reception</h3><a href="after_shaders/salon_lobby_reception.png" target="_blank"><img src="after_shaders/salon_lobby_reception.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Salon Bar Vip Night</h3><a href="after_shaders/salon_bar_vip_night.png" target="_blank"><img src="after_shaders/salon_bar_vip_night.png" loading="lazy"></a></div><div class="card"><h3>Shaders: Salon Cards West</h3><a href="after_shaders/salon_cards_west.png" target="_blank"><img src="after_shaders/salon_cards_west.png" loading="lazy"></a></div></div>
+</section>
+
+<section id="plans">
+  <h2>3. Planos Arquitectónicos Anotados</h2>
+  <div class="grid">
+    <div class="card"><h3>Grand Royale Palace (96×28×96)</h3><a href="plans/palace_annotated_plan.png" target="_blank"><img src="plans/palace_annotated_plan.png"></a></div>
+    <div class="card"><h3>Salon Royale (48×23×56)</h3><a href="plans/salon_annotated_plan.png" target="_blank"><img src="plans/salon_annotated_plan.png"></a></div>
+  </div>
+</section>
+
+<section id="ingame-gallery">
+  <h2>4. Galería de Familias en Minecraft 1.21.1 Real (Día y Noche)</h2>
+  <div class="grid"><div class="card"><h3>In-Game Showcase: gallery_overview_day</h3><a href="gallery_ingame/gallery_overview_day.png" target="_blank"><img src="gallery_ingame/gallery_overview_day.png" loading="lazy"></a></div><div class="card"><h3>In-Game Showcase: gallery_overview_night</h3><a href="gallery_ingame/gallery_overview_night.png" target="_blank"><img src="gallery_ingame/gallery_overview_night.png" loading="lazy"></a></div><div class="card"><h3>In-Game Showcase: gallery_row1_closeup</h3><a href="gallery_ingame/gallery_row1_closeup.png" target="_blank"><img src="gallery_ingame/gallery_row1_closeup.png" loading="lazy"></a></div><div class="card"><h3>In-Game Showcase: gallery_row2_closeup</h3><a href="gallery_ingame/gallery_row2_closeup.png" target="_blank"><img src="gallery_ingame/gallery_row2_closeup.png" loading="lazy"></a></div><div class="card"><h3>In-Game Showcase: gallery_row3_closeup</h3><a href="gallery_ingame/gallery_row3_closeup.png" target="_blank"><img src="gallery_ingame/gallery_row3_closeup.png" loading="lazy"></a></div><div class="card"><h3>In-Game Showcase: gallery_row4_closeup</h3><a href="gallery_ingame/gallery_row4_closeup.png" target="_blank"><img src="gallery_ingame/gallery_row4_closeup.png" loading="lazy"></a></div></div>
+</section>
+
+<section id="blender-renders">
+  <h2>5. Renders Conceptuales / Estudio 6 Vistas — Blender 5.3.0 (30 Nuevas Piezas)</h2>
+  <div class="note"><strong>Diferenciación clara:</strong> Las imágenes de esta sección son renders técnicos de estudio en Blender 5.3.0 desde las 6 vistas requeridas (Frente, Trasera, Lateral, Superior, Isométrica y Escala Jugador 1.8b), separados de las capturas reales de Minecraft en las secciones 1, 2 y 4.</div>
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Catálogo Completo de Familias C1–C10 (30 Nuevas Piezas)</h3>
+    <a href="renders/gallery_families_c1_c10.png" target="_blank"><img src="renders/gallery_families_c1_c10.png"></a>
+  </div>
+  <div class="grid small">
+        <div class="card small">
+          <div class="badge">C1 Lounge</div>
+          <h4>Sillón Ejecutivo Royale <small>(royale_lounge_armchair)</small></h4>
+          <a href="renders/royale_lounge_armchair_6views.png" target="_blank">
+            <img src="renders/royale_lounge_armchair_6views.png" loading="lazy" alt="royale_lounge_armchair">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C1 Lounge</div>
+          <h4>Sofá Royale de Dos Plazas <small>(royale_loveseat)</small></h4>
+          <a href="renders/royale_loveseat_6views.png" target="_blank">
+            <img src="renders/royale_loveseat_6views.png" loading="lazy" alt="royale_loveseat">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C1 Lounge</div>
+          <h4>Banco Tapizado Royale <small>(royale_ottoman_bench)</small></h4>
+          <a href="renders/royale_ottoman_bench_6views.png" target="_blank">
+            <img src="renders/royale_ottoman_bench_6views.png" loading="lazy" alt="royale_ottoman_bench">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C1 Lounge</div>
+          <h4>Mesa Baja de Salón Royale <small>(royale_coffee_table)</small></h4>
+          <a href="renders/royale_coffee_table_6views.png" target="_blank">
+            <img src="renders/royale_coffee_table_6views.png" loading="lazy" alt="royale_coffee_table">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C1 Lounge</div>
+          <h4>Mesa Circular Bistró Royale <small>(royale_bistro_table)</small></h4>
+          <a href="renders/royale_bistro_table_6views.png" target="_blank">
+            <img src="renders/royale_bistro_table_6views.png" loading="lazy" alt="royale_bistro_table">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C2 Reception</div>
+          <h4>Poste con Cuerda de Terciopelo <small>(royale_velvet_stanchion)</small></h4>
+          <a href="renders/royale_velvet_stanchion_6views.png" target="_blank">
+            <img src="renders/royale_velvet_stanchion_6views.png" loading="lazy" alt="royale_velvet_stanchion">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C2 Reception</div>
+          <h4>Directorio de Zonas Royale <small>(royale_zone_directory)</small></h4>
+          <a href="renders/royale_zone_directory_6views.png" target="_blank">
+            <img src="renders/royale_zone_directory_6views.png" loading="lazy" alt="royale_zone_directory">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C2 Reception</div>
+          <h4>Atril de Bienvenida Royale <small>(royale_lectern_welcome)</small></h4>
+          <a href="renders/royale_lectern_welcome_6views.png" target="_blank">
+            <img src="renders/royale_lectern_welcome_6views.png" loading="lazy" alt="royale_lectern_welcome">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C3 VIP</div>
+          <h4>Sofá Semicircular VIP <small>(royale_vip_booth)</small></h4>
+          <a href="renders/royale_vip_booth_6views.png" target="_blank">
+            <img src="renders/royale_vip_booth_6views.png" loading="lazy" alt="royale_vip_booth">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C3 VIP</div>
+          <h4>Mesa Privada VIP de Conversación <small>(royale_vip_table)</small></h4>
+          <a href="renders/royale_vip_table_6views.png" target="_blank">
+            <img src="renders/royale_vip_table_6views.png" loading="lazy" alt="royale_vip_table">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C3 VIP</div>
+          <h4>Estandarte de Pie Royale <small>(royale_vip_standard)</small></h4>
+          <a href="renders/royale_vip_standard_6views.png" target="_blank">
+            <img src="renders/royale_vip_standard_6views.png" loading="lazy" alt="royale_vip_standard">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C4 Display</div>
+          <h4>Vitrina Vertical de Trofeo <small>(royale_trophy_vitrine)</small></h4>
+          <a href="renders/royale_trophy_vitrine_6views.png" target="_blank">
+            <img src="renders/royale_trophy_vitrine_6views.png" loading="lazy" alt="royale_trophy_vitrine">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C4 Display</div>
+          <h4>Estantería de Trofeos Royale <small>(royale_trophy_shelf)</small></h4>
+          <a href="renders/royale_trophy_shelf_6views.png" target="_blank">
+            <img src="renders/royale_trophy_shelf_6views.png" loading="lazy" alt="royale_trophy_shelf">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C4 Display</div>
+          <h4>Panel Ornamental de Medallas <small>(royale_medal_display)</small></h4>
+          <a href="renders/royale_medal_display_6views.png" target="_blank">
+            <img src="renders/royale_medal_display_6views.png" loading="lazy" alt="royale_medal_display">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C5 Sculptures</div>
+          <h4>Escultura Elemental: Llama <small>(royale_sculpture_flame)</small></h4>
+          <a href="renders/royale_sculpture_flame_6views.png" target="_blank">
+            <img src="renders/royale_sculpture_flame_6views.png" loading="lazy" alt="royale_sculpture_flame">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C5 Sculptures</div>
+          <h4>Escultura Elemental: Marea <small>(royale_sculpture_tide)</small></h4>
+          <a href="renders/royale_sculpture_tide_6views.png" target="_blank">
+            <img src="renders/royale_sculpture_tide_6views.png" loading="lazy" alt="royale_sculpture_tide">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C5 Sculptures</div>
+          <h4>Escultura Elemental: Energía Astral <small>(royale_sculpture_astral)</small></h4>
+          <a href="renders/royale_sculpture_astral_6views.png" target="_blank">
+            <img src="renders/royale_sculpture_astral_6views.png" loading="lazy" alt="royale_sculpture_astral">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C5 Sculptures</div>
+          <h4>Escultura Elemental: Naturaleza <small>(royale_sculpture_nature)</small></h4>
+          <a href="renders/royale_sculpture_nature_6views.png" target="_blank">
+            <img src="renders/royale_sculpture_nature_6views.png" loading="lazy" alt="royale_sculpture_nature">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C6 Greenery</div>
+          <h4>Árbol Ornamental de Interior <small>(royale_blossom_tree)</small></h4>
+          <a href="renders/royale_blossom_tree_6views.png" target="_blank">
+            <img src="renders/royale_blossom_tree_6views.png" loading="lazy" alt="royale_blossom_tree">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C6 Greenery</div>
+          <h4>Jardinera con Asiento Integrado <small>(royale_planter_bench)</small></h4>
+          <a href="renders/royale_planter_bench_6views.png" target="_blank">
+            <img src="renders/royale_planter_bench_6views.png" loading="lazy" alt="royale_planter_bench">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C6 Greenery</div>
+          <h4>Separador Vegetal Ornamental <small>(royale_planter_divider)</small></h4>
+          <a href="renders/royale_planter_divider_6views.png" target="_blank">
+            <img src="renders/royale_planter_divider_6views.png" loading="lazy" alt="royale_planter_divider">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C7 Lighting</div>
+          <h4>Gran Araña de Cristal Royale <small>(royale_grand_chandelier)</small></h4>
+          <a href="renders/royale_grand_chandelier_6views.png" target="_blank">
+            <img src="renders/royale_grand_chandelier_6views.png" loading="lazy" alt="royale_grand_chandelier">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C7 Lighting</div>
+          <h4>Aplique Mural Royale <small>(royale_wall_sconce)</small></h4>
+          <a href="renders/royale_wall_sconce_6views.png" target="_blank">
+            <img src="renders/royale_wall_sconce_6views.png" loading="lazy" alt="royale_wall_sconce">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C7 Lighting</div>
+          <h4>Columna Luminosa Elemental <small>(royale_elemental_lamp)</small></h4>
+          <a href="renders/royale_elemental_lamp_6views.png" target="_blank">
+            <img src="renders/royale_elemental_lamp_6views.png" loading="lazy" alt="royale_elemental_lamp">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C8 Bar</div>
+          <h4>Estantería Posterior de Bar <small>(royale_bar_backbar)</small></h4>
+          <a href="renders/royale_bar_backbar_6views.png" target="_blank">
+            <img src="renders/royale_bar_backbar_6views.png" loading="lazy" alt="royale_bar_backbar">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C8 Bar</div>
+          <h4>Mesa Alta de Bar Royale <small>(royale_bar_high_table)</small></h4>
+          <a href="renders/royale_bar_high_table_6views.png" target="_blank">
+            <img src="renders/royale_bar_high_table_6views.png" loading="lazy" alt="royale_bar_high_table">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C9 Architecture</div>
+          <h4>Tapiz Mural Royale <small>(royale_wall_banner)</small></h4>
+          <a href="renders/royale_wall_banner_6views.png" target="_blank">
+            <img src="renders/royale_wall_banner_6views.png" loading="lazy" alt="royale_wall_banner">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C9 Architecture</div>
+          <h4>Fuente Ornamental de Salón <small>(royale_accent_fountain)</small></h4>
+          <a href="renders/royale_accent_fountain_6views.png" target="_blank">
+            <img src="renders/royale_accent_fountain_6views.png" loading="lazy" alt="royale_accent_fountain">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C10 Signature</div>
+          <h4>Reloj Monumental Royale <small>(royale_grand_clock)</small></h4>
+          <a href="renders/royale_grand_clock_6views.png" target="_blank">
+            <img src="renders/royale_grand_clock_6views.png" loading="lazy" alt="royale_grand_clock">
+          </a>
+        </div>
+        <div class="card small">
+          <div class="badge">C10 Signature</div>
+          <h4>Monumento de la Corona Royale <small>(royale_crown_monument)</small></h4>
+          <a href="renders/royale_crown_monument_6views.png" target="_blank">
+            <img src="renders/royale_crown_monument_6views.png" loading="lazy" alt="royale_crown_monument">
+          </a>
+        </div></div>
+</section>
+</body>
+</html>
