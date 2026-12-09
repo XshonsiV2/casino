@@ -94,7 +94,7 @@ public final class MinigameSession implements SessionHandle {
     private long revision = initialRevision;
     private UUID roundId;
     private CasinoConfig roundConfig;
-    private BigInteger publishedLobbyWager;
+    private CasinoConfig.MinigameFundingResolution publishedLobbyFunding;
     private FundedRound fundedRound;
     private Map<UUID, BigInteger> receipt = Map.of();
     private long lastDecisionAt;
@@ -136,7 +136,11 @@ public final class MinigameSession implements SessionHandle {
 
         @Override
         public boolean confirmGroupWager(UUID actor, List<UUID> participants, String mode) {
-            BigInteger stake = wager();
+            CasinoConfig.MinigameFundingResolution funding = fundingResolution();
+            if (funding.isUnconfiguredWager()) {
+                return false;
+            }
+            BigInteger stake = funding.wager();
             return stake == null || groupConsent.confirm(actor, participants, stake, mode, now());
         }
 
@@ -258,7 +262,7 @@ public final class MinigameSession implements SessionHandle {
         this.minigameId = table.minigameId();
         this.handler = MinigameRegistry.create(minigameId);
         this.phaseEnteredAt = now();
-        this.publishedLobbyWager = runtime.config().minigameWager(minigameId);
+        this.publishedLobbyFunding = runtime.config().resolveMinigameFunding(minigameId);
         runtime.registerTable(this);
     }
 
@@ -362,7 +366,7 @@ public final class MinigameSession implements SessionHandle {
             }
             return;
         }
-        if (wager() != null && !MinigameNetworking.supportsEconomy(player)) {
+        if (fundingResolution().isFunded() && !MinigameNetworking.supportsEconomy(player)) {
             MinigameNetworking.notifyEconomyClientRequired(player);
             return;
         }
@@ -370,14 +374,19 @@ public final class MinigameSession implements SessionHandle {
             sendSnapshot(player, false, true);
             return;
         }
-        BigInteger currentWager = wager();
+        CasinoConfig.MinigameFundingResolution currentFunding = fundingResolution();
+        BigInteger currentWager = currentFunding.wager();
         String offeredWager = currentWager == null ? null : currentWager.toString();
-        if (viewer.lastSnapshot == null || !Objects.equals(offeredWager, viewer.lastSnapshot.publicFields().get("wager"))) {
+        String expectedMode = currentFunding.isExplicitPractice() ? "practice" : "cobbledollars";
+        if (viewer.lastSnapshot == null
+                || !Objects.equals(offeredWager, viewer.lastSnapshot.publicFields().get("wager"))
+                || !Objects.equals(expectedMode, viewer.lastSnapshot.publicFields().get("economy_mode"))) {
             sendSnapshot(player, false, true);
             return;
         }
-        if (MinigamePhase.SHOWING.equals(phase()) && !Objects.equals(currentWager, runtime.config().minigameWager(minigameId))) {
-            // Require a fresh action after displaying the updated cost of the next round.
+        if (MinigamePhase.SHOWING.equals(phase())
+                && !Objects.equals(currentFunding, runtime.config().resolveMinigameFunding(minigameId))) {
+            // Require a fresh action after displaying the updated cost/funding mode of the next round.
             handler.cancel(context);
             publishMutation();
             return;
@@ -394,6 +403,11 @@ public final class MinigameSession implements SessionHandle {
             sendSnapshot(player, false, true);
             return;
         }
+        if (currentFunding.isUnconfiguredWager() && !MinigamePhase.PLAYING.equals(phase())) {
+            fail(player, "economy.wager_unconfigured");
+            sendSnapshot(player, false, true);
+            return;
+        }
         if (!runtime.config().isMinigameEnabled(minigameId) && !MinigamePhase.PLAYING.equals(phase())) {
             fail(player, "game.disabled");
             sendSnapshot(player, false, true);
@@ -402,7 +416,7 @@ public final class MinigameSession implements SessionHandle {
         try {
             boolean mutated;
             if ("cancel".equals(action.actionId())) {
-                if (wager() != null || !hasSoloDecisions() || !MinigamePhase.PLAYING.equals(handler.phase())) {
+                if (!currentFunding.isExplicitPractice() || !hasSoloDecisions() || !MinigamePhase.PLAYING.equals(handler.phase())) {
                     throw new IllegalArgumentException("Cancellation is unavailable");
                 }
                 mutated = handler.cancel(context);
@@ -477,9 +491,13 @@ public final class MinigameSession implements SessionHandle {
         }
     }
 
-    private BigInteger wager() {
+    private CasinoConfig.MinigameFundingResolution fundingResolution() {
         CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
-        return config.minigameWager(minigameId);
+        return config.resolveMinigameFunding(minigameId);
+    }
+
+    private BigInteger wager() {
+        return fundingResolution().wager();
     }
 
     private boolean settlementPending() {
@@ -498,9 +516,18 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private void fundRound(List<UUID> participants, Runnable start) {
-        BigInteger stake = wager();
-        if (stake == null) {
+        CasinoConfig.MinigameFundingResolution funding = fundingResolution();
+        if (funding.isUnconfiguredWager()) {
+            rejectStart("economy.wager_unconfigured");
+            return;
+        }
+        if (funding.isExplicitPractice()) {
             start.run();
+            return;
+        }
+        BigInteger stake = funding.wager();
+        if (stake == null) {
+            rejectStart("economy.wager_unconfigured");
             return;
         }
         if (roundId == null || fundedRound != null) {
@@ -917,8 +944,11 @@ public final class MinigameSession implements SessionHandle {
     public MinigameSnapshotPayload snapshotFor(ServerPlayer player, boolean open) {
         UUID id = player.getUUID();
         boolean sitting = seated(player);
-        BigInteger stake = wager();
-        boolean persistent = stake != null;
+        CasinoConfig.MinigameFundingResolution funding = fundingResolution();
+        BigInteger stake = funding.wager();
+        boolean explicitPractice = funding.isExplicitPractice();
+        boolean persistent = funding.isFunded();
+        boolean unconfigured = funding.isUnconfiguredWager();
         String phase = phase();
         MinigameProjection projection = settlementPending()
                 ? new MinigameProjection(phase, Map.of(), Map.of(), List.of(), List.of(),
@@ -931,21 +961,21 @@ public final class MinigameSession implements SessionHandle {
             controls.add(MinigameControl.button("join", new TableText("casino.cobbleroyale.action.join")));
         }
         boolean enabled = runtime.config().isMinigameEnabled(minigameId);
-        if (sitting && (enabled || MinigamePhase.PLAYING.equals(phase))) {
+        if (sitting && !unconfigured && (enabled || MinigamePhase.PLAYING.equals(phase))) {
             projection.controls().stream()
-                    .filter(control -> !persistent || !"cancel".equals(control.actionId()))
+                    .filter(control -> explicitPractice || !"cancel".equals(control.actionId()))
                     .filter(control -> !persistent || runtime.canWager() || MinigamePhase.PLAYING.equals(phase))
                     .forEach(controls::add);
         }
-        int points = persistent ? 0 : sessionPoints.getOrDefault(id, 0);
+        int points = explicitPractice ? sessionPoints.getOrDefault(id, 0) : 0;
         List<TableText> lines = new ArrayList<>();
         lines.add(new TableText("casino.cobbleroyale.table.seats",
                 Integer.toString(seats.size()), Integer.toString(minigameId.maxSeats())));
         lines.add(new TableText(sitting ? "casino.cobbleroyale.table.seated" : "casino.cobbleroyale.table.watching"));
         var publicFields = new LinkedHashMap<>(projection.publicFields());
         var privateFields = new LinkedHashMap<>(sitting ? projection.privateFields() : Map.<String, String>of());
-        publicFields.put("economy_mode", persistent ? "cobbledollars" : "practice");
-        publicFields.put("economy_status", resolveEconomyStatus(persistent, phase));
+        publicFields.put("economy_mode", explicitPractice ? "practice" : "cobbledollars");
+        publicFields.put("economy_status", resolveEconomyStatus(funding, phase));
         if (persistent) {
             publicFields.put("wager", stake.toString());
             publicFields.remove("round_points");
@@ -972,6 +1002,11 @@ public final class MinigameSession implements SessionHandle {
             } else if (!runtime.canWager() && canJoinNow()) {
                 lines.add(new TableText("casino.cobbleroyale." + runtime.unavailableReasonKey()));
             }
+        } else if (unconfigured) {
+            publicFields.remove("round_points");
+            privateFields.remove("own_points");
+            privateFields.remove("own_round_points");
+            lines.add(new TableText("casino.cobbleroyale.economy.wager_unconfigured"));
         } else {
             lines.add(MinigameProjection.v3Text("points.session", Integer.toString(points)));
             lines.addAll(projection.lines());
@@ -985,9 +1020,12 @@ public final class MinigameSession implements SessionHandle {
                 sitting ? projection.privateCards() : List.of(), lines, controls);
     }
 
-    private String resolveEconomyStatus(boolean persistent, String phase) {
-        if (!persistent) {
+    private String resolveEconomyStatus(CasinoConfig.MinigameFundingResolution funding, String phase) {
+        if (funding.isExplicitPractice()) {
             return "practice";
+        }
+        if (funding.isUnconfiguredWager()) {
+            return "config_error";
         }
         if (MinigamePhase.FUNDING.equals(phase)) {
             return "funding";
@@ -997,7 +1035,6 @@ public final class MinigameSession implements SessionHandle {
         }
         if (!runtime.canWager()) {
             return switch (runtime.unavailableReasonKey()) {
-                case "practice.active" -> "practice";
                 case "economy.disabled" -> "disabled";
                 case "economy.starting" -> "starting";
                 case "economy.provider_missing" -> "provider_missing";
@@ -1011,7 +1048,7 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private void refreshLobbyWager() {
-        if (roundConfig == null && !Objects.equals(publishedLobbyWager, runtime.config().minigameWager(minigameId))) {
+        if (roundConfig == null && !Objects.equals(publishedLobbyFunding, runtime.config().resolveMinigameFunding(minigameId))) {
             groupConsent.clear();
             changed();
         }
@@ -1019,7 +1056,7 @@ public final class MinigameSession implements SessionHandle {
 
     private void changed() {
         if (roundConfig == null) {
-            publishedLobbyWager = runtime.config().minigameWager(minigameId);
+            publishedLobbyFunding = runtime.config().resolveMinigameFunding(minigameId);
         }
         revision++;
         publishToViewers();

@@ -9,11 +9,11 @@ import com.xshonsi.cobbleroyale.ai.AiProfile;
 import com.xshonsi.cobbleroyale.game.blackjack.BlackjackRound;
 import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.MoneyFormat;
-import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
-import com.xshonsi.cobbleroyale.game.v3.omaha.OmahaRound;
 import com.xshonsi.cobbleroyale.game.poker.HoldemRound;
 import com.xshonsi.cobbleroyale.game.roulette.RouletteRules;
 import com.xshonsi.cobbleroyale.game.slots.SlotRules;
+import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
+import com.xshonsi.cobbleroyale.game.v3.omaha.OmahaRound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +24,8 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -59,9 +61,45 @@ public record CasinoConfig(
         int adminPermissionLevel,
         int structureAdminPermissionLevel,
         long maxStructurePlacementVolume,
+        MinigameFundingPolicy minigameFundingPolicy,
         Map<String, BigInteger> minigameWagers,
         WorldgenSettings worldgen
 ) {
+    public enum MinigameFundingState {
+        FUNDED,
+        EXPLICIT_PRACTICE,
+        UNCONFIGURED_WAGER
+    }
+
+    public record MinigameFundingResolution(
+            MinigameFundingState state,
+            BigInteger wager,
+            String diagnosticReason
+    ) {
+        public MinigameFundingResolution {
+            Objects.requireNonNull(state, "state");
+            Objects.requireNonNull(diagnosticReason, "diagnosticReason");
+            if (state == MinigameFundingState.FUNDED && (wager == null || wager.signum() <= 0)) {
+                throw new IllegalArgumentException("FUNDED resolution requires a positive wager");
+            }
+            if (state != MinigameFundingState.FUNDED && wager != null) {
+                throw new IllegalArgumentException("Non-funded resolution must not carry a wager");
+            }
+        }
+
+        public boolean isFunded() {
+            return state == MinigameFundingState.FUNDED;
+        }
+
+        public boolean isExplicitPractice() {
+            return state == MinigameFundingState.EXPLICIT_PRACTICE;
+        }
+
+        public boolean isUnconfiguredWager() {
+            return state == MinigameFundingState.UNCONFIGURED_WAGER;
+        }
+    }
+
     /**
      * Validated natural world generation settings applied directly by the Minecraft 1.21.1
      * structure placement and terrain-suitability pipeline when {@code v3NaturalGenerationEnabled} is true.
@@ -155,7 +193,8 @@ public record CasinoConfig(
             );
         }
     }
-    public static final int SCHEMA = 6;
+
+    public static final int SCHEMA = 7;
     public static final int DEFAULT_ADMIN_PERMISSION_LEVEL = 2;
     public static final int DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL = 3;
     public static final long DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME = 300_000L;
@@ -170,7 +209,7 @@ public record CasinoConfig(
     public static final SettlementMode DEFAULT_SETTLEMENT_MODE = SettlementMode.INSTANT;
 
     private static Map<String, BigInteger> buildDefaultMinigameWagers() {
-        var map = new java.util.LinkedHashMap<String, BigInteger>();
+        var map = new LinkedHashMap<String, BigInteger>();
         for (MinigameId id : MinigameId.values()) {
             map.put(id.id(), id == MinigameId.OMAHA ? DEFAULT_OMAHA_BUY_IN : DEFAULT_MINIGAME_WAGER);
         }
@@ -178,7 +217,7 @@ public record CasinoConfig(
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("cobbleroyale");
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public CasinoConfig {
         if (schemaVersion != SCHEMA) {
@@ -222,6 +261,7 @@ public record CasinoConfig(
         if (Objects.requireNonNull(poker, "poker").bigBlind().compareTo(maximumWager) > 0) {
             throw new IllegalArgumentException("poker.bigBlind exceeds maximumWager");
         }
+        Objects.requireNonNull(minigameFundingPolicy, "minigameFundingPolicy");
         if (minigameWagers == null) {
             minigameWagers = Map.of();
         } else {
@@ -285,7 +325,29 @@ public record CasinoConfig(
         }
     }
 
-    /** Backward-compatible 30-arg constructor delegating worldgen defaults. */
+    /** Backward-compatible 31-arg constructor inferring minigameFundingPolicy from minigameWagers. */
+    public CasinoConfig(
+            int schemaVersion, boolean economyEnabled, SettlementMode settlementMode, boolean demoOnlyMode,
+            List<String> disabledGames, int maxRoundsPerSession, AiProfile defaultPokerAiProfile,
+            boolean soundEnabled, float soundVolume, BigInteger minimumWager, BigInteger maximumWager,
+            BigInteger maximumRoundTotal, int reservationTicks, int rouletteSeats, int rouletteBetsPerPlayer,
+            int spectatorLimit, int bettingTicks, int actionTicks, int animationTicks, int resultTicks,
+            SlotRules slots, RouletteRules europeanRoulette, RouletteRules americanRoulette,
+            BlackjackRound.Rules blackjack, HoldemRound.Rules poker, boolean v3NaturalGenerationEnabled,
+            int adminPermissionLevel, int structureAdminPermissionLevel, long maxStructurePlacementVolume,
+            Map<String, BigInteger> minigameWagers, WorldgenSettings worldgen
+    ) {
+        this(schemaVersion, economyEnabled, settlementMode, demoOnlyMode, disabledGames, maxRoundsPerSession,
+                defaultPokerAiProfile, soundEnabled, soundVolume, minimumWager, maximumWager, maximumRoundTotal,
+                reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
+                animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
+                v3NaturalGenerationEnabled, adminPermissionLevel, structureAdminPermissionLevel,
+                maxStructurePlacementVolume,
+                inferPolicyFromWagers(minigameWagers, minimumWager, maximumWager, maximumRoundTotal),
+                minigameWagers, worldgen);
+    }
+
+    /** Backward-compatible 30-arg constructor delegating policy inference and worldgen defaults. */
     public CasinoConfig(
             int schemaVersion, boolean economyEnabled, SettlementMode settlementMode, boolean demoOnlyMode,
             List<String> disabledGames, int maxRoundsPerSession, AiProfile defaultPokerAiProfile,
@@ -302,7 +364,9 @@ public record CasinoConfig(
                 reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
                 animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
                 v3NaturalGenerationEnabled, adminPermissionLevel, structureAdminPermissionLevel,
-                maxStructurePlacementVolume, minigameWagers, WorldgenSettings.defaults());
+                maxStructurePlacementVolume,
+                inferPolicyFromWagers(minigameWagers, minimumWager, maximumWager, maximumRoundTotal),
+                minigameWagers, WorldgenSettings.defaults());
     }
 
     /** Backward-compatible V3.0 constructor delegating V3.1 admin, structure placement & worldgen defaults. */
@@ -320,8 +384,22 @@ public record CasinoConfig(
                 reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
                 animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
                 v3NaturalGenerationEnabled, DEFAULT_ADMIN_PERMISSION_LEVEL,
-                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, Map.of(),
-                WorldgenSettings.defaults());
+                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME,
+                MinigameFundingPolicy.PRACTICE, Map.of(), WorldgenSettings.defaults());
+    }
+
+    private static MinigameFundingPolicy inferPolicyFromWagers(
+            Map<String, BigInteger> wagers, BigInteger min, BigInteger max, BigInteger roundMax) {
+        if (wagers == null || wagers.isEmpty()) {
+            return MinigameFundingPolicy.PRACTICE;
+        }
+        if (min != null && max != null) {
+            BigInteger effectiveRoundMax = roundMax == null ? max : roundMax;
+            if (matchesDefaultMinigameWagers(wagers, defaultMinigameWagersForBounds(min, max, effectiveRoundMax))) {
+                return MinigameFundingPolicy.DEFAULT_FUNDED;
+            }
+        }
+        return MinigameFundingPolicy.CUSTOM;
     }
 
     public boolean isGameEnabled(GameKind kind) {
@@ -332,8 +410,71 @@ public record CasinoConfig(
         return !disabledGames.contains(id.id());
     }
 
+    /**
+     * Authoritative funding resolution for a Grand V3 minigame.
+     * In {@link MinigameFundingPolicy#DEFAULT_FUNDED}, a missing key NEVER silently degrades to practice:
+     * it either resolves to the valid adapted default wager or yields {@link MinigameFundingState#UNCONFIGURED_WAGER}.
+     */
+    public MinigameFundingResolution resolveMinigameFunding(MinigameId id) {
+        Objects.requireNonNull(id, "id");
+        if (demoOnlyMode) {
+            return new MinigameFundingResolution(MinigameFundingState.EXPLICIT_PRACTICE, null, "demo_only_mode");
+        }
+        return switch (minigameFundingPolicy) {
+            case PRACTICE -> new MinigameFundingResolution(
+                    MinigameFundingState.EXPLICIT_PRACTICE, null, "policy_practice");
+            case CUSTOM -> {
+                BigInteger configured = minigameWagers.get(id.id());
+                if (configured != null) {
+                    yield new MinigameFundingResolution(MinigameFundingState.FUNDED, configured, "configured_custom");
+                }
+                yield new MinigameFundingResolution(
+                        MinigameFundingState.EXPLICIT_PRACTICE, null, "custom_unlisted_game");
+            }
+            case DEFAULT_FUNDED -> {
+                BigInteger configured = minigameWagers.get(id.id());
+                if (configured != null) {
+                    yield new MinigameFundingResolution(MinigameFundingState.FUNDED, configured, "configured_default");
+                }
+                BigInteger computed = defaultWagerForBounds(id, minimumWager, maximumWager, maximumRoundTotal);
+                if (computed != null) {
+                    yield new MinigameFundingResolution(MinigameFundingState.FUNDED, computed, "resolved_default");
+                }
+                yield new MinigameFundingResolution(
+                        MinigameFundingState.UNCONFIGURED_WAGER, null, "omaha_cap_below_minimum_buyin");
+            }
+        };
+    }
+
     public BigInteger minigameWager(MinigameId id) {
-        return demoOnlyMode ? null : minigameWagers.get(id.id());
+        return resolveMinigameFunding(id).wager();
+    }
+
+    /** Returns canonical MinigameIds that lack a funded wager entry under CUSTOM policy. */
+    public List<MinigameId> unfundedCustomMinigames() {
+        if (minigameFundingPolicy != MinigameFundingPolicy.CUSTOM) {
+            return List.of();
+        }
+        List<MinigameId> missing = new ArrayList<>();
+        for (MinigameId id : MinigameId.values()) {
+            if (!minigameWagers.containsKey(id.id())) {
+                missing.add(id);
+            }
+        }
+        return List.copyOf(missing);
+    }
+
+    /** Returns a copy of this config migrated to DEFAULT_FUNDED with adapted default wagers for current bounds. */
+    public CasinoConfig withDefaultFundedWagers() {
+        Map<String, BigInteger> targetWagers = defaultMinigameWagersForBounds(minimumWager, maximumWager, maximumRoundTotal);
+        return new CasinoConfig(
+                SCHEMA, economyEnabled, settlementMode, demoOnlyMode, disabledGames, maxRoundsPerSession,
+                defaultPokerAiProfile, soundEnabled, soundVolume, minimumWager, maximumWager, maximumRoundTotal,
+                reservationTicks, rouletteSeats, rouletteBetsPerPlayer, spectatorLimit, bettingTicks, actionTicks,
+                animationTicks, resultTicks, slots, europeanRoulette, americanRoulette, blackjack, poker,
+                v3NaturalGenerationEnabled, adminPermissionLevel, structureAdminPermissionLevel,
+                maxStructurePlacementVolume, MinigameFundingPolicy.DEFAULT_FUNDED, targetWagers, worldgen
+        );
     }
 
     public static CasinoConfig defaults() {
@@ -342,7 +483,8 @@ public record CasinoConfig(
                 DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
                 HoldemRound.Rules.defaults(), false, DEFAULT_ADMIN_PERMISSION_LEVEL,
-                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME, DEFAULT_MINIGAME_WAGERS);
+                DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME,
+                MinigameFundingPolicy.DEFAULT_FUNDED, DEFAULT_MINIGAME_WAGERS, WorldgenSettings.defaults());
     }
 
     public static CasinoConfig disabledDefaults() {
@@ -354,7 +496,8 @@ public record CasinoConfig(
                 base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(), base.actionTicks(),
                 base.animationTicks(), base.resultTicks(), base.slots(), base.europeanRoulette(),
                 base.americanRoulette(), base.blackjack(), base.poker(), false,
-                base.adminPermissionLevel(), base.structureAdminPermissionLevel(), base.maxStructurePlacementVolume(), Map.of());
+                base.adminPermissionLevel(), base.structureAdminPermissionLevel(), base.maxStructurePlacementVolume(),
+                MinigameFundingPolicy.DEFAULT_FUNDED, DEFAULT_MINIGAME_WAGERS, base.worldgen());
     }
 
     public static CasinoConfig load(Path path) throws IOException {
@@ -372,7 +515,8 @@ public record CasinoConfig(
             }
             object = parsed.getAsJsonObject();
         }
-        validateMinigameWagersJson(object);
+        Map<String, BigInteger> rawWagers = validateAndParseMinigameWagersJson(object);
+        MinigameFundingPolicy explicitPolicy = parseFundingPolicyJson(object);
         JsonElement schema = object.get("schemaVersion");
         int version = schema == null ? 0 : schema.getAsInt();
         if (version >= 0 && version < SCHEMA) {
@@ -425,14 +569,43 @@ public record CasinoConfig(
                 }
             }
 
-            if (!object.has("minigameWagers")) {
-                migrated.add("minigameWagers", GSON.toJsonTree(defaultMinigameWagersForJson(migrated)));
+            mergeWorldgenObject(migrated);
+
+            MinigameFundingPolicy resolvedPolicy;
+            Map<String, BigInteger> expectedDefaults = defaultMinigameWagersForJson(migrated);
+            if (explicitPolicy != null) {
+                resolvedPolicy = explicitPolicy;
+                if (resolvedPolicy == MinigameFundingPolicy.DEFAULT_FUNDED && rawWagers == null) {
+                    migrated.add("minigameWagers", GSON.toJsonTree(expectedDefaults));
+                }
+            } else if (rawWagers == null) {
+                resolvedPolicy = MinigameFundingPolicy.DEFAULT_FUNDED;
+                migrated.add("minigameWagers", GSON.toJsonTree(expectedDefaults));
+                LOGGER.info("Casinomon Royale config migration (v{} -> v{}): absent minigameWagers migrated to DEFAULT_FUNDED",
+                        version, SCHEMA);
+            } else if (rawWagers.isEmpty()) {
+                resolvedPolicy = MinigameFundingPolicy.PRACTICE;
+                migrated.add("minigameWagers", GSON.toJsonTree(Map.of()));
+                LOGGER.warn("Casinomon Royale config migration (v{} -> v{}): preserved legacy empty minigameWagers {{}} as PRACTICE. "
+                        + "Real wagers were NOT auto-enabled. If upgrading from an older default config and you want CobbleDollars "
+                        + "enabled on all 12 Grand tables, run '/casino admin economy migrate-default-wagers inspect'.",
+                        version, SCHEMA);
+            } else if (matchesDefaultMinigameWagers(rawWagers, expectedDefaults)) {
+                resolvedPolicy = MinigameFundingPolicy.DEFAULT_FUNDED;
+                LOGGER.info("Casinomon Royale config migration (v{} -> v{}): complete default minigameWagers migrated to DEFAULT_FUNDED",
+                        version, SCHEMA);
+            } else {
+                resolvedPolicy = MinigameFundingPolicy.CUSTOM;
+                logCustomPartialWarning(rawWagers, version, true);
             }
+
+            migrated.addProperty("minigameFundingPolicy", resolvedPolicy.name());
             migrated.addProperty("schemaVersion", SCHEMA);
             CasinoConfig config = GSON.fromJson(migrated, CasinoConfig.class);
             write(path, config);
             return config;
         }
+
         JsonElement savedMode = object.get("settlementMode");
         if (savedMode != null && !savedMode.isJsonNull()) {
             SettlementMode.valueOf(savedMode.getAsString());
@@ -441,10 +614,66 @@ public record CasinoConfig(
         if (savedAi != null && !savedAi.isJsonNull()) {
             AiProfile.valueOf(savedAi.getAsString());
         }
-        if (!object.has("minigameWagers")) {
-            object.add("minigameWagers", GSON.toJsonTree(defaultMinigameWagersForJson(object)));
-            LOGGER.info("Casinomon Royale config (schema {}): absent minigameWagers field defaulted to CobbleDollars wagers", SCHEMA);
+
+        Map<String, BigInteger> expectedDefaults = defaultMinigameWagersForJson(object);
+        MinigameFundingPolicy effectivePolicy = explicitPolicy;
+        if (effectivePolicy == null) {
+            if (rawWagers == null) {
+                effectivePolicy = MinigameFundingPolicy.DEFAULT_FUNDED;
+                object.add("minigameWagers", GSON.toJsonTree(expectedDefaults));
+                LOGGER.info("Casinomon Royale config (schema {}): absent minigameFundingPolicy and minigameWagers defaulted to DEFAULT_FUNDED", SCHEMA);
+            } else if (rawWagers.isEmpty()) {
+                effectivePolicy = MinigameFundingPolicy.PRACTICE;
+                LOGGER.warn("Casinomon Royale config (schema {}): absent minigameFundingPolicy with empty minigameWagers {{}} inferred as PRACTICE.", SCHEMA);
+            } else if (matchesDefaultMinigameWagers(rawWagers, expectedDefaults)) {
+                effectivePolicy = MinigameFundingPolicy.DEFAULT_FUNDED;
+            } else {
+                effectivePolicy = MinigameFundingPolicy.CUSTOM;
+            }
+            object.addProperty("minigameFundingPolicy", effectivePolicy.name());
+        } else if (effectivePolicy == MinigameFundingPolicy.DEFAULT_FUNDED && rawWagers == null) {
+            object.add("minigameWagers", GSON.toJsonTree(expectedDefaults));
+            LOGGER.info("Casinomon Royale config (schema {}): DEFAULT_FUNDED with absent minigameWagers populated default CobbleDollars wagers", SCHEMA);
         }
+
+        mergeWorldgenObject(object);
+        CasinoConfig config = GSON.fromJson(object, CasinoConfig.class);
+        if (config.minigameFundingPolicy() == MinigameFundingPolicy.CUSTOM) {
+            logCustomPartialWarning(config.minigameWagers(), SCHEMA, false);
+        } else if (config.minigameFundingPolicy() == MinigameFundingPolicy.DEFAULT_FUNDED) {
+            List<String> missingInMap = new ArrayList<>();
+            for (MinigameId id : MinigameId.values()) {
+                if (!config.minigameWagers().containsKey(id.id())) {
+                    missingInMap.add(id.id());
+                }
+            }
+            if (!missingInMap.isEmpty()) {
+                LOGGER.warn("Casinomon Royale config (DEFAULT_FUNDED): minigameWagers omitted {}; missing games resolve to "
+                        + "valid defaults or explicit config_error (never silent practice).", missingInMap);
+            }
+        }
+        return config;
+    }
+
+    private static void logCustomPartialWarning(Map<String, BigInteger> configured, int sourceSchema, boolean migrating) {
+        List<String> unfunded = new ArrayList<>();
+        for (MinigameId id : MinigameId.values()) {
+            if (!configured.containsKey(id.id())) {
+                unfunded.add(id.id());
+            }
+        }
+        if (!unfunded.isEmpty()) {
+            String prefix = migrating
+                    ? "Casinomon Royale config migration (v" + sourceSchema + " -> v" + SCHEMA + ")"
+                    : "Casinomon Royale config (schema " + sourceSchema + ")";
+            LOGGER.warn("{}: CUSTOM minigameFundingPolicy has unfunded Grand games {} (total {}/{} unfunded). "
+                    + "Missing entries were NOT auto-filled and remain in practice mode. "
+                    + "Run '/casino admin economy migrate-default-wagers inspect' to review migrating to DEFAULT_FUNDED.",
+                    prefix, unfunded, unfunded.size(), MinigameId.values().length);
+        }
+    }
+
+    private static void mergeWorldgenObject(JsonObject object) {
         JsonElement savedWorldgen = object.get("worldgen");
         if (savedWorldgen != null && savedWorldgen.isJsonObject()) {
             JsonObject mergedWorldgen = GSON.toJsonTree(WorldgenSettings.defaults()).getAsJsonObject();
@@ -452,35 +681,59 @@ public record CasinoConfig(
                     .forEach(entry -> mergedWorldgen.add(entry.getKey(), entry.getValue()));
             object.add("worldgen", mergedWorldgen);
         }
-        return GSON.fromJson(object, CasinoConfig.class);
+    }
+
+    public static Map<String, BigInteger> defaultMinigameWagersForBounds(
+            BigInteger min, BigInteger max, BigInteger roundMax) {
+        Objects.requireNonNull(min, "min");
+        Objects.requireNonNull(max, "max");
+        BigInteger effectiveRoundMax = roundMax == null ? max : roundMax;
+        BigInteger upper = max.min(effectiveRoundMax);
+        if (min.compareTo(upper) > 0) {
+            return DEFAULT_MINIGAME_WAGERS; // Let compact constructor fail on the real wager-bounds error.
+        }
+        Map<String, BigInteger> adapted = new LinkedHashMap<>();
+        BigInteger omahaUnit = BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS);
+        for (MinigameId id : MinigameId.values()) {
+            BigInteger stake = defaultWagerForBounds(id, min, max, effectiveRoundMax);
+            if (stake != null) {
+                adapted.put(id.id(), stake);
+            } else {
+                LOGGER.warn("Casinomon Royale config: omitting default {} wager because configured wager cap {} is below {}",
+                        id.id(), upper, omahaUnit);
+            }
+        }
+        return Map.copyOf(adapted);
+    }
+
+    public static BigInteger defaultWagerForBounds(
+            MinigameId id, BigInteger min, BigInteger max, BigInteger roundMax) {
+        BigInteger upper = max.min(roundMax == null ? max : roundMax);
+        if (min.compareTo(upper) > 0) {
+            return null;
+        }
+        if (id == MinigameId.OMAHA) {
+            BigInteger omahaUnit = BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS);
+            BigInteger units = min.add(omahaUnit.subtract(BigInteger.ONE)).divide(omahaUnit);
+            BigInteger buyIn = units.max(BigInteger.ONE).multiply(omahaUnit);
+            return buyIn.compareTo(upper) <= 0 ? buyIn : null;
+        }
+        return DEFAULT_MINIGAME_WAGER.max(min).min(upper);
+    }
+
+    private static boolean matchesDefaultMinigameWagers(
+            Map<String, BigInteger> actual, Map<String, BigInteger> expectedDefaults) {
+        if (actual == null || actual.size() != MinigameId.values().length) {
+            return false;
+        }
+        return actual.equals(expectedDefaults);
     }
 
     private static Map<String, BigInteger> defaultMinigameWagersForJson(JsonObject object) {
         BigInteger min = readPositiveBigIntOrDefault(object, "minimumWager", BigInteger.ONE);
         BigInteger max = readPositiveBigIntOrDefault(object, "maximumWager", DEFAULT_MAXIMUM_WAGER);
         BigInteger roundMax = readPositiveBigIntOrDefault(object, "maximumRoundTotal", max);
-        BigInteger upper = max.min(roundMax);
-        if (min.compareTo(upper) > 0) {
-            return DEFAULT_MINIGAME_WAGERS; // Let compact constructor fail on the real wager-bounds error.
-        }
-        Map<String, BigInteger> adapted = new java.util.LinkedHashMap<>();
-        BigInteger omahaUnit = BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS);
-        for (MinigameId id : MinigameId.values()) {
-            if (id == MinigameId.OMAHA) {
-                BigInteger units = min.add(omahaUnit.subtract(BigInteger.ONE)).divide(omahaUnit);
-                BigInteger buyIn = units.max(BigInteger.ONE).multiply(omahaUnit);
-                if (buyIn.compareTo(upper) <= 0) {
-                    adapted.put(id.id(), buyIn);
-                } else {
-                    LOGGER.warn("Casinomon Royale config: omitting default omaha wager because configured wager cap {} is below {}",
-                            upper, omahaUnit);
-                }
-            } else {
-                BigInteger stake = DEFAULT_MINIGAME_WAGER.max(min).min(upper);
-                adapted.put(id.id(), stake);
-            }
-        }
-        return Map.copyOf(adapted);
+        return defaultMinigameWagersForBounds(min, max, roundMax);
     }
 
     private static BigInteger readPositiveBigIntOrDefault(JsonObject object, String key, BigInteger fallback) {
@@ -496,28 +749,41 @@ public record CasinoConfig(
         }
     }
 
-    private static void validateMinigameWagersJson(JsonObject object) {
+    private static MinigameFundingPolicy parseFundingPolicyJson(JsonObject object) {
+        if (!object.has("minigameFundingPolicy")) {
+            return null;
+        }
+        JsonElement element = object.get("minigameFundingPolicy");
+        if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
+            throw new IllegalArgumentException("minigameFundingPolicy must be a valid policy string when present");
+        }
+        return MinigameFundingPolicy.valueOf(element.getAsString());
+    }
+
+    private static Map<String, BigInteger> validateAndParseMinigameWagersJson(JsonObject object) {
         if (!object.has("minigameWagers")) {
-            return;
+            return null;
         }
         JsonElement element = object.get("minigameWagers");
         if (element == null || !element.isJsonObject()) {
             throw new IllegalArgumentException("minigameWagers must be a JSON object when present");
         }
+        Map<String, BigInteger> parsed = new LinkedHashMap<>();
         for (var entry : element.getAsJsonObject().entrySet()) {
             JsonElement value = entry.getValue();
             if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
                 throw new IllegalArgumentException("Invalid minigameWagers entry for " + entry.getKey());
             }
             try {
-                new BigInteger(value.getAsString());
+                parsed.put(entry.getKey(), new BigInteger(value.getAsString()));
             } catch (NumberFormatException error) {
                 throw new IllegalArgumentException("Invalid minigameWagers entry for " + entry.getKey(), error);
             }
         }
+        return Map.copyOf(parsed);
     }
 
-    private static void write(Path path, CasinoConfig config) throws IOException {
+    static void write(Path path, CasinoConfig config) throws IOException {
         Files.createDirectories(path.getParent());
         Path temp = Files.createTempFile(path.getParent(), "cobbleroyale-", ".json");
         try {

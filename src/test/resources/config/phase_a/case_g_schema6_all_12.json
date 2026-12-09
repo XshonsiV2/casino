@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 6,
+  "economyEnabled": true,
+  "settlementMode": "INSTANT",
+  "minimumWager": 1,
+  "maximumWager": 10000000,
+  "maximumRoundTotal": 10000000,
+  "reservationTicks": 6800,
+  "rouletteSeats": 6,
+  "rouletteBetsPerPlayer": 32,
+  "spectatorLimit": 32,
+  "bettingTicks": 600,
+  "actionTicks": 600,
+  "animationTicks": 80,
+  "resultTicks": 140,
+  "slots": {
+    "weights": {
+      "POKE_BALL": 6,
+      "GREAT_BALL": 5,
+      "ULTRA_BALL": 4,
+      "BERRY": 3,
+      "STAR": 2
+    },
+    "tripleMultipliers": {
+      "POKE_BALL": 2,
+      "GREAT_BALL": 4,
+      "ULTRA_BALL": 8,
+      "BERRY": 15,
+      "STAR": 40
+    },
+    "pairMultiplier": 0,
+    "paylines": 5
+  },
+  "europeanRoulette": {
+    "doubleZero": false,
+    "straightMultiplier": 36,
+    "outsideMultiplier": 2,
+    "groupMultiplier": 3
+  },
+  "americanRoulette": {
+    "doubleZero": true,
+    "straightMultiplier": 36,
+    "outsideMultiplier": 2,
+    "groupMultiplier": 3
+  },
+  "blackjack": {
+    "decks": 6,
+    "maxSeats": 7,
+    "dealerHitsSoft17": false,
+    "blackjackProfitNumerator": 3,
+    "blackjackProfitDenominator": 2,
+    "allowDouble": true,
+    "maxHands": 4,
+    "doubleAfterSplit": true,
+    "splitAcesOneCard": true
+  },
+  "poker": {
+    "smallBlind": 5,
+    "bigBlind": 10,
+    "maxSeats": 9
+  },
+  "demoOnlyMode": false,
+  "disabledGames": [],
+  "maxRoundsPerSession": 0,
+  "defaultPokerAiProfile": "BALANCED",
+  "soundEnabled": true,
+  "soundVolume": 0.55,
+  "v3NaturalGenerationEnabled": false,
+  "adminPermissionLevel": 2,
+  "structureAdminPermissionLevel": 3,
+  "maxStructurePlacementVolume": 300000,
+  "minigameWagers": {
+    "coin_flip": 100,
+    "hilo": 100,
+    "chuck_a_luck": 100,
+    "red_dog": 100,
+    "fan_tan": 100,
+    "andar_bahar": 100,
+    "boule": 100,
+    "stud": 100,
+    "mines": 100,
+    "limbo": 100,
+    "crash": 100,
+    "omaha": 1000
+  },
+  "worldgen": {
+    "palaceEnabled": true,
+    "salonEnabled": true,
+    "palaceSpacingChunks": 96,
+    "palaceSeparationChunks": 64,
+    "salonSpacingChunks": 72,
+    "salonSeparationChunks": 48,
+    "minInterCasinoChunks": 24,
+    "minSpawnDistanceBlocks": 512,
+    "minY": 62,
+    "maxY": 128,
+    "maxTerrainSlope": 6,
+    "allowedBiomes": [
+      "minecraft:plains",
+      "minecraft:sunflower_plains",
+      "minecraft:meadow",
+      "minecraft:savanna",
+      "minecraft:cherry_grove"
+    ],
+    "allowedDimensions": [
+      "minecraft:overworld"
+    ]
+  }
+}

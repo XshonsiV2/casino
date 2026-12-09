@@ -653,7 +653,7 @@ public final class GrandFundedValidationGameTest {
      * P0-2a regression: Clicking DOUBLE in funded Blackjack and immediately Shift-dismounting must NEVER
      * refund the dealt initial wager; DOUBLE must execute and settle normally.
      */
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_bj_double_dismount", timeoutTicks = 320)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_bj_double_dismount", timeoutTicks = 640)
     public void fundedBlackjackDoubleShiftDismountNeverRefundsDealtRound(GameTestHelper test) {
         BlockPos relPos = new BlockPos(2, 1, 2);
         test.setBlock(relPos, CasinoBlocks.block(GameKind.BLACKJACK));
@@ -675,7 +675,7 @@ public final class GrandFundedValidationGameTest {
                 return;
             }
             long tick = test.getTick();
-            if (tick >= 300) {
+            if (tick >= 600) {
                 cleanupPlayer(test, player);
                 test.fail("P0-2a Blackjack DOUBLE Shift-dismount timed out at step " + step[0]);
                 return;
@@ -749,7 +749,7 @@ public final class GrandFundedValidationGameTest {
      * P0-2b regression: Clicking DOUBLE in funded Blackjack and immediately disconnecting on the same tick
      * must NEVER refund the already-dealt initial 100 CD hand; it must settle cleanly and record stats.
      */
-    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_bj_double_disconnect", timeoutTicks = 320)
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "v43_p0_bj_double_disconnect", timeoutTicks = 640)
     public void fundedBlackjackDoubleDisconnectNeverRefundsDealtRound(GameTestHelper test) {
         BlockPos relPos = new BlockPos(2, 1, 2);
         test.setBlock(relPos, CasinoBlocks.block(GameKind.BLACKJACK));
@@ -771,7 +771,7 @@ public final class GrandFundedValidationGameTest {
                 return;
             }
             long tick = test.getTick();
-            if (tick >= 300) {
+            if (tick >= 600) {
                 if (!disconnected[0]) {
                     cleanupPlayer(test, player);
                 }

@@ -133,6 +133,11 @@ public final class GrandPresentationAdapter {
                 headerBadge = ui("eco_provider_incompatible");
                 statusOverride = Component.translatable("casino.cobbleroyale.economy.provider_incompatible");
             }
+            case "config_error" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_config_error");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.wager_unconfigured");
+            }
             case "unavailable" -> {
                 tone = GrandPresentation.EconomyTone.ERROR;
                 headerBadge = ui("eco_unavailable");

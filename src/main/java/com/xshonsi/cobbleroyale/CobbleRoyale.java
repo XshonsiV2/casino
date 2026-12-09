@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -119,6 +120,22 @@ public final class CobbleRoyale implements ModInitializer {
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> onPlayerLeave(oldPlayer));
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> GrandMultiblockCleanupLedger.onChunkLoad(world, chunk.getPos()));
+        ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, world) -> {
+            if (blockEntity instanceof CasinoBlockEntity table) {
+                CasinoServer runtime = runtime(world.getServer());
+                if (runtime != null) {
+                    runtime.trackClassicTable(table);
+                }
+            }
+        });
+        ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, world) -> {
+            if (blockEntity instanceof CasinoBlockEntity table) {
+                CasinoServer runtime = runtime(world.getServer());
+                if (runtime != null) {
+                    runtime.untrackClassicTable(table);
+                }
+            }
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("casino")
                     .executes(context -> {
@@ -262,6 +279,17 @@ public final class CobbleRoyale implements ModInitializer {
                                 }));
                                 return Command.SINGLE_SUCCESS;
                             }))
+                            .then(Commands.literal("economy")
+                                    .then(Commands.literal("migrate-default-wagers")
+                                            .then(Commands.literal("inspect").executes(context ->
+                                                    inspectDefaultWagersMigration(context.getSource())))
+                                            .then(Commands.literal("confirm")
+                                                    .then(Commands.argument("token", StringArgumentType.word())
+                                                            .executes(context -> confirmDefaultWagersMigration(
+                                                                    context.getSource(),
+                                                                    StringArgumentType.getString(context, "token"))))))
+                                    .then(Commands.literal("tables").executes(context ->
+                                            auditClassicTablesCommand(context.getSource()))))
                             .then(Commands.literal("structure")
                                     .then(Commands.literal("list").executes(context -> {
                                         String ids = String.join(", ", GrandStructureCatalog.STRUCTURE_IDS);
@@ -356,6 +384,69 @@ public final class CobbleRoyale implements ModInitializer {
         CasinoServer runtime = runtime(source.getServer());
         return runtime == null ? CasinoConfig.DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME
                 : runtime.config().maxStructurePlacementVolume();
+    }
+
+    private static int inspectDefaultWagersMigration(net.minecraft.commands.CommandSourceStack source) {
+        CasinoServer runtime = runtime(source.getServer());
+        if (runtime == null) {
+            return 0;
+        }
+        try {
+            var report = runtime.economyConfigMigrator().inspect(
+                    runtime.configPath(), confirmationActorOf(source), System.currentTimeMillis());
+            source.sendSuccess(() -> Component.literal(report.summaryText()), false);
+            return Command.SINGLE_SUCCESS;
+        } catch (IOException | RuntimeException error) {
+            LOGGER.warn("Admin economy migration inspect failed", error);
+            source.sendFailure(Component.literal("Failed to inspect casino config for default-wager migration: " + error.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int confirmDefaultWagersMigration(net.minecraft.commands.CommandSourceStack source, String token) {
+        CasinoServer runtime = runtime(source.getServer());
+        if (runtime == null) {
+            return 0;
+        }
+        try {
+            var result = runtime.economyConfigMigrator().confirm(
+                    runtime.configPath(), confirmationActorOf(source), token, System.currentTimeMillis());
+            if (!result.success()) {
+                source.sendFailure(Component.literal(result.message()));
+                return 0;
+            }
+            runtime.applyLoadedConfig(result.migratedConfig());
+            LOGGER.info("Admin confirmed default-wagers migration: {}", result.message());
+            source.sendSuccess(() -> Component.literal(result.message()), true);
+            return Command.SINGLE_SUCCESS;
+        } catch (IOException | RuntimeException error) {
+            LOGGER.error("Admin economy migration confirm failed", error);
+            source.sendFailure(Component.literal("Failed to apply default-wager migration: " + error.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int auditClassicTablesCommand(net.minecraft.commands.CommandSourceStack source) {
+        CasinoServer runtime = runtime(source.getServer());
+        if (runtime == null) {
+            return 0;
+        }
+        var entries = runtime.auditClassicTables();
+        var cfg = runtime.config();
+        source.sendSuccess(() -> Component.literal(
+                "Classic tables audit (read-only): count=" + entries.size()
+                        + " | provider=" + runtime.providerStateLabel()
+                        + " | economyEnabled=" + cfg.economyEnabled()
+                        + " | demoOnlyMode=" + cfg.demoOnlyMode()
+                        + " | minigameFundingPolicy=" + cfg.minigameFundingPolicy()), false);
+        for (var entry : entries) {
+            String line = String.format(" - %s @ (%d, %d, %d) | kind=%s | variant=%s | PracticeMode=%s | provider=%s | effective=%s",
+                    entry.dimensionId(), entry.pos().getX(), entry.pos().getY(), entry.pos().getZ(),
+                    entry.kind().id(), entry.variant(), entry.practiceMode(),
+                    entry.providerState(), entry.effectiveEconomicState());
+            source.sendSuccess(() -> Component.literal(line), false);
+        }
+        return Command.SINGLE_SUCCESS;
     }
 
     private static int inspectGrandStructure(net.minecraft.commands.CommandSourceStack source,

@@ -2,17 +2,23 @@ package com.xshonsi.cobbleroyale.service.table;
 
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
+import com.xshonsi.cobbleroyale.config.EconomyConfigMigrator;
+import com.xshonsi.cobbleroyale.game.common.GameKind;
 import com.xshonsi.cobbleroyale.game.common.RngService;
+import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.world.GrandWorldgenRuntime;
 import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -33,6 +39,16 @@ public final class CasinoServer {
         int count;
     }
 
+    public record ClassicTableAuditEntry(
+            String dimensionId,
+            BlockPos pos,
+            String variant,
+            GameKind kind,
+            boolean practiceMode,
+            String providerState,
+            String effectiveEconomicState
+    ) {}
+
     public record ServerDiagnostics(
             int registeredTables,
             int activeTables,
@@ -45,8 +61,10 @@ public final class CasinoServer {
 
     private final MinecraftServer server;
     private final Path configPath;
+    private final EconomyConfigMigrator economyConfigMigrator = new EconomyConfigMigrator();
     private final RngService rng = RngService.secure();
     private final Set<SessionHandle> registeredTables = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<CasinoBlockEntity> loadedClassicTables = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<UUID, SessionHandle> watchedTables = new HashMap<>();
     private final Map<UUID, SessionHandle> seatedTables = new HashMap<>();
     private final Map<UUID, Integer> sessionRounds = new LinkedHashMap<>(64, 0.75F, true) {
@@ -104,6 +122,95 @@ public final class CasinoServer {
 
     public CasinoConfig config() {
         return config;
+    }
+
+    public Path configPath() {
+        return configPath;
+    }
+
+    public EconomyConfigMigrator economyConfigMigrator() {
+        return economyConfigMigrator;
+    }
+
+    public void trackClassicTable(CasinoBlockEntity table) {
+        if (!closing && table != null) {
+            loadedClassicTables.add(table);
+        }
+    }
+
+    public void untrackClassicTable(CasinoBlockEntity table) {
+        if (table != null) {
+            loadedClassicTables.remove(table);
+        }
+    }
+
+    public String providerStateLabel() {
+        if (!config.economyEnabled()) {
+            return CasinoEconomy.Availability.DISABLED.name();
+        }
+        if (economy == null || economyOpening) {
+            return "STARTING";
+        }
+        return economy.availability().name();
+    }
+
+    /**
+     * Read-only audit of all loaded classic casino tables (compact, Grand Roulette, Grand Classic).
+     * Never mutates PracticeMode or table state.
+     */
+    public List<ClassicTableAuditEntry> auditClassicTables() {
+        String provider = providerStateLabel();
+        List<ClassicTableAuditEntry> entries = new ArrayList<>();
+        for (CasinoBlockEntity table : List.copyOf(loadedClassicTables)) {
+            if (table.isRemoved() || !(table.getLevel() instanceof ServerLevel level)) {
+                loadedClassicTables.remove(table);
+                continue;
+            }
+            String dim = level.dimension().location().toString();
+            String variant = table.isGrandClassicV3() ? "grand_classic"
+                    : table.isGrand() ? "grand_roulette" : "compact";
+            boolean practiceFlag = table.practiceMode();
+            String effective = resolveEffectiveClassicEconomicState(practiceFlag);
+            entries.add(new ClassicTableAuditEntry(
+                    dim, table.getBlockPos().immutable(), variant, table.kind(), practiceFlag, provider, effective));
+        }
+        entries.sort(Comparator.comparing(ClassicTableAuditEntry::dimensionId)
+                .thenComparingInt(e -> e.pos().getX())
+                .thenComparingInt(e -> e.pos().getY())
+                .thenComparingInt(e -> e.pos().getZ()));
+        return List.copyOf(entries);
+    }
+
+    public String resolveEffectiveClassicEconomicState(boolean tablePracticeMode) {
+        if (config.demoOnlyMode()) {
+            return "PRACTICE_DEMO_ONLY";
+        }
+        if (tablePracticeMode) {
+            return "PRACTICE_TABLE_FLAG";
+        }
+        if (canWager()) {
+            return "FUNDED_COBBLEDOLLARS";
+        }
+        return switch (unavailableReasonKey()) {
+            case "economy.disabled" -> "BLOCKED_ECONOMY_DISABLED";
+            case "economy.starting" -> "BLOCKED_STARTING";
+            case "economy.provider_missing" -> "BLOCKED_PROVIDER_MISSING";
+            case "economy.provider_incompatible" -> "BLOCKED_PROVIDER_INCOMPATIBLE";
+            case "economy.storage_failed" -> "BLOCKED_STORAGE_FAILED";
+            case "economy.paused" -> "BLOCKED_PAUSED";
+            default -> "BLOCKED_UNAVAILABLE";
+        };
+    }
+
+    public void applyLoadedConfig(CasinoConfig loaded) {
+        config = loaded;
+        GrandWorldgenRuntime.setActiveConfig(loaded);
+        if (economy != null) {
+            economy.setSettlementMode(loaded.settlementMode());
+        }
+        if (loaded.economyEnabled() && canReopenEconomy()) {
+            openEconomy(loaded);
+        }
     }
 
     public RngService rng() {
@@ -323,14 +430,7 @@ public final class CasinoServer {
                 source.sendFailure(CobbleRoyale.message("command.reload_failure"));
                 return;
             }
-            config = loaded;
-            GrandWorldgenRuntime.setActiveConfig(loaded);
-            if (economy != null) {
-                economy.setSettlementMode(loaded.settlementMode());
-            }
-            if (loaded.economyEnabled() && canReopenEconomy()) {
-                openEconomy(loaded);
-            }
+            applyLoadedConfig(loaded);
             source.sendSuccess(() -> CobbleRoyale.message("command.reload_success"), false);
         }));
     }
@@ -348,6 +448,7 @@ public final class CasinoServer {
             session.close();
         }
         registeredTables.clear();
+        loadedClassicTables.clear();
         watchedTables.clear();
         seatedTables.clear();
         if (economy != null) {

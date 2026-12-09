@@ -30,7 +30,8 @@ class CasinoConfigTest {
         CasinoConfig created = CasinoConfig.load(configFile);
 
         assertEquals(CasinoConfig.defaults(), created);
-        assertEquals(6, created.schemaVersion());
+        assertEquals(7, created.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, created.minigameFundingPolicy());
         assertTrue(created.economyEnabled());
         assertEquals(SettlementMode.INSTANT, created.settlementMode());
         assertFalse(created.demoOnlyMode());
@@ -54,7 +55,8 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(6, migrated.schemaVersion());
+        assertEquals(7, migrated.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, migrated.minigameFundingPolicy());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(12), migrated.minimumWager());
@@ -78,7 +80,8 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(6, migrated.schemaVersion());
+        assertEquals(7, migrated.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, migrated.minigameFundingPolicy());
         assertTrue(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(10_000_000), migrated.maximumWager());
@@ -102,7 +105,8 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(6, migrated.schemaVersion());
+        assertEquals(7, migrated.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, migrated.minigameFundingPolicy());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertEquals(BigInteger.valueOf(250_000), migrated.maximumWager());
@@ -127,7 +131,8 @@ class CasinoConfigTest {
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
 
-        assertEquals(6, migrated.schemaVersion());
+        assertEquals(7, migrated.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, migrated.minigameFundingPolicy());
         assertFalse(migrated.economyEnabled());
         assertEquals(SettlementMode.INSTANT, migrated.settlementMode());
         assertFalse(migrated.demoOnlyMode());
@@ -185,17 +190,31 @@ class CasinoConfigTest {
         Path configFile = temporaryDirectory.resolve("v5.json");
         Files.writeString(configFile, "{\"schemaVersion\":5}");
         CasinoConfig migrated = CasinoConfig.load(configFile);
+        assertEquals(7, migrated.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, migrated.minigameFundingPolicy());
         assertEquals(CasinoConfig.DEFAULT_MINIGAME_WAGERS, migrated.minigameWagers());
         for (MinigameId game : MinigameId.values()) {
             org.junit.jupiter.api.Assertions.assertNotNull(migrated.minigameWager(game),
                     "Default CobbleDollars wager expected for " + game.id());
         }
 
+        // Under DEFAULT_FUNDED, omitting keys in minigameWagers NEVER degrades silently to practice
         var data = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
         data.add("minigameWagers", JsonParser.parseString("{\"coin_flip\":25, \"omaha\":1000}"));
         Files.writeString(configFile, data.toString());
-        assertEquals(BigInteger.valueOf(25), CasinoConfig.load(configFile).minigameWager(MinigameId.COIN_FLIP));
-        assertNull(CasinoConfig.load(configFile).minigameWager(MinigameId.CRASH));
+        CasinoConfig defaultMissingKeys = CasinoConfig.load(configFile);
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, defaultMissingKeys.minigameFundingPolicy());
+        assertEquals(BigInteger.valueOf(25), defaultMissingKeys.minigameWager(MinigameId.COIN_FLIP));
+        assertEquals(BigInteger.valueOf(100), defaultMissingKeys.minigameWager(MinigameId.CRASH));
+
+        // Under explicit CUSTOM policy, unlisted keys stay explicit practice
+        data.addProperty("minigameFundingPolicy", "CUSTOM");
+        Files.writeString(configFile, data.toString());
+        CasinoConfig customPartial = CasinoConfig.load(configFile);
+        assertEquals(MinigameFundingPolicy.CUSTOM, customPartial.minigameFundingPolicy());
+        assertEquals(BigInteger.valueOf(25), customPartial.minigameWager(MinigameId.COIN_FLIP));
+        assertNull(customPartial.minigameWager(MinigameId.CRASH));
+        assertTrue(customPartial.resolveMinigameFunding(MinigameId.CRASH).isExplicitPractice());
 
         JsonObject allWagers = new JsonObject();
         for (MinigameId game : MinigameId.values()) {
@@ -213,9 +232,10 @@ class CasinoConfigTest {
         var practiceOnly = CasinoConfig.load(configFile);
         for (MinigameId game : MinigameId.values()) {
             assertNull(practiceOnly.minigameWager(game), game.id());
+            assertTrue(practiceOnly.resolveMinigameFunding(game).isExplicitPractice(), game.id());
         }
 
-        for (String invalid : List.of("{\"coin_flip\":0}", "{\"slots\":25}", "{\"omaha\":999}")) {
+        for (String invalid : List.of("{\"coin_flip\":0}", "{\"slots\":25}", "{\"omaha\":999}", "{\"coin_flip_grand\":100}")) {
             data.add("minigameWagers", JsonParser.parseString(invalid));
             Files.writeString(configFile, data.toString());
             assertThrows(RuntimeException.class, () -> CasinoConfig.load(configFile));
@@ -253,15 +273,18 @@ class CasinoConfigTest {
         Path configFile = temporaryDirectory.resolve("schema6-absent.json");
         CasinoConfig.load(configFile);
         JsonObject obj = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
-        assertEquals(6, obj.get("schemaVersion").getAsInt());
+        obj.addProperty("schemaVersion", 6);
+        obj.remove("minigameFundingPolicy");
         obj.remove("minigameWagers");
         Files.writeString(configFile, obj.toString());
 
         CasinoConfig loaded = CasinoConfig.load(configFile);
+        assertEquals(7, loaded.schemaVersion());
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, loaded.minigameFundingPolicy());
         assertEquals(CasinoConfig.DEFAULT_MINIGAME_WAGERS, loaded.minigameWagers());
         for (MinigameId game : MinigameId.values()) {
             org.junit.jupiter.api.Assertions.assertNotNull(loaded.minigameWager(game),
-                    "Schema 6 without minigameWagers must default to funded CobbleDollars for " + game.id());
+                    "Schema 6 without minigameWagers must migrate to DEFAULT_FUNDED for " + game.id());
         }
     }
 
@@ -270,14 +293,19 @@ class CasinoConfigTest {
         Path configFile = temporaryDirectory.resolve("schema6-empty.json");
         CasinoConfig.load(configFile);
         JsonObject obj = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        obj.addProperty("schemaVersion", 6);
+        obj.remove("minigameFundingPolicy");
         obj.add("minigameWagers", new JsonObject());
         Files.writeString(configFile, obj.toString());
 
         CasinoConfig loaded = CasinoConfig.load(configFile);
+        assertEquals(7, loaded.schemaVersion());
+        assertEquals(MinigameFundingPolicy.PRACTICE, loaded.minigameFundingPolicy());
         assertTrue(loaded.minigameWagers().isEmpty(),
                 "Explicit empty minigameWagers {} must stay practice mode and never be silently overwritten");
         for (MinigameId game : MinigameId.values()) {
             assertNull(loaded.minigameWager(game), game.id());
+            assertTrue(loaded.resolveMinigameFunding(game).isExplicitPractice(), game.id());
         }
     }
 
@@ -287,7 +315,8 @@ class CasinoConfigTest {
         Files.writeString(configFile, "{\"schemaVersion\":5,\"minigameWagers\":{}}");
 
         CasinoConfig migrated = CasinoConfig.load(configFile);
-        assertEquals(6, migrated.schemaVersion());
+        assertEquals(7, migrated.schemaVersion());
+        assertEquals(MinigameFundingPolicy.PRACTICE, migrated.minigameFundingPolicy());
         assertTrue(migrated.minigameWagers().isEmpty());
         for (MinigameId game : MinigameId.values()) {
             assertNull(migrated.minigameWager(game), game.id());
@@ -346,9 +375,12 @@ class CasinoConfigTest {
         Files.writeString(lowCap, obj.toString());
 
         CasinoConfig loadedLow = CasinoConfig.load(lowCap);
+        assertEquals(MinigameFundingPolicy.DEFAULT_FUNDED, loadedLow.minigameFundingPolicy());
         assertEquals(BigInteger.valueOf(100), loadedLow.minigameWager(MinigameId.COIN_FLIP));
         assertNull(loadedLow.minigameWager(MinigameId.OMAHA),
                 "Omaha must be omitted rather than crashing config load when cap < 1000");
+        assertTrue(loadedLow.resolveMinigameFunding(MinigameId.OMAHA).isUnconfiguredWager(),
+                "In DEFAULT_FUNDED mode, Omaha with cap < 1000 must report UNCONFIGURED_WAGER, NEVER silent practice");
 
         Path highMin = temporaryDirectory.resolve("schema6-highmin.json");
         CasinoConfig.load(highMin);

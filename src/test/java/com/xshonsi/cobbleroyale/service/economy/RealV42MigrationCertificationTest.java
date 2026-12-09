@@ -102,7 +102,8 @@ final class RealV42MigrationCertificationTest {
                 """);
 
         CasinoConfig upgraded = CasinoConfig.load(configFile);
-        assertEquals(6, upgraded.schemaVersion());
+        assertEquals(7, upgraded.schemaVersion());
+        assertEquals(com.xshonsi.cobbleroyale.config.MinigameFundingPolicy.PRACTICE, upgraded.minigameFundingPolicy());
         assertTrue(upgraded.economyEnabled());
         assertEquals(SettlementMode.STRICT, upgraded.settlementMode());
         assertEquals(List.of("limbo"), upgraded.disabledGames());

@@ -158,6 +158,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new ArtShowcaseQaClient().initialize();
             return;
         }
+        if ("default_funding_audit".equalsIgnoreCase(mode)) {
+            new DefaultFundingAuditQa().initialize();
+            return;
+        }
         v4Supplement = "v4_supplement".equalsIgnoreCase(mode);
         if ("structures".equalsIgnoreCase(mode) || "structures_palace".equalsIgnoreCase(mode)) {
             structureCapture = true;

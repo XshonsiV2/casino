@@ -111,13 +111,14 @@ final class EconomicHudAndPrivacyTest {
         assertEquals("screen.cobbleroyale.grand.eco_saving", translationKey(saving.headerBadge()));
         assertEquals("casino.cobbleroyale.v3.phase.saving", translationKey(saving.status()));
 
-        // 7-11. Distinct error/unavailable states
+        // 7-12. Distinct error/unavailable states (including config_error from DEFAULT_FUNDED impossible bounds)
         Map<String, String> errorStates = Map.of(
                 "disabled", "casino.cobbleroyale.economy.disabled",
                 "paused", "casino.cobbleroyale.economy.paused",
                 "storage_failed", "casino.cobbleroyale.economy.storage_failed",
                 "provider_missing", "casino.cobbleroyale.economy.provider_missing",
-                "provider_incompatible", "casino.cobbleroyale.economy.provider_incompatible"
+                "provider_incompatible", "casino.cobbleroyale.economy.provider_incompatible",
+                "config_error", "casino.cobbleroyale.economy.wager_unconfigured"
         );
         for (var entry : errorStates.entrySet()) {
             var pres = GrandPresentationAdapter.adapt(GrandLayout.Game.COIN_FLIP,

@@ -14,6 +14,8 @@
       "com.xshonsi.cobbleroyale.gametest.CasinoGrandV3GameTest",
       "com.xshonsi.cobbleroyale.gametest.GrandEnginePracticeGameTest",
       "com.xshonsi.cobbleroyale.gametest.GrandFundedValidationGameTest",
+      "com.xshonsi.cobbleroyale.gametest.CleanInstallDefaultFundingGameTest",
+      "com.xshonsi.cobbleroyale.gametest.HistoricalUpgradeFundingGameTest",
       "com.xshonsi.cobbleroyale.gametest.MultiplayerSecurityGameTest",
       "com.xshonsi.cobbleroyale.service.table.TableWatchGameTest",
       "com.xshonsi.cobbleroyale.service.economy.CasinoEconomyIntegrityGameTest",

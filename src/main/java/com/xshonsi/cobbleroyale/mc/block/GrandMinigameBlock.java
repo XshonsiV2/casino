@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Manifest-driven Grand V3 multiblock for the 12 new free-points minigames.
+ * Manifest-driven Grand V3 multiblock for the 12 expansion minigames.
  * Uses single block ID ({@code cobbleroyale:<game_id>_grand}) with {@code facing} and {@code part=p_x_y_z}
  * matching Codex's blockstates and NBT structures 1:1. Only the root part holds a {@link MinigameBlockEntity}.
  */

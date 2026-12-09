@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Root BlockEntity for Grand V3 free-points minigame multiblocks.
+ * Root BlockEntity for Grand V3 minigame multiblocks.
  * Allocates its {@link MinigameSession} lazily so idle tables have zero tick and zero memory overhead.
  * Synchronizes typed {@link GrandVisualState} (V3.1 contract v2) additively alongside legacy visual fields.
  */

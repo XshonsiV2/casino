@@ -28,7 +28,7 @@ import java.util.Map;
 /**
  * Unified registry of all 31 Codex Grand V3 assemblies:
  * - 5 monumental Grand Classic blocks (connected to CobbleDollars {@link CasinoBlockEntity})
- * - 12 Grand V3 free-points minigame blocks (connected to {@link MinigameBlockEntity})
+ * - 12 Grand V3 minigame blocks (connected to {@link MinigameBlockEntity})
  * - 14 monumental Grand Furniture blocks (0 BlockEntities, 0 tickers)
  */
 public final class MinigameBlocks {
@@ -52,7 +52,7 @@ public final class MinigameBlocks {
             CLASSIC_GRAND_BLOCKS.put(kind, registered);
         }
 
-        // 2. Register 12 Grand V3 free-points minigames
+        // 2. Register 12 Grand V3 minigames
         List<Block> minigameEntityBlocks = new ArrayList<>();
         for (MinigameId id : MinigameId.values()) {
             GrandAssemblySpec spec = GrandAssemblyCatalog.forMinigame(id);
