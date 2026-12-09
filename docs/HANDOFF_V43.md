@@ -1,5 +1,12 @@
 # Traspaso V4.3
 
+## Lanzamiento oficial · Casinomon Royale `1.0.0` (`release/v1.0.0`)
+
+- **Base:** Rebranding comercial oficial sobre la punta certificada `f7ba8cf` de `release/v4.3` sin cambios de arquitectura, modelos, mecánicas, probabilidades ni economía.
+- **Identidad y versión:** `Casinomon Royale` **`1.0.0`** (`casinomon-royale-1.0.0.jar`, `id="cobbleroyale"` preservado para compatibilidad 100 % con mundos, saldos, estadísticas, diarios `CROYALE2`, `config/cobbleroyale.json` y comandos `/casino`; nombres `Grand Royale Palace` y `Salon Royale` preservados).
+- **Verificación (`Java 21`, copia aislada):** **522 / 522 JUnit PASS** (`66` suites), **82 / 82 GameTests Beta 5.1 PASS** (`27,89 s`), **82 / 82 GameTests Beta 6.1 PASS** (`27,99 s`), **`verifyReleaseJar` PASS** y reproducibilidad bit a bit confirmada en 2 compilaciones limpias independientes (`3.070.216` bytes, SHA-256 `929dcfa794c6c1cc2ce2a1f61b5afde082adacf770d61696124a2b8dda60f98c`, `dist/v1.0.0/casinomon-royale-1.0.0.jar`).
+- **Documentos oficiales 1.0.0:** [Certificación 1.0.0](RELEASE_CERTIFICATION_V1.0.0.md) · [Instalación 1.0.0](INSTALLATION_V1.0.0.md) · [Notas 1.0.0](../RELEASE_NOTES_V1.0.0.md) · [Modrinth](release/MODRINTH.md) · [CurseForge](release/CURSEFORGE.md)
+
 ## Fase 8 · certificación final de lanzamiento `4.3.0` (`STABLE READY`)
 
 - **Rama:** `release/v4.3` sobre la base auditada `725027e8ccf108a247088dc544fe9f0dba864a89` (`design/v4.3-art-overhaul`).

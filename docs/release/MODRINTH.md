@@ -1,4 +1,4 @@
-# Cobble Royale Casino 4.3.0 — Modrinth Listing (ES / EN)
+# Casinomon Royale 1.0.0 — Modrinth Listing (ES / EN)
 
 > **Estado de publicación:** Preparado localmente. **NO publicado automáticamente.**
 
@@ -6,9 +6,9 @@
 
 ## Español (ES)
 
-**Cobble Royale 4.3.0** transforma tu servidor **Cobblemon (Minecraft 1.21.1 · Fabric · Java 21)** en un complejo de entretenimiento Pokémon de lujo con **17 juegos autorizados en servidor**, **31 modelos 3D Grand**, **14 familias de mobiliario Art Déco**, **17 interfaces completamente renovadas**, **15 efectos de sonido originales** y **2 edificios monumentales con generación natural opcional**.
+**Casinomon Royale 1.0.0** transforma tu mundo o servidor **Cobblemon (Minecraft 1.21.1 · Fabric · Java 21)** en un complejo de entretenimiento Pokémon de lujo con **17 juegos autorizados en servidor**, **31 modelos 3D Grand**, **14 familias de mobiliario Art Déco**, **17 interfaces completamente diseñadas**, **15 efectos de sonido originales** y **2 edificios monumentales con generación natural opcional**: **Grand Royale Palace** y **Salon Royale**.
 
-### Qué incluye 4.3.0
+### Características principales
 - **17 juegos integrados con CobbleDollars (y modo Práctica opcional):**
   - *Clásicos (5):* Slots (*Pokédex Royale*), Blackjack (*Luxury Trainer Club*), Texas Hold’em (*Elite Four*, hasta 9 jugadores o IA), Ruleta Europea (*Poké Ball Royal Wheel*) y Ruleta Americana (*Ultra Ball Royal Wheel*).
   - *Minijuegos Grand (12):* Coin Flip, Hi-Lo, Chuck-a-Luck (4 plazas), Red Dog, Fan-Tan (4 plazas), Andar Bahar, Boule (6 plazas), Caribbean Stud (4 plazas), Mines, Limbo, Crash (6 plazas) y Omaha (6 plazas).
@@ -24,9 +24,9 @@
 
 ## English (EN)
 
-**Cobble Royale 4.3.0** turns your **Cobblemon (Minecraft 1.21.1 · Fabric · Java 21)** world into a luxury Pokémon-inspired resort casino featuring **17 server-authoritative games**, **31 Grand 3D assemblies**, **14 Art Déco furniture families**, **17 redesigned game interfaces**, **15 original sound effects**, and **2 monumental venues with optional natural worldgen**.
+**Casinomon Royale 1.0.0** turns your **Cobblemon (Minecraft 1.21.1 · Fabric · Java 21)** world or server into a luxury Pokémon-inspired resort casino featuring **17 server-authoritative games**, **31 Grand 3D assemblies**, **14 Art Déco furniture families**, **17 custom-crafted game interfaces**, **15 original sound effects**, and **2 monumental venues with optional natural worldgen**: **Grand Royale Palace** and **Salon Royale**.
 
-### Highlights in 4.3.0
+### Key Features
 - **17 CobbleDollars-funded games (with optional Practice mode):**
   - *Classic (5):* Slots (*Pokédex Royale*), Blackjack (*Luxury Trainer Club*), Texas Hold’em (*Elite Four*, up to 9 seats or AI), European Roulette (*Poké Ball Royal Wheel*), and American Roulette (*Ultra Ball Royal Wheel*).
   - *Grand Minigames (12):* Coin Flip, Hi-Lo, Chuck-a-Luck (4 seats), Red Dog, Fan-Tan (4 seats), Andar Bahar, Boule (6 seats), Caribbean Stud (4 seats), Mines, Limbo, Crash (6 seats), and Omaha (6 seats).

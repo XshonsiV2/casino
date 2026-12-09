@@ -1,9 +1,9 @@
-# Instalación de Cobble Royale V4.2
+# Instalación de Casinomon Royale 1.0.0
 
-Usa **Minecraft Java 1.21.1, Java 21 y Fabric**. El conjunto verificado usa Fabric Loader 0.20.1, Fabric API 0.116.18+1.21.1 y Cobblemon 1.8.4+1.21.1. Elige CobbleDollars Beta 5.1 o Beta 6.1 para 1.21.1 según la cobertura documentada. [Matriz de compatibilidad](COMPATIBILITY_V42.md)
+Usa **Minecraft Java 1.21.1, Java 21 y Fabric**. El conjunto certificado utiliza Fabric Loader `>=0.17.2` (probado `0.20.1`), Fabric API `>=0.116.6+1.21.1` (probado `0.116.18+1.21.1`), Cobblemon `>=1.8.0` (probado `1.8.4+1.21.1`) y CobbleDollars `>=2.0.0 <3.0.0` (certificado en **Beta 5.1** y **Beta 6.1**). Consulta la [guía completa de instalación 1.0.0](docs/INSTALLATION_V1.0.0.md) y la [matriz de compatibilidad](docs/COMPATIBILITY_V43.md).
 
-1. Descarga `cobble-royale-casino-4.2.0.jar` y su archivo `.sha256`. Comprueba el SHA-256 desde la carpeta de descarga con `sha256sum -c cobble-royale-casino-4.2.0.jar.sha256` en Linux o con `Get-FileHash .\cobble-royale-casino-4.2.0.jar -Algorithm SHA256` en PowerShell.
-2. Detén Minecraft y el servidor si estás actualizando. Guarda una copia del mundo completo y de `config/cobbleroyale.json`, incluido el diario junto con los datos de jugador.
-3. Sustituye el JAR anterior en la carpeta `mods/` de la instancia Fabric. Instala Fabric API, Cobblemon y CobbleDollars. En multijugador usa las mismas versiones del mod y las dependencias en el servidor y los clientes.
-4. Arranca el mundo y comprueba `/casino admin diagnostics` si tienes permisos de operador. En una instalación nueva el catálogo está en la pestaña creativa Cobble Royale.
-5. Si vas a habilitar rondas financiadas en los minijuegos adicionales, edita `minigameWagers` y recarga. La actualización preserva los saldos existentes y el modo de práctica de esas mesas. [Administración](docs/ADMIN_V42.md)
+1. Descarga `casinomon-royale-1.0.0.jar` y su archivo `.sha256`. Comprueba la integridad con `sha256sum -c casinomon-royale-1.0.0.jar.sha256` en Linux o `Get-FileHash .\casinomon-royale-1.0.0.jar -Algorithm SHA256` en PowerShell.
+2. Si estás actualizando desde una versión anterior de desarrollo, detén Minecraft o el servidor y crea una copia de seguridad completa de la carpeta del mundo (incluidos `playerdata/` y `data/cobbleroyale-economy.journal*`) y de `config/cobbleroyale.json`.
+3. Retira cualquier JAR antiguo de la carpeta `mods/` y coloca `casinomon-royale-1.0.0.jar` junto con Fabric API, Cobblemon y CobbleDollars (mismas versiones en servidor y clientes).
+4. Inicia Minecraft o el servidor y verifica en consola `Initializing Casinomon Royale v1.0.0` y `/casino admin diagnostics` si tienes permisos de operador. En modo creativo encontrarás el catálogo en la pestaña **Casinomon Royale**.
+5. En instalaciones nuevas, los 17 juegos tienen entradas en CobbleDollars activas por defecto (`100 CD` en 11 minijuegos Grand y `1.000 CD` en Omaha). Las instalaciones actualizadas preservan sus saldos, estadísticas, bloques, estructuras y configuración `config/cobbleroyale.json` existentes (el identificador interno `cobbleroyale` y los comandos `/casino` se mantienen sin cambios).

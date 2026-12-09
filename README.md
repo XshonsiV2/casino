@@ -1,16 +1,18 @@
-# Cobble Royale Casino
+# Casinomon Royale
 
-Cobble Royale **4.3.0** es un mod Fabric para **Minecraft 1.21.1** y **Java 21**. Incluye **17 juegos financiados con CobbleDollars**, **31 montajes Grand renovados**, **14 familias de mobiliario**, **5 variantes compactas**, **17 interfaces Art Déco Pokémon**, **15 efectos de sonido originales** y **2 edificios monumentales con generación natural opcional**. Todos los identificadores persistentes y plantillas siguen bajo `cobbleroyale`.
+**Casinomon Royale 1.0.0** es un mod Fabric de casino Pokémon de lujo para **Minecraft 1.21.1** y **Java 21**, diseñado para integrarse de forma nativa con **Cobblemon** y **CobbleDollars**. Incluye **17 juegos autorizados en servidor**, **31 montajes 3D Grand**, **14 familias de mobiliario**, **5 variantes compactas**, **17 interfaces Art Déco Pokémon**, **15 efectos de sonido originales** y **2 edificios monumentales con generación natural opcional**: **Grand Royale Palace** y **Salon Royale**.
 
-En instalaciones nuevas, tanto los 5 juegos clásicos como los 12 minijuegos Grand operan con **CobbleDollars virtuales** por defecto (`100 CD` en 11 minijuegos Grand y `1.000 CD` en Omaha), conservando compatibilidad total con servidores que configuren práctica (`"minigameWagers": {}` o `"demoOnlyMode": true`). Las rondas se autorizan en el servidor con durabilidad `fsync` + testigo y la moneda permanece siempre dentro de Minecraft.
+En instalaciones nuevas, los 5 juegos clásicos y los 12 minijuegos Grand operan con **CobbleDollars virtuales** por defecto (`100 CD` en 11 minijuegos Grand y `1.000 CD` en Omaha), conservando compatibilidad total con servidores que configuren práctica (`"minigameWagers": {}` o `"demoOnlyMode": true`). Las rondas se autorizan en el servidor con durabilidad `fsync` + testigo y la moneda permanece siempre dentro de Minecraft.
 
-Las interfaces y subtítulos de audio están sincronizados en inglés, español de España y español de México (`435` claves). [Instalación V4.3](docs/INSTALLATION_V43.md) · [Compatibilidad V4.3](docs/COMPATIBILITY_V43.md) · [Migración desde V4.2](docs/MIGRATION_V43.md) · [Certificación V4.3](docs/RELEASE_CERTIFICATION_V43.md) · [Limitaciones conocidas](docs/KNOWN_ISSUES_V43.md) · [Changelog V4.3](CHANGELOG_V43.md)
+> **Compatibilidad garantizada:** Para preservar al 100 % los mundos, saldos, estadísticas, diarios económicos (`cobbleroyale-economy.journal`), configuraciones (`config/cobbleroyale.json`), comandos (`/casino`) y bloques/entidades de versiones anteriores de desarrollo, el identificador técnico interno del mod se mantiene en `cobbleroyale`.
+
+Las interfaces y subtítulos de audio están sincronizados en inglés, español de España y español de México (`435` claves). [Instalación](docs/INSTALLATION_V1.0.0.md) · [Notas de lanzamiento 1.0.0](RELEASE_NOTES_V1.0.0.md) · [Certificación 1.0.0](docs/RELEASE_CERTIFICATION_V1.0.0.md) · [Changelog](CHANGELOG.md) · [Compatibilidad](docs/COMPATIBILITY_V43.md) · [Migración](docs/MIGRATION_V43.md) · [Limitaciones conocidas](docs/KNOWN_ISSUES_V43.md)
 
 ---
 
 ## Catálogo de 17 juegos
 
-### 5 juegos clásicos (economía virtual CobbleDollars o Práctica · Protocolo v2)
+### 5 juegos clásicos (CobbleDollars o Práctica · Protocolo v2)
 Disponibles en versión compacta y en montajes monumentales **Grand** (`slots_grand`, `blackjack_grand`, `poker_grand`, `european_roulette_grand_v3`, `american_roulette_grand_v3`, más las ruletas grandes `5×2` heredadas):
 
 - **Tragamonedas 3×3 (*Pokédex Royale*)**: gabinete tecnológico con 5 líneas premiadas autorizadas por el servidor y tabla de pagos sincronizada.
@@ -40,7 +42,7 @@ Cada mesa cuenta con identidad Pokémon propia, modelo 3D dedicado e interfaz re
 
 - **31 montajes multibloque Grand**: 17 mesas/máquinas monumentales y 14 piezas de mobiliario sin coste de `BlockEntity` ni ticker (`royale_automaton_grand`, `royale_carpet`, `royale_chandelier`, `royale_column`, `royale_floor_lamp`, `royale_reception`, `royale_screen`, `royale_settee`, `royale_sign_cards`, `royale_sign_classic`, `royale_sign_mechanisms`, `royale_sign_royale`, `royale_table_perch`, `royale_vitrine`).
 - **Integridad multibloque**: protección contra pistones (`PushReaction.BLOCK`), colisiones rotadas por bloque desde manifiestos, colocación atómica con rollback y reembolso en supervivencia, prevención de asientos duplicados y reconciliación persistente (`GrandMultiblockCleanupLedger`).
-- **2 edificios arquitectónicos rediseñados (13 plantillas NBT Java 1.21.1, DataVersion 3955, 276 anclajes)**:
+- **2 edificios monumentales (13 plantillas NBT Java 1.21.1, DataVersion 3955, 276 anclajes)**:
   - **Grand Royale Palace** (`grand_royale_palace`): `96×28×96`, 9 segmentos, `197` anclajes (`28` mesas/máquinas y `169` piezas de mobiliario), plaza central con fuente Poké Ball y zonas temáticas.
   - **Salon Royale** (`salon_royale`): `48×23×56`, 4 segmentos, `79` anclajes (`15` mesas/máquinas y `64` piezas de mobiliario).
 - **Motor transaccional de estructuras (`GrandStructurePlacer`)**: ciclo completo `INSPECT → VALIDATE → PREPARE → SNAPSHOT → PLACE/REMOVE → VERIFY → COMMIT / ROLLBACK` con `CompactVolumeSnapshot`, restauración íntegra de bloques/NBT/inventarios/entidades y confirmaciones vinculadas al actor (`ConfirmationActor`).
@@ -50,7 +52,6 @@ Cada mesa cuenta con identidad Pokémon propia, modelo 3D dedicado e interfaz re
 
 ## Seguridad, persistencia y contratos
 
-- **Contrato visual versionado**: [`V3.1_VISUAL_CONTRACT.md`](V3.1_VISUAL_CONTRACT.md) (`GrandVisualState` v2) y fixtures en `docs/v3.1/fixtures/`.
 - **Autoridad de red y privacidad**: protocolo clásico v2 y tramas Grand (`version = 4`) con vinculación estricta por `sessionId`, límite de tasa global, validación de distancia/dimensión y proyección privada por destinatario (cero fugas a espectadores o clientes no autorizados).
 - **Economía CobbleDollars y recuperación física (`CROYALE2`)**: reservas, liquidaciones y reembolsos atómicos con checkpoints `fsync` + `PlayerWitness`, verificación tri-estado ante reconexión/caída, recuperación certificada ante `SIGKILL` y compactación segura (`CasinoJournal.compactIfSafe()`).
 
@@ -66,13 +67,13 @@ Requiere **Minecraft 1.21.1**, **Java 21**, **Fabric Loader `>=0.17.2`**, **Fabr
 - `minigameWagers`: controla la entrada fija en CobbleDollars por juego. Campo ausente aplica defaults (`100 CD` / `1.000 CD` Omaha) adaptados a `[minimumWager, maximumWager]`; `{}` explícito respeta modo práctica; `null` o formato inválido falla de forma segura (`fail-closed`).
 - `adminPermissionLevel` (por defecto `2`, rango `2..4`) y `structureAdminPermissionLevel` (por defecto `3`, rango `2..4`).
 - `maxStructurePlacementVolume` (por defecto `300000`, rango `10000..1000000`).
-- `v3NaturalGenerationEnabled` (por defecto `false`) y objeto `worldgen` para biomas, separación y cotas. [Informe de worldgen](docs/WORLDGEN_V43_REPORT.md)
+- `v3NaturalGenerationEnabled` (por defecto `false`) y objeto `worldgen` para biomas, separación y cotas.
 
 ---
 
 ## Comandos
 
-- `/casino` — Muestra la ayuda del mod.
+- `/casino` — Muestra la ayuda de Casinomon Royale.
 - `/casino balance` — Consulta tu saldo de CobbleDollars.
 - `/casino stats` — Consulta rondas, total apostado y total pagado en rondas financiadas.
 - `/casino admin status` *(OP `adminPermissionLevel`)* — Estado de economía, liquidación, modo demo, IA y juegos desactivados.
@@ -92,9 +93,9 @@ Requiere **Minecraft 1.21.1**, **Java 21**, **Fabric Loader `>=0.17.2`**, **Fabr
 ./gradlew runGameTest -Pcobbledollars_modrinth_version=NQdxKsW7
 ```
 
-- Documentación V4.3: [Certificación](docs/RELEASE_CERTIFICATION_V43.md) · [Auditoría final](docs/FINAL_CODE_AUDIT_V43.md) · [Matriz QA](docs/FINAL_QA_MATRIX_V43.csv) · [Dirección de arte](docs/ART_DIRECTION_V43.md) · [Worldgen](docs/WORLDGEN_V43_REPORT.md) · [Migración](docs/MIGRATION_V43.md).
+- Documentación y evidencia técnica: [Certificación 1.0.0](docs/RELEASE_CERTIFICATION_V1.0.0.md) · [Auditoría histórica V4.3](docs/FINAL_CODE_AUDIT_V43.md) · [Matriz QA](docs/FINAL_QA_MATRIX_V43.csv) · [Dirección de arte](docs/ART_DIRECTION_V43.md) · [Worldgen](docs/WORLDGEN_V43_REPORT.md) · [Migración](docs/MIGRATION_V43.md).
 - Descripciones de publicación bilingües (ES/EN): [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
 
 ## Licencia
 
-El código original se distribuye bajo licencia [MIT](LICENSE). La fachada adaptada de *Salón Royale* incluye atribución y licencia MIT en `data/cobbleroyale/grand_v3/structures/credits.json`. El arte y audio originales se distribuyen con todos los derechos reservados.
+El código original se distribuye bajo licencia [MIT](LICENSE). La fachada adaptada de *Salon Royale* incluye atribución y licencia MIT en `data/cobbleroyale/grand_v3/structures/credits.json`. El arte y audio originales se distribuyen con todos los derechos reservados.

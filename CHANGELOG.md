@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.0.0 — Casinomon Royale (Lanzamiento oficial)
+
+- **Identidad comercial oficial:** Rebranding definitivo a **Casinomon Royale `1.0.0`** (`casinomon-royale-1.0.0.jar`), con nuevo icono oficial Art Déco Pokémon Luxury (corona real sobre medallón Poké Ball de ficha de casino), metadatos Fabric, traducciones sincronizadas (`en_us`, `es_es`, `es_mx`), mensajes de servidor/bienvenida y fichas bilingües de Modrinth y CurseForge.
+- **Compatibilidad total preservada:** Mantiene intactos el identificador interno `cobbleroyale`, los paquetes Java, los registros de bloques/ítems/entidades, las claves NBT, `config/cobbleroyale.json`, el diario económico `CROYALE2`, los comandos `/casino` y los nombres de los dos casinos (**Grand Royale Palace** y **Salon Royale**).
+- **Base técnica certificada (heredada íntegramente del cierre V4.3.0):**
+  - 17 juegos autorizados en servidor financiados con CobbleDollars (y práctica opcional), 31 modelos 3D Grand, 14 familias de mobiliario, 5 mesas compactas, 17 interfaces renovadas y 15 pistas `.ogg` originales.
+  - Generación natural nativa 1.21.1 para Grand Royale Palace (`197` anclajes, `28` mesas) y Salon Royale (`79` anclajes, `15` mesas), desactivada por defecto (`v3NaturalGenerationEnabled: false`), y motor transaccional de estructuras con rollback completo.
+  - Compatibilidad certificada con **CobbleDollars Beta 5.1 y Beta 6.1** (`>=2.0.0 <3.0.0`), validación ABI fail-closed, HUD económico autoritativo de 10 estados, recuperación física certificada ante `SIGKILL` y migración verificada desde mundos anteriores.
+  - Detalle histórico de desarrollo y auditoría conservado en [`CHANGELOG_V43.md`](CHANGELOG_V43.md), [`docs/RELEASE_CERTIFICATION_V1.0.0.md`](docs/RELEASE_CERTIFICATION_V1.0.0.md) y [`docs/FINAL_CODE_AUDIT_V43.md`](docs/FINAL_CODE_AUDIT_V43.md).
+
 ## 4.2.0
 
 - Bloqueo estable del diario, rechazo de cabeceras incompletas y diagnóstico de almacenamiento durante una pausa.
