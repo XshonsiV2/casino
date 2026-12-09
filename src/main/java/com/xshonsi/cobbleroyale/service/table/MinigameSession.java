@@ -594,9 +594,7 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private boolean isEconomyUnavailable(CasinoEconomy economy) {
-        return economy == null
-                || economy.availability() == CasinoEconomy.Availability.CLOSED
-                || economy.availability() == CasinoEconomy.Availability.PAUSED;
+        return economy == null || !economy.isAvailable();
     }
 
     private int effectiveReservationTicks() {
@@ -938,15 +936,20 @@ public final class MinigameSession implements SessionHandle {
         var publicFields = new LinkedHashMap<>(projection.publicFields());
         var privateFields = new LinkedHashMap<>(sitting ? projection.privateFields() : Map.<String, String>of());
         publicFields.put("economy_mode", persistent ? "cobbledollars" : "practice");
+        publicFields.put("economy_status", resolveEconomyStatus(persistent, phase));
         if (persistent) {
             publicFields.put("wager", stake.toString());
             publicFields.remove("round_points");
             privateFields.remove("own_points");
             privateFields.remove("own_round_points");
-            if (runtime.economy() != null && runtime.economy().isAvailable()) {
-                String balance = runtime.economy().balance(player).toString();
+            if (sitting && runtime.canWager()) {
+                BigInteger playerBalance = runtime.economy().balance(player);
+                String balance = playerBalance.toString();
                 privateFields.put("balance", balance.length() > 30
                         ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance);
+                if (canJoinNow() && playerBalance.compareTo(stake) < 0) {
+                    privateFields.put("affordability", "insufficient");
+                }
             }
             projection.lines().stream().filter(line -> !line.key().equals("casino.cobbleroyale.v3.points.round"))
                     .forEach(lines::add);
@@ -954,6 +957,8 @@ public final class MinigameSession implements SessionHandle {
                 lines.add(MinigameProjection.v3Text("economy.waiting_for_players"));
             }
             if (sitting && receipt.containsKey(id)) {
+                privateFields.put("economy_confirmed", "true");
+                privateFields.put("own_receipt", receipt.get(id).toString());
                 lines.add(MinigameProjection.v3Text("economy.gross", receipt.get(id).toString()));
             } else if (!runtime.canWager() && canJoinNow()) {
                 lines.add(new TableText("casino.cobbleroyale." + runtime.unavailableReasonKey()));
@@ -969,6 +974,31 @@ public final class MinigameSession implements SessionHandle {
                 sessionId.toString(), roundId == null ? "" : roundId.toString(), phase, open, points,
                 seats.size(), minigameId.maxSeats(), sitting, publicFields, privateFields, projection.publicCards(),
                 sitting ? projection.privateCards() : List.of(), lines, controls);
+    }
+
+    private String resolveEconomyStatus(boolean persistent, String phase) {
+        if (!persistent) {
+            return "practice";
+        }
+        if (MinigamePhase.FUNDING.equals(phase)) {
+            return "funding";
+        }
+        if (MinigamePhase.SAVING.equals(phase)) {
+            return "saving";
+        }
+        if (!runtime.canWager()) {
+            return switch (runtime.unavailableReasonKey()) {
+                case "practice.active" -> "practice";
+                case "economy.disabled" -> "disabled";
+                case "economy.starting" -> "starting";
+                case "economy.provider_missing" -> "provider_missing";
+                case "economy.provider_incompatible" -> "provider_incompatible";
+                case "economy.storage_failed" -> "storage_failed";
+                case "economy.paused" -> "paused";
+                default -> "unavailable";
+            };
+        }
+        return "available";
     }
 
     private void refreshLobbyWager() {

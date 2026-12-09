@@ -56,8 +56,15 @@ public final class CobbleRoyale implements ModInitializer {
         return SERVERS.get(server);
     }
 
+    public static String modVersion() {
+        return FabricLoader.getInstance().getModContainer(ID)
+                .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+    }
+
     @Override
     public void onInitialize() {
+        LOGGER.info("Initializing Cobble Royale Casino v{}", modVersion());
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve(ID + ".json");
         CasinoBlocks.initialize();
         V3MinigameBootstrap.initialize();

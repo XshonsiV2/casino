@@ -222,7 +222,16 @@ public record CasinoConfig(
         if (Objects.requireNonNull(poker, "poker").bigBlind().compareTo(maximumWager) > 0) {
             throw new IllegalArgumentException("poker.bigBlind exceeds maximumWager");
         }
-        minigameWagers = minigameWagers == null ? Map.of() : Map.copyOf(minigameWagers);
+        if (minigameWagers == null) {
+            minigameWagers = Map.of();
+        } else {
+            for (var entry : minigameWagers.entrySet()) {
+                if (entry.getKey() == null || entry.getValue() == null) {
+                    throw new IllegalArgumentException("minigameWagers cannot contain null keys or values");
+                }
+            }
+            minigameWagers = Map.copyOf(minigameWagers);
+        }
         for (var entry : minigameWagers.entrySet()) {
             String id = entry.getKey();
             BigInteger wager = entry.getValue();
@@ -357,8 +366,13 @@ public record CasinoConfig(
 
         JsonObject object;
         try (Reader reader = Files.newBufferedReader(path)) {
-            object = JsonParser.parseReader(reader).getAsJsonObject();
+            JsonElement parsed = JsonParser.parseReader(reader);
+            if (parsed == null || !parsed.isJsonObject()) {
+                throw new IllegalArgumentException("Config root must be a JSON object");
+            }
+            object = parsed.getAsJsonObject();
         }
+        validateMinigameWagersJson(object);
         JsonElement schema = object.get("schemaVersion");
         int version = schema == null ? 0 : schema.getAsInt();
         if (version >= 0 && version < SCHEMA) {
@@ -424,6 +438,10 @@ public record CasinoConfig(
         if (savedAi != null && !savedAi.isJsonNull()) {
             AiProfile.valueOf(savedAi.getAsString());
         }
+        if (!object.has("minigameWagers")) {
+            object.add("minigameWagers", GSON.toJsonTree(DEFAULT_MINIGAME_WAGERS));
+            LOGGER.info("Cobble Royale config (schema {}): absent minigameWagers field defaulted to CobbleDollars wagers", SCHEMA);
+        }
         JsonElement savedWorldgen = object.get("worldgen");
         if (savedWorldgen != null && savedWorldgen.isJsonObject()) {
             JsonObject mergedWorldgen = GSON.toJsonTree(WorldgenSettings.defaults()).getAsJsonObject();
@@ -432,6 +450,27 @@ public record CasinoConfig(
             object.add("worldgen", mergedWorldgen);
         }
         return GSON.fromJson(object, CasinoConfig.class);
+    }
+
+    private static void validateMinigameWagersJson(JsonObject object) {
+        if (!object.has("minigameWagers")) {
+            return;
+        }
+        JsonElement element = object.get("minigameWagers");
+        if (element == null || !element.isJsonObject()) {
+            throw new IllegalArgumentException("minigameWagers must be a JSON object when present");
+        }
+        for (var entry : element.getAsJsonObject().entrySet()) {
+            JsonElement value = entry.getValue();
+            if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException("Invalid minigameWagers entry for " + entry.getKey());
+            }
+            try {
+                new BigInteger(value.getAsString());
+            } catch (NumberFormatException error) {
+                throw new IllegalArgumentException("Invalid minigameWagers entry for " + entry.getKey(), error);
+            }
+        }
     }
 
     private static void write(Path path, CasinoConfig config) throws IOException {

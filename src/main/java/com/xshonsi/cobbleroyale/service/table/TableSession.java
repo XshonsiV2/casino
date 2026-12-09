@@ -1436,9 +1436,11 @@ public final class TableSession implements SessionHandle {
         if (!runtime.config().isGameEnabled(kind)) {
             lines.add(text("game.disabled"));
         } else if (runtime.canWager()) {
-            String balance = runtime.economy().balance(player).toString();
-            lines.add(text("balance", balance.length() > 30
-                    ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance));
+            if (sitting || seats.isEmpty()) {
+                String balance = runtime.economy().balance(player).toString();
+                lines.add(text("balance", balance.length() > 30
+                        ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance));
+            }
         } else if (!practice) {
             lines.add(text(runtime.unavailableReasonKey()));
         }

@@ -3,7 +3,7 @@
   "id": "cobbleroyale",
   "version": "${version}",
   "name": "Cobble Royale Casino",
-  "description": "Cobblemon tables and machines with practice rounds and virtual CobbleDollars.",
+  "description": "Cobblemon luxury casino with 17 CobbleDollars-funded games, 2 architectural venues, natural worldgen, and transactional economy persistence.",
   "authors": ["Xshonsi"],
   "contact": {
     "sources": "https://github.com/XshonsiV2/casino",
@@ -23,6 +23,6 @@
     "java": ">=21",
     "fabric-api": ">=0.116.6+1.21.1",
     "cobblemon": ">=1.8.0",
-    "cobbledollars": "*"
+    "cobbledollars": ">=2.0.0 <3.0.0"
   }
 }

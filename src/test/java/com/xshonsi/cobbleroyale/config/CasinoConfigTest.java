@@ -247,4 +247,90 @@ class CasinoConfigTest {
         RuntimeException failure = assertThrows(RuntimeException.class, () -> CasinoConfig.load(configFile));
         assertEquals("poker.bigBlind exceeds maximumWager", failure.getCause().getMessage());
     }
+
+    @Test
+    void schemaSixAbsentMinigameWagersAppliesCobbleDollarsDefaults() throws IOException {
+        Path configFile = temporaryDirectory.resolve("schema6-absent.json");
+        CasinoConfig.load(configFile);
+        JsonObject obj = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        assertEquals(6, obj.get("schemaVersion").getAsInt());
+        obj.remove("minigameWagers");
+        Files.writeString(configFile, obj.toString());
+
+        CasinoConfig loaded = CasinoConfig.load(configFile);
+        assertEquals(CasinoConfig.DEFAULT_MINIGAME_WAGERS, loaded.minigameWagers());
+        for (MinigameId game : MinigameId.values()) {
+            org.junit.jupiter.api.Assertions.assertNotNull(loaded.minigameWager(game),
+                    "Schema 6 without minigameWagers must default to funded CobbleDollars for " + game.id());
+        }
+    }
+
+    @Test
+    void schemaSixExplicitEmptyMinigameWagersPreservesPracticeMode() throws IOException {
+        Path configFile = temporaryDirectory.resolve("schema6-empty.json");
+        CasinoConfig.load(configFile);
+        JsonObject obj = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        obj.add("minigameWagers", new JsonObject());
+        Files.writeString(configFile, obj.toString());
+
+        CasinoConfig loaded = CasinoConfig.load(configFile);
+        assertTrue(loaded.minigameWagers().isEmpty(),
+                "Explicit empty minigameWagers {} must stay practice mode and never be silently overwritten");
+        for (MinigameId game : MinigameId.values()) {
+            assertNull(loaded.minigameWager(game), game.id());
+        }
+    }
+
+    @Test
+    void schemaFiveExplicitEmptyMinigameWagersPreservesPracticeModeOnMigration() throws IOException {
+        Path configFile = temporaryDirectory.resolve("schema5-empty.json");
+        Files.writeString(configFile, "{\"schemaVersion\":5,\"minigameWagers\":{}}");
+
+        CasinoConfig migrated = CasinoConfig.load(configFile);
+        assertEquals(6, migrated.schemaVersion());
+        assertTrue(migrated.minigameWagers().isEmpty());
+        for (MinigameId game : MinigameId.values()) {
+            assertNull(migrated.minigameWager(game), game.id());
+        }
+    }
+
+    @Test
+    void rejectsNullNonObjectAndMalformedMinigameWagersFailClosed() throws IOException {
+        Path configFile = temporaryDirectory.resolve("schema6-invalid-wagers.json");
+        CasinoConfig.load(configFile);
+        String base = Files.readString(configFile);
+
+        for (String badJsonValue : List.of("null", "[]", "\"practice\"", "42", "true",
+                "{\"coin_flip\":null}", "{\"coin_flip\":\"25\"}", "{\"coin_flip\":12.5}", "{\"coin_flip\":-5}")) {
+            JsonObject obj = JsonParser.parseString(base).getAsJsonObject();
+            obj.add("minigameWagers", JsonParser.parseString(badJsonValue));
+            Files.writeString(configFile, obj.toString());
+            assertThrows(RuntimeException.class, () -> CasinoConfig.load(configFile),
+                    "Expected rejection for minigameWagers=" + badJsonValue);
+        }
+
+        // Also reject explicit null in schema 5 migration
+        Path v5Null = temporaryDirectory.resolve("schema5-null.json");
+        Files.writeString(v5Null, "{\"schemaVersion\":5,\"minigameWagers\":null}");
+        assertThrows(IllegalArgumentException.class, () -> CasinoConfig.load(v5Null));
+
+        // Reject non-object JSON root
+        Path nonObject = temporaryDirectory.resolve("non-object.json");
+        Files.writeString(nonObject, "[]");
+        assertThrows(IllegalArgumentException.class, () -> CasinoConfig.load(nonObject));
+    }
+
+    @Test
+    void economyDisabledPreservesConfiguredWagersWhileDisablingEconomy() throws IOException {
+        Path configFile = temporaryDirectory.resolve("schema6-eco-disabled.json");
+        CasinoConfig.load(configFile);
+        JsonObject obj = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        obj.addProperty("economyEnabled", false);
+        Files.writeString(configFile, obj.toString());
+
+        CasinoConfig loaded = CasinoConfig.load(configFile);
+        assertFalse(loaded.economyEnabled());
+        assertFalse(loaded.demoOnlyMode());
+        assertEquals(CasinoConfig.DEFAULT_MINIGAME_WAGERS, loaded.minigameWagers());
+    }
 }

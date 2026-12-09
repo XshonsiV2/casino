@@ -291,10 +291,25 @@ public final class GrandTableScreen extends Screen {
             if (badgeW <= header.width() * 3 / 5) {
                 int bx = header.right() - badgeW;
                 int by = header.y() + 1;
-                graphics.fill(bx, by, bx + badgeW, by + 11, RoyalePalette.ANTIQUE_GOLD);
+                int borderColor = switch (presentation.economyTone()) {
+                    case ERROR -> RoyalePalette.DANGER;
+                    case WARNING, PENDING -> RoyalePalette.WARNING;
+                    case CONFIRMED -> RoyalePalette.POSITIVE;
+                    case PRACTICE -> RoyalePalette.INFO_ACCENT;
+                    case NORMAL -> RoyalePalette.ANTIQUE_GOLD;
+                };
+                int textColor = switch (presentation.economyTone()) {
+                    case ERROR -> RoyalePalette.DANGER;
+                    case WARNING -> RoyalePalette.WARNING;
+                    case PENDING -> RoyalePalette.BRIGHT_GOLD;
+                    case CONFIRMED -> RoyalePalette.POSITIVE;
+                    case PRACTICE -> RoyalePalette.INFO_ACCENT;
+                    case NORMAL -> RoyalePalette.BRIGHT_GOLD;
+                };
+                graphics.fill(bx, by, bx + badgeW, by + 11, borderColor);
                 graphics.fill(bx + 1, by + 1, bx + badgeW - 1, by + 10, RoyalePalette.OBSIDIAN);
                 com.xshonsi.cobbleroyale.client.render.textures.RoyaleIcons.BALANCE.draw(graphics, bx + 3, by + 1, 9);
-                RoyaleChrome.drawFit(graphics, font, badge, bx + 14, by + 2, badgeW - 16, RoyalePalette.BRIGHT_GOLD, false);
+                RoyaleChrome.drawFit(graphics, font, badge, bx + 14, by + 2, badgeW - 16, textColor, false);
                 modeBadgeRect = new UiRect(bx, by, badgeW, 11);
                 titleMaxWidth = Math.max(24, bx - header.x() - 6);
             }
@@ -320,7 +335,12 @@ public final class GrandTableScreen extends Screen {
     private void drawReadout(GuiGraphics graphics) {
         UiRect area = layout.readout();
         Component status = switch (presentation.connection()) {
-            case CONNECTED -> (pendingInput || presentation.waiting()) ? Component.translatable(TEXT + "pending") : presentation.status();
+            case CONNECTED -> pendingInput
+                    ? Component.translatable(TEXT + "pending")
+                    : presentation.waiting()
+                            ? (presentation.status().getString().isEmpty()
+                                    ? Component.translatable(TEXT + "pending") : presentation.status())
+                            : presentation.status();
             case WAITING -> Component.translatable(TEXT + "waiting");
             case DISCONNECTED -> Component.translatable(TEXT + "disconnected");
             case ERROR -> presentation.status().getString().isEmpty() ? Component.translatable(TEXT + "error")
@@ -331,8 +351,16 @@ public final class GrandTableScreen extends Screen {
         }
         String points = presentation.points().getString();
         int right = points.isEmpty() ? 0 : Math.min(font.width(points) + 8, area.width() * 2 / 5);
-        int statusColor = presentation.connection() == Connection.ERROR || presentation.connection() == Connection.DISCONNECTED
-                ? RoyalePalette.DANGER : pendingInput || confirmation != null ? RoyalePalette.WARNING : RoyalePalette.TEXT_PRIMARY;
+        int statusColor = (presentation.connection() == Connection.ERROR
+                || presentation.connection() == Connection.DISCONNECTED
+                || presentation.economyTone() == EconomyTone.ERROR)
+                ? RoyalePalette.DANGER
+                : (pendingInput || confirmation != null
+                        || presentation.economyTone() == EconomyTone.WARNING
+                        || presentation.economyTone() == EconomyTone.PENDING)
+                        ? RoyalePalette.WARNING
+                        : presentation.economyTone() == EconomyTone.CONFIRMED
+                                ? RoyalePalette.POSITIVE : RoyalePalette.TEXT_PRIMARY;
         UiRect live = new UiRect(area.x(), area.y(), area.width() - right - 2, area.height());
         RoyaleChrome.drawWell(graphics, live, RoyalePalette.darken(game.accent(), 0.5F));
         RoyaleChrome.drawReadout(graphics, font, status.getString(), live.inset(2), statusColor, 1.0F);

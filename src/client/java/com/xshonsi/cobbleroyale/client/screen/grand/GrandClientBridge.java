@@ -160,7 +160,8 @@ public final class GrandClientBridge {
         );
         return awaiting
                 ? new GrandPresentation(base.connection(), base.practice(), true, base.status(),
-                        base.points(), base.headerBadge(), base.tiles(), base.authorizedControls(), base.meter())
+                        base.points(), base.headerBadge(), base.economyTone(),
+                        base.tiles(), base.authorizedControls(), base.meter())
                 : base;
     }
 

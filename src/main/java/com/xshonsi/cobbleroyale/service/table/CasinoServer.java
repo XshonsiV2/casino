@@ -164,7 +164,9 @@ public final class CasinoServer {
         return switch (economy.availability()) {
             case DISABLED -> "economy.disabled";
             case PROVIDER_UNAVAILABLE -> "economy.provider_missing";
-            case STORAGE_FAILED, PAUSED -> "economy.storage_failed";
+            case PROVIDER_INCOMPATIBLE -> "economy.provider_incompatible";
+            case STORAGE_FAILED -> "economy.storage_failed";
+            case PAUSED -> "economy.paused";
             case AVAILABLE, CLOSED -> "economy.unavailable";
         };
     }
@@ -336,7 +338,7 @@ public final class CasinoServer {
     private boolean canReopenEconomy() {
         return economy == null || switch (economy.availability()) {
             case DISABLED, PROVIDER_UNAVAILABLE, STORAGE_FAILED -> true;
-            case AVAILABLE, PAUSED, CLOSED -> false;
+            case AVAILABLE, PROVIDER_INCOMPATIBLE, PAUSED, CLOSED -> false;
         };
     }
 

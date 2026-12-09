@@ -8,11 +8,22 @@ import java.util.Objects;
 /** Presentation data provided by the caller for the current recipient. */
 public record GrandPresentation(Connection connection, boolean practice, boolean waiting,
                                 Component status, Component points, Component headerBadge,
+                                EconomyTone economyTone,
                                 List<Tile> tiles, List<Action> authorizedControls, Meter meter) {
+    public enum EconomyTone { NORMAL, PRACTICE, PENDING, CONFIRMED, WARNING, ERROR }
+
+    public GrandPresentation(Connection connection, boolean practice, boolean waiting,
+                             Component status, Component points, Component headerBadge,
+                             List<Tile> tiles, List<Action> authorizedControls, Meter meter) {
+        this(connection, practice, waiting, status, points, headerBadge,
+                practice ? EconomyTone.PRACTICE : EconomyTone.NORMAL, tiles, authorizedControls, meter);
+    }
+
     public GrandPresentation(Connection connection, boolean practice, boolean waiting,
                              Component status, Component points,
                              List<Tile> tiles, List<Action> authorizedControls, Meter meter) {
-        this(connection, practice, waiting, status, points, Component.empty(), tiles, authorizedControls, meter);
+        this(connection, practice, waiting, status, points, Component.empty(),
+                practice ? EconomyTone.PRACTICE : EconomyTone.NORMAL, tiles, authorizedControls, meter);
     }
     public enum Connection { CONNECTED, WAITING, DISCONNECTED, ERROR }
 
@@ -70,11 +81,13 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
         Objects.requireNonNull(status);
         Objects.requireNonNull(points);
         headerBadge = headerBadge == null ? Component.empty() : headerBadge;
+        economyTone = economyTone == null ? (practice ? EconomyTone.PRACTICE : EconomyTone.NORMAL) : economyTone;
         if (connection == Connection.DISCONNECTED) {
             tiles = List.of();
             authorizedControls = List.of();
             points = Component.empty();
             headerBadge = Component.empty();
+            economyTone = EconomyTone.ERROR;
             meter = null;
         } else {
             tiles = List.copyOf(tiles);

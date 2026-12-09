@@ -47,6 +47,7 @@ public final class CasinoEconomy implements AutoCloseable {
         AVAILABLE,
         DISABLED,
         PROVIDER_UNAVAILABLE,
+        PROVIDER_INCOMPATIBLE,
         STORAGE_FAILED,
         PAUSED,
         CLOSED
@@ -132,10 +133,16 @@ public final class CasinoEconomy implements AutoCloseable {
         CobbleDollarsAdapter adapter;
         try {
             adapter = CobbleDollarsAdapter.link(server);
+        } catch (CobbleDollarsAdapter.MissingProviderException error) {
+            LOGGER.error("Cobble Royale cannot enable CobbleDollars operations: provider missing", error);
+            CasinoEconomy unavailable = new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_UNAVAILABLE);
+            unavailable.lastFailureReason = error.getMessage();
+            return CompletableFuture.completedFuture(unavailable);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            LOGGER.error("Cobble Royale cannot enable CobbleDollars operations", error);
-            return CompletableFuture.completedFuture(
-                new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_UNAVAILABLE));
+            LOGGER.error("Cobble Royale cannot enable CobbleDollars operations: incompatible provider", error);
+            CasinoEconomy incompatible = new CasinoEconomy(server, playerData, null, null, mode, Availability.PROVIDER_INCOMPATIBLE);
+            incompatible.lastFailureReason = error.getMessage();
+            return CompletableFuture.completedFuture(incompatible);
         }
         return CompletableFuture.runAsync(() -> {
             try {

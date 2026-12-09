@@ -78,19 +78,110 @@ public final class GrandPresentationAdapter {
         }
         String wager = snap.publicFields().get("wager");
         String wallet = snap.privateFields().get("balance");
-        Component points = wager == null ? Component.empty() : ui("cd_wager", formatCd(wager));
-        Component headerBadge = wallet != null ? ui("cd_balance", formatCd(wallet))
-                : wager != null ? ui("cd_wager", formatCd(wager))
-                : Component.empty();
-        Component status = errorOverride != null ? errorOverride : buildStatus(game, snap, crashTelemetry);
-        // Keep CONNECTED for in-session server notices so buttons remain interactive instead of locking the UI.
+        boolean insufficient = "insufficient".equals(snap.privateFields().get("affordability"));
+        boolean confirmed = "true".equals(snap.privateFields().get("economy_confirmed"));
+        String economyStatus = resolveEconomyStatus(snap, wager);
+        boolean practice = "practice".equals(economyStatus);
+        boolean ecoWaiting = "funding".equals(economyStatus) || "saving".equals(economyStatus)
+                || "starting".equals(economyStatus);
+        Component points = practice || wager == null ? Component.empty() : ui("cd_wager", formatCd(wager));
+        GrandPresentation.EconomyTone tone;
+        Component headerBadge;
+        Component statusOverride = null;
+        switch (economyStatus) {
+            case "practice" -> {
+                tone = GrandPresentation.EconomyTone.PRACTICE;
+                headerBadge = ui("practice");
+            }
+            case "funding" -> {
+                tone = GrandPresentation.EconomyTone.PENDING;
+                headerBadge = ui("eco_funding");
+                statusOverride = Component.translatable("casino.cobbleroyale.v3.phase.funding");
+            }
+            case "saving" -> {
+                tone = GrandPresentation.EconomyTone.PENDING;
+                headerBadge = ui("eco_saving");
+                statusOverride = Component.translatable("casino.cobbleroyale.v3.phase.saving");
+            }
+            case "starting" -> {
+                tone = GrandPresentation.EconomyTone.PENDING;
+                headerBadge = ui("eco_starting");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.starting");
+            }
+            case "disabled" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_disabled");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.disabled");
+            }
+            case "paused" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_paused");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.paused");
+            }
+            case "storage_failed" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_storage_failed");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.storage_failed");
+            }
+            case "provider_missing" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_provider_missing");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.provider_missing");
+            }
+            case "provider_incompatible" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_provider_incompatible");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.provider_incompatible");
+            }
+            case "unavailable" -> {
+                tone = GrandPresentation.EconomyTone.ERROR;
+                headerBadge = ui("eco_unavailable");
+                statusOverride = Component.translatable("casino.cobbleroyale.economy.unavailable");
+            }
+            default -> {
+                if (insufficient) {
+                    tone = GrandPresentation.EconomyTone.WARNING;
+                    headerBadge = wallet != null ? ui("cd_insufficient", formatCd(wallet))
+                            : wager != null ? ui("cd_wager", formatCd(wager)) : Component.empty();
+                    if (MinigamePhase.LOBBY.equals(snap.phase())) {
+                        statusOverride = Component.translatable("casino.cobbleroyale.wager.insufficient");
+                    }
+                } else if (confirmed) {
+                    tone = GrandPresentation.EconomyTone.CONFIRMED;
+                    headerBadge = wallet != null ? ui("cd_confirmed", formatCd(wallet))
+                            : wager != null ? ui("cd_wager", formatCd(wager)) : Component.empty();
+                } else {
+                    tone = GrandPresentation.EconomyTone.NORMAL;
+                    headerBadge = wallet != null ? ui("cd_balance", formatCd(wallet))
+                            : wager != null ? ui("cd_wager", formatCd(wager)) : Component.empty();
+                }
+            }
+        }
+        Component status = errorOverride != null ? errorOverride
+                : statusOverride != null ? statusOverride : buildStatus(game, snap, crashTelemetry);
+        // Keep CONNECTED for in-session server notices so buttons (e.g. Leave) remain interactive.
         Connection conn = Connection.CONNECTED;
 
         List<Tile> tiles = buildTiles(game, snap, limboPresetIndex, submitAction, crashTelemetry);
         List<Action> controls = buildControls(game, snap, limboPresetIndex, limboStepDown, limboStepUp, submitAction);
         Meter meter = buildMeter(game, snap, limboPresetIndex, crashTelemetry);
 
-        return new GrandPresentation(conn, wager == null, false, status, points, headerBadge, tiles, controls, meter);
+        return new GrandPresentation(conn, practice, ecoWaiting, status, points, headerBadge, tone,
+                tiles, controls, meter);
+    }
+
+    private static String resolveEconomyStatus(MinigameSnapshotPayload snap, String wager) {
+        String explicit = snap.publicFields().get("economy_status");
+        if (explicit != null && !explicit.isBlank()) {
+            return explicit;
+        }
+        if (MinigamePhase.FUNDING.equals(snap.phase())) {
+            return "funding";
+        }
+        if (MinigamePhase.SAVING.equals(snap.phase())) {
+            return "saving";
+        }
+        return wager == null ? "practice" : "available";
     }
 
     private static String formatCd(String raw) {

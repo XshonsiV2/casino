@@ -174,7 +174,9 @@ public final class TableUiState {
             if (key.equals("casino.cobbleroyale.economy.unavailable")
                     || key.equals("casino.cobbleroyale.economy.disabled")
                     || key.equals("casino.cobbleroyale.economy.provider_missing")
+                    || key.equals("casino.cobbleroyale.economy.provider_incompatible")
                     || key.equals("casino.cobbleroyale.economy.storage_failed")
+                    || key.equals("casino.cobbleroyale.economy.paused")
                     || key.equals("casino.cobbleroyale.game.disabled")
                     || key.equals("casino.cobbleroyale.session.limit_reached")) {
                 headerIsError = true;

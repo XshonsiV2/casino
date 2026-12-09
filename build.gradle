@@ -257,6 +257,10 @@ tasks.register('verifyReleaseJar') {
 
     doLast {
         File artifact = releaseJar.get().asFile
+        def expectedFileName = "${project.archives_base_name}-${inputs.properties.modVersion}.jar"
+        if (artifact.name != expectedFileName) {
+            throw new GradleException("Unexpected release JAR filename: ${artifact.name} (expected ${expectedFileName})")
+        }
         def expectedMetadata = [
             schemaVersion: 1, id: 'cobbleroyale', name: 'Cobble Royale Casino',
             version: inputs.properties.modVersion.toString(), license: 'MIT', environment: '*',
@@ -265,7 +269,7 @@ tasks.register('verifyReleaseJar') {
         def expectedDependencies = [
             minecraft: inputs.properties.minecraftVersion.toString(),
             fabricloader: ">=${inputs.properties.loaderMinimum}".toString(),
-            java: '>=21', 'fabric-api': '>=0.116.6+1.21.1', cobblemon: '>=1.8.0', cobbledollars: '*'
+            java: '>=21', 'fabric-api': '>=0.116.6+1.21.1', cobblemon: '>=1.8.0', cobbledollars: '>=2.0.0 <3.0.0'
         ]
         new ZipFile(artifact).withCloseable { archive ->
             def requireEntry = { String name ->
