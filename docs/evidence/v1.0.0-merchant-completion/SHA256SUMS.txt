@@ -1,9 +1,9 @@
-0c2df2ed21549d7b10f578a03c3d6b5d34051261d94510319dbb9a9ed745f2fa  dist/testing/casinomon-royale-1.0.0-merchant-completion-v4-test.jar
-fa9b3a71850963a402db50d47fd39335878a8539159de6011b2704c18049dcc9  src/main/resources/data/cobbleroyale/merchants/provider_price_replacements.json
+80067bdea5bdb8cedd8b32e371ef1a88f049d6082aab1506d40d2385d0a17de9  dist/testing/casinomon-royale-1.0.0-merchant-completion-v4-test.jar
+496379ef2b05d7e6ea089e6d32b66eff351e64ae92a627a70cb64ced65518c90  src/main/resources/data/cobbleroyale/merchants/provider_price_replacements.json
 21563094a2fe4186c07243b2ee75eaffa29cf104bca617d6aa69a7163736b1cc  docs/evidence/v1.0.0-merchant-completion/BALANCE.md
 a256ff26635e0fef977fdd8d460ebbea4c88ab91ace6f26ab5e5bb6d60980bce  docs/evidence/v1.0.0-merchant-completion/RECUPERACION.md
 5ad5ea380151ac66736c04c6b1cf1a5a6e3f87a2742c23eb9ea96e933a989b46  docs/evidence/v1.0.0-merchant-completion/PRUEBAS.md
-df6dccecf4f9e37b7c281ddb1f3b121e4ff48a7a936126c36093b5c1f2ba94d2  docs/evidence/v1.0.0-merchant-completion/ENTREGA_V4.md
+85fe33a60eced4be51ef10d2ad2a0baedceef176b41d9d548682437a1775b31f  docs/evidence/v1.0.0-merchant-completion/ENTREGA_V4.md
 fb002a6b921cec741050c148b8fbb839045873df7cf403a7b986cd6b1da80d1e  docs/evidence/v1.0.0-merchant-completion/matriz-comerciantes.csv
 02a7a21b034b150b31e4dac22cb648f1a00856857aefc1a7612f687b1b75e04b  docs/evidence/v1.0.0-merchant-completion/matriz-pokemon.csv
 d26dc66007e100cf41910ab2599e87e14c61f3e62dc7e3897c9cfb0860af84f1  docs/evidence/v1.0.0-merchant-completion/crash_evidence/01-precommit-after.json

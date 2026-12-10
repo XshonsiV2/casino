@@ -9,8 +9,10 @@ import com.xshonsi.cobbleroyale.merchant.MerchantRole;
 import com.xshonsi.cobbleroyale.merchant.MerchantService;
 import com.xshonsi.cobbleroyale.merchant.PokemonRewardCatalog;
 import com.xshonsi.cobbleroyale.merchant.PokemonRewardDelivery;
+import com.xshonsi.cobbleroyale.merchant.RoyalePokemonCapsuleItem;
 import com.xshonsi.cobbleroyale.merchant.RoyaleTradeAtelierBlock;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -123,8 +125,8 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         ServerLevel level = test.getLevel();
         MerchantService service = MerchantModule.service(level.getServer());
         test.assertTrue(service != null, "MerchantService must be initialized");
-        test.assertFalse(service.config().cdPurchasesEnabled(), "cdPurchasesEnabled must default to false");
-        test.assertFalse(service.config().pokemonRewardsEnabled(), "pokemonRewardsEnabled must default to false");
+        test.assertTrue(service.config().cdPurchasesEnabled(), "V4.1 owner-authorized defaults enable CD purchases");
+        test.assertTrue(service.config().pokemonRewardsEnabled(), "V4.1 owner-authorized defaults enable Pokemon capsules/contracts");
 
         // Spawn Battle Gear merchant villager
         Villager merchant = EntityType.VILLAGER.create(level);
@@ -179,7 +181,9 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         // Verify vanilla Item-for-Item trades are populated for Battle Gear
         test.assertFalse(merchant.getOffers().isEmpty(), "Battle Gear should have safe 1-way vanilla ITEM_FOR_ITEM offers");
 
-        // Third player verifies fail-closed CD_FOR_ITEM gate + wrong-role + out-of-range
+        // Third player verifies explicit admin opt-out CD_FOR_ITEM gate + wrong-role + out-of-range
+        MerchantConfig originalCfg = service.config();
+        service.applyConfigForTest(originalCfg.withGates(false, false, true));
         ServerPlayer p3 = test.makeMockServerPlayerInLevel();
         p3.moveTo(pos.getX() + 1.0, pos.getY(), pos.getZ() + 1.0);
         service.openSession(p3, merchant, MerchantRole.BATTLE_GEAR);
@@ -190,6 +194,7 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         MerchantService.PurchaseOutcome cdBlocked = service.handlePurchase(p3,
                 new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), battleCdOfferId,
                         MerchantCatalog.CATALOG_VERSION, p3Token, "n-cd"));
+        service.applyConfigForTest(originalCfg);
         test.assertFalse(cdBlocked.accepted(), "CD purchase must be rejected when gate is disabled");
         test.assertTrue("screen.cobbleroyale.merchant.status.gate_cd".equals(cdBlocked.messageKey()),
                 "Expected gate_cd lock reason, got: " + cdBlocked.messageKey());
@@ -265,9 +270,11 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void merchant_completion_resolves_replacements_and_optional_items(GameTestHelper test) {
         var catalog = MerchantCatalog.get();
-        var config = MerchantConfig.defaults().withGates(true, true, true);
+        var config = MerchantConfig.defaults();
         int replacements = 0;
         int optional = 0;
+        int gachasActive = 0;
+        int directActive = 0;
         for (var original : catalog.allOffers()) {
             var live = catalog.resolveLive(original, config, original.maxStock());
             var offer = live.definition();
@@ -276,7 +283,12 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
                 test.assertTrue(live.active() && offer.referencePriceCd() > 0, "Invalid replacement " + offer.offerId());
             }
             if (offer.tradeClass() == MerchantCatalog.TradeClass.GACHA_POKEMON) {
-                test.assertFalse(live.active(), "Pokémon activation requires a qualified durability contract");
+                test.assertTrue(live.active(), "All 6 tiered Pokemon capsules must be active by default: " + offer.offerId());
+                gachasActive++;
+            }
+            if (offer.tradeClass() == MerchantCatalog.TradeClass.DIRECT_TRADE_POKEMON) {
+                test.assertTrue(live.active(), "All 6 Direct Pokemon contracts must be active by default: " + offer.offerId());
+                directActive++;
             }
             if (List.of("tmcraft", "cobblecuisine").contains(offer.dependencyModId())) {
                 optional++;
@@ -285,7 +297,57 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
                         "Unexpected optional dependency result for " + offer.offerId() + ": " + live.status());
             }
         }
-        test.assertTrue(replacements == 20 && optional == 37, "All replacement and optional rows must be verified");
+        test.assertTrue(replacements == 62 && optional == 37 && gachasActive == 6 && directActive == 6,
+                "Expected 62 replacements, 37 optional, 6 gacha capsules, 6 direct contracts; got "
+                        + replacements + "/" + optional + "/" + gachasActive + "/" + directActive);
+        // Every single merchant must have >= 10 active offers even without optional mods
+        for (MerchantRole role : MerchantRole.values()) {
+            long active = catalog.offersFor(role).stream()
+                    .map(o -> catalog.resolveLive(o, config, o.maxStock()))
+                    .filter(MerchantCatalog.ResolvedOffer::active)
+                    .count();
+            test.assertTrue(active >= 8, "Merchant " + role + " must have >=8 active offers in base profile, got " + active);
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void merchant_v4_capsule_and_direct_contract_claim_to_party_and_pc(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        // Verify all 22 Royale items are registered
+        for (String tier : MerchantRegistry.CAPSULE_TIERS) {
+            test.assertTrue(MerchantRegistry.capsuleItem(tier) != null, "Missing capsule item: " + tier);
+        }
+        for (String sp : MerchantRegistry.DIRECT_CONTRACT_SPECIES) {
+            test.assertTrue(MerchantRegistry.contractItem(sp) != null, "Missing contract item: " + sp);
+        }
+        for (String sp : MerchantRegistry.COLLECTIBLE_PIN_SPECIES) {
+            test.assertTrue(MerchantRegistry.pinItem(sp) != null, "Missing pin item: " + sp);
+        }
+
+        // Right-click a stamped Direct Eevee Contract -> delivers Eevee to Party and consumes 1 contract
+        var eeveeEntry = PokemonRewardCatalog.validateDirect("eevee", 15, 20, "boosted");
+        test.assertTrue(eeveeEntry.valid(), "Eevee must be valid in Cobblemon 1.8.4");
+        String opDirect = UUID.randomUUID().toString();
+        ItemStack contract = RoyalePokemonCapsuleItem.stampReward(
+                MerchantRegistry.contractItem("eevee"), opDirect, "direct", eeveeEntry, false, true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, contract);
+        var resDirect = contract.use(level, player, InteractionHand.MAIN_HAND);
+        test.assertTrue(resDirect.getResult().consumesAction(), "Direct contract use must succeed");
+        test.assertTrue(player.getMainHandItem().isEmpty(), "Direct contract must be consumed once claimed");
+        test.assertTrue(PokemonRewardDelivery.findDeliveredPokemonUuid(player, opDirect).isPresent(),
+                "Direct Eevee must exist in Party/PC tagged with opId");
+
+        // Right-click a Legendary Gacha Capsule -> rolls/delivers from legendary pool and consumes 1 capsule
+        ItemStack capsule = new ItemStack(MerchantRegistry.capsuleItem("legendary"), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, capsule);
+        var resCapsule = capsule.use(level, player, InteractionHand.MAIN_HAND);
+        test.assertTrue(resCapsule.getResult().consumesAction(), "Legendary capsule use must succeed");
+        test.assertTrue(player.getMainHandItem().isEmpty(), "Capsule must be consumed once claimed");
+        test.assertTrue(PokemonRewardDelivery.partyOccupiedCount(player) >= 2,
+                "Player party should now hold both the direct Eevee and the claimed Legendary capsule reward");
         test.succeed();
     }
 

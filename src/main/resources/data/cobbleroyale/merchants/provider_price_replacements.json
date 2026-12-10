@@ -1,102 +1,69 @@
 {
-  "1": {
-    "category": "Training supplies",
-    "item": "cobblemon:exp_candy_xs",
-    "priceCd": 500
-  },
-  "2": {
-    "category": "Training supplies",
-    "item": "cobblemon:exp_candy_s",
-    "priceCd": 4000
-  },
-  "3": {
-    "category": "Training supplies",
-    "item": "cobblemon:exp_candy_m",
-    "priceCd": 15000
-  },
-  "11": {
-    "category": "Capture supplies",
-    "item": "cobblemon:poke_ball",
-    "priceCd": 2000
-  },
-  "12": {
-    "category": "Capture supplies",
-    "item": "cobblemon:great_ball",
-    "priceCd": 6000
-  },
-  "13": {
-    "category": "Capture supplies",
-    "item": "cobblemon:ultra_ball",
-    "priceCd": 8000
-  },
-  "14": {
-    "category": "Capture supplies",
-    "item": "cobblemon:heal_ball",
-    "priceCd": 3000
-  },
-  "15": {
-    "category": "Capture supplies",
-    "item": "cobblemon:net_ball",
-    "priceCd": 10000
-  },
-  "16": {
-    "category": "Capture supplies",
-    "item": "cobblemon:dive_ball",
-    "priceCd": 10000
-  },
-  "17": {
-    "category": "Capture supplies",
-    "item": "cobblemon:nest_ball",
-    "priceCd": 10000
-  },
-  "18": {
-    "category": "Capture supplies",
-    "item": "cobblemon:repeat_ball",
-    "priceCd": 10000
-  },
-  "19": {
-    "category": "Capture supplies",
-    "item": "cobblemon:timer_ball",
-    "priceCd": 10000
-  },
-  "20": {
-    "category": "Capture supplies",
-    "item": "cobblemon:quick_ball",
-    "priceCd": 10000
-  },
-  "21": {
-    "category": "Advanced training",
-    "item": "cobblemon:exp_candy_l",
-    "priceCd": 50000
-  },
-  "22": {
-    "category": "Advanced training",
-    "item": "cobblemon:exp_candy_xl",
-    "priceCd": 150000
-  },
-  "23": {
-    "category": "Advanced training",
-    "item": "cobblemon:rare_candy",
-    "priceCd": 100000
-  },
-  "24": {
-    "category": "Advanced training",
-    "item": "cobblemon:exp_share",
-    "priceCd": 250000
-  },
-  "120": {
-    "category": "Specialty Poké Balls",
-    "item": "cobblemon:friend_ball",
-    "priceCd": 6000
-  },
-  "121": {
-    "category": "Specialty Poké Balls",
-    "item": "cobblemon:luxury_ball",
-    "priceCd": 30000
-  },
-  "122": {
-    "category": "Specialty Poké Balls",
-    "item": "cobblemon:dream_ball",
-    "priceCd": 6000
-  }
+  "1": { "category": "Training supplies", "item": "cobblemon:exp_candy_xs", "priceCd": 500, "dep": "cobblemon" },
+  "2": { "category": "Training supplies", "item": "cobblemon:exp_candy_s", "priceCd": 4000, "dep": "cobblemon" },
+  "3": { "category": "Training supplies", "item": "cobblemon:exp_candy_m", "priceCd": 15000, "dep": "cobblemon" },
+  "4": { "category": "Recovery supplies", "item": "cobblemon:potion", "priceCd": 600, "dep": "cobblemon" },
+  "5": { "category": "Recovery supplies", "item": "cobblemon:super_potion", "priceCd": 1500, "dep": "cobblemon" },
+  "6": { "category": "Recovery supplies", "item": "cobblemon:hyper_potion", "priceCd": 3500, "dep": "cobblemon" },
+  "7": { "category": "Recovery supplies", "item": "cobblemon:max_potion", "priceCd": 8000, "dep": "cobblemon" },
+  "8": { "category": "Recovery supplies", "item": "cobblemon:revive", "priceCd": 5000, "dep": "cobblemon" },
+  "9": { "category": "Recovery supplies", "item": "cobblemon:max_revive", "priceCd": 18000, "dep": "cobblemon" },
+  "10": { "category": "Recovery supplies", "item": "cobblemon:ether", "priceCd": 4000, "dep": "cobblemon" },
+
+  "11": { "category": "Capture supplies", "item": "cobblemon:poke_ball", "priceCd": 2000, "dep": "cobblemon" },
+  "12": { "category": "Capture supplies", "item": "cobblemon:great_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "13": { "category": "Capture supplies", "item": "cobblemon:ultra_ball", "priceCd": 8000, "dep": "cobblemon" },
+  "14": { "category": "Capture supplies", "item": "cobblemon:heal_ball", "priceCd": 3000, "dep": "cobblemon" },
+  "15": { "category": "Capture supplies", "item": "cobblemon:net_ball", "priceCd": 10000, "dep": "cobblemon" },
+  "16": { "category": "Capture supplies", "item": "cobblemon:dive_ball", "priceCd": 10000, "dep": "cobblemon" },
+  "17": { "category": "Capture supplies", "item": "cobblemon:nest_ball", "priceCd": 10000, "dep": "cobblemon" },
+  "18": { "category": "Capture supplies", "item": "cobblemon:repeat_ball", "priceCd": 10000, "dep": "cobblemon" },
+  "19": { "category": "Capture supplies", "item": "cobblemon:timer_ball", "priceCd": 10000, "dep": "cobblemon" },
+  "20": { "category": "Capture supplies", "item": "cobblemon:quick_ball", "priceCd": 10000, "dep": "cobblemon" },
+
+  "21": { "category": "Advanced training", "item": "cobblemon:exp_candy_l", "priceCd": 50000, "dep": "cobblemon" },
+  "22": { "category": "Advanced training", "item": "cobblemon:exp_candy_xl", "priceCd": 150000, "dep": "cobblemon" },
+  "23": { "category": "Advanced training", "item": "cobblemon:rare_candy", "priceCd": 100000, "dep": "cobblemon" },
+  "24": { "category": "Advanced training", "item": "cobblemon:exp_share", "priceCd": 250000, "dep": "cobblemon" },
+  "25": { "category": "EV Vitamins", "item": "cobblemon:hp_up", "priceCd": 12000, "dep": "cobblemon" },
+  "26": { "category": "EV Vitamins", "item": "cobblemon:protein", "priceCd": 12000, "dep": "cobblemon" },
+  "27": { "category": "EV Vitamins", "item": "cobblemon:iron", "priceCd": 12000, "dep": "cobblemon" },
+  "28": { "category": "EV Vitamins", "item": "cobblemon:calcium", "priceCd": 12000, "dep": "cobblemon" },
+  "29": { "category": "EV Vitamins", "item": "cobblemon:zinc", "priceCd": 12000, "dep": "cobblemon" },
+  "30": { "category": "EV Vitamins", "item": "cobblemon:carbos", "priceCd": 12000, "dep": "cobblemon" },
+  "31": { "category": "Nature Mints", "item": "cobblemon:adamant_mint", "priceCd": 40000, "dep": "cobblemon" },
+  "32": { "category": "Nature Mints", "item": "cobblemon:modest_mint", "priceCd": 40000, "dep": "cobblemon" },
+  "33": { "category": "Nature Mints", "item": "cobblemon:jolly_mint", "priceCd": 40000, "dep": "cobblemon" },
+  "34": { "category": "Nature Mints", "item": "cobblemon:timid_mint", "priceCd": 40000, "dep": "cobblemon" },
+
+  "35": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_litwick", "priceCd": 8000, "dep": "cobbleroyale" },
+  "36": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_staryu", "priceCd": 8000, "dep": "cobbleroyale" },
+  "37": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_bellsprout", "priceCd": 8000, "dep": "cobbleroyale" },
+  "38": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_tyrogue", "priceCd": 15000, "dep": "cobbleroyale" },
+  "39": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_scyther", "priceCd": 25000, "dep": "cobbleroyale" },
+  "40": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_eevee", "priceCd": 35000, "dep": "cobbleroyale" },
+  "41": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_dratini", "priceCd": 50000, "dep": "cobbleroyale" },
+  "42": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_rotom", "priceCd": 85000, "dep": "cobbleroyale" },
+  "43": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_ditto", "priceCd": 120000, "dep": "cobbleroyale" },
+  "44": { "category": "Pokemon Pins", "item": "cobbleroyale:royale_pin_porygon", "priceCd": 150000, "dep": "cobbleroyale" },
+
+  "114": { "category": "Specialty Poké Balls", "item": "cobblemon:fast_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "115": { "category": "Specialty Poké Balls", "item": "cobblemon:level_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "116": { "category": "Specialty Poké Balls", "item": "cobblemon:lure_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "117": { "category": "Specialty Poké Balls", "item": "cobblemon:heavy_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "118": { "category": "Specialty Poké Balls", "item": "cobblemon:love_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "119": { "category": "Specialty Poké Balls", "item": "cobblemon:moon_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "120": { "category": "Specialty Poké Balls", "item": "cobblemon:friend_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "121": { "category": "Specialty Poké Balls", "item": "cobblemon:luxury_ball", "priceCd": 30000, "dep": "cobblemon" },
+  "122": { "category": "Specialty Poké Balls", "item": "cobblemon:dream_ball", "priceCd": 6000, "dep": "cobblemon" },
+  "123": { "category": "Specialty Poké Balls", "item": "cobblemon:beast_ball", "priceCd": 50000, "dep": "cobblemon", "maxStock": 8 },
+  "124": { "category": "Specialty Poké Balls", "item": "cobblemon:master_ball", "priceCd": 500000, "dep": "cobblemon", "maxStock": 2 },
+  "125": { "category": "Specialty Poké Balls", "item": "cobblemon:premier_ball", "priceCd": 2000, "dep": "cobblemon" },
+
+  "126": { "category": "Pokemon Gacha", "item": "cobbleroyale:royale_capsule_common", "priceCd": 5000, "dep": "cobblemon", "tradeClass": "GACHA_POKEMON", "pool": "common", "maxStock": 16 },
+  "127": { "category": "Pokemon Gacha", "item": "cobbleroyale:royale_capsule_uncommon", "priceCd": 35000, "dep": "cobblemon", "tradeClass": "GACHA_POKEMON", "pool": "uncommon", "maxStock": 12 },
+  "128": { "category": "Pokemon Gacha", "item": "cobbleroyale:royale_capsule_rare", "priceCd": 150000, "dep": "cobblemon", "tradeClass": "GACHA_POKEMON", "pool": "rare", "maxStock": 8 },
+  "129": { "category": "Pokemon Gacha", "item": "cobbleroyale:royale_capsule_ultrarare", "priceCd": 750000, "dep": "cobblemon", "tradeClass": "GACHA_POKEMON", "pool": "ultrarare", "maxStock": 4 },
+  "130": { "category": "Pokemon Gacha", "item": "cobbleroyale:royale_capsule_legendary", "priceCd": 2500000, "dep": "cobblemon", "tradeClass": "GACHA_POKEMON", "pool": "legendary", "maxStock": 2 },
+  "131": { "category": "Pokemon Gacha", "item": "cobbleroyale:royale_capsule_bonus", "priceCd": 25000, "dep": "cobblemon", "tradeClass": "GACHA_POKEMON", "pool": "bonus", "maxStock": 12 }
 }

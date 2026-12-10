@@ -16,18 +16,18 @@ import java.util.Map;
  * Isolated merchant configuration persisted at config/cobbleroyale_merchants.json.
  * Never touches frozen CasinoConfig or economy settlement settings.
  *
- * Fail-closed defaults mandated by Merchant Expansion V3:
- * - cdPurchasesEnabled = false (until durable cross-file gate & balance approval)
- * - pokemonRewardsEnabled = false (until balance approval & durable gate)
+ * Owner-authorized active defaults (V4.1):
+ * - cdPurchasesEnabled = true (backed by SIGKILL-verified CasinoJournal + playerdata checkpoint flow)
+ * - pokemonRewardsEnabled = true (backed by physical SIGKILL-verified Royale Capsules/Contracts + idempotent claim)
  * - itemForItemTradesEnabled = true (safe 1-way vanilla/Cobblemon item trades with zero arbitrage)
  */
 public final class MerchantConfig {
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private int schemaVersion = SCHEMA_VERSION;
-    private boolean cdPurchasesEnabled = false;
-    private boolean pokemonRewardsEnabled = false;
+    private boolean cdPurchasesEnabled = true;
+    private boolean pokemonRewardsEnabled = true;
     private boolean itemForItemTradesEnabled = true;
     private int maxDistanceBlocks = 8;
     private int restockIntervalTicks = 12000;
@@ -55,7 +55,15 @@ public final class MerchantConfig {
             if (loaded == null) {
                 return defaults();
             }
+            boolean migrated = loaded.schemaVersion < SCHEMA_VERSION;
+            if (migrated) {
+                loaded.cdPurchasesEnabled = true;
+                loaded.pokemonRewardsEnabled = true;
+            }
             loaded.normalize();
+            if (migrated) {
+                loaded.save(path);
+            }
             return loaded;
         } catch (JsonParseException e) {
             throw new IOException("Invalid JSON in merchant config " + path + ": " + e.getMessage(), e);

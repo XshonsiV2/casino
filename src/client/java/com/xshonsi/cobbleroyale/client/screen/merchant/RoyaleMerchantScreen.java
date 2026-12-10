@@ -6,11 +6,13 @@ import com.cobblemon.mod.common.client.gui.ProfileTransformType;
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState;
 import com.cobblemon.mod.common.entity.PoseType;
 import com.cobblemon.mod.common.pokemon.RenderablePokemon;
+import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.ClosePayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.NoticePayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.OfferView;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.PurchaseRequestPayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.SnapshotPayload;
+import com.xshonsi.cobbleroyale.merchant.PokemonRewardCatalog;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -23,10 +25,14 @@ import net.minecraft.world.item.Items;
 import org.joml.Quaternionf;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class RoyaleMerchantScreen extends Screen {
     private static final String KEY = "screen.cobbleroyale.merchant.";
@@ -35,6 +41,15 @@ public final class RoyaleMerchantScreen extends Screen {
     private static final int CREAM = 0xFFF9EBD2;
     private static final int MUTED = 0xFFBEB0C3;
     private static final int ROW_HEIGHT = 22;
+
+    private static final ResourceLocation ICON_TM_ATTACK = CobbleRoyale.id("textures/gui/merchant/icon_tm_attack.png");
+    private static final ResourceLocation ICON_TM_STATUS = CobbleRoyale.id("textures/gui/merchant/icon_tm_status.png");
+    private static final ResourceLocation ICON_CURRY = CobbleRoyale.id("textures/gui/merchant/icon_curry.png");
+    private static final ResourceLocation ICON_SANDWICH = CobbleRoyale.id("textures/gui/merchant/icon_sandwich.png");
+    private static final ResourceLocation ICON_DESSERT = CobbleRoyale.id("textures/gui/merchant/icon_dessert.png");
+
+    private record PreviewMon(String speciesId, String displayName, Set<String> aspects) {}
+    private static final Map<String, List<PreviewMon>> POOL_PREVIEW_CACHE = new ConcurrentHashMap<>();
 
     private SnapshotPayload snapshot;
     private List<String> categories = List.of(ALL);
@@ -57,6 +72,7 @@ public final class RoyaleMerchantScreen extends Screen {
     private String confirmingToken;
     private boolean waiting;
     private int noticeTicks;
+    private int animTicks;
     private Component notice = Component.empty();
     private int noticeColor = CREAM;
     private final FloatingState portraitState = new FloatingState();
@@ -67,12 +83,19 @@ public final class RoyaleMerchantScreen extends Screen {
         rebuildOffers(null);
         int firstPokemon = -1;
         for (int index = 0; index < offers.size(); index++) {
+            OfferView o = offers.get(index);
+            if (isRandomPokemon(o) || isDirectPokemon(o)) {
+                firstPokemon = index;
+                if (o.active()) {
+                    selection = index;
+                    return;
+                }
+            }
+        }
+        for (int index = 0; index < offers.size(); index++) {
             if (offers.get(index).active()) {
                 selection = index;
                 return;
-            }
-            if (firstPokemon < 0 && isRandomPokemon(offers.get(index))) {
-                firstPokemon = index;
             }
         }
         selection = Math.max(0, firstPokemon);
@@ -126,6 +149,7 @@ public final class RoyaleMerchantScreen extends Screen {
 
     @Override
     public void tick() {
+        animTicks++;
         if (noticeTicks > 0) {
             noticeTicks--;
         }
@@ -275,7 +299,7 @@ public final class RoyaleMerchantScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // The scrim is rendered before the panel in render().
+        // The scrim is rendered cleanly before the panel in render() without 1.21.1 menu blur.
     }
 
     @Override
@@ -301,7 +325,7 @@ public final class RoyaleMerchantScreen extends Screen {
             boolean selected = index == selection;
             g.fill(x, y, x + listWidth, y + 20, selected ? GOLD : 0xFF524054);
             g.fill(x + 1, y + 1, x + listWidth - 1, y + 19, selected ? 0xFF443044 : 0xFF281E2D);
-            g.renderFakeItem(icon(offer), x + 3, y + 2);
+            renderOfferIcon(g, offer, x + 3, y + 2);
             line(g, offerName(offer), x + 23, y + 3, listWidth - 28, offer.active() ? CREAM : MUTED);
             line(g, price(offer), x + 23, y + 11, listWidth - 28, offer.active() ? GOLD : MUTED);
             if (mouseX >= x && mouseX < x + listWidth && mouseY >= y && mouseY < y + 20
@@ -331,7 +355,7 @@ public final class RoyaleMerchantScreen extends Screen {
             line(g, Component.translatable(KEY + "empty"), x + 6, y + 8, detailWidth - 12, MUTED);
             return;
         }
-        g.renderFakeItem(icon(offer), x + 6, y + 8);
+        renderOfferIcon(g, offer, x + 6, y + 8);
         line(g, offerName(offer), x + 26, y + 12, detailWidth - 32, CREAM);
         line(g, price(offer), x + 6, y + 30, detailWidth - 12, GOLD);
         line(g, Component.translatable(KEY + "stock", offer.remainingStock(), offer.maxStock()),
@@ -347,37 +371,136 @@ public final class RoyaleMerchantScreen extends Screen {
             g.drawString(font, part, x + 6, textY, offer.active() ? 0xFF94E8AB : 0xFFFFAEAB, false);
             textY += 10;
         }
-        if (isRandomPokemon(offer) && actionButton.getY() - textY >= 39) {
-            renderPokemon(g, offer.previewSummary(), x + 6, textY, right - 6, actionButton.getY() - 2, tickDelta);
+        if (actionButton.getY() - textY >= 46) {
+            renderPokemonShowcase(g, offer, x + 6, textY + 2, right - 6, actionButton.getY() - 3, tickDelta);
         }
     }
 
-    private void renderPokemon(GuiGraphics g, String pool, int x, int y, int right, int bottom, float tickDelta) {
-        String example = switch (pool) {
-            case "common" -> "weedle";
-            case "uncommon" -> "caterpie";
-            case "rare" -> "rattata";
-            default -> "";
-        };
-        var species = PokemonSpecies.INSTANCE.getByName(example);
+    private void renderPokemonShowcase(GuiGraphics g, OfferView offer, int x, int y, int right, int bottom, float tickDelta) {
+        PreviewMon preview = resolveShowcaseMon(offer);
+        if (preview == null) {
+            return;
+        }
+        var species = PokemonSpecies.INSTANCE.getByName(preview.speciesId());
         if (species == null) {
             return;
         }
-        Set<String> aspects = "rare".equals(pool) ? Set.of("alolan") : Set.of();
-        g.fill(x, y + 1, right, bottom, 0xFF342337);
-        line(g, Component.translatable(KEY + "example"), x + 4, y + 5, right - x - 8, GOLD);
-        g.enableScissor(x + 1, y + 14, right - 1, bottom - 1);
+        g.fill(x, y, right, bottom, 0xFF4C3A52);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF2B1C32);
+        Component header;
+        if (isRandomPokemon(offer)) {
+            int count = poolPreviewList(offer.previewSummary()).size();
+            header = Component.translatable(KEY + "pool_showcase", preview.displayName(), Integer.toString(count));
+        } else {
+            header = Component.literal(preview.displayName());
+        }
+        line(g, header, x + 5, y + 4, right - x - 10, GOLD);
+
+        int modelTop = y + 15;
+        int modelH = bottom - modelTop - 2;
+        if (modelH < 24) {
+            return;
+        }
+        float rotY = (float) Math.toRadians(22.0 + Math.sin((animTicks + tickDelta) * 0.04) * 28.0);
+        g.enableScissor(x + 2, modelTop, right - 2, bottom - 2);
         g.pose().pushPose();
         try {
-            g.pose().translate((x + right) / 2.0, y + 18.0, 50);
-            PokemonGuiUtilsKt.drawProfilePokemon(new RenderablePokemon(species, aspects, ItemStack.EMPTY),
-                    g.pose(), new Quaternionf().rotateZ((float) Math.PI).rotateY((float) Math.toRadians(25)), PoseType.PROFILE, portraitState,
-                    tickDelta, Math.min(28, (bottom - y - 16) * 0.55f), ProfileTransformType.PROFILE, false,
-                    1, 1, 1, 1, 0, 0, 13);
+            g.pose().translate((x + right) / 2.0, modelTop + modelH * 0.22, 50.0);
+            float scale = Math.min(28.0f, modelH * 0.50f);
+            PokemonGuiUtilsKt.drawProfilePokemon(
+                    new RenderablePokemon(species, preview.aspects(), ItemStack.EMPTY),
+                    g.pose(),
+                    new Quaternionf().rotateZ((float) Math.PI).rotateY(rotY),
+                    PoseType.PROFILE,
+                    portraitState,
+                    tickDelta,
+                    scale,
+                    ProfileTransformType.PROFILE,
+                    false,
+                    1f, 1f, 1f, 1f, 0f, 0f, 13);
         } finally {
             g.pose().popPose();
             g.disableScissor();
         }
+    }
+
+    private PreviewMon resolveShowcaseMon(OfferView offer) {
+        if (isRandomPokemon(offer)) {
+            List<PreviewMon> pool = poolPreviewList(offer.previewSummary());
+            if (pool.isEmpty()) {
+                return null;
+            }
+            int idx = (animTicks / 55) % pool.size();
+            return pool.get(idx);
+        }
+        if (isDirectPokemon(offer)) {
+            String sp = offer.previewSummary();
+            return new PreviewMon(sp, prettyId(sp), Set.of());
+        }
+        if (offer.rewardItemId().startsWith("cobbleroyale:royale_pin_")) {
+            String sp = offer.rewardItemId().substring("cobbleroyale:royale_pin_".length());
+            return new PreviewMon(sp, prettyId(sp), Set.of());
+        }
+        return null;
+    }
+
+    private static List<PreviewMon> poolPreviewList(String pool) {
+        return POOL_PREVIEW_CACHE.computeIfAbsent(pool, p -> {
+            List<PreviewMon> list = new ArrayList<>();
+            for (PokemonRewardCatalog.RawEntry raw : PokemonRewardCatalog.get().entriesInPool(p)) {
+                String props = PokemonRewardCatalog.toExplicitPropertiesString(raw.rawPokemonId());
+                if (props.isBlank()) continue;
+                String[] tokens = props.split("\\s+");
+                String spId = tokens[0];
+                var species = PokemonSpecies.INSTANCE.getByName(spId);
+                if (species == null) continue;
+                Set<String> aspects = new LinkedHashSet<>();
+                for (int i = 1; i < tokens.length; i++) {
+                    final String tok = tokens[i];
+                    if (List.of("alolan", "galarian", "hisuian", "paldean").contains(tok)) {
+                        boolean validAspect = species.getForms().stream().anyMatch(f ->
+                                f.getAspects().contains(tok) || f.getName().toLowerCase(Locale.ROOT).contains(tok));
+                        if (!validAspect) {
+                            species = null;
+                            break;
+                        }
+                        aspects.add(tok);
+                    }
+                }
+                if (species != null) {
+                    list.add(new PreviewMon(spId, species.getName(), Set.copyOf(aspects)));
+                }
+            }
+            return List.copyOf(list);
+        });
+    }
+
+    private void renderOfferIcon(GuiGraphics g, OfferView offer, int x, int y) {
+        ItemStack stack = item(offer.rewardItemId());
+        if (!stack.isEmpty()) {
+            g.renderFakeItem(stack, x, y);
+            return;
+        }
+        ResourceLocation fallback = fallbackGuiIcon(offer);
+        if (fallback != null) {
+            g.blit(fallback, x, y, 0, 0, 16, 16, 16, 16);
+            return;
+        }
+        g.renderFakeItem(new ItemStack(Items.GOLD_INGOT), x, y);
+    }
+
+    private static ResourceLocation fallbackGuiIcon(OfferView offer) {
+        String id = offer.rewardItemId();
+        String cat = offer.category().toLowerCase(Locale.ROOT);
+        if (id.startsWith("tmcraft:") || cat.contains("tm")) {
+            return cat.contains("status") ? ICON_TM_STATUS : ICON_TM_ATTACK;
+        }
+        if (id.startsWith("cobblecuisine:") || cat.contains("curr") || cat.contains("sandwich") || cat.contains("food")) {
+            if (cat.contains("sandwich")) return ICON_SANDWICH;
+            if (id.contains("flan") || id.contains("eclair")) return ICON_DESSERT;
+            return ICON_CURRY;
+        }
+        return null;
     }
 
     private int detailLeft() {
@@ -403,12 +526,16 @@ public final class RoyaleMerchantScreen extends Screen {
         return "GACHA_POKEMON".equals(offer.tradeClass());
     }
 
+    private static boolean isDirectPokemon(OfferView offer) {
+        return "DIRECT_TRADE_POKEMON".equals(offer.tradeClass());
+    }
+
     private static Component offerName(OfferView offer) {
         if (isRandomPokemon(offer)) {
             return Component.translatable(KEY + "pool." + offer.previewSummary());
         }
-        if ("DIRECT_TRADE_POKEMON".equals(offer.tradeClass())) {
-            return Component.translatable(KEY + "direct_pokemon", offer.previewSummary());
+        if (isDirectPokemon(offer)) {
+            return Component.translatable(KEY + "direct_pokemon", prettyId(offer.previewSummary()));
         }
         return itemName(offer.rewardItemId(), offer.rewardQuantity());
     }
@@ -420,8 +547,29 @@ public final class RoyaleMerchantScreen extends Screen {
 
     private static Component itemName(String id, int count) {
         ItemStack stack = item(id);
-        Component name = stack.isEmpty() ? Component.translatable(KEY + "unavailable_item") : stack.getHoverName();
+        Component name = stack.isEmpty() ? Component.literal(prettyItemFallback(id)) : stack.getHoverName();
         return count > 1 ? Component.translatable(KEY + "quantity", count, name) : name;
+    }
+
+    private static String prettyItemFallback(String id) {
+        int colon = id.indexOf(':');
+        String path = colon >= 0 ? id.substring(colon + 1) : id;
+        if (path.startsWith("tm_")) {
+            return "TM " + prettyId(path.substring(3));
+        }
+        return prettyId(path);
+    }
+
+    private static String prettyId(String raw) {
+        if (raw == null || raw.isBlank()) return "";
+        String[] parts = raw.split("_");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
+        }
+        return sb.toString();
     }
 
     private static ItemStack item(String id) {
@@ -430,20 +578,8 @@ public final class RoyaleMerchantScreen extends Screen {
                 ? new ItemStack(BuiltInRegistries.ITEM.get(key)) : ItemStack.EMPTY;
     }
 
-    private static ItemStack icon(OfferView offer) {
-        if (isRandomPokemon(offer)) {
-            return item("cobblemon:" + switch (offer.previewSummary()) {
-                case "uncommon" -> "great_ball";
-                case "rare" -> "ultra_ball";
-                default -> "poke_ball";
-            });
-        }
-        ItemStack icon = item(offer.rewardItemId());
-        return icon.isEmpty() ? new ItemStack(Items.PAPER) : icon;
-    }
-
     private static String categoryKey(String name) {
-        return name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("_$", "");
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("_$", "");
     }
 
     @Override

@@ -135,62 +135,102 @@ public final class MerchantExpansionUnitTest {
     }
 
     @Test
-    void catalogHasExact131ReferenceRowsFailClosedGatesDependencyIsolationAndZeroArbitrage() {
+    void catalogHasExact131ReferenceRowsActiveOwnerDefaultsFailClosedOptOutAndZeroArbitrage() {
         MerchantCatalog catalog = MerchantCatalog.get();
         assertEquals(131, catalog.referenceOffers().size(), "Must preserve all 131 exact reference trade rows");
 
         MerchantConfig defaults = MerchantConfig.defaults();
-        assertFalse(defaults.cdPurchasesEnabled(), "cdPurchasesEnabled MUST default to false (V3 hard gate)");
-        assertFalse(defaults.pokemonRewardsEnabled(), "pokemonRewardsEnabled MUST default to false (V3 Section 8)");
+        assertTrue(defaults.cdPurchasesEnabled(), "Owner-authorized V4.1 defaults enable durable CD purchases");
+        assertTrue(defaults.pokemonRewardsEnabled(), "Owner-authorized V4.1 defaults enable durable Pokemon capsule/contract purchases");
         assertTrue(defaults.itemForItemTradesEnabled());
 
-        // Without optional mods (tmcraft, cobblecuisine absent) and default fail-closed gates:
-        List<ResolvedOffer> withoutOpt = catalog.allOffers().stream()
-                .map(o -> catalog.resolve(o, defaults, o.maxStock(),
-                        mod -> "cobblemon".equals(mod) || "minecraft".equals(mod),
-                        item -> item.startsWith("cobblemon:") || item.startsWith("minecraft:")))
+        // Verify explicit fail-closed opt-out (withGates(false, false, true)) still blocks CD and Pokemon offers cleanly
+        MerchantConfig locked = defaults.withGates(false, false, true);
+        List<ResolvedOffer> withoutOptLocked = catalog.allOffers().stream()
+                .map(o -> catalog.resolve(o, locked, o.maxStock(),
+                        mod -> "cobblemon".equals(mod) || "minecraft".equals(mod) || "cobbleroyale".equals(mod),
+                        item -> item.startsWith("cobblemon:") || item.startsWith("minecraft:") || item.startsWith("cobbleroyale:")))
                 .toList();
 
-        // Optional mod rows disabled cleanly with LOCKED_MISSING_DEP; native barters ACTIVE; CD rows LOCKED_GATE_CD
-        long tmLocked = withoutOpt.stream()
+        long tmLocked = withoutOptLocked.stream()
                 .filter(r -> r.definition().role() == MerchantRole.TM_INSTRUCTOR && r.status() == OfferStatus.LOCKED_MISSING_DEP)
                 .count();
-        long snackLocked = withoutOpt.stream()
+        long snackLocked = withoutOptLocked.stream()
                 .filter(r -> r.definition().role() == MerchantRole.SNACKMASTER && r.status() == OfferStatus.LOCKED_MISSING_DEP)
                 .count();
-        long activeBarter = withoutOpt.stream()
+        long activeBarter = withoutOptLocked.stream()
                 .filter(r -> r.definition().tradeClass() == MerchantCatalog.TradeClass.ITEM_FOR_ITEM && r.status() == OfferStatus.ACTIVE)
                 .count();
-        long lockedCd = withoutOpt.stream()
+        long lockedCd = withoutOptLocked.stream()
                 .filter(r -> r.status() == OfferStatus.LOCKED_GATE_CD)
                 .count();
-        long lockedPoke = withoutOpt.stream()
+        long lockedPoke = withoutOptLocked.stream()
                 .filter(r -> r.status() == OfferStatus.LOCKED_GATE_POKEMON)
-                .count();
-        long notCopied = withoutOpt.stream()
-                .filter(r -> r.status() == OfferStatus.LOCKED_NOT_COPIED)
                 .count();
 
         assertEquals(14, tmLocked, "All 14 tmcraft TMs must be LOCKED_MISSING_DEP when tmcraft absent");
         assertEquals(23, snackLocked, "All 23 cobblecuisine foods must be LOCKED_MISSING_DEP when cobblecuisine absent");
         assertEquals(6, activeBarter, "All 6 safe 1-way ITEM_FOR_ITEM barters should be ACTIVE");
-        assertEquals(32, lockedCd, "All 32 native Cobblemon CD offers must be LOCKED_GATE_CD by default");
-        assertEquals(3, lockedPoke, "3 default-enabled Pokemon gacha offers must be LOCKED_GATE_POKEMON by default");
-        assertEquals(56, notCopied, "All 56 Casino Rocket non-pokemon currencies/pins/item-gachas must be LOCKED_NOT_COPIED");
+        assertEquals(50, lockedCd, "All 50 native Cobblemon CD offers (32 ref + 10 TM native + 8 Snack native) must be LOCKED_GATE_CD when CD disabled");
+        assertEquals(9, lockedPoke, "3 default-enabled Gacha + 6 Direct Pokemon contracts must be LOCKED_GATE_POKEMON when disabled");
 
-        // Enable CD + optional mods -> verify zero arbitrage cycles even with everything active!
-        MerchantConfig allOpen = defaults.withGates(true, true, true);
-        List<ResolvedOffer> withAll = catalog.allOffers().stream()
-                .map(o -> catalog.resolve(o, allOpen, o.maxStock(), mod -> true, item -> true))
+        // With live definitions + all mods active -> verify every merchant has active offers and zero arbitrage cycles!
+        List<ResolvedOffer> liveAll = catalog.allOffers().stream()
+                .map(o -> catalog.resolve(MerchantCatalog.liveDefinition(o), defaults, MerchantCatalog.liveDefinition(o).maxStock(),
+                        mod -> true, item -> true))
                 .toList();
-        assertTrue(catalog.auditArbitrageCycles(withAll).isEmpty(), "Zero arbitrage cycles allowed");
+        assertTrue(catalog.auditArbitrageCycles(liveAll).isEmpty(), "Zero arbitrage cycles allowed");
+        for (MerchantRole role : MerchantRole.values()) {
+            long activeCount = liveAll.stream()
+                    .filter(r -> r.definition().role() == role && r.status() == OfferStatus.ACTIVE)
+                    .count();
+            assertTrue(activeCount >= 10, "Each merchant must offer a rich active catalog, got " + activeCount + " for " + role);
+        }
 
         // Invalid item ID must never crash — must disable cleanly as LOCKED_INVALID_ITEM
         OfferDefinition badItem = new OfferDefinition(0, "test_invalid_item", MerchantRole.BATTLE_GEAR, "Test",
                 MerchantCatalog.TradeClass.CD_FOR_ITEM, "cobblemon:nonexistent_item_xyz", 1, 100L,
                 "", 0, true, "cobblemon", "", 10, "test");
-        ResolvedOffer resolvedBad = catalog.resolve(badItem, allOpen, 10, m -> true, i -> false);
+        ResolvedOffer resolvedBad = catalog.resolve(badItem, defaults, 10, m -> true, i -> false);
         assertEquals(OfferStatus.LOCKED_INVALID_ITEM, resolvedBad.status());
+    }
+
+    @Test
+    void all22RoyaleItemsAnd5GuiIconsHave32x32TexturesModelsAndTranslations() throws IOException {
+        Gson gson = new Gson();
+        JsonObject en = gson.fromJson(Files.readString(ASSETS.resolve("lang/en_us.json"), StandardCharsets.UTF_8), JsonObject.class);
+        JsonObject es = gson.fromJson(Files.readString(ASSETS.resolve("lang/es_es.json"), StandardCharsets.UTF_8), JsonObject.class);
+        JsonObject mx = gson.fromJson(Files.readString(ASSETS.resolve("lang/es_mx.json"), StandardCharsets.UTF_8), JsonObject.class);
+
+        List<String> itemIds = new java.util.ArrayList<>();
+        MerchantRegistry.CAPSULE_TIERS.forEach(t -> itemIds.add("royale_capsule_" + t));
+        MerchantRegistry.DIRECT_CONTRACT_SPECIES.forEach(s -> itemIds.add("royale_contract_" + s));
+        MerchantRegistry.COLLECTIBLE_PIN_SPECIES.forEach(s -> itemIds.add("royale_pin_" + s));
+        assertEquals(22, itemIds.size());
+
+        for (String id : itemIds) {
+            Path tex = ASSETS.resolve("textures/item/" + id + ".png");
+            Path model = ASSETS.resolve("models/item/" + id + ".json");
+            assertTrue(Files.exists(tex), "Missing item texture: " + tex);
+            assertTrue(Files.exists(model), "Missing item model: " + model);
+            BufferedImage img = ImageIO.read(tex.toFile());
+            assertNotNull(img);
+            assertEquals(32, img.getWidth());
+            assertEquals(32, img.getHeight());
+            String langKey = "item.cobbleroyale." + id;
+            assertTrue(en.has(langKey), "Missing EN translation: " + langKey);
+            assertTrue(es.has(langKey), "Missing ES_ES translation: " + langKey);
+            assertTrue(mx.has(langKey), "Missing ES_MX translation: " + langKey);
+        }
+
+        for (String icon : List.of("icon_tm_attack", "icon_tm_status", "icon_curry", "icon_sandwich", "icon_dessert")) {
+            Path tex = ASSETS.resolve("textures/gui/merchant/" + icon + ".png");
+            assertTrue(Files.exists(tex), "Missing GUI fallback icon: " + tex);
+            BufferedImage img = ImageIO.read(tex.toFile());
+            assertNotNull(img);
+            assertEquals(32, img.getWidth());
+            assertEquals(32, img.getHeight());
+        }
     }
 
     @Test

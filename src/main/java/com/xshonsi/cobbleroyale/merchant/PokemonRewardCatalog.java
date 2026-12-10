@@ -199,6 +199,15 @@ public final class PokemonRewardCatalog {
                 List.copyOf(rejected));
     }
 
+    /** Validates a direct featured Pokemon contract against live Cobblemon 1.8.4 without modifying the 6 gacha pools. */
+    public static ValidatedEntry validateDirect(String speciesId, int level, int ivsPerStat, String shinyMode) {
+        RawEntry proxy = new RawEntry(0, "bonus", speciesId, level, ivsPerStat, shinyMode, 1);
+        ValidatedEntry checked = validateSingle(proxy);
+        RawEntry directRaw = new RawEntry(0, "direct", speciesId, level, ivsPerStat, shinyMode, 1);
+        return new ValidatedEntry(directRaw, checked.resolvedSpeciesName(), checked.cobblemonProperties(),
+                checked.valid(), checked.rejectionReason());
+    }
+
     public static ValidatedEntry validateSingle(RawEntry entry) {
         if (entry == null) {
             return new ValidatedEntry(null, "", "", false, "Null entry");

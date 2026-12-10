@@ -385,6 +385,21 @@ tasks.register('verifyReleaseJar') {
             requireEntry('data/cobbleroyale/merchants/provider_price_replacements.json')
             requireEntry('data/cobbleroyale/merchants/reference_trades_defaults.json')
             requireEntry('data/cobbleroyale/merchants/pokemon_rewards_defaults.json')
+            ['common', 'uncommon', 'rare', 'ultrarare', 'legendary', 'bonus'].each { tier ->
+                requireEntry("assets/cobbleroyale/models/item/royale_capsule_${tier}.json")
+                requireEntry("assets/cobbleroyale/textures/item/royale_capsule_${tier}.png")
+            }
+            ['eevee', 'scyther', 'dratini', 'rotom', 'ditto', 'porygon'].each { sp ->
+                requireEntry("assets/cobbleroyale/models/item/royale_contract_${sp}.json")
+                requireEntry("assets/cobbleroyale/textures/item/royale_contract_${sp}.png")
+            }
+            ['litwick', 'staryu', 'bellsprout', 'tyrogue', 'scyther', 'eevee', 'dratini', 'rotom', 'ditto', 'porygon'].each { sp ->
+                requireEntry("assets/cobbleroyale/models/item/royale_pin_${sp}.json")
+                requireEntry("assets/cobbleroyale/textures/item/royale_pin_${sp}.png")
+            }
+            ['icon_tm_attack', 'icon_tm_status', 'icon_curry', 'icon_sandwich', 'icon_dessert'].each { icon ->
+                requireEntry("assets/cobbleroyale/textures/gui/merchant/${icon}.png")
+            }
             requireEntry('data/cobbleroyale/grand_v3/structures/credits.json')
             def licenseEntry = "LICENSE_${project.archives_base_name}".toString()
             requireEntry('assets/cobbleroyale/sounds.json')

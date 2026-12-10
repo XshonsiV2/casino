@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,6 +73,8 @@ public final class MerchantService {
     private final Set<String> compensationInFlight = new HashSet<>();
     private final Map<String, OperationRecord> pendingItemPurchases = new LinkedHashMap<>();
     private final Set<String> verifiedPayments = new HashSet<>();
+    private final SecureRandom rewardRandom = new SecureRandom();
+    private volatile PokemonRewardCatalog.ValidationReport cachedPokemonReport;
     private int tickCounter;
 
     public MerchantService(MinecraftServer server, Path configPath) throws IOException {
@@ -351,7 +354,10 @@ public final class MerchantService {
                                                          String clientNonce) {
         OfferDefinition offer = resolved.definition();
         CasinoEconomy economy = economy();
-        if (offer.tradeClass() != TradeClass.CD_FOR_ITEM || economy == null || !economy.isAvailable()) {
+        boolean supported = offer.tradeClass() == TradeClass.CD_FOR_ITEM
+                || offer.tradeClass() == TradeClass.GACHA_POKEMON
+                || offer.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON;
+        if (!supported || economy == null || !economy.isAvailable()) {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
         }
@@ -360,20 +366,30 @@ public final class MerchantService {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.insufficient", "", "");
         }
-        ItemStack reward = rewardStack(offer.rewardItemId(), offer.rewardQuantity());
+
+        UUID operation = UUID.randomUUID();
+        UUID playerId = player.getUUID();
+        String opId = operation.toString();
+        String rewardSpec = prepareRewardSpec(offer);
+        if (rewardSpec == null) {
+            sendSnapshot(player, session);
+            return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
+        }
+        ItemStack reward = rewardStackFromSpec(opId, rewardSpec);
+        if (reward.isEmpty()) {
+            sendSnapshot(player, session);
+            return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
+        }
         if (!MerchantItemDelivery.canFit(player.getInventory(), reward)) {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.inventory_full", "", "");
         }
 
-        UUID operation = UUID.randomUUID();
-        UUID playerId = player.getUUID();
-        String opId = operation.toString();
         OperationRecord order = new OperationRecord(opId, playerId.toString(), session.sessionId().toString(),
                 villager.getUUID().toString(), offer.role().key(), offer.offerId(), session.catalogVersion(),
                 offer.tradeClass().name(), price.longValueExact(), clientNonce == null ? "" : clientNonce,
-                offer.rewardItemId() + "|" + offer.rewardQuantity(), "", OperationState.ITEM_PAYMENT_PENDING,
-                Instant.now().toEpochMilli(), "Item order recorded before payment");
+                rewardSpec, "", OperationState.ITEM_PAYMENT_PENDING,
+                Instant.now().toEpochMilli(), "Order recorded before payment");
         try {
             ledger.recordDurable(order);
         } catch (IOException error) {
@@ -475,9 +491,7 @@ public final class MerchantService {
             return;
         }
         try {
-            int separator = order.rewardSpec().lastIndexOf('|');
-            int count = Integer.parseInt(order.rewardSpec().substring(separator + 1));
-            ItemStack reward = rewardStack(order.rewardSpec().substring(0, separator), count);
+            ItemStack reward = rewardStackFromSpec(order.operationId(), order.rewardSpec());
             if (reward.isEmpty() || !MerchantItemDelivery.deliver(server, online, operation, reward)) {
                 return;
             }
@@ -491,6 +505,98 @@ public final class MerchantService {
         } catch (IOException | RuntimeException failure) {
             CobbleRoyale.LOGGER.error("Merchant payment {} is retained for delivery retry", operation, failure);
         }
+    }
+
+    private PokemonRewardCatalog.ValidationReport pokemonReport() {
+        PokemonRewardCatalog.ValidationReport report = cachedPokemonReport;
+        if (report == null) {
+            report = PokemonRewardCatalog.get().validateAgainstCobblemon();
+            cachedPokemonReport = report;
+        }
+        return report;
+    }
+
+    /** Pre-rolls server-authoritative Pokemon specs BEFORE debit so crashes/replays can never reroll rewards. */
+    private String prepareRewardSpec(OfferDefinition offer) {
+        if (offer.tradeClass() == TradeClass.CD_FOR_ITEM) {
+            return offer.rewardItemId() + "|" + offer.rewardQuantity();
+        }
+        if (offer.tradeClass() == TradeClass.GACHA_POKEMON) {
+            String pool = offer.pokemonPoolId();
+            List<PokemonRewardCatalog.ValidatedEntry> entries = pokemonReport().validEntries().stream()
+                    .filter(e -> pool.equals(e.raw().pool()))
+                    .toList();
+            Optional<PokemonRewardCatalog.ValidatedEntry> rolled = PokemonRewardCatalog.selectWeighted(entries, rewardRandom);
+            if (rolled.isEmpty()) {
+                return null;
+            }
+            PokemonRewardCatalog.ValidatedEntry entry = rolled.get();
+            boolean shiny = PokemonRewardCatalog.rollShiny(entry.raw().shinyMode(), rewardRandom);
+            return encodeCapsuleSpec(offer.rewardItemId(), pool, entry, shiny, false);
+        }
+        if (offer.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON) {
+            String species = offer.pokemonPoolId();
+            int level = switch (species) {
+                case "eevee" -> 15;
+                case "scyther", "dratini" -> 20;
+                default -> 25;
+            };
+            int iv = switch (species) {
+                case "eevee", "scyther" -> 20;
+                case "dratini", "rotom" -> 22;
+                default -> 24;
+            };
+            PokemonRewardCatalog.ValidatedEntry entry = PokemonRewardCatalog.validateDirect(
+                    species, level, iv, "boosted");
+            if (!entry.valid()) {
+                return null;
+            }
+            boolean shiny = PokemonRewardCatalog.rollShiny("boosted", rewardRandom);
+            return encodeCapsuleSpec(offer.rewardItemId(), "direct", entry, shiny, true);
+        }
+        return null;
+    }
+
+    private static String encodeCapsuleSpec(
+            String itemId,
+            String pool,
+            PokemonRewardCatalog.ValidatedEntry entry,
+            boolean shiny,
+            boolean direct
+    ) {
+        return itemId + "|1|" + pool + "|" + entry.cobblemonProperties() + "|"
+                + entry.resolvedSpeciesName() + "|" + entry.raw().level() + "|"
+                + entry.raw().ivsPerStat() + "|" + shiny + "|" + direct;
+    }
+
+    private static ItemStack rewardStackFromSpec(String opId, String spec) {
+        if (spec == null || spec.isBlank()) {
+            return ItemStack.EMPTY;
+        }
+        String[] parts = spec.split("\\|", -1);
+        if (parts.length == 2) {
+            return rewardStack(parts[0], Integer.parseInt(parts[1]));
+        }
+        if (parts.length >= 9) {
+            ResourceLocation id = ResourceLocation.tryParse(parts[0]);
+            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                return ItemStack.EMPTY;
+            }
+            Item item = BuiltInRegistries.ITEM.get(id);
+            String pool = parts[2];
+            String props = parts[3];
+            String speciesName = parts[4];
+            int level = Integer.parseInt(parts[5]);
+            int iv = Integer.parseInt(parts[6]);
+            boolean shiny = Boolean.parseBoolean(parts[7]);
+            boolean direct = Boolean.parseBoolean(parts[8]);
+            PokemonRewardCatalog.RawEntry raw = new PokemonRewardCatalog.RawEntry(
+                    0, pool, props, level, iv, shiny ? "yes" : "default", 1);
+            PokemonRewardCatalog.ValidatedEntry entry = new PokemonRewardCatalog.ValidatedEntry(
+                    raw, speciesName, props, true, "");
+            return RoyalePokemonCapsuleItem.stampReward(item, opId, pool, entry, shiny, direct);
+        }
+        return ItemStack.EMPTY;
     }
 
     private void notifyItemOrder(UUID playerId, OperationRecord order, boolean success, String key, String arg) {
@@ -601,7 +707,9 @@ public final class MerchantService {
     }
 
     private String buildPreviewSummary(OfferDefinition def) {
-        return def.tradeClass() == TradeClass.GACHA_POKEMON ? def.pokemonPoolId() : def.dependencyModId();
+        return (def.tradeClass() == TradeClass.GACHA_POKEMON || def.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON)
+                ? def.pokemonPoolId()
+                : def.dependencyModId();
     }
 
     private String readBalanceText(ServerPlayer player) {
@@ -632,16 +740,17 @@ public final class MerchantService {
     }
 
     public int remainingStock(UUID merchantUuid, OfferDefinition offer) {
+        OfferDefinition effective = MerchantCatalog.liveDefinition(offer);
         Map<String, Integer> used = merchantStockUsed.get(merchantUuid);
-        int u = used == null ? 0 : used.getOrDefault(offer.offerId(), 0);
+        int u = used == null ? 0 : used.getOrDefault(effective.offerId(), 0);
         int pending = 0;
         for (OperationRecord order : pendingItemPurchases.values()) {
-            if (order.state() == OperationState.ITEM_PAYMENT_PENDING && order.offerId().equals(offer.offerId())
+            if (order.state() == OperationState.ITEM_PAYMENT_PENDING && order.offerId().equals(effective.offerId())
                     && order.merchantUuid().equals(merchantUuid.toString())) {
                 pending++;
             }
         }
-        return Math.max(0, offer.maxStock() - u - pending);
+        return Math.max(0, effective.maxStock() - u - pending);
     }
 
     private void consumeStock(UUID merchantUuid, String offerId) {
