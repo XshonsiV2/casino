@@ -15,6 +15,7 @@ import com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.OperationState;
 import com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.ReconciliationSummary;
 import com.xshonsi.cobbleroyale.service.economy.CasinoEconomy;
 import com.xshonsi.cobbleroyale.service.table.CasinoServer;
+import com.xshonsi.cobbleroyale.service.journal.CasinoJournal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -28,32 +29,20 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Path;
-import java.security.SecureRandom;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Server-authoritative runtime for all 8 Casinomon Royale merchants.
- *
- * Security & Durability Invariants:
- * - Never trusts client prices, quantities, items, or rewards.
- * - Server-generated operationId + single-use rotated purchaseToken prevents replay & double-click.
- * - Per-player in-flight lock + rate limiter (never blocks unrelated players).
- * - Uses ONLY CasinoEconomy's frozen public API (balance / reserve / commitResult / refund).
- * - Persists intent durably BEFORE external side effects in isolated MerchantOperationLedger.
- * - Pre-selects & persists Pokemon reward BEFORE debit so crash/replay can never reroll.
- * - Fail-closed on startup crash windows: AMBIGUOUS_DEBIT / AMBIGUOUS_DELIVERY freeze for admin review.
- */
+/** Server-authoritative offers, sessions and purchase recovery for Royale merchants. */
 public final class MerchantService {
-    private static final SecureRandom RNG = new SecureRandom();
-
     private record ActiveSession(
             UUID sessionId,
             int merchantEntityId,
@@ -81,7 +70,8 @@ public final class MerchantService {
     private final Map<UUID, Map<String, Integer>> merchantStockUsed = new HashMap<>();
     private final Map<UUID, Long> merchantLastRestockTick = new HashMap<>();
     private final Set<String> compensationInFlight = new HashSet<>();
-    private volatile PokemonRewardCatalog.ValidationReport pokemonValidationCache;
+    private final Map<String, OperationRecord> pendingItemPurchases = new LinkedHashMap<>();
+    private final Set<String> verifiedPayments = new HashSet<>();
     private int tickCounter;
 
     public MerchantService(MinecraftServer server, Path configPath) throws IOException {
@@ -92,6 +82,12 @@ public final class MerchantService {
         Path ledgerDir = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("cobbleroyale_merchants");
         this.ledger = MerchantOperationLedger.open(ledgerDir);
         ReconciliationSummary summary = this.ledger.reconcileOnStartup();
+        for (OperationRecord record : ledger.allRecords()) {
+            if (record.state() == OperationState.ITEM_PAYMENT_PENDING
+                    || record.state() == OperationState.ITEM_DELIVERY_PENDING) {
+                pendingItemPurchases.put(record.operationId(), record);
+            }
+        }
         CobbleRoyale.LOGGER.info(
                 "Casinomon Royale merchants ready: ledger={} (cancelled={}, compQueued={}, ambigDebit={}, ambigDelivery={}, finalized={}, corrupt={}) | cdPurchasesEnabled={} | pokemonRewardsEnabled={}",
                 summary.totalLoaded(), summary.cancelledBeforeDebit(), summary.compensationQueued(),
@@ -118,6 +114,7 @@ public final class MerchantService {
 
     public void reloadConfig() {
         this.config = loadConfigSafe(configPath);
+        sessions.replaceAll((playerId, session) -> session.rotateToken());
     }
 
     public String currentPurchaseToken(UUID playerUuid) {
@@ -137,6 +134,10 @@ public final class MerchantService {
         tickCounter++;
         if (tickCounter % 40 == 0) {
             drainPendingCompensations();
+            refreshOpenSessions();
+            for (OperationRecord record : List.copyOf(pendingItemPurchases.values())) {
+                recoverItemPurchase(record);
+            }
         }
     }
 
@@ -188,7 +189,7 @@ public final class MerchantService {
                 UUID.randomUUID().toString(),
                 MerchantCatalog.CATALOG_VERSION);
         sessions.put(player.getUUID(), session);
-        sendSnapshot(player, session);
+        sendSnapshot(player, session, true);
     }
 
     public void closeSession(ServerPlayer player, int merchantEntityId) {
@@ -200,6 +201,7 @@ public final class MerchantService {
 
     public void onPlayerLeave(UUID playerUuid) {
         sessions.remove(playerUuid);
+        lastActionTick.remove(playerUuid);
     }
 
     /** Handles C2S purchase request strictly on server thread. */
@@ -263,7 +265,8 @@ public final class MerchantService {
         int remaining = remainingStock(villager.getUUID(), offer);
         ResolvedOffer resolved = catalog.resolveLive(offer, config, remaining);
         if (!resolved.status().purchasable()) {
-            return reject(player, req.merchantEntityId(), resolved.status().translationKey(), offer.dependencyModId(), "");
+            return reject(player, req.merchantEntityId(), resolved.status().translationKey(),
+                    resolved.definition().dependencyModId(), "");
         }
         if (remaining <= 0) {
             return reject(player, req.merchantEntityId(), "screen.cobbleroyale.merchant.err.out_of_stock", "", "");
@@ -273,7 +276,7 @@ public final class MerchantService {
         ActiveSession rotated = session.rotateToken();
         sessions.put(playerId, rotated);
 
-        if (offer.tradeClass() == TradeClass.ITEM_FOR_ITEM) {
+        if (resolved.definition().tradeClass() == TradeClass.ITEM_FOR_ITEM) {
             return executeItemForItem(player, villager, rotated, resolved, req.clientNonce());
         }
         return executeCobbleDollarsPurchase(player, villager, rotated, resolved, req.clientNonce());
@@ -294,7 +297,7 @@ public final class MerchantService {
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.insufficient", "", "");
         }
         ItemStack rewardStack = new ItemStack(rewardItem, offer.rewardQuantity());
-        if (!canFitItemStack(player, rewardStack)) {
+        if (!MerchantItemDelivery.canFit(player.getInventory(), rewardStack)) {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.inventory_full", "", "");
         }
@@ -330,7 +333,7 @@ public final class MerchantService {
             ledger.recordDurable(rec.transition(OperationState.COMPLETED,
                     "ITEM:" + offer.rewardItemId() + "x" + offer.rewardQuantity(),
                     "ITEM_FOR_ITEM completed"));
-            sendSnapshot(player, session);
+            refreshMerchantSessions(villager.getUUID());
             sendNoticeSafe(player, villager.getId(), true, "screen.cobbleroyale.merchant.ok.purchased",
                     rewardStack.getHoverName().getString(), "");
             return new PurchaseOutcome(true, opId, "screen.cobbleroyale.merchant.ok.purchased",
@@ -343,200 +346,173 @@ public final class MerchantService {
         }
     }
 
-    private PurchaseOutcome executeCobbleDollarsPurchase(
-            ServerPlayer player,
-            Villager villager,
-            ActiveSession session,
-            ResolvedOffer resolved,
-            String clientNonce
-    ) {
+    private PurchaseOutcome executeCobbleDollarsPurchase(ServerPlayer player, Villager villager,
+                                                         ActiveSession session, ResolvedOffer resolved,
+                                                         String clientNonce) {
         OfferDefinition offer = resolved.definition();
         CasinoEconomy economy = economy();
-        if (economy == null || !economy.isAvailable()) {
+        if (offer.tradeClass() != TradeClass.CD_FOR_ITEM || economy == null || !economy.isAvailable()) {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
         }
-
         BigInteger price = BigInteger.valueOf(resolved.effectivePriceCd());
         if (price.signum() <= 0 || economy.balance(player).compareTo(price) < 0) {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.insufficient", "", "");
         }
-
-        // Pre-delivery capacity check BEFORE debit
-        PokemonRewardCatalog.ValidatedEntry chosenPokemon = null;
-        boolean chosenShiny = false;
-        String rewardSpec;
-        if (offer.tradeClass() == TradeClass.GACHA_POKEMON) {
-            if (!PokemonRewardDelivery.hasStorageCapacity(player)) {
-                sendSnapshot(player, session);
-                return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.storage_full", "", "");
-            }
-            List<PokemonRewardCatalog.ValidatedEntry> poolEntries = validatedPokemonPool(offer.pokemonPoolId());
-            Optional<PokemonRewardCatalog.ValidatedEntry> picked = PokemonRewardCatalog.selectWeighted(poolEntries, RNG);
-            if (picked.isEmpty()) {
-                return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
-            }
-            chosenPokemon = picked.get();
-            chosenShiny = PokemonRewardCatalog.rollShiny(chosenPokemon.raw().shinyMode(), RNG);
-            // Persisted BEFORE debit to prevent crash/replay rerolling
-            rewardSpec = "POKEMON:" + chosenPokemon.raw().pool() + ":" + chosenPokemon.cobblemonProperties()
-                    + ":lv" + chosenPokemon.raw().level() + ":iv" + chosenPokemon.raw().ivsPerStat()
-                    + ":shiny=" + chosenShiny;
-        } else {
-            Item rewardItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(offer.rewardItemId()));
-            if (!canFitItemStack(player, new ItemStack(rewardItem, offer.rewardQuantity()))) {
-                sendSnapshot(player, session);
-                return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.inventory_full", "", "");
-            }
-            rewardSpec = "ITEM:" + offer.rewardItemId() + "x" + offer.rewardQuantity();
+        ItemStack reward = rewardStack(offer.rewardItemId(), offer.rewardQuantity());
+        if (!MerchantItemDelivery.canFit(player.getInventory(), reward)) {
+            sendSnapshot(player, session);
+            return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.inventory_full", "", "");
         }
 
-        UUID opUuid = UUID.randomUUID();
-        UUID reqUuid = UUID.nameUUIDFromBytes(("merchant-req:" + opUuid).getBytes());
-        String opId = opUuid.toString();
-        inFlightPlayers.add(player.getUUID());
-
-        OperationRecord prepared;
+        UUID operation = UUID.randomUUID();
+        UUID playerId = player.getUUID();
+        String opId = operation.toString();
+        OperationRecord order = new OperationRecord(opId, playerId.toString(), session.sessionId().toString(),
+                villager.getUUID().toString(), offer.role().key(), offer.offerId(), session.catalogVersion(),
+                offer.tradeClass().name(), price.longValueExact(), clientNonce == null ? "" : clientNonce,
+                offer.rewardItemId() + "|" + offer.rewardQuantity(), "", OperationState.ITEM_PAYMENT_PENDING,
+                Instant.now().toEpochMilli(), "Item order recorded before payment");
         try {
-            OperationRecord initial = new OperationRecord(
-                    opId, player.getUUID().toString(), session.sessionId().toString(),
-                    villager.getUUID().toString(), offer.role().key(), offer.offerId(),
-                    session.catalogVersion(), offer.tradeClass().name(), resolved.effectivePriceCd(),
-                    clientNonce == null ? "" : clientNonce,
-                    rewardSpec, "",
-                    OperationState.ECONOMY_PREPARED, Instant.now().toEpochMilli(),
-                    "Persisted prior to CasinoEconomy.reserve");
-            prepared = ledger.recordDurable(initial);
-        } catch (IOException io) {
-            inFlightPlayers.remove(player.getUUID());
-            CobbleRoyale.LOGGER.error("Merchant ledger write failed before economy debit for {}", opId, io);
+            ledger.recordDurable(order);
+        } catch (IOException error) {
+            CobbleRoyale.LOGGER.error("Unable to prepare merchant item order {}", opId, error);
+            sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.ambiguous", "", "");
         }
-
-        final PokemonRewardCatalog.ValidatedEntry finalPokemon = chosenPokemon;
-        final boolean finalShiny = chosenShiny;
-        final OperationRecord preparedRec = prepared;
-        final UUID playerId = player.getUUID();
-        final UUID merchantUuid = villager.getUUID();
-        final int merchantEntityId = villager.getId();
-
-        economy.reserve(opUuid, reqUuid, player, price).whenComplete((debited, error) -> server.execute(() -> {
-            try {
-                if (error != null) {
-                    // Fail-closed: unknown if debit completed -> freeze for review
-                    safeTransition(preparedRec, OperationState.MANUAL_REVIEW_REQUIRED, null,
-                            "AMBIGUOUS_DEBIT after reserve exception: " + error.getMessage());
+        pendingItemPurchases.put(opId, order);
+        inFlightPlayers.add(playerId);
+        economy.reserve(operation, requestId(operation), player, price)
+                .whenComplete((debited, error) -> server.execute(() -> {
                     ServerPlayer online = server.getPlayerList().getPlayer(playerId);
-                    if (online != null) {
-                        sendNoticeSafe(online, merchantEntityId, false, "screen.cobbleroyale.merchant.err.ambiguous", "", "");
-                    }
-                    return;
-                }
-                if (!Boolean.TRUE.equals(debited)) {
-                    safeTransition(preparedRec, OperationState.CANCELLED, null, "Reserve declined (insufficient funds or unavailable)");
-                    ServerPlayer online = server.getPlayerList().getPlayer(playerId);
-                    if (online != null) {
-                        sendNoticeSafe(online, merchantEntityId, false, "screen.cobbleroyale.merchant.err.insufficient", "", "");
-                        refreshIfOpen(online);
-                    }
-                    return;
-                }
-
-                // Debit is now DURABLY CONFIRMED on disk by CasinoEconomy!
-                OperationRecord debitConfirmed = ledger.recordDurable(preparedRec.transition(
-                        OperationState.DEBIT_CONFIRMED, null, "CasinoEconomy.reserve confirmed durable debit"));
-
-                // Re-verify online/alive/dimension/capacity right before delivery
-                ServerPlayer online = server.getPlayerList().getPlayer(playerId);
-                if (online == null || !isPlayerEligible(online)) {
-                    queueCompensation(debitConfirmed, opUuid, "Player disconnected or died before delivery; proven non-delivery");
-                    return;
-                }
-
-                if (offer.tradeClass() == TradeClass.GACHA_POKEMON) {
-                    if (!PokemonRewardDelivery.hasStorageCapacity(online)) {
-                        queueCompensation(debitConfirmed, opUuid, "Party & PC full before delivery; proven non-delivery");
-                        sendNoticeSafe(online, merchantEntityId, false, "screen.cobbleroyale.merchant.err.storage_full", "", "");
-                        refreshIfOpen(online);
+                    if (error != null || !Boolean.TRUE.equals(debited) || !isPlayerEligible(online)
+                            || !isMerchantEligible(online, villager, session.role())
+                            || !MerchantItemDelivery.canFit(online.getInventory(), reward)) {
+                        inFlightPlayers.remove(playerId);
+                        // Any open round is refunded. Only the journal can say whether it committed.
+                        recoverItemPurchase(order);
                         return;
                     }
-                    OperationRecord attempting = ledger.recordDurable(debitConfirmed.transition(
-                            OperationState.DELIVERY_ATTEMPTED, null, "Delivering pre-selected Pokemon to Party/PC"));
-                    PokemonRewardDelivery.DeliveryResult res = PokemonRewardDelivery.deliverIdempotent(
-                            online, opId, finalPokemon, finalShiny);
-                    if (!res.delivered()) {
-                        queueCompensation(attempting, opUuid, "Pokemon delivery returned false (" + res.destination() + ")");
-                        sendNoticeSafe(online, merchantEntityId, false, "screen.cobbleroyale.merchant.err.storage_full", "", "");
-                        refreshIfOpen(online);
-                        return;
-                    }
-                    String evidence = "POKEMON_UUID:" + res.pokemonUuid() + ":" + res.destination();
-                    OperationRecord delivered = ledger.recordDurable(attempting.transition(
-                            OperationState.DELIVERY_CONFIRMED, evidence, "Pokemon persisted with NBT opId in " + res.destination()));
-                    consumeStock(merchantUuid, offer.offerId());
-                    economy.commitResult(opUuid, "MERCHANT:" + offer.offerId(), Map.of());
-                    ledger.recordDurable(delivered.transition(OperationState.COMPLETED, evidence, "Purchase completed"));
-                    sendNoticeSafe(online, merchantEntityId, true, "screen.cobbleroyale.merchant.ok.pokemon",
-                            finalPokemon.resolvedSpeciesName(), Integer.toString(finalPokemon.raw().level()));
-                    refreshIfOpen(online);
-                } else {
-                    Item rewardItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(offer.rewardItemId()));
-                    ItemStack stack = new ItemStack(rewardItem, offer.rewardQuantity());
-                    if (!canFitItemStack(online, stack)) {
-                        queueCompensation(debitConfirmed, opUuid, "Inventory became full before delivery; proven non-delivery");
-                        sendNoticeSafe(online, merchantEntityId, false, "screen.cobbleroyale.merchant.err.inventory_full", "", "");
-                        refreshIfOpen(online);
-                        return;
-                    }
-                    OperationRecord attempting = ledger.recordDurable(debitConfirmed.transition(
-                            OperationState.DELIVERY_ATTEMPTED, null, "Delivering CD_FOR_ITEM stack"));
-                    boolean added = online.getInventory().add(stack.copy());
-                    if (!added) {
-                        queueCompensation(attempting, opUuid, "Inventory.add returned false; proven non-delivery");
-                        sendNoticeSafe(online, merchantEntityId, false, "screen.cobbleroyale.merchant.err.inventory_full", "", "");
-                        refreshIfOpen(online);
-                        return;
-                    }
-                    String evidence = "ITEM:" + offer.rewardItemId() + "x" + offer.rewardQuantity();
-                    OperationRecord delivered = ledger.recordDurable(attempting.transition(
-                            OperationState.DELIVERY_CONFIRMED, evidence, "Item delivered to player inventory"));
-                    consumeStock(merchantUuid, offer.offerId());
-                    economy.commitResult(opUuid, "MERCHANT:" + offer.offerId(), Map.of());
-                    ledger.recordDurable(delivered.transition(OperationState.COMPLETED, evidence, "Purchase completed"));
-                    sendNoticeSafe(online, merchantEntityId, true, "screen.cobbleroyale.merchant.ok.purchased",
-                            stack.getHoverName().getString(), "");
-                    refreshIfOpen(online);
-                }
-            } catch (IOException io) {
-                CobbleRoyale.LOGGER.error("Merchant ledger IO error during callback for op {}", opId, io);
-            } finally {
-                inFlightPlayers.remove(playerId);
-            }
-        }));
-
+                    economy.commitResult(operation, paymentOutcome(order), Map.of())
+                            .whenComplete((ignored, failure) -> server.execute(() -> {
+                                inFlightPlayers.remove(playerId);
+                                recoverItemPurchase(order);
+                            }));
+                }));
+        refreshMerchantSessions(villager.getUUID());
         return new PurchaseOutcome(true, opId, "PENDING", "", "");
     }
 
-    private void queueCompensation(OperationRecord current, UUID opUuid, String reason) throws IOException {
-        OperationRecord comp = ledger.recordDurable(current.transition(OperationState.COMPENSATION_PENDING, null, reason));
-        CasinoEconomy eco = economy();
-        if (eco != null && eco.isAvailable() && compensationInFlight.add(comp.operationId())) {
-            eco.refund(opUuid).whenComplete((ignored, err) -> server.execute(() -> {
-                compensationInFlight.remove(comp.operationId());
-                if (err == null) {
-                    safeTransition(comp, OperationState.COMPENSATED, null, "Refunded once via CasinoEconomy.refund");
-                }
-            }));
+    private void recoverItemPurchase(OperationRecord order) {
+        UUID playerId = UUID.fromString(order.playerUuid());
+        UUID operation = UUID.fromString(order.operationId());
+        if (!inFlightPlayers.add(playerId)) {
+            return;
+        }
+        if (verifiedPayments.contains(order.operationId())) {
+            try {
+                deliverPaidItem(order, playerId, operation);
+            } finally {
+                inFlightPlayers.remove(playerId);
+            }
+            return;
+        }
+        CasinoEconomy economy = economy();
+        if (economy == null || !economy.isAvailable()) {
+            inFlightPlayers.remove(playerId);
+            return;
+        }
+        economy.merchantPayment(operation, requestId(operation), playerId, BigInteger.valueOf(order.priceCd()),
+                        paymentOutcome(order))
+                .whenComplete((payment, error) -> server.execute(() -> {
+                    if (error != null) {
+                        inFlightPlayers.remove(playerId);
+                        return;
+                    }
+                    if (payment == CasinoJournal.MerchantPayment.OPEN
+                            && order.state() == OperationState.ITEM_PAYMENT_PENDING) {
+                        economy.refund(operation).whenComplete((ignored, refundError) ->
+                                server.execute(() -> inFlightPlayers.remove(playerId)));
+                        return;
+                    }
+                    try {
+                        reconcileItemPayment(order, payment, playerId, operation);
+                    } catch (IOException | RuntimeException failure) {
+                        CobbleRoyale.LOGGER.error("Unable to reconcile merchant item order {}", operation, failure);
+                    } finally {
+                        inFlightPlayers.remove(playerId);
+                    }
+                }));
+    }
+
+    private void reconcileItemPayment(OperationRecord order, CasinoJournal.MerchantPayment payment,
+                                      UUID playerId, UUID operation) throws IOException {
+        if (payment == CasinoJournal.MerchantPayment.PAID) {
+            if (order.state() == OperationState.ITEM_PAYMENT_PENDING) {
+                order = ledger.recordDurable(order.transition(OperationState.ITEM_DELIVERY_PENDING, null,
+                        "Exact CobbleDollars payment committed in CasinoJournal"));
+                pendingItemPurchases.put(order.operationId(), order);
+                consumeStock(UUID.fromString(order.merchantUuid()), order.offerId());
+            }
+            verifiedPayments.add(order.operationId());
+            deliverPaidItem(order, playerId, operation);
+            return;
+        }
+        boolean cancelled = order.state() == OperationState.ITEM_PAYMENT_PENDING
+                && (payment == CasinoJournal.MerchantPayment.ABSENT || payment == CasinoJournal.MerchantPayment.REFUNDED);
+        ledger.recordDurable(order.transition(cancelled ? OperationState.CANCELLED : OperationState.MANUAL_REVIEW_REQUIRED,
+                null, "CasinoJournal payment: " + payment));
+        pendingItemPurchases.remove(order.operationId());
+        notifyItemOrder(playerId, order, false, cancelled ? "screen.cobbleroyale.merchant.err.payment_cancelled"
+                : "screen.cobbleroyale.merchant.err.ambiguous", "");
+        refreshMerchantSessions(UUID.fromString(order.merchantUuid()));
+    }
+
+    private void deliverPaidItem(OperationRecord order, UUID playerId, UUID operation) {
+        ServerPlayer online = server.getPlayerList().getPlayer(playerId);
+        if (!isPlayerEligible(online)) {
+            return;
+        }
+        try {
+            int separator = order.rewardSpec().lastIndexOf('|');
+            int count = Integer.parseInt(order.rewardSpec().substring(separator + 1));
+            ItemStack reward = rewardStack(order.rewardSpec().substring(0, separator), count);
+            if (reward.isEmpty() || !MerchantItemDelivery.deliver(server, online, operation, reward)) {
+                return;
+            }
+            ledger.recordDurable(order.transition(OperationState.COMPLETED, "PLAYER_CHECKPOINT:" + operation,
+                    "Item and receipt verified in the durable player checkpoint"));
+            pendingItemPurchases.remove(order.operationId());
+            verifiedPayments.remove(order.operationId());
+            notifyItemOrder(playerId, order, true, "screen.cobbleroyale.merchant.ok.purchased",
+                    reward.getHoverName().getString());
+            refreshMerchantSessions(UUID.fromString(order.merchantUuid()));
+        } catch (IOException | RuntimeException failure) {
+            CobbleRoyale.LOGGER.error("Merchant payment {} is retained for delivery retry", operation, failure);
         }
     }
 
-    private void safeTransition(OperationRecord rec, OperationState next, String evidence, String note) {
-        try {
-            ledger.recordDurable(rec.transition(next, evidence, note));
-        } catch (IOException e) {
-            CobbleRoyale.LOGGER.error("Failed durable transition {} -> {}", rec.operationId(), next, e);
+    private void notifyItemOrder(UUID playerId, OperationRecord order, boolean success, String key, String arg) {
+        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+        ActiveSession session = sessions.get(playerId);
+        if (player != null && session != null && session.merchantUuid().toString().equals(order.merchantUuid())) {
+            sendNoticeSafe(player, session.merchantEntityId(), success, key, arg, "");
         }
+    }
+
+    private static ItemStack rewardStack(String itemId, int count) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        return id == null || !BuiltInRegistries.ITEM.containsKey(id) || count < 1
+                ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(id), count);
+    }
+
+    private static UUID requestId(UUID operation) {
+        return UUID.nameUUIDFromBytes(("merchant-item:" + operation).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String paymentOutcome(OperationRecord order) {
+        return CasinoJournal.MERCHANT_ITEM_RESULT_PREFIX + order.offerId() + "|" + order.rewardSpec();
     }
 
     public OperationRecord adminResolve(String opId, String actor, AdminResolutionAction action, String reason) throws IOException {
@@ -547,12 +523,47 @@ public final class MerchantService {
         return updated;
     }
 
-    public void sendSnapshot(ServerPlayer player, ActiveSession session) {
+    private void refreshOpenSessions() {
+        var open = sessions.entrySet().iterator();
+        while (open.hasNext()) {
+            var entry = open.next();
+            ActiveSession session = entry.getValue();
+            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+            if (!isPlayerEligible(player) || !(player.serverLevel().getEntity(session.merchantEntityId()) instanceof Villager villager)
+                    || !villager.getUUID().equals(session.merchantUuid()) || !isMerchantEligible(player, villager, session.role())) {
+                open.remove();
+                continue;
+            }
+            maybeRestock(session.merchantUuid());
+            sendSnapshot(player, session);
+        }
+    }
+
+    private void refreshMerchantSessions(UUID merchantUuid) {
+        for (var entry : sessions.entrySet()) {
+            if (merchantUuid.equals(entry.getValue().merchantUuid())) {
+                ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+                if (player != null) {
+                    sendSnapshot(player, entry.getValue());
+                }
+            }
+        }
+    }
+
+    private void sendSnapshot(ServerPlayer player, ActiveSession session) {
+        sendSnapshot(player, session, false);
+    }
+
+    private void sendSnapshot(ServerPlayer player, ActiveSession session, boolean open) {
         String balanceStr = readBalanceText(player);
         List<OfferView> views = new ArrayList<>();
-        for (OfferDefinition def : catalog.offersFor(session.role())) {
-            int rem = remainingStock(session.merchantUuid(), def);
-            ResolvedOffer ro = catalog.resolveLive(def, config, rem);
+        for (OfferDefinition reference : catalog.offersFor(session.role())) {
+            int rem = remainingStock(session.merchantUuid(), reference);
+            ResolvedOffer ro = catalog.resolveLive(reference, config, rem);
+            OfferDefinition def = ro.definition();
+            if (ro.status() == OfferStatus.LOCKED_NOT_COPIED || ro.status() == OfferStatus.LOCKED_DISABLED_REF) {
+                continue;
+            }
             String preview = buildPreviewSummary(def);
             views.add(new OfferView(
                     def.offerId(),
@@ -578,7 +589,7 @@ public final class MerchantService {
                 balanceStr,
                 session.purchaseToken(),
                 session.catalogVersion(),
-                true,
+                open,
                 views));
     }
 
@@ -590,25 +601,7 @@ public final class MerchantService {
     }
 
     private String buildPreviewSummary(OfferDefinition def) {
-        if (def.tradeClass() == TradeClass.GACHA_POKEMON && !def.pokemonPoolId().isBlank()) {
-            List<PokemonRewardCatalog.RawEntry> pool = PokemonRewardCatalog.get().entriesInPool(def.pokemonPoolId());
-            int totalW = pool.stream().mapToInt(PokemonRewardCatalog.RawEntry::weight).sum();
-            return "Pool '" + def.pokemonPoolId() + "': " + pool.size() + " species | total weight=" + totalW
-                    + " | shiny default=1/2048, boosted=1/512, yes=100%";
-        }
-        if (def.tradeClass() == TradeClass.ITEM_FOR_ITEM) {
-            return def.costQuantity() + "x " + def.costItemId() + " -> " + def.rewardQuantity() + "x " + def.rewardItemId();
-        }
-        return def.notes();
-    }
-
-    private List<PokemonRewardCatalog.ValidatedEntry> validatedPokemonPool(String poolId) {
-        PokemonRewardCatalog.ValidationReport report = pokemonValidationCache;
-        if (report == null) {
-            report = PokemonRewardCatalog.get().validateAgainstCobblemon();
-            pokemonValidationCache = report;
-        }
-        return report.validEntries().stream().filter(e -> e.raw().pool().equals(poolId)).toList();
+        return def.tradeClass() == TradeClass.GACHA_POKEMON ? def.pokemonPoolId() : def.dependencyModId();
     }
 
     private String readBalanceText(ServerPlayer player) {
@@ -617,7 +610,8 @@ public final class MerchantService {
             return "N/A";
         }
         try {
-            return eco.balance(player).toString();
+            String balance = eco.balance(player).toString();
+            return balance.length() <= 64 ? balance : balance.substring(0, 16) + "…";
         } catch (RuntimeException e) {
             return "N/A";
         }
@@ -640,7 +634,14 @@ public final class MerchantService {
     public int remainingStock(UUID merchantUuid, OfferDefinition offer) {
         Map<String, Integer> used = merchantStockUsed.get(merchantUuid);
         int u = used == null ? 0 : used.getOrDefault(offer.offerId(), 0);
-        return Math.max(0, offer.maxStock() - u);
+        int pending = 0;
+        for (OperationRecord order : pendingItemPurchases.values()) {
+            if (order.state() == OperationState.ITEM_PAYMENT_PENDING && order.offerId().equals(offer.offerId())
+                    && order.merchantUuid().equals(merchantUuid.toString())) {
+                pending++;
+            }
+        }
+        return Math.max(0, offer.maxStock() - u - pending);
     }
 
     private void consumeStock(UUID merchantUuid, String offerId) {
@@ -706,22 +707,4 @@ public final class MerchantService {
         return remaining == 0;
     }
 
-    private static boolean canFitItemStack(ServerPlayer player, ItemStack stack) {
-        if (stack.isEmpty()) return true;
-        int remaining = stack.getCount();
-        for (int i = 0; i < player.getInventory().items.size(); i++) {
-            ItemStack slot = player.getInventory().items.get(i);
-            if (slot.isEmpty()) {
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(slot, stack)) {
-                int space = slot.getMaxStackSize() - slot.getCount();
-                if (space > 0) {
-                    remaining -= space;
-                    if (remaining <= 0) return true;
-                }
-            }
-        }
-        return false;
-    }
 }

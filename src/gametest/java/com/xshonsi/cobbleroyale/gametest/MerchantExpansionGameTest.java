@@ -261,4 +261,53 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
 
         test.succeed();
     }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void merchant_completion_resolves_replacements_and_optional_items(GameTestHelper test) {
+        var catalog = MerchantCatalog.get();
+        var config = MerchantConfig.defaults().withGates(true, true, true);
+        int replacements = 0;
+        int optional = 0;
+        for (var original : catalog.allOffers()) {
+            var live = catalog.resolveLive(original, config, original.maxStock());
+            var offer = live.definition();
+            if (!offer.rewardItemId().equals(original.rewardItemId())) {
+                replacements++;
+                test.assertTrue(live.active() && offer.referencePriceCd() > 0, "Invalid replacement " + offer.offerId());
+            }
+            if (offer.tradeClass() == MerchantCatalog.TradeClass.GACHA_POKEMON) {
+                test.assertFalse(live.active(), "Pokémon activation requires a qualified durability contract");
+            }
+            if (List.of("tmcraft", "cobblecuisine").contains(offer.dependencyModId())) {
+                optional++;
+                boolean loaded = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(offer.dependencyModId());
+                test.assertTrue(loaded ? live.active() : live.status() == MerchantCatalog.OfferStatus.LOCKED_MISSING_DEP,
+                        "Unexpected optional dependency result for " + offer.offerId() + ": " + live.status());
+            }
+        }
+        test.assertTrue(replacements == 20 && optional == 37, "All replacement and optional rows must be verified");
+        test.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void merchant_completion_validates_268_and_uses_native_pc(GameTestHelper test) {
+        var report = PokemonRewardCatalog.get().validateAgainstCobblemon();
+        Set<String> rejected = new HashSet<>();
+        report.rejectedEntries().forEach(entry -> rejected.add(entry.raw().rawPokemonId()));
+        test.assertTrue(report.validCount() == 268 && rejected.equals(Set.of("alolan_pikachu", "netherite_gholdengo")),
+                "Expected precisely 268 accepted rows and the two unregistered forms: " + rejected);
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        var sample = report.validEntries().getFirst();
+        for (int i = 0; i < 6; i++) {
+            var result = PokemonRewardDelivery.deliverIdempotent(player, UUID.randomUUID().toString(), sample, false);
+            test.assertTrue("PARTY".equals(result.destination()), "Expected six native Party slots");
+        }
+        String operation = UUID.randomUUID().toString();
+        var pc = PokemonRewardDelivery.deliverIdempotent(player, operation, sample, true);
+        test.assertTrue("PC".equals(pc.destination()), "Full Party must route to native PC");
+        var replay = PokemonRewardDelivery.deliverIdempotent(player, operation, sample, false);
+        test.assertTrue("ALREADY_PRESENT".equals(replay.destination()) && pc.pokemonUuid().equals(replay.pokemonUuid()),
+                "A retried delivery must find the existing native PC reward");
+        test.succeed();
+    }
 }

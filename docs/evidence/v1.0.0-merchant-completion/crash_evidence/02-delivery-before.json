@@ -1,0 +1,32 @@
+{
+  "player": "0bbf1016-c2b2-33cf-b9f4-17ea8d6214df",
+  "cobbledollars": "6000",
+  "poke_balls": 2,
+  "receipt": "a47f13a0-2983-44cf-bba4-7d219912d518",
+  "orders": [
+    {
+      "operationId": "28a4348f-575c-463f-b8b3-1d0a6b625ab9",
+      "priceCd": 2000,
+      "rewardSpec": "cobblemon:poke_ball|1",
+      "deliveredEvidence": "PLAYER_CHECKPOINT:28a4348f-575c-463f-b8b3-1d0a6b625ab9",
+      "state": "COMPLETED",
+      "note": "Item and receipt verified in the durable player checkpoint"
+    },
+    {
+      "operationId": "c957dc44-03eb-4daa-a3b9-b4498ff7ef87",
+      "priceCd": 2000,
+      "rewardSpec": "cobblemon:poke_ball|1",
+      "deliveredEvidence": "",
+      "state": "CANCELLED",
+      "note": "CasinoJournal payment: REFUNDED"
+    },
+    {
+      "operationId": "a47f13a0-2983-44cf-bba4-7d219912d518",
+      "priceCd": 2000,
+      "rewardSpec": "cobblemon:poke_ball|1",
+      "deliveredEvidence": "",
+      "state": "ITEM_DELIVERY_PENDING",
+      "note": "Exact CobbleDollars payment committed in CasinoJournal"
+    }
+  ]
+}

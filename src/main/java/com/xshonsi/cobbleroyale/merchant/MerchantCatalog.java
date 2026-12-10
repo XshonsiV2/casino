@@ -35,8 +35,11 @@ import java.util.function.Predicate;
  * Every offer is validated against real item registries, optional mod presence, and fail-closed gates.
  */
 public final class MerchantCatalog {
-    public static final int CATALOG_VERSION = 1;
+    public static final int CATALOG_VERSION = 2;
     private static final String RESOURCE_PATH = "/data/cobbleroyale/merchants/reference_trades_defaults.json";
+
+    private record Replacement(String category, String item, long priceCd) {}
+    private static final Map<Integer, Replacement> REPLACEMENTS = loadReplacements();
 
     public enum TradeClass {
         ITEM_FOR_ITEM,
@@ -186,6 +189,33 @@ public final class MerchantCatalog {
         return new MerchantCatalog(offers);
     }
 
+    private static Map<Integer, Replacement> loadReplacements() {
+        String path = "/data/cobbleroyale/merchants/provider_price_replacements.json";
+        try (InputStream input = MerchantCatalog.class.getResourceAsStream(path)) {
+            if (input == null) {
+                throw new IllegalStateException("Missing audited merchant replacements: " + path);
+            }
+            JsonObject root = new Gson().fromJson(new InputStreamReader(input, StandardCharsets.UTF_8), JsonObject.class);
+            Map<Integer, Replacement> replacements = new HashMap<>();
+            root.entrySet().forEach(entry -> replacements.put(Integer.parseInt(entry.getKey()),
+                    new Gson().fromJson(entry.getValue(), Replacement.class)));
+            return Map.copyOf(replacements);
+        } catch (IOException error) {
+            throw new IllegalStateException("Unable to load audited merchant replacements", error);
+        }
+    }
+
+    private static OfferDefinition liveDefinition(OfferDefinition reference) {
+        Replacement replacement = REPLACEMENTS.get(reference.sourceRowIndex());
+        if (replacement == null || !reference.referenceEnabledByDefault()
+                || !"casinorocket".equals(reference.dependencyModId())) {
+            return reference;
+        }
+        return new OfferDefinition(reference.sourceRowIndex(), reference.offerId(), reference.role(), replacement.category(),
+                TradeClass.CD_FOR_ITEM, replacement.item(), 1, replacement.priceCd(), "", 0,
+                true, "cobblemon", "", reference.maxStock(), "CobbleDollars default shop price");
+    }
+
     private static String mapGachaponToPool(String itemId) {
         if (itemId.contains("poke_gachapon")) return "common";
         if (itemId.contains("great_gachapon")) return "uncommon";
@@ -233,8 +263,9 @@ public final class MerchantCatalog {
 
     /** Runtime resolver using live FabricLoader + BuiltInRegistries.ITEM. */
     public ResolvedOffer resolveLive(OfferDefinition offer, MerchantConfig config, int remainingStock) {
-        return resolve(
-                offer,
+        OfferDefinition effective = liveDefinition(offer);
+        ResolvedOffer resolved = resolve(
+                effective,
                 config,
                 remainingStock,
                 modId -> "minecraft".equals(modId) || FabricLoader.getInstance().isModLoaded(modId),
@@ -242,6 +273,12 @@ public final class MerchantCatalog {
                     ResourceLocation rl = ResourceLocation.tryParse(itemId);
                     return rl != null && BuiltInRegistries.ITEM.containsKey(rl);
                 });
+        if (resolved.status().purchasable() && (effective.tradeClass() == TradeClass.GACHA_POKEMON
+                || effective.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON)) {
+            return new ResolvedOffer(effective, OfferStatus.LOCKED_GATE_POKEMON, resolved.effectivePriceCd(),
+                    resolved.remainingStock(), "Cobblemon delivery has no qualified durable checkpoint");
+        }
+        return resolved;
     }
 
     /** Pure deterministic resolver (also unit-testable with any dependency matrix without Fabric runtime). */

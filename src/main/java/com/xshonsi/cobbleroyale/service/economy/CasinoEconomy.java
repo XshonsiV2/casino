@@ -298,6 +298,15 @@ public final class CasinoEconomy implements AutoCloseable {
         });
     }
 
+    public CompletableFuture<CasinoJournal.MerchantPayment> merchantPayment(UUID round, UUID request, UUID player,
+                                                                              BigInteger amount, String outcome) {
+        requireServerThread();
+        if (!isAvailable()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Casinomon Royale economy is unavailable"));
+        }
+        return journal.merchantPayment(round, request, player, amount, outcome);
+    }
+
     public CompletableFuture<Void> refund(UUID round) {
         requireServerThread();
         if (journal == null) {

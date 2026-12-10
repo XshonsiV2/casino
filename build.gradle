@@ -382,6 +382,7 @@ tasks.register('verifyReleaseJar') {
                 requireEntry("assets/cobbleroyale/textures/entity/zombie_villager/profession/royale_${role}.png.mcmeta")
             }
             requireEntry('data/minecraft/tags/point_of_interest_type/acquirable_job_site.json')
+            requireEntry('data/cobbleroyale/merchants/provider_price_replacements.json')
             requireEntry('data/cobbleroyale/merchants/reference_trades_defaults.json')
             requireEntry('data/cobbleroyale/merchants/pokemon_rewards_defaults.json')
             requireEntry('data/cobbleroyale/grand_v3/structures/credits.json')

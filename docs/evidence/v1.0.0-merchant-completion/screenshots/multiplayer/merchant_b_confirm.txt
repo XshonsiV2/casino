@@ -1,0 +1,7 @@
+player=MerchantQA_B
+uuid=87554b52-ac3e-36b0-bcaf-4e6b3053d9c8
+balance=10000
+poke_balls=0
+price=2000
+stock=16/16
+gui=480x270

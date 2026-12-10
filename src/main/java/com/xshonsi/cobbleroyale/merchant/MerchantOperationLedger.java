@@ -40,6 +40,8 @@ public final class MerchantOperationLedger {
         REQUESTED(false),
         VALIDATED(false),
         ECONOMY_PREPARED(false),
+        ITEM_PAYMENT_PENDING(false),
+        ITEM_DELIVERY_PENDING(false),
         DEBIT_CONFIRMED(false),
         DELIVERY_ATTEMPTED(false),
         DELIVERY_CONFIRMED(false),
@@ -208,13 +210,22 @@ public final class MerchantOperationLedger {
 
     /** Records a new durable state transition using fsynced atomic persistence. */
     public synchronized OperationRecord recordDurable(OperationRecord rec) throws IOException {
-        records.put(rec.operationId(), rec);
+        OperationRecord previous = records.put(rec.operationId(), rec);
+        try {
+            persistAtomicSnapshot();
+        } catch (IOException error) {
+            if (previous == null) {
+                records.remove(rec.operationId());
+            } else {
+                records.put(rec.operationId(), previous);
+            }
+            throw error;
+        }
         if (rec.clientNonce() != null && !rec.clientNonce().isBlank()) {
             intentKeyToOperationId.put(
                     intentKey(rec.playerUuid(), rec.sessionId(), rec.offerId(), rec.clientNonce()),
                     rec.operationId());
         }
-        persistAtomicSnapshot();
         return rec;
     }
 
@@ -273,7 +284,8 @@ public final class MerchantOperationLedger {
                     dirty = true;
                 }
                 case COMPLETED, CANCELLED, COMPENSATED, COMPENSATION_PENDING,
-                     AMBIGUOUS_DEBIT, AMBIGUOUS_DELIVERY, MANUAL_REVIEW_REQUIRED -> {
+                     AMBIGUOUS_DEBIT, AMBIGUOUS_DELIVERY, MANUAL_REVIEW_REQUIRED,
+                     ITEM_PAYMENT_PENDING, ITEM_DELIVERY_PENDING -> {
                     // Preserved strictly intact; never delete pending or ambiguous records.
                 }
             }

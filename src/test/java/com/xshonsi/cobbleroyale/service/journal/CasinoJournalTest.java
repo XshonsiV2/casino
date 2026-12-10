@@ -26,6 +26,39 @@ final class CasinoJournalTest {
     private Path directory;
 
     @Test
+    void merchantPaymentStatusSurvivesCompactionAndSeparatesPurchasesFromWagers(@TempDir Path directory) {
+        Path path = directory.resolve("merchant.journal");
+        UUID round = UUID.randomUUID();
+        UUID request = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        String outcome = "MERCHANT_ITEM_V2:sitrus";
+        UUID interrupted = UUID.randomUUID();
+        UUID interruptedRequest = UUID.randomUUID();
+        try (CasinoJournal journal = CasinoJournal.open(path).join()) {
+            assertEquals(CasinoJournal.MerchantPayment.ABSENT,
+                    journal.merchantPayment(round, request, player, STAKE, outcome).join());
+            Operation debit = journal.prepareReservation(round, request, player, STAKE).join();
+            assertEquals(CasinoJournal.MerchantPayment.OPEN,
+                    journal.merchantPayment(round, request, player, STAKE, outcome).join());
+            journal.confirm(debit.id()).join();
+            journal.commitResult(round, outcome, Map.of()).join();
+            assertEquals(CasinoJournal.MerchantPayment.PAID,
+                    journal.merchantPayment(round, request, player, STAKE, outcome).join());
+            assertEquals(CasinoJournal.MerchantPayment.CONFLICT,
+                    journal.merchantPayment(round, request, player, STAKE, "different").join());
+            assertEquals(0L, journal.statistics(player).join().rounds());
+            assertTrue(journal.compactIfSafe().join().compacted());
+            journal.prepareReservation(interrupted, interruptedRequest, player, STAKE).join();
+        }
+        try (CasinoJournal journal = CasinoJournal.open(path).join()) {
+            assertEquals(CasinoJournal.MerchantPayment.PAID,
+                    journal.merchantPayment(round, request, player, STAKE, outcome).join());
+            assertEquals(CasinoJournal.MerchantPayment.REFUNDED,
+                    journal.merchantPayment(interrupted, interruptedRequest, player, STAKE, outcome).join());
+        }
+    }
+
+    @Test
     void confirmedStakeAndResultReplayWithoutDuplicatingCredits() {
         Path path = directory.resolve("round.journal");
         UUID round = UUID.randomUUID();

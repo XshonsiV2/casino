@@ -44,6 +44,8 @@ import java.util.concurrent.Semaphore;
 public final class CasinoJournal implements AutoCloseable {
     public enum Kind { RESERVATION, CREDIT }
     public enum Status { PENDING, CONFIRMED, CANCELLED }
+    public enum MerchantPayment { ABSENT, OPEN, REFUNDED, PAID, CONFLICT }
+    public static final String MERCHANT_ITEM_RESULT_PREFIX = "MERCHANT_ITEM_V2:";
 
     public static final class BusyException extends RejectedExecutionException {
         private static final long serialVersionUID = 1L;
@@ -338,6 +340,30 @@ public final class CasinoJournal implements AutoCloseable {
             append(Entry.result(round, outcome, immutablePayouts));
             return null;
         }, true);
+    }
+
+    /** Reads durable evidence for this exact merchant intent, including after journal compaction. */
+    public CompletableFuture<MerchantPayment> merchantPayment(UUID roundId, UUID request, UUID player,
+                                                               BigInteger amount, String outcome) {
+        return submit(() -> {
+            Round round = rounds.get(roundId);
+            Long operationId = requests.get(request);
+            if (round == null && operationId == null) {
+                return MerchantPayment.ABSENT;
+            }
+            Operation operation = operationId == null ? null : operations.get(operationId);
+            if (round == null || operation == null || !operation.round().equals(roundId)
+                    || !operation.player().equals(player) || !operation.amount().equals(amount)) {
+                return MerchantPayment.CONFLICT;
+            }
+            return switch (round.status) {
+                case OPEN -> MerchantPayment.OPEN;
+                case REFUNDED -> MerchantPayment.REFUNDED;
+                case COMMITTED -> operation.status() == Status.CONFIRMED && outcome.startsWith(MERCHANT_ITEM_RESULT_PREFIX)
+                        && Arrays.equals(round.resultFingerprint, fingerprint(outcome, Map.of()))
+                        ? MerchantPayment.PAID : MerchantPayment.CONFLICT;
+            };
+        });
     }
 
     public CompletableFuture<Void> refund(UUID round) {
@@ -1013,11 +1039,13 @@ public final class CasinoJournal implements AutoCloseable {
                 round.status = RoundStatus.COMMITTED;
                 committedRoundCount++;
                 round.resultFingerprint = fingerprint(entry.outcome(), entry.payouts());
-                round.reservations.forEach((player, stake) -> {
-                    PlayerStatistics previous = statisticsByPlayer.getOrDefault(player, PlayerStatistics.EMPTY);
-                    BigInteger gross = entry.payouts().getOrDefault(player, BigInteger.ZERO);
-                    statisticsByPlayer.put(player, previous.addResult(stake, gross));
-                });
+                if (!entry.outcome().startsWith(MERCHANT_ITEM_RESULT_PREFIX)) {
+                    round.reservations.forEach((player, stake) -> {
+                        PlayerStatistics previous = statisticsByPlayer.getOrDefault(player, PlayerStatistics.EMPTY);
+                        BigInteger gross = entry.payouts().getOrDefault(player, BigInteger.ZERO);
+                        statisticsByPlayer.put(player, previous.addResult(stake, gross));
+                    });
+                }
                 new TreeMap<>(entry.payouts()).forEach((player, amount) ->
                     addOperation(entry.round(), null, player, amount, Kind.CREDIT));
                 round.reservations = Map.of();

@@ -1,0 +1,271 @@
+row_index,pool,pokemon_id,level,ivs_per_stat,shiny_mode,weight,pool_total_weight,relative_weight_in_pool_pct,source_availability,propiedades_cobblemon,peso_total_valido,porcentaje_valido,decision
+1,common,weedle,5,15,default,3,92,3.2609,reference_default_pool,weedle,92,3.2609,VALIDA_EN_COBBLEMON
+2,common,pidgey,5,15,default,3,92,3.2609,reference_default_pool,pidgey,92,3.2609,VALIDA_EN_COBBLEMON
+3,common,clefable,5,15,default,2,92,2.1739,reference_default_pool,clefable,92,2.1739,VALIDA_EN_COBBLEMON
+4,common,abra,5,15,default,3,92,3.2609,reference_default_pool,abra,92,3.2609,VALIDA_EN_COBBLEMON
+5,common,bellsprout,5,15,default,2,92,2.1739,reference_default_pool,bellsprout,92,2.1739,VALIDA_EN_COBBLEMON
+6,common,slowpoke,5,15,default,1,92,1.0870,reference_default_pool,slowpoke,92,1.087,VALIDA_EN_COBBLEMON
+7,common,gastly,5,15,default,3,92,3.2609,reference_default_pool,gastly,92,3.2609,VALIDA_EN_COBBLEMON
+8,common,kangaskhan,5,15,default,1,92,1.0870,reference_default_pool,kangaskhan,92,1.087,VALIDA_EN_COBBLEMON
+9,common,staryu,5,15,default,2,92,2.1739,reference_default_pool,staryu,92,2.1739,VALIDA_EN_COBBLEMON
+10,common,pinsir,10,15,default,1,92,1.0870,reference_default_pool,pinsir,92,1.087,VALIDA_EN_COBBLEMON
+11,common,magikarp,5,15,default,4,92,4.3478,reference_default_pool,magikarp,92,4.3478,VALIDA_EN_COBBLEMON
+12,common,mareep,5,15,default,3,92,3.2609,reference_default_pool,mareep,92,3.2609,VALIDA_EN_COBBLEMON
+13,common,onix,10,15,default,1,92,1.0870,reference_default_pool,onix,92,1.087,VALIDA_EN_COBBLEMON
+14,common,scyther,10,15,default,1,92,1.0870,reference_default_pool,scyther,92,1.087,VALIDA_EN_COBBLEMON
+15,common,heracross,10,15,default,1,92,1.0870,reference_default_pool,heracross,92,1.087,VALIDA_EN_COBBLEMON
+16,common,skarmory,5,15,default,2,92,2.1739,reference_default_pool,skarmory,92,2.1739,VALIDA_EN_COBBLEMON
+17,common,houndour,5,15,default,3,92,3.2609,reference_default_pool,houndour,92,3.2609,VALIDA_EN_COBBLEMON
+18,common,ralts,5,15,default,3,92,3.2609,reference_default_pool,ralts,92,3.2609,VALIDA_EN_COBBLEMON
+19,common,sableye,10,15,default,1,92,1.0870,reference_default_pool,sableye,92,1.087,VALIDA_EN_COBBLEMON
+20,common,mawile,10,15,default,1,92,1.0870,reference_default_pool,mawile,92,1.087,VALIDA_EN_COBBLEMON
+21,common,aron,5,15,default,3,92,3.2609,reference_default_pool,aron,92,3.2609,VALIDA_EN_COBBLEMON
+22,common,meditite,5,15,default,2,92,2.1739,reference_default_pool,meditite,92,2.1739,VALIDA_EN_COBBLEMON
+23,common,electrike,5,15,default,2,92,2.1739,reference_default_pool,electrike,92,2.1739,VALIDA_EN_COBBLEMON
+24,common,carvanha,5,15,default,3,92,3.2609,reference_default_pool,carvanha,92,3.2609,VALIDA_EN_COBBLEMON
+25,common,numel,10,15,default,1,92,1.0870,reference_default_pool,numel,92,1.087,VALIDA_EN_COBBLEMON
+26,common,swablu,5,15,default,3,92,3.2609,reference_default_pool,swablu,92,3.2609,VALIDA_EN_COBBLEMON
+27,common,shuppet,5,15,default,2,92,2.1739,reference_default_pool,shuppet,92,2.1739,VALIDA_EN_COBBLEMON
+28,common,chingling,10,15,default,2,92,2.1739,reference_default_pool,chingling,92,2.1739,VALIDA_EN_COBBLEMON
+29,common,absol,10,15,default,1,92,1.0870,reference_default_pool,absol,92,1.087,VALIDA_EN_COBBLEMON
+30,common,snorunt,5,15,default,2,92,2.1739,reference_default_pool,snorunt,92,2.1739,VALIDA_EN_COBBLEMON
+31,common,buneary,5,15,default,3,92,3.2609,reference_default_pool,buneary,92,3.2609,VALIDA_EN_COBBLEMON
+32,common,riolu,10,15,default,1,92,1.0870,reference_default_pool,riolu,92,1.087,VALIDA_EN_COBBLEMON
+33,common,snover,5,15,default,3,92,3.2609,reference_default_pool,snover,92,3.2609,VALIDA_EN_COBBLEMON
+34,common,drilbur,5,15,default,2,92,2.1739,reference_default_pool,drilbur,92,2.1739,VALIDA_EN_COBBLEMON
+35,common,audino,10,15,default,1,92,1.0870,reference_default_pool,audino,92,1.087,VALIDA_EN_COBBLEMON
+36,common,venipede,5,15,default,2,92,2.1739,reference_default_pool,venipede,92,2.1739,VALIDA_EN_COBBLEMON
+37,common,scraggy,5,15,default,2,92,2.1739,reference_default_pool,scraggy,92,2.1739,VALIDA_EN_COBBLEMON
+38,common,tynamo,5,15,default,2,92,2.1739,reference_default_pool,tynamo,92,2.1739,VALIDA_EN_COBBLEMON
+39,common,litwick,5,15,default,2,92,2.1739,reference_default_pool,litwick,92,2.1739,VALIDA_EN_COBBLEMON
+40,common,litleo,5,15,default,2,92,2.1739,reference_default_pool,litleo,92,2.1739,VALIDA_EN_COBBLEMON
+41,common,inkay,5,15,default,2,92,2.1739,reference_default_pool,inkay,92,2.1739,VALIDA_EN_COBBLEMON
+42,common,binacle,5,15,default,2,92,2.1739,reference_default_pool,binacle,92,2.1739,VALIDA_EN_COBBLEMON
+43,common,hawlucha,10,15,default,2,92,2.1739,reference_default_pool,hawlucha,92,2.1739,VALIDA_EN_COBBLEMON
+44,common,drampa,10,15,default,2,92,2.1739,reference_default_pool,drampa,92,2.1739,VALIDA_EN_COBBLEMON
+45,common,falinks,10,15,default,2,92,2.1739,reference_default_pool,falinks,92,2.1739,VALIDA_EN_COBBLEMON
+46,uncommon,caterpie,10,18,default,4,121,3.3058,reference_default_pool,caterpie,121,3.3058,VALIDA_EN_COBBLEMON
+47,uncommon,meowth,10,18,default,3,121,2.4793,reference_default_pool,meowth,121,2.4793,VALIDA_EN_COBBLEMON
+48,uncommon,machop,10,18,default,4,121,3.3058,reference_default_pool,machop,121,3.3058,VALIDA_EN_COBBLEMON
+49,uncommon,gastly,10,18,default,4,121,3.3058,reference_default_pool,gastly,121,3.3058,VALIDA_EN_COBBLEMON
+50,uncommon,krabby,10,18,default,4,121,3.3058,reference_default_pool,krabby,121,3.3058,VALIDA_EN_COBBLEMON
+51,uncommon,lapras,15,18,default,1,121,0.8264,reference_default_pool,lapras,121,0.8264,VALIDA_EN_COBBLEMON
+52,uncommon,eevee,15,18,default,1,121,0.8264,reference_default_pool,eevee,121,0.8264,VALIDA_EN_COBBLEMON
+53,uncommon,munchlax,10,18,default,3,121,2.4793,reference_default_pool,munchlax,121,2.4793,VALIDA_EN_COBBLEMON
+54,uncommon,trubbish,10,18,default,3,121,2.4793,reference_default_pool,trubbish,121,2.4793,VALIDA_EN_COBBLEMON
+55,uncommon,rookidee,10,18,default,4,121,3.3058,reference_default_pool,rookidee,121,3.3058,VALIDA_EN_COBBLEMON
+56,uncommon,blipbug,10,18,default,3,121,2.4793,reference_default_pool,blipbug,121,2.4793,VALIDA_EN_COBBLEMON
+57,uncommon,chewtle,10,18,default,3,121,2.4793,reference_default_pool,chewtle,121,2.4793,VALIDA_EN_COBBLEMON
+58,uncommon,rolycoly,10,18,default,4,121,3.3058,reference_default_pool,rolycoly,121,3.3058,VALIDA_EN_COBBLEMON
+59,uncommon,applin,10,18,default,2,121,1.6529,reference_default_pool,applin,121,1.6529,VALIDA_EN_COBBLEMON
+60,uncommon,silicobra,10,18,default,3,121,2.4793,reference_default_pool,silicobra,121,2.4793,VALIDA_EN_COBBLEMON
+61,uncommon,toxel,10,18,default,1,121,0.8264,reference_default_pool,toxel,121,0.8264,VALIDA_EN_COBBLEMON
+62,uncommon,sizzlipede,10,18,default,3,121,2.4793,reference_default_pool,sizzlipede,121,2.4793,VALIDA_EN_COBBLEMON
+63,uncommon,hatenna,10,18,default,2,121,1.6529,reference_default_pool,hatenna,121,1.6529,VALIDA_EN_COBBLEMON
+64,uncommon,impidimp,10,18,default,2,121,1.6529,reference_default_pool,impidimp,121,1.6529,VALIDA_EN_COBBLEMON
+65,uncommon,milcery,10,18,default,3,121,2.4793,reference_default_pool,milcery,121,2.4793,VALIDA_EN_COBBLEMON
+66,uncommon,cufant,10,18,default,3,121,2.4793,reference_default_pool,cufant,121,2.4793,VALIDA_EN_COBBLEMON
+67,uncommon,duraludon,15,18,default,1,121,0.8264,reference_default_pool,duraludon,121,0.8264,VALIDA_EN_COBBLEMON
+68,uncommon,pinsir,15,18,boosted,2,121,1.6529,reference_default_pool,pinsir,121,1.6529,VALIDA_EN_COBBLEMON
+69,uncommon,scyther,15,18,boosted,2,121,1.6529,reference_default_pool,scyther,121,1.6529,VALIDA_EN_COBBLEMON
+70,uncommon,numel,10,18,boosted,3,121,2.4793,reference_default_pool,numel,121,2.4793,VALIDA_EN_COBBLEMON
+71,uncommon,absol,15,18,boosted,2,121,1.6529,reference_default_pool,absol,121,1.6529,VALIDA_EN_COBBLEMON
+72,uncommon,riolu,15,18,boosted,2,121,1.6529,reference_default_pool,riolu,121,1.6529,VALIDA_EN_COBBLEMON
+73,uncommon,trapinch,10,18,boosted,3,121,2.4793,reference_default_pool,trapinch,121,2.4793,VALIDA_EN_COBBLEMON
+74,uncommon,salandit,10,18,boosted,3,121,2.4793,reference_default_pool,salandit,121,2.4793,VALIDA_EN_COBBLEMON
+75,uncommon,tyrogue,10,18,boosted,4,121,3.3058,reference_default_pool,tyrogue,121,3.3058,VALIDA_EN_COBBLEMON
+76,uncommon,shinx,10,21,boosted,4,121,3.3058,reference_default_pool,shinx,121,3.3058,VALIDA_EN_COBBLEMON
+77,uncommon,rockruff,10,21,boosted,3,121,2.4793,reference_default_pool,rockruff,121,2.4793,VALIDA_EN_COBBLEMON
+78,uncommon,foongus,10,21,boosted,3,121,2.4793,reference_default_pool,foongus,121,2.4793,VALIDA_EN_COBBLEMON
+79,uncommon,cottonee,10,21,boosted,4,121,3.3058,reference_default_pool,cottonee,121,3.3058,VALIDA_EN_COBBLEMON
+80,uncommon,wingull,10,21,boosted,3,121,2.4793,reference_default_pool,wingull,121,2.4793,VALIDA_EN_COBBLEMON
+81,uncommon,bounsweet,10,21,boosted,3,121,2.4793,reference_default_pool,bounsweet,121,2.4793,VALIDA_EN_COBBLEMON
+82,uncommon,fletchling,10,21,boosted,4,121,3.3058,reference_default_pool,fletchling,121,3.3058,VALIDA_EN_COBBLEMON
+83,uncommon,pawniard,10,21,boosted,3,121,2.4793,reference_default_pool,pawniard,121,2.4793,VALIDA_EN_COBBLEMON
+84,uncommon,ponyta,10,18,boosted,4,121,3.3058,reference_default_pool,ponyta,121,3.3058,VALIDA_EN_COBBLEMON
+85,uncommon,growlithe,10,18,boosted,4,121,3.3058,reference_default_pool,growlithe,121,3.3058,VALIDA_EN_COBBLEMON
+86,uncommon,vulpix,10,18,boosted,4,121,3.3058,reference_default_pool,vulpix,121,3.3058,VALIDA_EN_COBBLEMON
+87,rare,alolan_rattata,20,21,default,4,126,3.1746,reference_default_pool,rattata alolan,124,3.2258,VALIDA_EN_COBBLEMON
+88,rare,alolan_pikachu,20,21,default,2,126,1.5873,reference_default_pool,,,,RECHAZADA_FORMA_NO_REGISTRADA
+89,rare,alolan_sandshrew,20,21,default,2,126,1.5873,reference_default_pool,sandshrew alolan,124,1.6129,VALIDA_EN_COBBLEMON
+90,rare,alolan_vulpix,20,21,default,2,126,1.5873,reference_default_pool,vulpix alolan,124,1.6129,VALIDA_EN_COBBLEMON
+91,rare,alolan_diglett,20,21,default,3,126,2.3810,reference_default_pool,diglett alolan,124,2.4194,VALIDA_EN_COBBLEMON
+92,rare,alolan_meowth,20,21,default,3,126,2.3810,reference_default_pool,meowth alolan,124,2.4194,VALIDA_EN_COBBLEMON
+93,rare,alolan_geodude,20,21,default,4,126,3.1746,reference_default_pool,geodude alolan,124,3.2258,VALIDA_EN_COBBLEMON
+94,rare,alolan_grimer,20,21,default,3,126,2.3810,reference_default_pool,grimer alolan,124,2.4194,VALIDA_EN_COBBLEMON
+95,rare,alolan_exeggutor,25,21,default,1,126,0.7937,reference_default_pool,exeggutor alolan,124,0.8065,VALIDA_EN_COBBLEMON
+96,rare,alolan_marowak,25,21,default,1,126,0.7937,reference_default_pool,marowak alolan,124,0.8065,VALIDA_EN_COBBLEMON
+97,rare,galarian_meowth,20,21,default,4,126,3.1746,reference_default_pool,meowth galarian,124,3.2258,VALIDA_EN_COBBLEMON
+98,rare,galarian_ponyta,20,21,default,3,126,2.3810,reference_default_pool,ponyta galarian,124,2.4194,VALIDA_EN_COBBLEMON
+99,rare,galarian_slowpoke,20,21,default,3,126,2.3810,reference_default_pool,slowpoke galarian,124,2.4194,VALIDA_EN_COBBLEMON
+100,rare,galarian_farfetchd,20,21,default,2,126,1.5873,reference_default_pool,farfetchd galarian,124,1.6129,VALIDA_EN_COBBLEMON
+101,rare,galarian_weezing,25,21,default,1,126,0.7937,reference_default_pool,weezing galarian,124,0.8065,VALIDA_EN_COBBLEMON
+102,rare,galarian_mrmime,20,21,default,3,126,2.3810,reference_default_pool,mrmime galarian,124,2.4194,VALIDA_EN_COBBLEMON
+103,rare,galarian_corsola,20,21,default,3,126,2.3810,reference_default_pool,corsola galarian,124,2.4194,VALIDA_EN_COBBLEMON
+104,rare,galarian_zigzagoon,20,21,default,4,126,3.1746,reference_default_pool,zigzagoon galarian,124,3.2258,VALIDA_EN_COBBLEMON
+105,rare,galarian_darumaka,25,21,default,1,126,0.7937,reference_default_pool,darumaka galarian,124,0.8065,VALIDA_EN_COBBLEMON
+106,rare,galarian_yamask,20,21,default,3,126,2.3810,reference_default_pool,yamask galarian,124,2.4194,VALIDA_EN_COBBLEMON
+107,rare,galarian_stunfisk,20,21,default,2,126,1.5873,reference_default_pool,stunfisk galarian,124,1.6129,VALIDA_EN_COBBLEMON
+108,rare,hisuian_growlithe,20,21,default,4,126,3.1746,reference_default_pool,growlithe hisuian,124,3.2258,VALIDA_EN_COBBLEMON
+109,rare,hisuian_voltorb,20,21,default,4,126,3.1746,reference_default_pool,voltorb hisuian,124,3.2258,VALIDA_EN_COBBLEMON
+110,rare,hisuian_qwilfish,20,21,default,3,126,2.3810,reference_default_pool,qwilfish hisuian,124,2.4194,VALIDA_EN_COBBLEMON
+111,rare,hisuian_sneasel,20,21,default,3,126,2.3810,reference_default_pool,sneasel hisuian,124,2.4194,VALIDA_EN_COBBLEMON
+112,rare,hisuian_lilligant,25,21,default,2,126,1.5873,reference_default_pool,lilligant hisuian,124,1.6129,VALIDA_EN_COBBLEMON
+113,rare,hisuian_zorua,25,21,default,1,126,0.7937,reference_default_pool,zorua hisuian,124,0.8065,VALIDA_EN_COBBLEMON
+114,rare,hisuian_braviary,25,21,default,2,126,1.5873,reference_default_pool,braviary hisuian,124,1.6129,VALIDA_EN_COBBLEMON
+115,rare,hisuian_sliggoo,25,21,default,1,126,0.7937,reference_default_pool,sliggoo hisuian,124,0.8065,VALIDA_EN_COBBLEMON
+116,rare,hisuian_avalugg,25,21,default,2,126,1.5873,reference_default_pool,avalugg hisuian,124,1.6129,VALIDA_EN_COBBLEMON
+117,rare,paldean_tauros,25,21,default,1,126,0.7937,reference_default_pool,tauros paldean,124,0.8065,VALIDA_EN_COBBLEMON
+118,rare,paldean_wooper,20,21,default,3,126,2.3810,reference_default_pool,wooper paldean,124,2.4194,VALIDA_EN_COBBLEMON
+119,rare,mimikyu,20,24,boosted,4,126,3.1746,reference_default_pool,mimikyu,124,3.2258,VALIDA_EN_COBBLEMON
+120,rare,eevee,20,24,boosted,3,126,2.3810,reference_default_pool,eevee,124,2.4194,VALIDA_EN_COBBLEMON
+121,rare,rotom,20,24,boosted,3,126,2.3810,reference_default_pool,rotom,124,2.4194,VALIDA_EN_COBBLEMON
+122,rare,toxel,20,24,boosted,4,126,3.1746,reference_default_pool,toxel,124,3.2258,VALIDA_EN_COBBLEMON
+123,rare,honedge,20,24,boosted,3,126,2.3810,reference_default_pool,honedge,124,2.4194,VALIDA_EN_COBBLEMON
+124,rare,pikachu,20,24,boosted,3,126,2.3810,reference_default_pool,pikachu,124,2.4194,VALIDA_EN_COBBLEMON
+125,rare,zorua,20,24,boosted,2,126,1.5873,reference_default_pool,zorua,124,1.6129,VALIDA_EN_COBBLEMON
+126,rare,smeargle,20,24,boosted,3,126,2.3810,reference_default_pool,smeargle,124,2.4194,VALIDA_EN_COBBLEMON
+127,rare,torkoal,20,24,boosted,2,126,1.5873,reference_default_pool,torkoal,124,1.6129,VALIDA_EN_COBBLEMON
+128,rare,mienfoo,20,24,boosted,2,126,1.5873,reference_default_pool,mienfoo,124,1.6129,VALIDA_EN_COBBLEMON
+129,rare,tinkatink,20,24,boosted,3,126,2.3810,reference_default_pool,tinkatink,124,2.4194,VALIDA_EN_COBBLEMON
+130,rare,shellos,20,24,boosted,3,126,2.3810,reference_default_pool,shellos,124,2.4194,VALIDA_EN_COBBLEMON
+131,rare,gligar,20,24,boosted,4,126,3.1746,reference_default_pool,gligar,124,3.2258,VALIDA_EN_COBBLEMON
+132,rare,charcadet,20,24,boosted,3,126,2.3810,reference_default_pool,charcadet,124,2.4194,VALIDA_EN_COBBLEMON
+133,rare,ferroseed,20,24,boosted,4,126,3.1746,reference_default_pool,ferroseed,124,3.2258,VALIDA_EN_COBBLEMON
+134,ultrarare,dratini,30,24,boosted,16,516,3.1008,reference_default_pool,dratini,516,3.1008,VALIDA_EN_COBBLEMON
+135,ultrarare,larvitar,30,24,boosted,16,516,3.1008,reference_default_pool,larvitar,516,3.1008,VALIDA_EN_COBBLEMON
+136,ultrarare,bagon,30,24,boosted,18,516,3.4884,reference_default_pool,bagon,516,3.4884,VALIDA_EN_COBBLEMON
+137,ultrarare,beldum,30,24,boosted,14,516,2.7132,reference_default_pool,beldum,516,2.7132,VALIDA_EN_COBBLEMON
+138,ultrarare,gible,30,24,boosted,16,516,3.1008,reference_default_pool,gible,516,3.1008,VALIDA_EN_COBBLEMON
+139,ultrarare,deino,30,24,boosted,16,516,3.1008,reference_default_pool,deino,516,3.1008,VALIDA_EN_COBBLEMON
+140,ultrarare,goomy,30,24,boosted,16,516,3.1008,reference_default_pool,goomy,516,3.1008,VALIDA_EN_COBBLEMON
+141,ultrarare,jangmoo,30,24,boosted,18,516,3.4884,reference_default_pool,jangmoo,516,3.4884,VALIDA_EN_COBBLEMON
+142,ultrarare,dreepy,30,24,boosted,14,516,2.7132,reference_default_pool,dreepy,516,2.7132,VALIDA_EN_COBBLEMON
+143,ultrarare,frigibax,30,24,boosted,18,516,3.4884,reference_default_pool,frigibax,516,3.4884,VALIDA_EN_COBBLEMON
+144,ultrarare,omanyte,30,24,boosted,15,516,2.9070,reference_default_pool,omanyte,516,2.907,VALIDA_EN_COBBLEMON
+145,ultrarare,kabuto,30,24,boosted,15,516,2.9070,reference_default_pool,kabuto,516,2.907,VALIDA_EN_COBBLEMON
+146,ultrarare,aerodactyl,30,24,boosted,15,516,2.9070,reference_default_pool,aerodactyl,516,2.907,VALIDA_EN_COBBLEMON
+147,ultrarare,lileep,30,24,boosted,17,516,3.2946,reference_default_pool,lileep,516,3.2946,VALIDA_EN_COBBLEMON
+148,ultrarare,anorith,30,24,boosted,17,516,3.2946,reference_default_pool,anorith,516,3.2946,VALIDA_EN_COBBLEMON
+149,ultrarare,cranidos,30,24,boosted,17,516,3.2946,reference_default_pool,cranidos,516,3.2946,VALIDA_EN_COBBLEMON
+150,ultrarare,shieldon,30,24,boosted,17,516,3.2946,reference_default_pool,shieldon,516,3.2946,VALIDA_EN_COBBLEMON
+151,ultrarare,tirtouga,30,24,boosted,17,516,3.2946,reference_default_pool,tirtouga,516,3.2946,VALIDA_EN_COBBLEMON
+152,ultrarare,archen,30,24,boosted,17,516,3.2946,reference_default_pool,archen,516,3.2946,VALIDA_EN_COBBLEMON
+153,ultrarare,tyrunt,30,24,boosted,17,516,3.2946,reference_default_pool,tyrunt,516,3.2946,VALIDA_EN_COBBLEMON
+154,ultrarare,amaura,30,24,boosted,17,516,3.2946,reference_default_pool,amaura,516,3.2946,VALIDA_EN_COBBLEMON
+155,ultrarare,dracozolt,30,24,boosted,17,516,3.2946,reference_default_pool,dracozolt,516,3.2946,VALIDA_EN_COBBLEMON
+156,ultrarare,dracovish,30,24,boosted,17,516,3.2946,reference_default_pool,dracovish,516,3.2946,VALIDA_EN_COBBLEMON
+157,ultrarare,arctozolt,30,24,boosted,17,516,3.2946,reference_default_pool,arctozolt,516,3.2946,VALIDA_EN_COBBLEMON
+158,ultrarare,arctovish,30,24,boosted,17,516,3.2946,reference_default_pool,arctovish,516,3.2946,VALIDA_EN_COBBLEMON
+159,ultrarare,ditto,35,31,boosted,8,516,1.5504,reference_default_pool,ditto,516,1.5504,VALIDA_EN_COBBLEMON
+160,ultrarare,porygon,30,27,boosted,10,516,1.9380,reference_default_pool,porygon,516,1.938,VALIDA_EN_COBBLEMON
+161,ultrarare,indeedee_f,35,27,boosted,12,516,2.3256,reference_default_pool,indeedee gender=female,516,2.3256,VALIDA_EN_COBBLEMON
+162,ultrarare,meltan,50,31,boosted,6,516,1.1628,reference_default_pool,meltan,516,1.1628,VALIDA_EN_COBBLEMON
+163,ultrarare,larvesta,35,27,boosted,12,516,2.3256,reference_default_pool,larvesta,516,2.3256,VALIDA_EN_COBBLEMON
+164,ultrarare,eevee,50,31,yes,1,516,0.1938,reference_default_pool,eevee,516,0.1938,VALIDA_EN_COBBLEMON
+165,ultrarare,ditto,50,31,yes,1,516,0.1938,reference_default_pool,ditto,516,0.1938,VALIDA_EN_COBBLEMON
+166,ultrarare,greattusk,50,31,default,4,516,0.7752,reference_default_pool,greattusk,516,0.7752,VALIDA_EN_COBBLEMON
+167,ultrarare,screamtail,50,31,default,4,516,0.7752,reference_default_pool,screamtail,516,0.7752,VALIDA_EN_COBBLEMON
+168,ultrarare,brutebonnet,50,31,default,4,516,0.7752,reference_default_pool,brutebonnet,516,0.7752,VALIDA_EN_COBBLEMON
+169,ultrarare,fluttermane,50,31,default,4,516,0.7752,reference_default_pool,fluttermane,516,0.7752,VALIDA_EN_COBBLEMON
+170,ultrarare,slitherwing,50,31,default,4,516,0.7752,reference_default_pool,slitherwing,516,0.7752,VALIDA_EN_COBBLEMON
+171,ultrarare,sandyshocks,50,31,default,4,516,0.7752,reference_default_pool,sandyshocks,516,0.7752,VALIDA_EN_COBBLEMON
+172,ultrarare,irontreads,50,31,default,4,516,0.7752,reference_default_pool,irontreads,516,0.7752,VALIDA_EN_COBBLEMON
+173,ultrarare,ironbundle,50,31,default,4,516,0.7752,reference_default_pool,ironbundle,516,0.7752,VALIDA_EN_COBBLEMON
+174,ultrarare,ironhands,50,31,default,4,516,0.7752,reference_default_pool,ironhands,516,0.7752,VALIDA_EN_COBBLEMON
+175,ultrarare,ironjugulis,50,31,default,4,516,0.7752,reference_default_pool,ironjugulis,516,0.7752,VALIDA_EN_COBBLEMON
+176,ultrarare,ironmoth,50,31,default,4,516,0.7752,reference_default_pool,ironmoth,516,0.7752,VALIDA_EN_COBBLEMON
+177,ultrarare,ironthorns,50,31,default,4,516,0.7752,reference_default_pool,ironthorns,516,0.7752,VALIDA_EN_COBBLEMON
+178,ultrarare,feebas,50,31,boosted,7,516,1.3566,reference_default_pool,feebas,516,1.3566,VALIDA_EN_COBBLEMON
+179,legendary,bulbasaur,10,31,boosted,48,1554,3.0888,reference_default_pool,bulbasaur,1553,3.0908,VALIDA_EN_COBBLEMON
+180,legendary,charmander,10,31,boosted,48,1554,3.0888,reference_default_pool,charmander,1553,3.0908,VALIDA_EN_COBBLEMON
+181,legendary,squirtle,10,31,boosted,48,1554,3.0888,reference_default_pool,squirtle,1553,3.0908,VALIDA_EN_COBBLEMON
+182,legendary,chikorita,10,31,boosted,48,1554,3.0888,reference_default_pool,chikorita,1553,3.0908,VALIDA_EN_COBBLEMON
+183,legendary,cyndaquil,10,31,boosted,48,1554,3.0888,reference_default_pool,cyndaquil,1553,3.0908,VALIDA_EN_COBBLEMON
+184,legendary,totodile,10,31,boosted,48,1554,3.0888,reference_default_pool,totodile,1553,3.0908,VALIDA_EN_COBBLEMON
+185,legendary,treecko,10,31,boosted,48,1554,3.0888,reference_default_pool,treecko,1553,3.0908,VALIDA_EN_COBBLEMON
+186,legendary,torchic,10,31,boosted,48,1554,3.0888,reference_default_pool,torchic,1553,3.0908,VALIDA_EN_COBBLEMON
+187,legendary,totodile,10,31,boosted,48,1554,3.0888,reference_default_pool,totodile,1553,3.0908,VALIDA_EN_COBBLEMON
+188,legendary,snivy,10,31,boosted,48,1554,3.0888,reference_default_pool,snivy,1553,3.0908,VALIDA_EN_COBBLEMON
+189,legendary,tepig,10,31,boosted,48,1554,3.0888,reference_default_pool,tepig,1553,3.0908,VALIDA_EN_COBBLEMON
+190,legendary,oshawott,10,31,boosted,48,1554,3.0888,reference_default_pool,oshawott,1553,3.0908,VALIDA_EN_COBBLEMON
+191,legendary,chespin,10,31,boosted,48,1554,3.0888,reference_default_pool,chespin,1553,3.0908,VALIDA_EN_COBBLEMON
+192,legendary,fennekin,10,31,boosted,48,1554,3.0888,reference_default_pool,fennekin,1553,3.0908,VALIDA_EN_COBBLEMON
+193,legendary,froakie,10,31,boosted,48,1554,3.0888,reference_default_pool,froakie,1553,3.0908,VALIDA_EN_COBBLEMON
+194,legendary,rowlet,10,31,boosted,48,1554,3.0888,reference_default_pool,rowlet,1553,3.0908,VALIDA_EN_COBBLEMON
+195,legendary,litten,10,31,boosted,48,1554,3.0888,reference_default_pool,litten,1553,3.0908,VALIDA_EN_COBBLEMON
+196,legendary,popplio,10,31,boosted,48,1554,3.0888,reference_default_pool,popplio,1553,3.0908,VALIDA_EN_COBBLEMON
+197,legendary,grookey,10,31,boosted,48,1554,3.0888,reference_default_pool,grookey,1553,3.0908,VALIDA_EN_COBBLEMON
+198,legendary,scorbunny,10,31,boosted,48,1554,3.0888,reference_default_pool,scorbunny,1553,3.0908,VALIDA_EN_COBBLEMON
+199,legendary,sobble,10,31,boosted,48,1554,3.0888,reference_default_pool,sobble,1553,3.0908,VALIDA_EN_COBBLEMON
+200,legendary,sprigatito,10,31,boosted,48,1554,3.0888,reference_default_pool,sprigatito,1553,3.0908,VALIDA_EN_COBBLEMON
+201,legendary,fuecoco,10,31,boosted,48,1554,3.0888,reference_default_pool,fuecoco,1553,3.0908,VALIDA_EN_COBBLEMON
+202,legendary,quaxly,10,31,boosted,48,1554,3.0888,reference_default_pool,quaxly,1553,3.0908,VALIDA_EN_COBBLEMON
+203,legendary,roaringmoon,50,31,default,32,1554,2.0592,reference_default_pool,roaringmoon,1553,2.0605,VALIDA_EN_COBBLEMON
+204,legendary,ironvaliant,50,31,default,32,1554,2.0592,reference_default_pool,ironvaliant,1553,2.0605,VALIDA_EN_COBBLEMON
+205,legendary,articuno,75,31,default,16,1554,1.0296,reference_default_pool,articuno,1553,1.0303,VALIDA_EN_COBBLEMON
+206,legendary,zapdos,75,31,default,16,1554,1.0296,reference_default_pool,zapdos,1553,1.0303,VALIDA_EN_COBBLEMON
+207,legendary,moltres,75,31,default,16,1554,1.0296,reference_default_pool,moltres,1553,1.0303,VALIDA_EN_COBBLEMON
+208,legendary,raikou,75,31,default,16,1554,1.0296,reference_default_pool,raikou,1553,1.0303,VALIDA_EN_COBBLEMON
+209,legendary,entei,75,31,default,16,1554,1.0296,reference_default_pool,entei,1553,1.0303,VALIDA_EN_COBBLEMON
+210,legendary,suicune,75,31,default,16,1554,1.0296,reference_default_pool,suicune,1553,1.0303,VALIDA_EN_COBBLEMON
+211,legendary,regirock,75,31,default,16,1554,1.0296,reference_default_pool,regirock,1553,1.0303,VALIDA_EN_COBBLEMON
+212,legendary,regice,75,31,default,16,1554,1.0296,reference_default_pool,regice,1553,1.0303,VALIDA_EN_COBBLEMON
+213,legendary,registeel,75,31,default,16,1554,1.0296,reference_default_pool,registeel,1553,1.0303,VALIDA_EN_COBBLEMON
+214,legendary,regieleki,75,31,default,16,1554,1.0296,reference_default_pool,regieleki,1553,1.0303,VALIDA_EN_COBBLEMON
+215,legendary,regidrago,75,31,default,16,1554,1.0296,reference_default_pool,regidrago,1553,1.0303,VALIDA_EN_COBBLEMON
+216,legendary,regigigas,75,31,default,16,1554,1.0296,reference_default_pool,regigigas,1553,1.0303,VALIDA_EN_COBBLEMON
+217,legendary,heatran,75,31,default,16,1554,1.0296,reference_default_pool,heatran,1553,1.0303,VALIDA_EN_COBBLEMON
+218,legendary,cresselia,75,31,default,16,1554,1.0296,reference_default_pool,cresselia,1553,1.0303,VALIDA_EN_COBBLEMON
+219,legendary,tapukoko,75,31,default,16,1554,1.0296,reference_default_pool,tapukoko,1553,1.0303,VALIDA_EN_COBBLEMON
+220,legendary,tapulele,75,31,default,16,1554,1.0296,reference_default_pool,tapulele,1553,1.0303,VALIDA_EN_COBBLEMON
+221,legendary,tapubulu,75,31,default,16,1554,1.0296,reference_default_pool,tapubulu,1553,1.0303,VALIDA_EN_COBBLEMON
+222,legendary,tapufini,75,31,default,16,1554,1.0296,reference_default_pool,tapufini,1553,1.0303,VALIDA_EN_COBBLEMON
+223,legendary,magikarp,100,31,yes,8,1554,0.5148,reference_default_pool,magikarp,1553,0.5151,VALIDA_EN_COBBLEMON
+224,legendary,gholdengo,50,31,default,32,1554,2.0592,reference_default_pool,gholdengo,1553,2.0605,VALIDA_EN_COBBLEMON
+225,legendary,netherite_gholdengo,100,31,boosted,1,1554,0.0644,reference_default_pool,,,,RECHAZADA_FORMA_NO_REGISTRADA
+226,legendary,mew,100,31,yes,8,1554,0.5148,reference_default_pool,mew,1553,0.5151,VALIDA_EN_COBBLEMON
+227,legendary,diancie,100,31,yes,1,1554,0.0644,reference_default_pool,diancie,1553,0.0644,VALIDA_EN_COBBLEMON
+228,bonus,pidgey,10,15,default,4,162,2.4691,reference_default_pool,pidgey,162,2.4691,VALIDA_EN_COBBLEMON
+229,bonus,spearow,10,15,default,4,162,2.4691,reference_default_pool,spearow,162,2.4691,VALIDA_EN_COBBLEMON
+230,bonus,hoothoot,10,15,default,4,162,2.4691,reference_default_pool,hoothoot,162,2.4691,VALIDA_EN_COBBLEMON
+231,bonus,taillow,10,15,default,4,162,2.4691,reference_default_pool,taillow,162,2.4691,VALIDA_EN_COBBLEMON
+232,bonus,starly,10,15,default,4,162,2.4691,reference_default_pool,starly,162,2.4691,VALIDA_EN_COBBLEMON
+233,bonus,pidove,10,15,default,4,162,2.4691,reference_default_pool,pidove,162,2.4691,VALIDA_EN_COBBLEMON
+234,bonus,fletchling,10,15,default,4,162,2.4691,reference_default_pool,fletchling,162,2.4691,VALIDA_EN_COBBLEMON
+235,bonus,pikipek,10,15,default,4,162,2.4691,reference_default_pool,pikipek,162,2.4691,VALIDA_EN_COBBLEMON
+236,bonus,rookidee,10,15,default,4,162,2.4691,reference_default_pool,rookidee,162,2.4691,VALIDA_EN_COBBLEMON
+237,bonus,flamigo,10,15,default,4,162,2.4691,reference_default_pool,flamigo,162,2.4691,VALIDA_EN_COBBLEMON
+238,bonus,rattata,10,15,default,5,162,3.0864,reference_default_pool,rattata,162,3.0864,VALIDA_EN_COBBLEMON
+239,bonus,sentret,10,15,default,5,162,3.0864,reference_default_pool,sentret,162,3.0864,VALIDA_EN_COBBLEMON
+240,bonus,zigzagoon,10,15,default,5,162,3.0864,reference_default_pool,zigzagoon,162,3.0864,VALIDA_EN_COBBLEMON
+241,bonus,bidoof,10,15,default,5,162,3.0864,reference_default_pool,bidoof,162,3.0864,VALIDA_EN_COBBLEMON
+242,bonus,lechonk,10,15,default,5,162,3.0864,reference_default_pool,lechonk,162,3.0864,VALIDA_EN_COBBLEMON
+243,bonus,bunnelby,10,15,default,5,162,3.0864,reference_default_pool,bunnelby,162,3.0864,VALIDA_EN_COBBLEMON
+244,bonus,yungoos,10,15,default,5,162,3.0864,reference_default_pool,yungoos,162,3.0864,VALIDA_EN_COBBLEMON
+245,bonus,skwovet,10,15,default,5,162,3.0864,reference_default_pool,skwovet,162,3.0864,VALIDA_EN_COBBLEMON
+246,bonus,lechonk,10,15,default,5,162,3.0864,reference_default_pool,lechonk,162,3.0864,VALIDA_EN_COBBLEMON
+247,bonus,abra,10,15,default,3,162,1.8519,reference_default_pool,abra,162,1.8519,VALIDA_EN_COBBLEMON
+248,bonus,ralts,10,15,default,3,162,1.8519,reference_default_pool,ralts,162,1.8519,VALIDA_EN_COBBLEMON
+249,bonus,gastly,10,15,default,3,162,1.8519,reference_default_pool,gastly,162,1.8519,VALIDA_EN_COBBLEMON
+250,bonus,geodude,10,15,default,3,162,1.8519,reference_default_pool,geodude,162,1.8519,VALIDA_EN_COBBLEMON
+251,bonus,vullaby,10,15,default,3,162,1.8519,reference_default_pool,vullaby,162,1.8519,VALIDA_EN_COBBLEMON
+252,bonus,wooper,10,15,default,3,162,1.8519,reference_default_pool,wooper,162,1.8519,VALIDA_EN_COBBLEMON
+253,bonus,sandile,10,15,default,3,162,1.8519,reference_default_pool,sandile,162,1.8519,VALIDA_EN_COBBLEMON
+254,bonus,golett,10,15,default,3,162,1.8519,reference_default_pool,golett,162,1.8519,VALIDA_EN_COBBLEMON
+255,bonus,slugma,10,15,default,3,162,1.8519,reference_default_pool,slugma,162,1.8519,VALIDA_EN_COBBLEMON
+256,bonus,litwick,10,15,default,3,162,1.8519,reference_default_pool,litwick,162,1.8519,VALIDA_EN_COBBLEMON
+257,bonus,bellsprout,10,15,default,3,162,1.8519,reference_default_pool,bellsprout,162,1.8519,VALIDA_EN_COBBLEMON
+258,bonus,staryu,10,15,default,3,162,1.8519,reference_default_pool,staryu,162,1.8519,VALIDA_EN_COBBLEMON
+259,bonus,salandit,10,15,default,3,162,1.8519,reference_default_pool,salandit,162,1.8519,VALIDA_EN_COBBLEMON
+260,bonus,rolycoly,10,15,default,3,162,1.8519,reference_default_pool,rolycoly,162,1.8519,VALIDA_EN_COBBLEMON
+261,bonus,goldeen,10,15,default,3,162,1.8519,reference_default_pool,goldeen,162,1.8519,VALIDA_EN_COBBLEMON
+262,bonus,psyduck,10,15,default,3,162,1.8519,reference_default_pool,psyduck,162,1.8519,VALIDA_EN_COBBLEMON
+263,bonus,lotad,10,15,default,3,162,1.8519,reference_default_pool,lotad,162,1.8519,VALIDA_EN_COBBLEMON
+264,bonus,seedot,10,15,default,3,162,1.8519,reference_default_pool,seedot,162,1.8519,VALIDA_EN_COBBLEMON
+265,bonus,gossifleur,10,15,default,3,162,1.8519,reference_default_pool,gossifleur,162,1.8519,VALIDA_EN_COBBLEMON
+266,bonus,mareep,10,15,default,6,162,3.7037,reference_default_pool,mareep,162,3.7037,VALIDA_EN_COBBLEMON
+267,bonus,wooloo,10,15,default,6,162,3.7037,reference_default_pool,wooloo,162,3.7037,VALIDA_EN_COBBLEMON
+268,bonus,klink,10,15,default,4,162,2.4691,reference_default_pool,klink,162,2.4691,VALIDA_EN_COBBLEMON
+269,bonus,spheal,10,15,default,3,162,1.8519,reference_default_pool,spheal,162,1.8519,VALIDA_EN_COBBLEMON
+270,bonus,spiritomb,10,15,default,1,162,0.6173,reference_default_pool,spiritomb,162,0.6173,VALIDA_EN_COBBLEMON

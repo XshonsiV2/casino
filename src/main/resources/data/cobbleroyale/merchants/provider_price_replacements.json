@@ -1,0 +1,102 @@
+{
+  "1": {
+    "category": "Training supplies",
+    "item": "cobblemon:exp_candy_xs",
+    "priceCd": 500
+  },
+  "2": {
+    "category": "Training supplies",
+    "item": "cobblemon:exp_candy_s",
+    "priceCd": 4000
+  },
+  "3": {
+    "category": "Training supplies",
+    "item": "cobblemon:exp_candy_m",
+    "priceCd": 15000
+  },
+  "11": {
+    "category": "Capture supplies",
+    "item": "cobblemon:poke_ball",
+    "priceCd": 2000
+  },
+  "12": {
+    "category": "Capture supplies",
+    "item": "cobblemon:great_ball",
+    "priceCd": 6000
+  },
+  "13": {
+    "category": "Capture supplies",
+    "item": "cobblemon:ultra_ball",
+    "priceCd": 8000
+  },
+  "14": {
+    "category": "Capture supplies",
+    "item": "cobblemon:heal_ball",
+    "priceCd": 3000
+  },
+  "15": {
+    "category": "Capture supplies",
+    "item": "cobblemon:net_ball",
+    "priceCd": 10000
+  },
+  "16": {
+    "category": "Capture supplies",
+    "item": "cobblemon:dive_ball",
+    "priceCd": 10000
+  },
+  "17": {
+    "category": "Capture supplies",
+    "item": "cobblemon:nest_ball",
+    "priceCd": 10000
+  },
+  "18": {
+    "category": "Capture supplies",
+    "item": "cobblemon:repeat_ball",
+    "priceCd": 10000
+  },
+  "19": {
+    "category": "Capture supplies",
+    "item": "cobblemon:timer_ball",
+    "priceCd": 10000
+  },
+  "20": {
+    "category": "Capture supplies",
+    "item": "cobblemon:quick_ball",
+    "priceCd": 10000
+  },
+  "21": {
+    "category": "Advanced training",
+    "item": "cobblemon:exp_candy_l",
+    "priceCd": 50000
+  },
+  "22": {
+    "category": "Advanced training",
+    "item": "cobblemon:exp_candy_xl",
+    "priceCd": 150000
+  },
+  "23": {
+    "category": "Advanced training",
+    "item": "cobblemon:rare_candy",
+    "priceCd": 100000
+  },
+  "24": {
+    "category": "Advanced training",
+    "item": "cobblemon:exp_share",
+    "priceCd": 250000
+  },
+  "120": {
+    "category": "Specialty Poké Balls",
+    "item": "cobblemon:friend_ball",
+    "priceCd": 6000
+  },
+  "121": {
+    "category": "Specialty Poké Balls",
+    "item": "cobblemon:luxury_ball",
+    "priceCd": 30000
+  },
+  "122": {
+    "category": "Specialty Poké Balls",
+    "item": "cobblemon:dream_ball",
+    "priceCd": 6000
+  }
+}
