@@ -569,6 +569,7 @@
   "item.cobbleroyale.royale_pin.lore": "Casinomon Royale Collectible Enamel Medallion",
   "item.cobbleroyale.royale_capsule.hint": "Right-click to release into your Party or PC",
   "item.cobbleroyale.royale_capsule.storage_full": "Your Party and PC are completely full! Free a slot first.",
+  "item.cobbleroyale.royale_capsule.claim_recorded": "This purchase already has a claim receipt or needs administrator review.",
   "item.cobbleroyale.royale_capsule.claimed": "Received %s (Lv.%s) in your %s!",
   "item.cobbleroyale.royale_capsule.claimed_shiny": "★ SHINY! Received %s (Lv.%s) in your %s! ★",
   "item.cobbleroyale.royale_capsule.dest_party": "Party",

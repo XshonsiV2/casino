@@ -1,0 +1,5 @@
+JUnit Platform, Java 21
+tests=542
+failures=0
+errors=0
+skipped=0

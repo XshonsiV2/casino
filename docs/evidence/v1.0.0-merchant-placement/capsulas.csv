@@ -1,0 +1,7 @@
+item,pool,precio_cd,capsulas_por_compra,pokemon_por_capsula,stock,entradas_validas,peso_total
+cobbleroyale:royale_capsule_common,common,5000,1,1,16,45,92
+cobbleroyale:royale_capsule_uncommon,uncommon,35000,1,1,12,41,121
+cobbleroyale:royale_capsule_rare,rare,150000,1,1,8,47,124
+cobbleroyale:royale_capsule_ultrarare,ultrarare,750000,1,1,4,45,516
+cobbleroyale:royale_capsule_legendary,legendary,2500000,1,1,2,49,1553
+cobbleroyale:royale_capsule_bonus,bonus,25000,1,1,12,43,162

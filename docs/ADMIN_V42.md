@@ -11,6 +11,7 @@
 - `/casino admin structure inspect <id> [origin]` comprueba que la zona esté lista para la colocación sin mutar el mundo.
 - `/casino admin structure place <id> [origin] [rotation] [confirm <token>]` aplica la colocación transaccional o emite un token de confirmación vinculado al emisor (`ConfirmationActor`, 30 s) cuando hay interferencias. Bloquea de forma estricta si existen mesas con sesiones activas, jugadores sentados o liquidaciones económicas pendientes.
 - `/casino admin structure remove <id> [origin] [rotation] [confirm <token>]` elimina un edificio de forma transaccional con rollback ante fallos y el mismo bloqueo económico.
+- `/casino admin structure merchants <id> <x> <y> <z> <rotation>` añade los puestos de comerciantes a un casino existente. Conserva los bloques y omite los puestos ocupados o con chunks sin cargar. [Coordenadas y procedimiento de Merchant V4.2](evidence/v1.0.0-merchant-placement/INFORME.md#distribución-física)
 - `/casino admin structure status` informa de operaciones en curso, marcadores de caída tras reinicio, métricas de generación natural e incidentes recientes.
 - `/casino stats` agrega apuestas y retornos financiados del jugador. Los puntos de práctica quedan fuera de estas estadísticas.
 

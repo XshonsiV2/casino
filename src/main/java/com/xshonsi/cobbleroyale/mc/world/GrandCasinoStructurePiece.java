@@ -55,6 +55,7 @@ public final class GrandCasinoStructurePiece extends StructurePiece {
     private final BlockPos buildingOrigin;
     private final BlockPos segmentWorldOrigin;
     private final int maxFoundationDepth;
+    private final boolean generateMerchants;
 
     public GrandCasinoStructurePiece(
             StructureTemplateManager templateManager,
@@ -68,6 +69,7 @@ public final class GrandCasinoStructurePiece extends StructurePiece {
             int maxFoundationDepth
     ) {
         super(TYPE, segmentIndex, segmentBox);
+        this.generateMerchants = true;
         this.templateManager = templateManager;
         this.structureId = structureId;
         this.segmentIndex = segmentIndex;
@@ -80,6 +82,7 @@ public final class GrandCasinoStructurePiece extends StructurePiece {
 
     public GrandCasinoStructurePiece(StructureTemplateManager templateManager, CompoundTag tag) {
         super(TYPE, tag);
+        this.generateMerchants = tag.getBoolean("GenerateMerchants");
         this.templateManager = templateManager;
         this.structureId = tag.getString("StructureId");
         this.segmentIndex = tag.getInt("SegmentIndex");
@@ -125,6 +128,7 @@ public final class GrandCasinoStructurePiece extends StructurePiece {
         tag.putInt("SY", segmentWorldOrigin.getY());
         tag.putInt("SZ", segmentWorldOrigin.getZ());
         tag.putInt("FoundationDepth", maxFoundationDepth);
+        tag.putBoolean("GenerateMerchants", generateMerchants);
     }
 
     @Override
@@ -208,6 +212,9 @@ public final class GrandCasinoStructurePiece extends StructurePiece {
                 .setIgnoreEntities(false);
         maybeTemplate.get().placeInWorld(
                 level, segmentWorldOrigin, segmentWorldOrigin, settings, random, Block.UPDATE_CLIENTS);
+        if (generateMerchants) {
+            GrandMerchantStations.placeGenerated(level, spec, buildingOrigin, rotation, boundingBox, chunkBox);
+        }
         GrandWorldgenRuntime.recordPiecePostProcessed();
     }
 }

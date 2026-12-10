@@ -1,0 +1,19 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('fabric-loom') {
+        def configuredDirectory = project.findProperty('merchantQaModsDir')
+        if (configuredDirectory == null) {
+            throw new GradleException('Set -PmerchantQaModsDir to the directory containing the two optional QA jars.')
+        }
+        def directory = project.file(configuredDirectory)
+        def jars = [
+                new File(directory, 'tmcraft-1.4.19+1.8.4.jar'),
+                new File(directory, 'cobblecuisine-2.2.0-1.8.4-alpha1.jar')
+        ]
+        jars.each { jar ->
+            if (!jar.isFile()) {
+                throw new GradleException("Missing merchant QA dependency: ${jar}")
+            }
+        }
+        project.dependencies.add('modLocalRuntime', project.files(jars))
+    }
+}

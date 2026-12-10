@@ -1032,6 +1032,13 @@ public final class GrandStructurePlacer {
             // PHASE F — Commit & Post-Placement Cleanup
             try {
                 world.cancelStaleCleanups(origin, maxCorner);
+                if (world instanceof ServerLevelPlacementWorld serverWorld) {
+                    var stations = GrandMerchantStations.placeNew(serverWorld.level, spec, origin);
+                    if (stations.size() != 8 || stations.values().stream().anyMatch(result ->
+                            result != GrandMerchantStations.Result.PLACED && result != GrandMerchantStations.Result.PRESENT)) {
+                        throw new IllegalStateException("Could not place the eight merchant stations: " + stations);
+                    }
+                }
             } catch (RuntimeException error) {
                 CobbleRoyale.LOGGER.error("Post-placement cleanup failed for '{}' at {}; rolling back",
                         spec.id(), origin.toShortString(), error);
@@ -1180,6 +1187,9 @@ public final class GrandStructurePlacer {
 
             try {
                 world.cancelStaleCleanups(origin, maxCorner);
+                if (world instanceof ServerLevelPlacementWorld serverWorld) {
+                    GrandMerchantStations.removePlaced(serverWorld.level, spec, origin);
+                }
             } catch (RuntimeException error) {
                 return rollbackAndFail(OperationKind.REMOVE, world, snapshot, priorEntities, spec, origin, maxCorner,
                         segmentsCleared, totalSegments,

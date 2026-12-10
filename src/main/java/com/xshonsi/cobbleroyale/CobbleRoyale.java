@@ -2,6 +2,8 @@ package com.xshonsi.cobbleroyale;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.v3.core.V3MinigameBootstrap;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
@@ -14,6 +16,7 @@ import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNetworking;
 import com.xshonsi.cobbleroyale.merchant.MerchantModule;
+import com.xshonsi.cobbleroyale.mc.world.GrandMerchantStations;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructureCatalog;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacer;
 import com.xshonsi.cobbleroyale.mc.world.GrandWorldgen;
@@ -32,16 +35,20 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Rotation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
@@ -356,6 +363,14 @@ public final class CobbleRoyale implements ModInitializer {
                                                     .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                             .executes(ctx -> removeGrandStructure(ctx.getSource(), "grand_royale_palace",
                                                                     BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
+                                    .then(Commands.literal("merchants").requires(CobbleRoyale::hasStructureAdminPermission)
+                                            .then(Commands.argument("casino", StringArgumentType.word())
+                                                    .then(Commands.argument("origin", BlockPosArgument.blockPos())
+                                                            .then(Commands.argument("rotation", StringArgumentType.word())
+                                                                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                                            Arrays.stream(Rotation.values())
+                                                                                    .map(Enum::name), builder))
+                                                                    .executes(CobbleRoyale::retrofitGrandMerchants)))))
                                     .then(Commands.literal("confirm").requires(CobbleRoyale::hasStructureAdminPermission)
                                             .then(Commands.argument("token", StringArgumentType.word())
                                                     .executes(ctx -> confirmGrandStructure(ctx.getSource(),
@@ -375,6 +390,31 @@ public final class CobbleRoyale implements ModInitializer {
         int required = runtime == null ? CasinoConfig.DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL
                 : runtime.config().structureAdminPermissionLevel();
         return source.hasPermission(required);
+    }
+
+    private static int retrofitGrandMerchants(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        var spec = GrandStructureCatalog.byId(StringArgumentType.getString(context, "casino"));
+        if (spec == null) {
+            source.sendFailure(Component.literal("Unknown casino structure."));
+            return 0;
+        }
+        Rotation rotation;
+        try {
+            rotation = Rotation.valueOf(StringArgumentType.getString(context, "rotation"));
+        } catch (IllegalArgumentException invalid) {
+            source.sendFailure(Component.literal("Unknown rotation. Use command suggestions to select one."));
+            return 0;
+        }
+        var stations = GrandMerchantStations.retrofit(source.getLevel(), spec,
+                BlockPosArgument.getLoadedBlockPos(context, "origin"), rotation);
+        if (stations.isEmpty()) {
+            source.sendFailure(Component.literal("Casino reception not found. Check the origin, rotation and loaded chunks."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Royale merchant stations " + stations), true);
+        return (int) stations.values().stream().filter(result -> result == GrandMerchantStations.Result.PLACED).count();
     }
 
     private static GrandStructurePlacer.ConfirmationActor confirmationActorOf(

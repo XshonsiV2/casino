@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.api.pokemon.stats.Stats;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Optional;
@@ -70,6 +71,28 @@ public final class PokemonRewardDelivery {
             }
         }
         return Optional.empty();
+    }
+
+    static DeliveryResult claimPurchased(ServerPlayer player, UUID operation,
+                                         PokemonRewardCatalog.ValidatedEntry entry, boolean shiny) throws IOException {
+        var receipt = PokemonClaimReceipts.pathFor(player, operation);
+        Optional<UUID> legacy = findDeliveredPokemonUuid(player, operation.toString());
+        if (legacy.isEmpty() && !hasStorageCapacity(player)) {
+            return new DeliveryResult(false, "FULL", null, "Party and PC storage are full");
+        }
+        if (!PokemonClaimReceipts.reserve(receipt, player.getUUID())) {
+            return new DeliveryResult(false, "CLAIM_RECORDED", null, "This operation already has a durable claim receipt");
+        }
+        if (legacy.isPresent()) {
+            return new DeliveryResult(true, "ALREADY_PRESENT", legacy.get(), "Recorded an existing V4.1 reward");
+        }
+
+        // An exception may follow a successful native write. Keep the receipt in that case.
+        DeliveryResult result = deliverIdempotent(player, operation.toString(), entry, shiny);
+        if (!result.delivered()) {
+            PokemonClaimReceipts.releaseUndelivered(receipt);
+        }
+        return result;
     }
 
     /**

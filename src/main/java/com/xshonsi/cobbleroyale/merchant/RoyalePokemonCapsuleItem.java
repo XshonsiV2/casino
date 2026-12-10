@@ -1,5 +1,7 @@
 package com.xshonsi.cobbleroyale.merchant;
 
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
@@ -120,19 +123,16 @@ public final class RoyalePokemonCapsuleItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
 
-        if (!PokemonRewardDelivery.hasStorageCapacity(serverPlayer)) {
-            serverPlayer.sendSystemMessage(Component.translatable("item.cobbleroyale.royale_capsule.storage_full")
-                    .withStyle(ChatFormatting.RED));
-            return InteractionResultHolder.fail(stack);
-        }
-
         CompoundTag tag = Optional.ofNullable(stack.get(DataComponents.CUSTOM_DATA))
                 .map(CustomData::copyTag)
                 .orElseGet(CompoundTag::new);
-
-        String opId = tag.getString(TAG_OP_ID);
-        if (opId.isBlank()) {
-            opId = UUID.randomUUID().toString();
+        UUID purchase;
+        try {
+            purchase = tag.contains(TAG_OP_ID) ? UUID.fromString(tag.getString(TAG_OP_ID)) : null;
+        } catch (IllegalArgumentException invalid) {
+            serverPlayer.sendSystemMessage(Component.translatable("screen.cobbleroyale.merchant.err.invalid")
+                    .withStyle(ChatFormatting.RED));
+            return InteractionResultHolder.fail(stack);
         }
 
         PokemonRewardCatalog.ValidatedEntry resolvedEntry;
@@ -169,11 +169,22 @@ public final class RoyalePokemonCapsuleItem extends Item {
             shiny = PokemonRewardCatalog.rollShiny(resolvedEntry.raw().shinyMode(), RANDOM);
         }
 
-        PokemonRewardDelivery.DeliveryResult result = PokemonRewardDelivery.deliverIdempotent(
-                serverPlayer, opId, resolvedEntry, shiny);
-        if (!result.delivered()) {
-            serverPlayer.sendSystemMessage(Component.translatable("item.cobbleroyale.royale_capsule.storage_full")
+        PokemonRewardDelivery.DeliveryResult result;
+        try {
+            result = purchase == null
+                    ? PokemonRewardDelivery.deliverIdempotent(serverPlayer, UUID.randomUUID().toString(), resolvedEntry, shiny)
+                    : PokemonRewardDelivery.claimPurchased(serverPlayer, purchase, resolvedEntry, shiny);
+        } catch (IOException | RuntimeException failure) {
+            CobbleRoyale.LOGGER.error("Could not confirm Pokémon claim {}", purchase, failure);
+            serverPlayer.sendSystemMessage(Component.translatable("item.cobbleroyale.royale_capsule.claim_recorded")
                     .withStyle(ChatFormatting.RED));
+            return InteractionResultHolder.fail(stack);
+        }
+        if (!result.delivered()) {
+            String key = "CLAIM_RECORDED".equals(result.destination())
+                    ? "item.cobbleroyale.royale_capsule.claim_recorded"
+                    : "item.cobbleroyale.royale_capsule.storage_full";
+            serverPlayer.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.RED));
             return InteractionResultHolder.fail(stack);
         }
 

@@ -140,7 +140,8 @@ public final class MerchantModule {
             var profession = MerchantRegistry.profession(role);
             for (MerchantCatalog.OfferDefinition offer : catalog.offersFor(role)) {
                 if (offer.tradeClass() != MerchantCatalog.TradeClass.ITEM_FOR_ITEM
-                        || offer.costItemId().isBlank() || offer.costQuantity() <= 0) {
+                        || offer.costItemId().isBlank() || offer.costQuantity() <= 0
+                        || CobbleverseMerchantOverlap.hidesOffer(offer)) {
                     continue;
                 }
                 for (int tradeLevel = 1; tradeLevel <= 2; tradeLevel++) {
@@ -179,7 +180,7 @@ public final class MerchantModule {
                         int compCount = svc.ledger().pendingCompensation().size();
                         ctx.getSource().sendSuccess(() -> Component.literal(
                                 "Casinomon Royale Merchants: roles=8 | catalog=" + svc.catalog().allOffers().size()
-                                        + " (131 ref + 6 barter) | cdPurchasesEnabled=" + cfg.cdPurchasesEnabled()
+                                        + " | cdPurchasesEnabled=" + cfg.cdPurchasesEnabled()
                                         + " | pokemonRewardsEnabled=" + cfg.pokemonRewardsEnabled()
                                         + " | manualReview=" + reviewCount + " | pendingComp=" + compCount), false);
                         return Command.SINGLE_SUCCESS;

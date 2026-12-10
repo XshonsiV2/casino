@@ -339,7 +339,7 @@ public final class MerchantCatalog {
     /** Runtime resolver using live FabricLoader + BuiltInRegistries.ITEM. */
     public ResolvedOffer resolveLive(OfferDefinition offer, MerchantConfig config, int remainingStock) {
         OfferDefinition effective = liveDefinition(offer);
-        return resolve(
+        ResolvedOffer result = resolve(
                 effective,
                 config,
                 remainingStock,
@@ -348,6 +348,11 @@ public final class MerchantCatalog {
                     ResourceLocation rl = ResourceLocation.tryParse(itemId);
                     return rl != null && BuiltInRegistries.ITEM.containsKey(rl);
                 });
+        if (result.status().purchasable() && CobbleverseMerchantOverlap.hidesOffer(effective)) {
+            return new ResolvedOffer(effective, OfferStatus.LOCKED_NOT_COPIED, result.effectivePriceCd(),
+                    result.remainingStock(), "Exact product already sold in Cobbleverse");
+        }
+        return result;
     }
 
     /** Pure deterministic resolver (also unit-testable with any dependency matrix without Fabric runtime). */

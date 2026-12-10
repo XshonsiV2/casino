@@ -569,6 +569,7 @@
   "item.cobbleroyale.royale_pin.lore": "Medallón esmaltado coleccionable de Casinomon Royale",
   "item.cobbleroyale.royale_capsule.hint": "Clic derecho para recibirlo en tu equipo o PC",
   "item.cobbleroyale.royale_capsule.storage_full": "¡Tu equipo y tu PC están llenos! Libera un espacio primero.",
+  "item.cobbleroyale.royale_capsule.claim_recorded": "Esta compra ya tiene un recibo de canje o requiere revisión de un administrador.",
   "item.cobbleroyale.royale_capsule.claimed": "¡Recibiste a %s (Nv.%s) en tu %s!",
   "item.cobbleroyale.royale_capsule.claimed_shiny": "★ ¡SHINY! ¡Recibiste a %s (Nv.%s) en tu %s! ★",
   "item.cobbleroyale.royale_capsule.dest_party": "Equipo",

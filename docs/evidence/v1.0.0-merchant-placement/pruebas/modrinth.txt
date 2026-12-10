@@ -1,0 +1,6 @@
+CASINO PRUEBAS, QA local aislado. Horas del log del cliente.
+[13:08:58] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
+[13:10:14] [Render thread/INFO]: [System] [CHAT] Royale merchant stations {CASHIER=PRESENT, CHIP_DEALER=PRESENT, BANKER=PRESENT, PRIZE_DEALER=PRESENT, TM_INSTRUCTOR=PRESENT, BATTLE_GEAR=PRESENT, SNACKMASTER=PRESENT, MR_LUCKY=PRESENT}
+[13:12:05] [Render thread/INFO]: [System] [CHAT] ¡Recibiste a Scyther (Nv.10) en tu Equipo!
+[13:13:03] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
+[13:13:33] [Render thread/INFO]: [System] [CHAT] Esta compra ya tiene un recibo de canje o requiere revisión de un administrador.
