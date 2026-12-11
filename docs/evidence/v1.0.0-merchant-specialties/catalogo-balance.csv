@@ -1,0 +1,54 @@
+comerciante,oferta,tipo,objeto,variante,dependencia,cantidad,precio_cd_lote,precio_cd_unidad,stock_por_npc,precio_anterior_misma_oferta_cd,comerciante_anterior,recompra_cobbleverse_cd_por_unidad,venta_en_fuentes_cobbleverse,criterio_balance
+cashier,ref_037_prize_dealer_bellsprout_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_bellsprout,,cobbleroyale,1,2200,2200,7,8000,prize_dealer,,sin coincidencia,Color y rareza de iniciación.
+cashier,ref_035_prize_dealer_litwick_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_litwick,,cobbleroyale,1,2400,2400,6,8000,prize_dealer,,sin coincidencia,Esmalte ámbar de la serie nocturna.
+cashier,ref_036_prize_dealer_staryu_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_staryu,,cobbleroyale,1,2600,2600,6,8000,prize_dealer,,sin coincidencia,Esmalte con gema de la serie acuática.
+cashier,ref_038_prize_dealer_tyrogue_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_tyrogue,,cobbleroyale,1,4800,4800,5,15000,prize_dealer,,sin coincidencia,Pieza intermedia de la colección.
+cashier,ref_039_prize_dealer_scyther_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_scyther,,cobbleroyale,1,8800,8800,4,25000,prize_dealer,,sin coincidencia,Pieza rara de silueta recortada.
+cashier,ref_040_prize_dealer_eevee_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_eevee,,cobbleroyale,1,9500,9500,4,35000,prize_dealer,,sin coincidencia,Pieza rara con demanda de personaje principal.
+cashier,ref_041_prize_dealer_dratini_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_dratini,,cobbleroyale,1,12500,12500,3,50000,prize_dealer,,sin coincidencia,Pieza rara de la serie dragón.
+cashier,ref_042_prize_dealer_rotom_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_rotom,,cobbleroyale,1,16500,16500,2,85000,prize_dealer,,sin coincidencia,Esmalte épico y acabado brillante.
+cashier,ref_043_prize_dealer_ditto_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_ditto,,cobbleroyale,1,21000,21000,2,120000,prize_dealer,,sin coincidencia,Esmalte épico y acabado brillante.
+cashier,ref_044_prize_dealer_porygon_pin,CD_FOR_ITEM,cobbleroyale:royale_pin_porygon,,cobbleroyale,1,25500,25500,1,150000,prize_dealer,,sin coincidencia,"Remate de la colección, acabado brillante."
+chip_dealer,chip_dealer_wall_banner,CD_FOR_ITEM,cobbleroyale:royale_wall_banner,,cobbleroyale,1,5200,5200,5,,,,sin coincidencia,Decoración mural accesible.
+chip_dealer,chip_dealer_elemental_lamp,CD_FOR_ITEM,cobbleroyale:royale_elemental_lamp,,cobbleroyale,1,8200,8200,4,,,,sin coincidencia,Iluminación de diseño de mayor coste.
+chip_dealer,chip_dealer_medal_display,CD_FOR_ITEM,cobbleroyale:royale_medal_display,,cobbleroyale,1,12400,12400,3,,,,sin coincidencia,Expositor decorativo de sobremesa.
+chip_dealer,chip_dealer_trophy_vitrine,CD_FOR_ITEM,cobbleroyale:royale_trophy_vitrine,,cobbleroyale,1,18000,18000,2,,,,sin coincidencia,Vitrina decorativa de gran formato.
+chip_dealer,chip_dealer_sculpture_astral,CD_FOR_ITEM,cobbleroyale:royale_sculpture_astral,,cobbleroyale,1,22000,22000,2,,,,sin coincidencia,Pieza escultórica de mayor tamaño.
+chip_dealer,chip_dealer_grand_clock,CD_FOR_ITEM,cobbleroyale:royale_grand_clock,,cobbleroyale,1,28000,28000,1,,,,sin coincidencia,Pieza arquitectónica de exposición.
+banker,banker_armor_fossil,CD_FOR_ITEM,cobblemon:armor_fossil,,cobblemon,1,22000,22000,3,,,,sin coincidencia,Fósil único para Shieldon.
+banker,ref_048_prize_dealer_claw_fossil,CD_FOR_ITEM,cobblemon:claw_fossil,,cobblemon,1,26000,26000,3,75000,prize_dealer,,sin coincidencia,Fósil único para Anorith.
+banker,banker_cover_fossil,CD_FOR_ITEM,cobblemon:cover_fossil,,cobblemon,1,32000,32000,2,,,,sin coincidencia,Fósil único para Tirtouga.
+banker,banker_jaw_fossil,CD_FOR_ITEM,cobblemon:jaw_fossil,,cobblemon,1,39000,39000,2,,,,sin coincidencia,Fósil único para Tyrunt.
+banker,native_tm_ability_capsule,CD_FOR_ITEM,cobblemon:ability_capsule,,cobblemon,1,52000,52000,2,75000,tm_instructor,,sin coincidencia,Cambio entre habilidades normales disponibles.
+banker,native_tm_ability_patch,CD_FOR_ITEM,cobblemon:ability_patch,,cobblemon,1,138000,138000,1,200000,tm_instructor,,sin coincidencia,Acceso a habilidad oculta con disponibilidad limitada.
+prize_dealer,direct_prize_eevee,DIRECT_TRADE_POKEMON,cobbleroyale:royale_contract_eevee,eevee,cobblemon,1,34000,34000,3,75000,prize_dealer,,sin coincidencia,Contrato fijo de menor nivel y ramificación evolutiva.
+prize_dealer,direct_prize_scyther,DIRECT_TRADE_POKEMON,cobbleroyale:royale_contract_scyther,scyther,cobblemon,1,42500,42500,3,65000,prize_dealer,,sin coincidencia,Contrato fijo de nivel 20 y ataque alto.
+prize_dealer,direct_prize_dratini,DIRECT_TRADE_POKEMON,cobbleroyale:royale_contract_dratini,dratini,cobblemon,1,65000,65000,2,120000,prize_dealer,,sin coincidencia,Contrato fijo de una línea pseudolegendaria.
+prize_dealer,direct_prize_rotom,DIRECT_TRADE_POKEMON,cobbleroyale:royale_contract_rotom,rotom,cobblemon,1,88000,88000,2,180000,prize_dealer,,sin coincidencia,Contrato fijo de nivel 25 y formas múltiples.
+prize_dealer,direct_prize_ditto,DIRECT_TRADE_POKEMON,cobbleroyale:royale_contract_ditto,ditto,cobblemon,1,115000,115000,1,220000,prize_dealer,,sin coincidencia,Contrato fijo con IV altos y utilidad en crianza.
+prize_dealer,direct_prize_porygon,DIRECT_TRADE_POKEMON,cobbleroyale:royale_contract_porygon,porygon,cobblemon,1,128000,128000,1,250000,prize_dealer,,sin coincidencia,Contrato fijo de la línea Porygon con IV altos.
+tm_instructor,native_tm_helpinghand,CD_FOR_TM,cobblemon:technical_machine,cobblemon:helpinghand,cobblemon,1,10500,10500,4,,,,sin coincidencia,Apoyo de dobles con acceso amplio.
+tm_instructor,native_tm_weatherball,CD_FOR_TM,cobblemon:technical_machine,cobblemon:weatherball,cobblemon,1,12800,12800,4,,,,sin coincidencia,Cobertura que depende del clima.
+tm_instructor,native_tm_pollenpuff,CD_FOR_TM,cobblemon:technical_machine,cobblemon:pollenpuff,cobblemon,1,16700,16700,3,,,,sin coincidencia,Daño o apoyo a un aliado en dobles.
+tm_instructor,native_tm_tailwind,CD_FOR_TM,cobblemon:technical_machine,cobblemon:tailwind,cobblemon,1,22800,22800,3,,,,sin coincidencia,Control de velocidad para el equipo.
+tm_instructor,native_tm_trickroom,CD_FOR_TM,cobblemon:technical_machine,cobblemon:trickroom,cobblemon,1,27500,27500,2,,,,sin coincidencia,Control de velocidad para equipos lentos.
+tm_instructor,native_tm_expandingforce,CD_FOR_TM,cobblemon:technical_machine,cobblemon:expandingforce,cobblemon,1,34000,34000,2,,,,sin coincidencia,Daño de alcance ampliado con campo psíquico.
+battle_gear,battle_gear_luminous_moss,CD_FOR_ITEM,cobblemon:luminous_moss,,cobblemon,2,6800,3400,4,,,,sin coincidencia,Dos consumibles defensivos de activación condicional.
+battle_gear,battle_gear_damp_rock,CD_FOR_ITEM,cobblemon:damp_rock,,cobblemon,1,10800,10800,3,,,,sin coincidencia,Extiende lluvia en equipos especializados.
+battle_gear,battle_gear_icy_rock,CD_FOR_ITEM,cobblemon:icy_rock,,cobblemon,1,11900,11900,2,,,,sin coincidencia,Extiende nieve en equipos especializados.
+battle_gear,battle_gear_expert_belt,CD_FOR_ITEM,cobblemon:expert_belt,,cobblemon,1,19200,19200,3,,,,sin coincidencia,Bonificación reutilizable por cobertura supereficaz.
+battle_gear,ref_067_battle_gear_metronome,CD_FOR_ITEM,cobblemon:metronome,,cobblemon,1,23600,23600,2,5000,battle_gear,,sin coincidencia,Premia secuencias del mismo movimiento.
+battle_gear,battle_gear_clear_amulet,CD_FOR_ITEM,cobblemon:clear_amulet,,cobblemon,1,31000,31000,2,,,,sin coincidencia,Protege de reducciones de estadísticas rivales.
+snackmaster,native_snack_sweet_heart,CD_FOR_ITEM,cobblemon:sweet_heart,,cobblemon,2,1900,950,6,2000,snackmaster,,sin coincidencia,Dos piezas de confitería Pokémon.
+snackmaster,snackmaster_sinister_tea,CD_FOR_ITEM,cobblemon:sinister_tea,,cobblemon,1,5800,5800,4,,,,sin coincidencia,Infusión especial de Poltchageist.
+snackmaster,snackmaster_poke_cake,CD_FOR_ITEM,cobblemon:poke_cake,,cobblemon,1,7400,7400,3,,,120,sin coincidencia,Pastel Pokémon entero con porciones.
+snackmaster,snackmaster_lilligant_floral_tea,CD_FOR_ITEM,cobblecuisine:lilligant_floral_tea,,cobblecuisine,1,4800,4800,4,,,,sin coincidencia,Bebida de autor con CobbleCuisine.
+snackmaster,ref_111_snackmaster_eclair,CD_FOR_ITEM,cobblecuisine:eclair,,cobblecuisine,1,5800,5800,4,50000,snackmaster,,sin coincidencia,Postre Clodsire con CobbleCuisine.
+snackmaster,ref_110_snackmaster_fruity_flan,CD_FOR_ITEM,cobblecuisine:fruity_flan,,cobblecuisine,1,6900,6900,3,50000,snackmaster,,sin coincidencia,Postre Jigglypuff con CobbleCuisine.
+snackmaster,snackmaster_petal_blizzard_layered_salad,CD_FOR_ITEM,cobblecuisine:petal_blizzard_layered_salad,,cobblecuisine,1,9400,9400,2,,,,sin coincidencia,Plato de degustación en capas con CobbleCuisine.
+mr_lucky,ref_126_mr_lucky_pokemon_poke_gachapon,GACHA_POKEMON,cobbleroyale:royale_capsule_common,common,cobblemon,1,7000,7000,8,5000,mr_lucky,,sin coincidencia,Pool de entrada.
+mr_lucky,ref_127_mr_lucky_pokemon_great_gachapon,GACHA_POKEMON,cobbleroyale:royale_capsule_uncommon,uncommon,cobblemon,1,23000,23000,6,35000,mr_lucky,,sin coincidencia,Pool intermedio con mayor rareza.
+mr_lucky,ref_131_mr_lucky_pokemon_premier_gachapon,GACHA_POKEMON,cobbleroyale:royale_capsule_bonus,bonus,cobblemon,1,38000,38000,3,25000,mr_lucky,,sin coincidencia,Selección especial con poco stock.
+mr_lucky,ref_128_mr_lucky_pokemon_ultra_gachapon,GACHA_POKEMON,cobbleroyale:royale_capsule_rare,rare,cobblemon,1,56000,56000,4,150000,mr_lucky,,sin coincidencia,Pool raro.
+mr_lucky,ref_129_mr_lucky_pokemon_master_gachapon,GACHA_POKEMON,cobbleroyale:royale_capsule_ultrarare,ultrarare,cobblemon,1,170000,170000,2,750000,mr_lucky,,sin coincidencia,Pool de alto valor y pocas unidades.
+mr_lucky,ref_130_mr_lucky_pokemon_cherish_gachapon,GACHA_POKEMON,cobbleroyale:royale_capsule_legendary,legendary,cobblemon,1,540000,540000,1,2500000,mr_lucky,,sin coincidencia,Selección legendaria con una unidad por reposición.

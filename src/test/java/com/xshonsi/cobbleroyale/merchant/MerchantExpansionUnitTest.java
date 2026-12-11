@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * F8 comprehensive JUnit suite for Casinomon Royale Merchant Expansion V3:
  * - 8 roles, UV/alpha overlay bounds, 8 Atelier assets/blockstates/loot/.bbmodel
  * - EN / ES_ES / ES_MX translation parity
- * - 131 reference trades + 6 safe barters, dependency matrix, zero arbitrage cycles
+ * - Exclusive catalogs, preserved reference IDs, dependency matrix, zero arbitrage cycles
  * - 270/270 Pokemon catalog pool integrity (no invented event pool)
  * - Durable ledger crash reconciliation, corrupt line quarantine, idempotent admin resolution
  * - Real OS SIGKILL child-process crash-recovery harness
@@ -126,7 +126,10 @@ public final class MerchantExpansionUnitTest {
             }
 
             assertTrue(sounds.has("entity.villager.work_" + r.professionPath()), "Missing work sound: " + r.professionPath());
-            for (String key : List.of(r.atelierTranslationKey(), r.villagerTranslationKey(), "subtitles.cobbleroyale.work_" + r.professionPath())) {
+            for (String key : List.of(r.atelierTranslationKey(), r.villagerTranslationKey(),
+                    "subtitles.cobbleroyale.work_" + r.professionPath(),
+                    "screen.cobbleroyale.merchant.category.specialty_" + r.key(),
+                    "screen.cobbleroyale.merchant.specialty." + r.key())) {
                 assertTrue(en.has(key), "Missing EN key: " + key);
                 assertTrue(es.has(key), "Missing ES_ES key: " + key);
                 assertTrue(mx.has(key), "Missing ES_MX key: " + key);
@@ -135,64 +138,66 @@ public final class MerchantExpansionUnitTest {
     }
 
     @Test
-    void catalogHasExact131ReferenceRowsActiveOwnerDefaultsFailClosedOptOutAndZeroArbitrage() {
+    void allMerchantsHaveExclusiveProductsAndValidPricesAcrossProfiles() {
         MerchantCatalog catalog = MerchantCatalog.get();
-        assertEquals(131, catalog.referenceOffers().size(), "Must preserve all 131 exact reference trade rows");
+        assertEquals(53, catalog.allOffers().size());
+        assertEquals(53, catalog.allOffers().stream().map(OfferDefinition::productKey).distinct().count());
 
         MerchantConfig defaults = MerchantConfig.defaults();
-        assertTrue(defaults.cdPurchasesEnabled(), "Owner-authorized V4.1 defaults enable durable CD purchases");
-        assertTrue(defaults.pokemonRewardsEnabled(), "Owner-authorized V4.1 defaults enable durable Pokemon capsule/contract purchases");
+        assertTrue(defaults.cdPurchasesEnabled());
+        assertTrue(defaults.pokemonRewardsEnabled());
         assertTrue(defaults.itemForItemTradesEnabled());
-
-        // Verify explicit fail-closed opt-out (withGates(false, false, true)) still blocks CD and Pokemon offers cleanly
-        MerchantConfig locked = defaults.withGates(false, false, true);
-        List<ResolvedOffer> withoutOptLocked = catalog.allOffers().stream()
-                .map(o -> catalog.resolve(o, locked, o.maxStock(),
-                        mod -> "cobblemon".equals(mod) || "minecraft".equals(mod) || "cobbleroyale".equals(mod),
-                        item -> item.startsWith("cobblemon:") || item.startsWith("minecraft:") || item.startsWith("cobbleroyale:")))
+        List<ResolvedOffer> base = catalog.allOffers().stream()
+                .map(o -> catalog.resolve(o, defaults, o.maxStock(), mod -> !"cobblecuisine".equals(mod), item -> true))
                 .toList();
+        assertEquals(49, base.stream().filter(ResolvedOffer::active).count());
+        assertEquals(4, base.stream().filter(r -> r.status() == OfferStatus.LOCKED_MISSING_DEP).count());
 
-        long tmLocked = withoutOptLocked.stream()
-                .filter(r -> r.definition().role() == MerchantRole.TM_INSTRUCTOR && r.status() == OfferStatus.LOCKED_MISSING_DEP)
-                .count();
-        long snackLocked = withoutOptLocked.stream()
-                .filter(r -> r.definition().role() == MerchantRole.SNACKMASTER && r.status() == OfferStatus.LOCKED_MISSING_DEP)
-                .count();
-        long activeBarter = withoutOptLocked.stream()
-                .filter(r -> r.definition().tradeClass() == MerchantCatalog.TradeClass.ITEM_FOR_ITEM && r.status() == OfferStatus.ACTIVE)
-                .count();
-        long lockedCd = withoutOptLocked.stream()
-                .filter(r -> r.status() == OfferStatus.LOCKED_GATE_CD)
-                .count();
-        long lockedPoke = withoutOptLocked.stream()
-                .filter(r -> r.status() == OfferStatus.LOCKED_GATE_POKEMON)
-                .count();
-
-        assertEquals(14, tmLocked, "All 14 tmcraft TMs must be LOCKED_MISSING_DEP when tmcraft absent");
-        assertEquals(23, snackLocked, "All 23 cobblecuisine foods must be LOCKED_MISSING_DEP when cobblecuisine absent");
-        assertEquals(6, activeBarter, "All 6 safe 1-way ITEM_FOR_ITEM barters should be ACTIVE");
-        assertEquals(50, lockedCd, "All 50 native Cobblemon CD offers (32 ref + 10 TM native + 8 Snack native) must be LOCKED_GATE_CD when CD disabled");
-        assertEquals(9, lockedPoke, "3 default-enabled Gacha + 6 Direct Pokemon contracts must be LOCKED_GATE_POKEMON when disabled");
-
-        // With live definitions + all mods active -> verify every merchant has active offers and zero arbitrage cycles!
-        List<ResolvedOffer> liveAll = catalog.allOffers().stream()
-                .map(o -> catalog.resolve(MerchantCatalog.liveDefinition(o), defaults, MerchantCatalog.liveDefinition(o).maxStock(),
-                        mod -> true, item -> true))
-                .toList();
-        assertTrue(catalog.auditArbitrageCycles(liveAll).isEmpty(), "Zero arbitrage cycles allowed");
         for (MerchantRole role : MerchantRole.values()) {
-            long activeCount = liveAll.stream()
-                    .filter(r -> r.definition().role() == role && r.status() == OfferStatus.ACTIVE)
-                    .count();
-            assertTrue(activeCount >= 10, "Each merchant must offer a rich active catalog, got " + activeCount + " for " + role);
+            var offers = catalog.offersFor(role);
+            assertFalse(offers.isEmpty(), role.key());
+            assertTrue(offers.stream().allMatch(o -> o.category().equals("specialty_" + role.key())));
+            assertTrue(offers.stream().allMatch(o -> o.rewardQuantity() > 0 && o.maxStock() > 0
+                    && o.referencePriceCd() > 0 && o.costItemId().isBlank()));
+            assertTrue(base.stream().anyMatch(r -> r.definition().role() == role && r.active()), role.key());
         }
+        assertTrue(catalog.offersFor(MerchantRole.CASHIER).stream()
+                .allMatch(o -> o.rewardItemId().startsWith("cobbleroyale:royale_pin_")));
+        assertTrue(catalog.offersFor(MerchantRole.CHIP_DEALER).stream()
+                .allMatch(o -> o.rewardItemId().startsWith("cobbleroyale:royale_")));
+        assertEquals(6, catalog.offersFor(MerchantRole.PRIZE_DEALER).size());
+        assertTrue(catalog.offersFor(MerchantRole.PRIZE_DEALER).stream()
+                .allMatch(o -> o.tradeClass() == MerchantCatalog.TradeClass.DIRECT_TRADE_POKEMON));
+        assertEquals(6, catalog.offersFor(MerchantRole.MR_LUCKY).size());
+        assertTrue(catalog.offersFor(MerchantRole.MR_LUCKY).stream()
+                .allMatch(o -> o.tradeClass() == MerchantCatalog.TradeClass.GACHA_POKEMON));
+        assertEquals(6, catalog.offersFor(MerchantRole.TM_INSTRUCTOR).size());
+        assertTrue(catalog.offersFor(MerchantRole.TM_INSTRUCTOR).stream()
+                .allMatch(o -> o.tradeClass() == MerchantCatalog.TradeClass.CD_FOR_TM));
 
-        // Invalid item ID must never crash — must disable cleanly as LOCKED_INVALID_ITEM
+        MerchantConfig locked = defaults.withGates(false, false, true);
+        List<ResolvedOffer> gated = catalog.allOffers().stream()
+                .map(o -> catalog.resolve(o, locked, o.maxStock(), mod -> true, item -> true)).toList();
+        assertEquals(41, gated.stream().filter(r -> r.status() == OfferStatus.LOCKED_GATE_CD).count());
+        assertEquals(12, gated.stream().filter(r -> r.status() == OfferStatus.LOCKED_GATE_POKEMON).count());
+        assertTrue(catalog.auditArbitrageCycles(base).isEmpty());
+
         OfferDefinition badItem = new OfferDefinition(0, "test_invalid_item", MerchantRole.BATTLE_GEAR, "Test",
                 MerchantCatalog.TradeClass.CD_FOR_ITEM, "cobblemon:nonexistent_item_xyz", 1, 100L,
                 "", 0, true, "cobblemon", "", 10, "test");
         ResolvedOffer resolvedBad = catalog.resolve(badItem, defaults, 10, m -> true, i -> false);
         assertEquals(OfferStatus.LOCKED_INVALID_ITEM, resolvedBad.status());
+    }
+
+    @Test
+    void preservedPhysicalRewardsKeepTheirStableOfferIds() {
+        MerchantCatalog catalog = MerchantCatalog.get();
+        assertEquals(MerchantRole.CASHIER, catalog.byId("ref_035_prize_dealer_litwick_pin").orElseThrow().role());
+        assertEquals("cobbleroyale:royale_pin_litwick",
+                catalog.byId("ref_035_prize_dealer_litwick_pin").orElseThrow().rewardItemId());
+        assertEquals("eevee", catalog.byId("direct_prize_eevee").orElseThrow().pokemonPoolId());
+        assertEquals("common", catalog.byId("ref_126_mr_lucky_pokemon_poke_gachapon").orElseThrow().pokemonPoolId());
+        assertTrue(catalog.byId("ref_011_chip_dealer_basic_chip").isEmpty());
     }
 
     @Test

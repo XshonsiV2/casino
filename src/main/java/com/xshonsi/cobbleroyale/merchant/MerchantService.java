@@ -355,6 +355,7 @@ public final class MerchantService {
         OfferDefinition offer = resolved.definition();
         CasinoEconomy economy = economy();
         boolean supported = offer.tradeClass() == TradeClass.CD_FOR_ITEM
+                || offer.tradeClass() == TradeClass.CD_FOR_TM
                 || offer.tradeClass() == TradeClass.GACHA_POKEMON
                 || offer.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON;
         if (!supported || economy == null || !economy.isAvailable()) {
@@ -518,6 +519,9 @@ public final class MerchantService {
 
     /** Pre-rolls server-authoritative Pokemon specs BEFORE debit so crashes/replays can never reroll rewards. */
     private String prepareRewardSpec(OfferDefinition offer) {
+        if (offer.tradeClass() == TradeClass.CD_FOR_TM) {
+            return offer.rewardItemId() + "|" + offer.rewardQuantity() + "|tm|" + offer.rewardVariant();
+        }
         if (offer.tradeClass() == TradeClass.CD_FOR_ITEM) {
             return offer.rewardItemId() + "|" + offer.rewardQuantity();
         }
@@ -576,6 +580,9 @@ public final class MerchantService {
         String[] parts = spec.split("\\|", -1);
         if (parts.length == 2) {
             return rewardStack(parts[0], Integer.parseInt(parts[1]));
+        }
+        if (parts.length == 4 && "tm".equals(parts[2]) && MerchantTechnicalMachines.ITEM_ID.equals(parts[0])) {
+            return MerchantTechnicalMachines.stack(parts[3], Integer.parseInt(parts[1]));
         }
         if (parts.length >= 9) {
             ResourceLocation id = ResourceLocation.tryParse(parts[0]);
@@ -667,7 +674,8 @@ public final class MerchantService {
             int rem = remainingStock(session.merchantUuid(), reference);
             ResolvedOffer ro = catalog.resolveLive(reference, config, rem);
             OfferDefinition def = ro.definition();
-            if (ro.status() == OfferStatus.LOCKED_NOT_COPIED || ro.status() == OfferStatus.LOCKED_DISABLED_REF) {
+            if (ro.status() == OfferStatus.LOCKED_NOT_COPIED || ro.status() == OfferStatus.LOCKED_DISABLED_REF
+                    || ro.status() == OfferStatus.LOCKED_MISSING_DEP) {
                 continue;
             }
             String preview = buildPreviewSummary(def);
@@ -707,9 +715,10 @@ public final class MerchantService {
     }
 
     private String buildPreviewSummary(OfferDefinition def) {
-        return (def.tradeClass() == TradeClass.GACHA_POKEMON || def.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON)
-                ? def.pokemonPoolId()
-                : def.dependencyModId();
+        return switch (def.tradeClass()) {
+            case GACHA_POKEMON, DIRECT_TRADE_POKEMON, CD_FOR_TM -> def.rewardVariant();
+            default -> def.dependencyModId();
+        };
     }
 
     private String readBalanceText(ServerPlayer player) {
@@ -740,17 +749,16 @@ public final class MerchantService {
     }
 
     public int remainingStock(UUID merchantUuid, OfferDefinition offer) {
-        OfferDefinition effective = MerchantCatalog.liveDefinition(offer);
         Map<String, Integer> used = merchantStockUsed.get(merchantUuid);
-        int u = used == null ? 0 : used.getOrDefault(effective.offerId(), 0);
+        int u = used == null ? 0 : used.getOrDefault(offer.offerId(), 0);
         int pending = 0;
         for (OperationRecord order : pendingItemPurchases.values()) {
-            if (order.state() == OperationState.ITEM_PAYMENT_PENDING && order.offerId().equals(effective.offerId())
+            if (order.state() == OperationState.ITEM_PAYMENT_PENDING && order.offerId().equals(offer.offerId())
                     && order.merchantUuid().equals(merchantUuid.toString())) {
                 pending++;
             }
         }
-        return Math.max(0, effective.maxStock() - u - pending);
+        return Math.max(0, offer.maxStock() - u - pending);
     }
 
     private void consumeStock(UUID merchantUuid, String offerId) {

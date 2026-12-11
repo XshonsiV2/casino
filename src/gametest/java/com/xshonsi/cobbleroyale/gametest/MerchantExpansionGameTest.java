@@ -1,12 +1,16 @@
 package com.xshonsi.cobbleroyale.gametest;
 
+import com.cobblemon.mod.common.CobblemonItemComponents;
+import com.xshonsi.cobbleroyale.CobbleRoyale;
 import com.xshonsi.cobbleroyale.merchant.MerchantCatalog;
 import com.xshonsi.cobbleroyale.merchant.MerchantConfig;
 import com.xshonsi.cobbleroyale.merchant.MerchantModule;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking;
+import com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.OperationState;
 import com.xshonsi.cobbleroyale.merchant.MerchantRegistry;
 import com.xshonsi.cobbleroyale.merchant.MerchantRole;
 import com.xshonsi.cobbleroyale.merchant.MerchantService;
+import com.xshonsi.cobbleroyale.merchant.MerchantTechnicalMachines;
 import com.xshonsi.cobbleroyale.merchant.PokemonRewardCatalog;
 import com.xshonsi.cobbleroyale.merchant.PokemonRewardDelivery;
 import com.xshonsi.cobbleroyale.merchant.RoyalePokemonCapsuleItem;
@@ -35,7 +39,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.math.BigInteger;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -46,8 +52,7 @@ import java.util.UUID;
  * F8 Fabric GameTests verifying Merchant Expansion V3 in a real Minecraft 1.21.1 + Cobblemon + CobbleDollars server:
  * 1. Disjoint POIs & deterministic professions for all 8 Royale Trade Ateliers.
  * 2. Live POI acquisition/release, 4 rotations, collision, and villager assignment.
- * 3. Live ITEM_FOR_ITEM purchase, fail-closed CD/Pokemon gates, replay/double-click rejection,
- *    insufficient items, inventory full, wrong role, out-of-range, and 2-player concurrency.
+ * 3. Live native TM purchases, fail-closed gates, replay rejection and two-player concurrency.
  * 4. Full 270/270 Pokemon validation against live Cobblemon 1.8.4 + idempotent Party/PC delivery with NBT opId.
  */
 public final class MerchantExpansionGameTest implements FabricGameTest {
@@ -120,103 +125,86 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         test.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void merchant_item_for_item_replay_gates_and_concurrency(GameTestHelper test) {
+    @GameTest(template = EMPTY_STRUCTURE, batch = "merchant_specialty_tx", timeoutTicks = 1500)
+    public void merchant_native_tm_payment_replay_gates_and_concurrency(GameTestHelper test) throws ReflectiveOperationException {
         ServerLevel level = test.getLevel();
         MerchantService service = MerchantModule.service(level.getServer());
-        test.assertTrue(service != null, "MerchantService must be initialized");
-        test.assertTrue(service.config().cdPurchasesEnabled(), "V4.1 owner-authorized defaults enable CD purchases");
-        test.assertTrue(service.config().pokemonRewardsEnabled(), "V4.1 owner-authorized defaults enable Pokemon capsules/contracts");
+        var economy = CobbleRoyale.runtime(level.getServer()).economy();
+        var offer = service.catalog().byId("native_tm_helpinghand").orElseThrow();
+        var tm = MerchantTechnicalMachines.stack(offer.rewardVariant(), 1);
+        BigInteger starting = BigInteger.valueOf(100_000);
+        BigInteger afterPurchase = starting.subtract(BigInteger.valueOf(offer.referencePriceCd()));
 
-        // Spawn Battle Gear merchant villager
         Villager merchant = EntityType.VILLAGER.create(level);
-        test.assertTrue(merchant != null, "Failed to create Villager");
+        test.assertTrue(merchant != null, "Failed to create the TM Instructor");
         BlockPos pos = test.absolutePos(new BlockPos(2, 2, 2));
         merchant.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        merchant.setVillagerData(merchant.getVillagerData()
-                .setProfession(MerchantRegistry.profession(MerchantRole.BATTLE_GEAR))
-                .setLevel(2));
+        merchant.setVillagerData(merchant.getVillagerData().setProfession(MerchantRegistry.profession(offer.role())).setLevel(2));
+        merchant.setNoAi(true);
+        merchant.setNoGravity(true);
         level.addFreshEntity(merchant);
 
         ServerPlayer p1 = test.makeMockServerPlayerInLevel();
         ServerPlayer p2 = test.makeMockServerPlayerInLevel();
-        p1.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5);
-        p2.moveTo(pos.getX() - 0.5, pos.getY(), pos.getZ() + 0.5);
-        p1.getInventory().add(new ItemStack(Items.EMERALD, 16));
-        p2.getInventory().add(new ItemStack(Items.EMERALD, 16));
+        for (ServerPlayer player : List.of(p1, p2)) {
+            player.setNoGravity(true);
+            player.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5);
+            player.getClass().getMethod("cobbleDollars$setCobbleDollars", BigInteger.class).invoke(player, starting);
+            service.openSession(player, merchant, offer.role());
+        }
 
-        // Open session for p1 & p2 concurrently
-        service.openSession(p1, merchant, MerchantRole.BATTLE_GEAR);
-        service.openSession(p2, merchant, MerchantRole.BATTLE_GEAR);
-        String p1Token = service.currentPurchaseToken(p1.getUUID());
-        String p2Token = service.currentPurchaseToken(p2.getUUID());
-        test.assertFalse(p1Token.isBlank(), "Server must issue single-use purchaseToken for p1");
-        test.assertFalse(p2Token.isBlank(), "Server must issue single-use purchaseToken for p2");
+        MerchantConfig original = service.config();
+        service.applyConfigForTest(original.withGates(false, false, true));
+        try {
+            var locked = service.handlePurchase(p1, purchase(service, p1, merchant, offer.offerId(), "disabled"));
+            test.assertValueEqual(locked.messageKey(), "screen.cobbleroyale.merchant.status.gate_cd", "CD gate");
+        } finally {
+            service.applyConfigForTest(original);
+        }
 
-        // Valid ITEM_FOR_ITEM barter succeeds for p1 AND concurrently for p2 without blocking each other!
-        MerchantService.PurchaseOutcome ok1 = service.handlePurchase(p1,
-                new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), "barter_battle_sitrus",
-                        MerchantCatalog.CATALOG_VERSION, p1Token, "n-ok1"));
-        test.assertTrue(ok1.accepted(), "Safe 1-way ITEM_FOR_ITEM barter must succeed for p1: " + ok1.messageKey());
+        List<MerchantService.PurchaseOutcome> orders = new ArrayList<>(2);
+        test.startSequence().thenIdle(original.minRequestIntervalTicks() + 1).thenExecute(() -> {
+            var first = purchase(service, p1, merchant, offer.offerId(), "first");
+            orders.add(service.handlePurchase(p1, first));
+            orders.add(service.handlePurchase(p2, purchase(service, p2, merchant, offer.offerId(), "second")));
+            test.assertTrue(orders.stream().allMatch(MerchantService.PurchaseOutcome::accepted),
+                    "Both paid TM orders must be accepted");
+            test.assertFalse(service.handlePurchase(p1, first).accepted(), "Replaying the first order must fail");
+        }).thenWaitUntil(() -> {
+            for (var order : orders) {
+                var record = service.ledger().find(order.operationId()).orElseThrow();
+                test.assertValueEqual(record.state(), OperationState.COMPLETED, "Durable paid TM delivery");
+                test.assertTrue(record.rewardSpec().endsWith("|tm|cobblemon:helpinghand"), "The paid order must persist the move");
+            }
+            for (ServerPlayer player : List.of(p1, p2)) {
+                int count = player.getInventory().items.stream()
+                        .filter(stack -> ItemStack.isSameItemSameComponents(stack, tm)).mapToInt(ItemStack::getCount).sum();
+                test.assertTrue(count == 1, "One native Helping Hand TM with the correct move component per order");
+                test.assertValueEqual(economy.balance(player), afterPurchase, "Exactly one debit");
+            }
+            test.assertTrue(service.remainingStock(merchant.getUUID(), offer) == offer.maxStock() - 2, "Exactly two stock units");
+        }).thenIdle(original.minRequestIntervalTicks() + 1).thenExecute(() -> {
+            try {
+                var wrongRole = service.handlePurchase(p1, purchase(service, p1, merchant, "direct_prize_eevee", "wrong-role"));
+                test.assertValueEqual(wrongRole.messageKey(), "screen.cobbleroyale.merchant.err.invalid", "Wrong role");
+                p2.moveTo(pos.getX() + 30.0, pos.getY(), pos.getZ());
+                var outOfRange = service.handlePurchase(p2, purchase(service, p2, merchant, offer.offerId(), "range"));
+                test.assertValueEqual(outOfRange.messageKey(), "screen.cobbleroyale.merchant.err.invalid", "Out of range");
+            } finally {
+                for (ServerPlayer player : List.of(p1, p2)) {
+                    service.onPlayerLeave(player.getUUID());
+                    CobbleRoyale.runtime(level.getServer()).onPlayerLeave(player.getUUID());
+                    level.getServer().getPlayerList().remove(player);
+                }
+                merchant.discard();
+            }
+        }).thenSucceed();
+    }
 
-        // Double-click / replay / rate-limit on same tick with consumed p1Token MUST be rejected!
-        MerchantService.PurchaseOutcome replay1 = service.handlePurchase(p1,
-                new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), "barter_battle_sitrus",
-                        MerchantCatalog.CATALOG_VERSION, p1Token, "n-ok1"));
-        test.assertFalse(replay1.accepted(), "Replayed purchaseToken must be rejected");
-
-        // p2 buying from the SAME merchant on the SAME tick succeeds cleanly (per-player lock does not block unrelated players!)
-        MerchantService.PurchaseOutcome ok2 = service.handlePurchase(p2,
-                new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), "barter_battle_sitrus",
-                        MerchantCatalog.CATALOG_VERSION, p2Token, "n-ok2"));
-        test.assertTrue(ok2.accepted(), "Concurrent player p2 must succeed without being blocked by p1: " + ok2.messageKey());
-
-        // Verify exact stock decrement (16 -> 14) and reward item in p1 & p2 inventories
-        Item sitrus = BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:sitrus_berry"));
-        test.assertTrue(sitrus != Items.AIR, "cobblemon:sitrus_berry must be registered");
-        test.assertTrue(p1.getInventory().countItem(sitrus) == 4, "p1 must receive exactly 4 Sitrus Berries");
-        test.assertTrue(p2.getInventory().countItem(sitrus) == 4, "p2 must receive exactly 4 Sitrus Berries");
-        test.assertTrue(p1.getInventory().countItem(Items.EMERALD) == 14, "p1 must spend exactly 2 Emeralds");
-
-        // Verify vanilla Item-for-Item trades are populated for Battle Gear
-        test.assertFalse(merchant.getOffers().isEmpty(), "Battle Gear should have safe 1-way vanilla ITEM_FOR_ITEM offers");
-
-        // Third player verifies explicit admin opt-out CD_FOR_ITEM gate + wrong-role + out-of-range
-        MerchantConfig originalCfg = service.config();
-        service.applyConfigForTest(originalCfg.withGates(false, false, true));
-        ServerPlayer p3 = test.makeMockServerPlayerInLevel();
-        p3.moveTo(pos.getX() + 1.0, pos.getY(), pos.getZ() + 1.0);
-        service.openSession(p3, merchant, MerchantRole.BATTLE_GEAR);
-        String p3Token = service.currentPurchaseToken(p3.getUUID());
-        String battleCdOfferId = service.catalog().offersFor(MerchantRole.BATTLE_GEAR).stream()
-                .filter(o -> o.tradeClass() == MerchantCatalog.TradeClass.CD_FOR_ITEM)
-                .findFirst().orElseThrow().offerId();
-        MerchantService.PurchaseOutcome cdBlocked = service.handlePurchase(p3,
-                new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), battleCdOfferId,
-                        MerchantCatalog.CATALOG_VERSION, p3Token, "n-cd"));
-        service.applyConfigForTest(originalCfg);
-        test.assertFalse(cdBlocked.accepted(), "CD purchase must be rejected when gate is disabled");
-        test.assertTrue("screen.cobbleroyale.merchant.status.gate_cd".equals(cdBlocked.messageKey()),
-                "Expected gate_cd lock reason, got: " + cdBlocked.messageKey());
-
-        // Wait > minRequestIntervalTicks (6 ticks) then verify wrong role & out-of-range
-        test.runAfterDelay(6, () -> {
-            String p1Next = service.currentPurchaseToken(p1.getUUID());
-            MerchantService.PurchaseOutcome wrongRole = service.handlePurchase(p1,
-                    new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), "barter_prize_helix_fossil",
-                            MerchantCatalog.CATALOG_VERSION, p1Next, "n-role"));
-            test.assertFalse(wrongRole.accepted(), "Wrong-role offer must be rejected");
-
-            p2.moveTo(pos.getX() + 30.0, pos.getY(), pos.getZ());
-            String p2Next = service.currentPurchaseToken(p2.getUUID());
-            MerchantService.PurchaseOutcome tooFar = service.handlePurchase(p2,
-                    new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), "barter_battle_sitrus",
-                            MerchantCatalog.CATALOG_VERSION, p2Next, "n-far"));
-            test.assertFalse(tooFar.accepted(), "Out-of-range purchase must be rejected");
-
-            merchant.discard();
-            test.succeed();
-        });
+    private static MerchantNetworking.PurchaseRequestPayload purchase(MerchantService service, ServerPlayer player,
+                                                                       Villager merchant, String offer, String nonce) {
+        return new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), offer, MerchantCatalog.CATALOG_VERSION,
+                service.currentPurchaseToken(player.getUUID()), nonce);
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
@@ -268,45 +256,32 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
-    public void merchant_completion_resolves_replacements_and_optional_items(GameTestHelper test) {
+    public void merchant_specialties_resolve_real_items_moves_and_dependencies(GameTestHelper test) {
         var catalog = MerchantCatalog.get();
-        var config = MerchantConfig.defaults();
-        int replacements = 0;
-        int optional = 0;
-        int gachasActive = 0;
-        int directActive = 0;
-        for (var original : catalog.allOffers()) {
-            var live = catalog.resolveLive(original, config, original.maxStock());
-            var offer = live.definition();
-            if (!offer.rewardItemId().equals(original.rewardItemId())) {
-                replacements++;
-                test.assertTrue(live.active() && offer.referencePriceCd() > 0, "Invalid replacement " + offer.offerId());
+        var defaults = MerchantConfig.defaults();
+        boolean hasCuisine = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblecuisine");
+        Set<String> products = new HashSet<>();
+        for (var offer : catalog.allOffers()) {
+            test.assertTrue(products.add(offer.productKey()), "Duplicate product " + offer.productKey());
+            var live = catalog.resolveLive(offer, defaults, offer.maxStock());
+            if (!hasCuisine && "cobblecuisine".equals(offer.dependencyModId())) {
+                test.assertValueEqual(live.status(), MerchantCatalog.OfferStatus.LOCKED_MISSING_DEP, offer.offerId());
+                continue;
             }
-            if (offer.tradeClass() == MerchantCatalog.TradeClass.GACHA_POKEMON) {
-                test.assertTrue(live.active(), "All 6 tiered Pokemon capsules must be active by default: " + offer.offerId());
-                gachasActive++;
-            }
-            if (offer.tradeClass() == MerchantCatalog.TradeClass.DIRECT_TRADE_POKEMON) {
-                test.assertTrue(live.active(), "All 6 Direct Pokemon contracts must be active by default: " + offer.offerId());
-                directActive++;
-            }
-            if (List.of("tmcraft", "cobblecuisine").contains(offer.dependencyModId())) {
-                optional++;
-                boolean loaded = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(offer.dependencyModId());
-                test.assertTrue(loaded ? live.active() : live.status() == MerchantCatalog.OfferStatus.LOCKED_MISSING_DEP,
-                        "Unexpected optional dependency result for " + offer.offerId() + ": " + live.status());
+            test.assertTrue(live.active(), "Expected registered offer " + offer.offerId() + ": " + live.status());
+            var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(offer.rewardItemId()));
+            test.assertTrue(item != Items.AIR && offer.rewardQuantity() <= new ItemStack(item).getMaxStackSize(),
+                    "Invalid item or lot quantity for " + offer.offerId());
+            if (offer.tradeClass() == MerchantCatalog.TradeClass.CD_FOR_TM) {
+                var tm = MerchantTechnicalMachines.stack(offer.rewardVariant(), offer.rewardQuantity());
+                var move = tm.get(CobblemonItemComponents.TM_MOVE);
+                test.assertTrue(move != null && move.getMoveName().equals(ResourceLocation.parse(offer.rewardVariant()).getPath()),
+                        "Expected native move data for " + offer.offerId());
             }
         }
-        test.assertTrue(replacements == 62 && optional == 37 && gachasActive == 6 && directActive == 6,
-                "Expected 62 replacements, 37 optional, 6 gacha capsules, 6 direct contracts; got "
-                        + replacements + "/" + optional + "/" + gachasActive + "/" + directActive);
-        // Every single merchant must have >= 10 active offers even without optional mods
-        for (MerchantRole role : MerchantRole.values()) {
-            long active = catalog.offersFor(role).stream()
-                    .map(o -> catalog.resolveLive(o, config, o.maxStock()))
-                    .filter(MerchantCatalog.ResolvedOffer::active)
-                    .count();
-            test.assertTrue(active >= 8, "Merchant " + role + " must have >=8 active offers in base profile, got " + active);
+        for (var role : MerchantRole.values()) {
+            test.assertTrue(catalog.offersFor(role).stream().anyMatch(offer ->
+                    catalog.resolveLive(offer, defaults, offer.maxStock()).active()), "Empty merchant: " + role);
         }
         test.succeed();
     }

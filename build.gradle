@@ -385,6 +385,7 @@ tasks.register('verifyReleaseJar') {
             requireEntry('data/cobbleroyale/merchants/provider_price_replacements.json')
             requireEntry('data/cobbleroyale/merchants/reference_trades_defaults.json')
             requireEntry('data/cobbleroyale/merchants/pokemon_rewards_defaults.json')
+            requireEntry('data/cobbleroyale/merchants/exclusive_offers.json')
             ['common', 'uncommon', 'rare', 'ultrarare', 'legendary', 'bonus'].each { tier ->
                 requireEntry("assets/cobbleroyale/models/item/royale_capsule_${tier}.json")
                 requireEntry("assets/cobbleroyale/textures/item/royale_capsule_${tier}.png")

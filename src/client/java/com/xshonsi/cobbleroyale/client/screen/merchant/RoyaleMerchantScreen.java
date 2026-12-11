@@ -12,11 +12,13 @@ import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.NoticePayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.OfferView;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.PurchaseRequestPayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.SnapshotPayload;
+import com.xshonsi.cobbleroyale.merchant.MerchantTechnicalMachines;
 import com.xshonsi.cobbleroyale.merchant.PokemonRewardCatalog;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -218,7 +220,7 @@ public final class RoyaleMerchantScreen extends Screen {
             return;
         }
         OfferView offer = selected();
-        categoryButton.active = categories.size() > 1;
+        categoryButton.visible = categories.size() > 2;
         categoryButton.setMessage(Component.literal(fit(Component.translatable(KEY + "category." + categoryKey(category)).getString(),
                 listWidth - 12)));
         upButton.active = scroll > 0;
@@ -317,6 +319,19 @@ public final class RoyaleMerchantScreen extends Screen {
         line(g, Component.translatable(KEY + "balance", snapshot.balanceText()), left + 10, top + 21,
                 panelWidth - 40, GOLD);
 
+        if (categories.size() == 2) {
+            int x = left + 10;
+            int y = top + 40;
+            g.fill(x, y, x + listWidth, y + 18, 0xFF392B3B);
+            g.fill(x, y, x + 3, y + 18, accent);
+            line(g, Component.translatable(KEY + "category." + categoryKey(categories.get(1))),
+                    x + 8, y + 5, listWidth - 14, CREAM);
+            if (mouseX >= x && mouseX < x + listWidth && mouseY >= y && mouseY < y + 18) {
+                g.renderTooltip(font, font.split(Component.translatable(KEY + "specialty." + snapshot.roleKey()), 180),
+                        mouseX, mouseY);
+            }
+        }
+
         for (int row = 0; row < rows && scroll + row < offers.size(); row++) {
             int index = scroll + row;
             OfferView offer = offers.get(index);
@@ -371,19 +386,37 @@ public final class RoyaleMerchantScreen extends Screen {
             g.drawString(font, part, x + 6, textY, offer.active() ? 0xFF94E8AB : 0xFFFFAEAB, false);
             textY += 10;
         }
-        if (actionButton.getY() - textY >= 46) {
-            renderPokemonShowcase(g, offer, x + 6, textY + 2, right - 6, actionButton.getY() - 3, tickDelta);
+        int previewBottom = actionButton.getY() - 3;
+        if (previewBottom - textY >= 42
+                && !renderPokemonShowcase(g, offer, x + 6, textY + 2, right - 6, previewBottom, tickDelta)) {
+            renderProductShowcase(g, offer, x + 6, textY + 2, right - 6, previewBottom);
         }
     }
 
-    private void renderPokemonShowcase(GuiGraphics g, OfferView offer, int x, int y, int right, int bottom, float tickDelta) {
+    private void renderProductShowcase(GuiGraphics g, OfferView offer, int x, int y, int right, int bottom) {
+        g.fill(x, y, right, bottom, 0xFF4C3A52);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF2B1C32);
+        float scale = Math.min(3.0F, (bottom - y - 8) / 16.0F);
+        g.enableScissor(x + 2, y + 2, right - 2, bottom - 2);
+        g.pose().pushPose();
+        try {
+            g.pose().translate((x + right) * 0.5 - 8 * scale, (y + bottom) * 0.5 - 8 * scale, 0);
+            g.pose().scale(scale, scale, 1.0F);
+            renderOfferIcon(g, offer, 0, 0);
+        } finally {
+            g.pose().popPose();
+            g.disableScissor();
+        }
+    }
+
+    private boolean renderPokemonShowcase(GuiGraphics g, OfferView offer, int x, int y, int right, int bottom, float tickDelta) {
         PreviewMon preview = resolveShowcaseMon(offer);
         if (preview == null) {
-            return;
+            return false;
         }
         var species = PokemonSpecies.INSTANCE.getByName(preview.speciesId());
         if (species == null) {
-            return;
+            return false;
         }
         g.fill(x, y, right, bottom, 0xFF4C3A52);
         g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF2B1C32);
@@ -399,7 +432,7 @@ public final class RoyaleMerchantScreen extends Screen {
         int modelTop = y + 15;
         int modelH = bottom - modelTop - 2;
         if (modelH < 24) {
-            return;
+            return true;
         }
         float rotY = (float) Math.toRadians(22.0 + Math.sin((animTicks + tickDelta) * 0.04) * 28.0);
         g.enableScissor(x + 2, modelTop, right - 2, bottom - 2);
@@ -422,6 +455,7 @@ public final class RoyaleMerchantScreen extends Screen {
             g.pose().popPose();
             g.disableScissor();
         }
+        return true;
     }
 
     private PreviewMon resolveShowcaseMon(OfferView offer) {
@@ -476,7 +510,8 @@ public final class RoyaleMerchantScreen extends Screen {
     }
 
     private void renderOfferIcon(GuiGraphics g, OfferView offer, int x, int y) {
-        ItemStack stack = item(offer.rewardItemId());
+        ItemStack stack = isNativeTm(offer)
+                ? MerchantTechnicalMachines.stack(offer.previewSummary(), 1) : item(offer.rewardItemId());
         if (!stack.isEmpty()) {
             g.renderFakeItem(stack, x, y);
             return;
@@ -492,7 +527,7 @@ public final class RoyaleMerchantScreen extends Screen {
     private static ResourceLocation fallbackGuiIcon(OfferView offer) {
         String id = offer.rewardItemId();
         String cat = offer.category().toLowerCase(Locale.ROOT);
-        if (id.startsWith("tmcraft:") || cat.contains("tm")) {
+        if (isNativeTm(offer) || id.startsWith("tmcraft:") || cat.contains("tm")) {
             return cat.contains("status") ? ICON_TM_STATUS : ICON_TM_ATTACK;
         }
         if (id.startsWith("cobblecuisine:") || cat.contains("curr") || cat.contains("sandwich") || cat.contains("food")) {
@@ -530,7 +565,14 @@ public final class RoyaleMerchantScreen extends Screen {
         return "DIRECT_TRADE_POKEMON".equals(offer.tradeClass());
     }
 
+    private static boolean isNativeTm(OfferView offer) {
+        return "CD_FOR_TM".equals(offer.tradeClass());
+    }
+
     private static Component offerName(OfferView offer) {
+        if (isNativeTm(offer)) {
+            return Component.translatable(KEY + "move_disc", MerchantTechnicalMachines.moveName(offer.previewSummary()));
+        }
         if (isRandomPokemon(offer)) {
             return Component.translatable(KEY + "pool." + offer.previewSummary());
         }
@@ -547,7 +589,13 @@ public final class RoyaleMerchantScreen extends Screen {
 
     private static Component itemName(String id, int count) {
         ItemStack stack = item(id);
-        Component name = stack.isEmpty() ? Component.literal(prettyItemFallback(id)) : stack.getHoverName();
+        String nameKey = KEY + "product." + id.replace(':', '.');
+        Component name;
+        if (I18n.exists(nameKey)) {
+            name = Component.translatable(nameKey);
+        } else {
+            name = stack.isEmpty() ? Component.literal(prettyItemFallback(id)) : stack.getHoverName();
+        }
         return count > 1 ? Component.translatable(KEY + "quantity", count, name) : name;
     }
 

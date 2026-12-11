@@ -140,8 +140,7 @@ public final class MerchantModule {
             var profession = MerchantRegistry.profession(role);
             for (MerchantCatalog.OfferDefinition offer : catalog.offersFor(role)) {
                 if (offer.tradeClass() != MerchantCatalog.TradeClass.ITEM_FOR_ITEM
-                        || offer.costItemId().isBlank() || offer.costQuantity() <= 0
-                        || CobbleverseMerchantOverlap.hidesOffer(offer)) {
+                        || offer.costItemId().isBlank() || offer.costQuantity() <= 0) {
                     continue;
                 }
                 for (int tradeLevel = 1; tradeLevel <= 2; tradeLevel++) {
