@@ -1,0 +1,699 @@
+{
+  "revision_casino": "ef339e0909003aa59362a2b6457f9cfaea0c0a89",
+  "cobblemon_jar": "Cobblemon-fabric-1.8.4+1.21.1.jar",
+  "cobblemon_jar_sha256": "77c4866b2e4c38afb488ed09b62ffd2729ce291dc793fca9c055c087f0b03978",
+  "revision_referencia_daily_quest": "0fa045b0577842fe3750790a0cd3caf7eb6a4f48",
+  "catalogo_daily_quest": {
+    "version": 5,
+    "definiciones": 800,
+    "hitos_unicos_cd": 715000,
+    "hitos": [
+      [
+        3,
+        5000
+      ],
+      [
+        5,
+        10000
+      ],
+      [
+        8,
+        15000
+      ],
+      [
+        10,
+        25000
+      ],
+      [
+        13,
+        35000
+      ],
+      [
+        16,
+        50000
+      ],
+      [
+        20,
+        75000
+      ],
+      [
+        24,
+        100000
+      ],
+      [
+        27,
+        150000
+      ],
+      [
+        30,
+        250000
+      ]
+    ],
+    "slots": {
+      "daily-0": {
+        "definiciones": 590,
+        "min_cd": 750,
+        "max_cd": 3500,
+        "media_cd": 1750.0
+      },
+      "daily-1": {
+        "definiciones": 3,
+        "min_cd": 750,
+        "max_cd": 750,
+        "media_cd": 750.0
+      },
+      "daily-2": {
+        "definiciones": 3,
+        "min_cd": 750,
+        "max_cd": 750,
+        "media_cd": 750.0
+      },
+      "daily-3": {
+        "definiciones": 4,
+        "min_cd": 750,
+        "max_cd": 750,
+        "media_cd": 750.0
+      },
+      "weekly-0": {
+        "definiciones": 185,
+        "min_cd": 3000,
+        "max_cd": 26000,
+        "media_cd": 13664.864864864865
+      },
+      "weekly-1": {
+        "definiciones": 5,
+        "min_cd": 7000,
+        "max_cd": 7000,
+        "media_cd": 7000.0
+      },
+      "weekly-2": {
+        "definiciones": 2,
+        "min_cd": 7000,
+        "max_cd": 7000,
+        "media_cd": 7000.0
+      },
+      "weekly-3": {
+        "definiciones": 3,
+        "min_cd": 3000,
+        "max_cd": 7000,
+        "media_cd": 5666.666666666667
+      },
+      "weekly-4": {
+        "definiciones": 5,
+        "min_cd": 7000,
+        "max_cd": 14000,
+        "media_cd": 8400.0
+      }
+    }
+  },
+  "capsulas": {
+    "common": {
+      "oferta": "ref_126_mr_lucky_pokemon_poke_gachapon",
+      "precio_base_cd": 7000,
+      "stock_base_por_ciclo": 8,
+      "entradas_validas": 45,
+      "peso_total": 92,
+      "nivel_min": 5,
+      "nivel_max": 10,
+      "iv_min": 15,
+      "iv_max": 15,
+      "shiny_total_exacto": "1/2048",
+      "shiny_total_pct": 0.048828125,
+      "prob_etiquetas_cobblemon": {
+        "legendary": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "mythical": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "ultra_beast": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "paradox": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        }
+      },
+      "id_base_sin_etiquetas_disponibles": []
+    },
+    "uncommon": {
+      "oferta": "ref_127_mr_lucky_pokemon_great_gachapon",
+      "precio_base_cd": 23000,
+      "stock_base_por_ciclo": 6,
+      "entradas_validas": 41,
+      "peso_total": 121,
+      "nivel_min": 10,
+      "nivel_max": 15,
+      "iv_min": 18,
+      "iv_max": 21,
+      "shiny_total_exacto": "301/247808",
+      "shiny_total_pct": 0.12146500516528926,
+      "prob_etiquetas_cobblemon": {
+        "legendary": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "mythical": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "ultra_beast": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "paradox": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        }
+      },
+      "id_base_sin_etiquetas_disponibles": []
+    },
+    "bonus": {
+      "oferta": "ref_131_mr_lucky_pokemon_premier_gachapon",
+      "precio_base_cd": 38000,
+      "stock_base_por_ciclo": 3,
+      "entradas_validas": 43,
+      "peso_total": 162,
+      "nivel_min": 10,
+      "nivel_max": 10,
+      "iv_min": 15,
+      "iv_max": 15,
+      "shiny_total_exacto": "1/2048",
+      "shiny_total_pct": 0.048828125,
+      "prob_etiquetas_cobblemon": {
+        "legendary": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "mythical": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "ultra_beast": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "paradox": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        }
+      },
+      "id_base_sin_etiquetas_disponibles": []
+    },
+    "rare": {
+      "oferta": "ref_128_mr_lucky_pokemon_ultra_gachapon",
+      "precio_base_cd": 56000,
+      "stock_base_por_ciclo": 4,
+      "entradas_validas": 46,
+      "peso_total": 124,
+      "nivel_min": 20,
+      "nivel_max": 25,
+      "iv_min": 21,
+      "iv_max": 24,
+      "shiny_total_exacto": "131/126976",
+      "shiny_total_pct": 0.10316910282258064,
+      "prob_etiquetas_cobblemon": {
+        "legendary": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "mythical": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "ultra_beast": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "paradox": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        }
+      },
+      "id_base_sin_etiquetas_disponibles": []
+    },
+    "ultrarare": {
+      "oferta": "ref_129_mr_lucky_pokemon_master_gachapon",
+      "precio_base_cd": 170000,
+      "stock_base_por_ciclo": 2,
+      "entradas_validas": 45,
+      "peso_total": 516,
+      "nivel_min": 30,
+      "nivel_max": 50,
+      "iv_min": 24,
+      "iv_max": 31,
+      "shiny_total_exacto": "751/132096",
+      "shiny_total_pct": 0.5685259205426356,
+      "prob_etiquetas_cobblemon": {
+        "legendary": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "mythical": {
+          "peso": 6,
+          "fraccion": "1/86",
+          "porcentaje": 1.162791
+        },
+        "ultra_beast": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "paradox": {
+          "peso": 48,
+          "fraccion": "4/43",
+          "porcentaje": 9.302326
+        }
+      },
+      "id_base_sin_etiquetas_disponibles": []
+    },
+    "legendary": {
+      "oferta": "ref_130_mr_lucky_pokemon_cherish_gachapon",
+      "precio_base_cd": 540000,
+      "stock_base_por_ciclo": 1,
+      "entradas_validas": 48,
+      "peso_total": 1553,
+      "nivel_min": 10,
+      "nivel_max": 100,
+      "iv_min": 31,
+      "iv_max": 31,
+      "shiny_total_exacto": "311/24848",
+      "shiny_total_pct": 1.251609787508049,
+      "prob_etiquetas_cobblemon": {
+        "legendary": {
+          "peso": 288,
+          "fraccion": "288/1553",
+          "porcentaje": 18.544752
+        },
+        "mythical": {
+          "peso": 9,
+          "fraccion": "9/1553",
+          "porcentaje": 0.579524
+        },
+        "ultra_beast": {
+          "peso": 0,
+          "fraccion": "0",
+          "porcentaje": 0.0
+        },
+        "paradox": {
+          "peso": 64,
+          "fraccion": "64/1553",
+          "porcentaje": 4.121056
+        }
+      },
+      "id_base_sin_etiquetas_disponibles": []
+    }
+  },
+  "cd_max_si_se_agotan_las_seis_por_ciclo_base": 1412000,
+  "precio_provisional_cd": {
+    "common": 25000,
+    "uncommon": 52000,
+    "rare": 85000,
+    "bonus": 72000,
+    "ultrarare": 265000,
+    "legendary": 850000
+  },
+  "stock_sugerido_por_ciclo_disponible": {
+    "common": 6,
+    "uncommon": 4,
+    "rare": 3,
+    "bonus": 2,
+    "ultrarare": 1,
+    "legendary": 1
+  },
+  "cd_max_provisional_si_se_agotan_las_seis": 1872000,
+  "retorno_de_juegos_en_escenarios_definidos": {
+    "slots_5_lineas_sin_pares": {
+      "exacto": "95691/100000",
+      "porcentaje": 95.691
+    },
+    "european_roulette_exterior": {
+      "exacto": "36/37",
+      "porcentaje": 97.297297
+    },
+    "american_roulette_exterior": {
+      "exacto": "18/19",
+      "porcentaje": 94.736842
+    },
+    "coin_flip": {
+      "exacto": "1",
+      "porcentaje": 100.0
+    },
+    "chuck_a_luck": {
+      "exacto": "199/216",
+      "porcentaje": 92.12963
+    },
+    "fan_tan": {
+      "exacto": "1",
+      "porcentaje": 100.0
+    },
+    "boule_numero": {
+      "exacto": "1",
+      "porcentaje": 100.0
+    },
+    "boule_exterior": {
+      "exacto": "8/9",
+      "porcentaje": 88.888889
+    },
+    "andar_bahar_elegido_antes_del_joker": {
+      "exacto": "19/20",
+      "porcentaje": 95.0
+    },
+    "limbo_1.05": {
+      "exacto": "4847207/5000000",
+      "porcentaje": 96.94414
+    },
+    "limbo_2.00": {
+      "exacto": "97/100",
+      "porcentaje": 97.0
+    },
+    "limbo_10.00": {
+      "exacto": "97/100",
+      "porcentaje": 97.0
+    },
+    "limbo_100.00": {
+      "exacto": "97/100",
+      "porcentaje": 97.0
+    },
+    "crash_tick_0": {
+      "exacto": "97/100",
+      "porcentaje": 97.0
+    },
+    "crash_tick_20": {
+      "exacto": "97/100",
+      "porcentaje": 97.0
+    },
+    "crash_tick_40": {
+      "exacto": "484899/500000",
+      "porcentaje": 96.9798
+    },
+    "crash_tick_80": {
+      "exacto": "15156/15625",
+      "porcentaje": 96.9984
+    },
+    "crash_tick_200": {
+      "exacto": "121249/125000",
+      "porcentaje": 96.9992
+    },
+    "crash_tick_399": {
+      "exacto": "1/2",
+      "porcentaje": 50.0
+    },
+    "mines_1_1": {
+      "exacto": "606/625",
+      "porcentaje": 96.96
+    },
+    "mines_3_4": {
+      "exacto": "223041/230000",
+      "porcentaje": 96.974348
+    },
+    "mines_5_5": {
+      "exacto": "1073652/1106875",
+      "porcentaje": 96.998487
+    },
+    "mines_10_10": {
+      "exacto": "1365/14858",
+      "porcentaje": 9.18697
+    }
+  },
+  "supuestos_simulacion": {
+    "semilla": 1729,
+    "dias": 180,
+    "jugadores_por_escenario": 400,
+    "rondas_dia_max": 12,
+    "importe_ronda_cd": 100,
+    "juegos_equiprobables": [
+      "slots",
+      "ruleta europea exterior",
+      "Chuck-a-Luck",
+      "cara o sello"
+    ],
+    "no_incluye": [
+      "hitos",
+      "premios de terceros",
+      "comercio",
+      "bancos",
+      "inactividad",
+      "stock",
+      "capacidad Pokémon",
+      "gastos en cápsulas",
+      "actividad observada de jugadores"
+    ]
+  },
+  "capacidad_de_compra": {
+    "0.25": {
+      "al_dia_180_saldo_mediano": 427675.0,
+      "ingreso_quest_promedio_cd": 438258.12,
+      "apuestas_promedio_cd": 215296,
+      "retorno_promedio_cd": 207104,
+      "umbrales": {
+        "common_base": {
+          "precio_cd": 7000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "uncommon_base": {
+          "precio_cd": 23000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 14.0
+        },
+        "bonus_base": {
+          "precio_cd": 38000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 20.0
+        },
+        "rare_base": {
+          "precio_cd": 56000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 28.0
+        },
+        "ultrarare_base": {
+          "precio_cd": 170000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 70.5
+        },
+        "legendary_base": {
+          "precio_cd": 540000,
+          "jugadores": 11,
+          "dia_mediano_entre_quienes_llegaron": 175
+        },
+        "common_ancla": {
+          "precio_cd": 25000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 14.0
+        },
+        "legendary_ancla": {
+          "precio_cd": 3500000,
+          "jugadores": 0,
+          "dia_mediano_entre_quienes_llegaron": null
+        },
+        "common_provisional": {
+          "precio_cd": 25000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 14.0
+        },
+        "uncommon_provisional": {
+          "precio_cd": 52000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 24.0
+        },
+        "rare_provisional": {
+          "precio_cd": 85000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 38.0
+        },
+        "bonus_provisional": {
+          "precio_cd": 72000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 33.0
+        },
+        "ultrarare_provisional": {
+          "precio_cd": 265000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 112.0
+        },
+        "legendary_provisional": {
+          "precio_cd": 850000,
+          "jugadores": 0,
+          "dia_mediano_entre_quienes_llegaron": null
+        }
+      }
+    },
+    "0.6": {
+      "al_dia_180_saldo_mediano": 1048475.0,
+      "ingreso_quest_promedio_cd": 1055671.88,
+      "apuestas_promedio_cd": 215947.25,
+      "retorno_promedio_cd": 208278.25,
+      "umbrales": {
+        "common_base": {
+          "precio_cd": 7000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 4.0
+        },
+        "uncommon_base": {
+          "precio_cd": 23000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "bonus_base": {
+          "precio_cd": 38000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "rare_base": {
+          "precio_cd": 56000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 14.0
+        },
+        "ultrarare_base": {
+          "precio_cd": 170000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 30.0
+        },
+        "legendary_base": {
+          "precio_cd": 540000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 92.0
+        },
+        "common_ancla": {
+          "precio_cd": 25000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "legendary_ancla": {
+          "precio_cd": 3500000,
+          "jugadores": 0,
+          "dia_mediano_entre_quienes_llegaron": null
+        },
+        "common_provisional": {
+          "precio_cd": 25000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "uncommon_provisional": {
+          "precio_cd": 52000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 12.0
+        },
+        "rare_provisional": {
+          "precio_cd": 85000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 15.0
+        },
+        "bonus_provisional": {
+          "precio_cd": 72000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 14.0
+        },
+        "ultrarare_provisional": {
+          "precio_cd": 265000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 49.0
+        },
+        "legendary_provisional": {
+          "precio_cd": 850000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 147.0
+        }
+      }
+    },
+    "1.0": {
+      "al_dia_180_saldo_mediano": 1751525.0,
+      "ingreso_quest_promedio_cd": 1762948.12,
+      "apuestas_promedio_cd": 216000,
+      "retorno_promedio_cd": 207792.5,
+      "umbrales": {
+        "common_base": {
+          "precio_cd": 7000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 2.0
+        },
+        "uncommon_base": {
+          "precio_cd": 23000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 6.0
+        },
+        "bonus_base": {
+          "precio_cd": 38000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "rare_base": {
+          "precio_cd": 56000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "ultrarare_base": {
+          "precio_cd": 170000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 21.0
+        },
+        "legendary_base": {
+          "precio_cd": 540000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 56.0
+        },
+        "common_ancla": {
+          "precio_cd": 25000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "legendary_ancla": {
+          "precio_cd": 3500000,
+          "jugadores": 0,
+          "dia_mediano_entre_quienes_llegaron": null
+        },
+        "common_provisional": {
+          "precio_cd": 25000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "uncommon_provisional": {
+          "precio_cd": 52000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 7.0
+        },
+        "rare_provisional": {
+          "precio_cd": 85000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 12.0
+        },
+        "bonus_provisional": {
+          "precio_cd": 72000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 8.0
+        },
+        "ultrarare_provisional": {
+          "precio_cd": 265000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 28.0
+        },
+        "legendary_provisional": {
+          "precio_cd": 850000,
+          "jugadores": 400,
+          "dia_mediano_entre_quienes_llegaron": 89.0
+        }
+      }
+    }
+  }
+}

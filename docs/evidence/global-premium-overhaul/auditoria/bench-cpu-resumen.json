@@ -1,0 +1,16 @@
+{
+  "base": {
+    "muestras": 12,
+    "manifiestos_por_muestra": 61,
+    "mediana_ms": 255.541,
+    "mediana_cpu_ms": 229.72,
+    "mediana_bytes_asignados": 195951608
+  },
+  "candidato": {
+    "muestras": 12,
+    "manifiestos_por_muestra": 61,
+    "mediana_ms": 308.0,
+    "mediana_cpu_ms": 255.697,
+    "mediana_bytes_asignados": 196059248
+  }
+}

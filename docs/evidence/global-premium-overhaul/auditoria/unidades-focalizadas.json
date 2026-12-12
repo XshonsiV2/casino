@@ -1,0 +1,23 @@
+{
+  "suites": {
+    "TranslationParityTest": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "MerchantMarketUnitTest": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "RotatingMerchantWireTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "entorno": "Java 21 en candidato aislado; GameTest excluido"
+}

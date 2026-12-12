@@ -1,0 +1,53 @@
+{
+  "duracion_segundos": 86400,
+  "tope_ofertas_por_npc": 6,
+  "precios_verificados": {
+    "common": 25000,
+    "uncommon": 52000,
+    "bonus": 72000,
+    "rare": 85000,
+    "ultrarare": 265000,
+    "legendary": 850000
+  },
+  "stock_activo_default": {
+    "common": 8,
+    "uncommon": 6,
+    "bonus": 3,
+    "rare": 4,
+    "ultrarare": 2,
+    "legendary": 1
+  },
+  "pesos_de_rareza": {
+    "EPIC": 12,
+    "LEGENDARY": 2,
+    "EXCLUSIVE": 4
+  },
+  "mr_lucky": {
+    "capsulas_ordinarias": [
+      "common",
+      "uncommon",
+      "rare"
+    ],
+    "plazas_especiales": 1,
+    "probabilidad_aparicion_especial_sin_historial": {
+      "bonus": "2/35",
+      "ultrarare": "6/7",
+      "legendary": "3/35"
+    },
+    "probabilidad_aparicion_especial_estacionaria_sin_cambios": {
+      "bonus": "268/2161",
+      "ultrarare": "1500/2161",
+      "legendary": "393/2161"
+    },
+    "techo_ingreso_bruto_diario_cd_por_candidato_especial": {
+      "bonus": 1068000,
+      "ultrarare": 1382000,
+      "legendary": 1702000
+    }
+  },
+  "probabilidades": {
+    "entradas_cobblemon_validas": 268,
+    "resultados_agrupados_equivalentes": 266,
+    "suma_por_pool": "1"
+  }
+}

@@ -1,0 +1,15 @@
+revision,fixture,samples,p50_us,p95_us,p99_us,max_us,mean_cpu_us,mean_alloc_bytes,encoded_bytes
+base,holdem_advanced_flop_9_seats,2000,70.008,281.282,1815.053,9453.839,76.733,9176,
+base,omaha_flop_6_seats,2000,175.425,1563.543,1909.634,3595.036,179.835,5784,
+base,holdem_20_decisions_serial,2000,719.397,2398.290,3991.511,7882.698,734.759,182931,
+base,omaha_20_decisions_serial,2000,2963.364,4467.470,8573.157,19085.501,3212.796,115680,
+base,codec_roulette_spectator,2000,3.948,7.434,21.222,340.709,5.018,683,59
+base,codec_omaha_spectator,2000,10.771,21.813,55.039,1741.100,12.413,3069,154
+base,codec_omaha_seat,2000,3.397,6.022,10.831,1302.797,4.081,4038,180
+candidato,holdem_advanced_flop_9_seats,2000,77.944,1412.505,2930.232,11678.094,88.977,9172,
+candidato,omaha_flop_6_seats,2000,217.517,297.785,2182.161,11953.425,215.334,5784,
+candidato,holdem_20_decisions_serial,2000,676.270,1045.515,1931.125,2743.850,667.924,182911,
+candidato,omaha_20_decisions_serial,2000,3374.939,4547.153,4785.263,6671.994,3431.895,115680,
+candidato,codec_roulette_spectator,2000,6.193,18.159,55.617,1696.344,8.430,681,59
+candidato,codec_omaha_spectator,2000,18.829,33.891,76.010,1508.510,20.484,3070,154
+candidato,codec_omaha_seat,2000,4.710,10.061,16.986,633.571,5.580,4051,180
