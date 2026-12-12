@@ -55,19 +55,27 @@ public final class RedesignQaClient {
                         double tx, double ty, double tz, long dayTime, int fov) {}
 
     private final Path outDir;
+    private final boolean ironTail;
 
     RedesignQaClient() {
-        this(Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v43-redesign")));
+        this(Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v43-redesign")),
+                "iron_tail".equals(System.getProperty("cobbleroyale.qa.mode")));
     }
 
-    private RedesignQaClient(Path outDir) {
+    private RedesignQaClient(Path outDir, boolean ironTail) {
         this.outDir = outDir;
+        this.ironTail = ironTail;
     }
 
     public static void startProfileQa() {
         Path output = Path.of("screenshots", "royale-venues-" + System.currentTimeMillis());
-        new RedesignQaClient(output).initialize();
+        new RedesignQaClient(output, false).initialize();
     }
+    public static void startIronTailQa() {
+        Path output = Path.of("screenshots", "royale-iron-tail-" + System.currentTimeMillis());
+        new RedesignQaClient(output, true).initialize();
+    }
+
     private final Map<String, Object> report = new LinkedHashMap<>();
     private final List<String> screenshots = new ArrayList<>();
 
@@ -171,6 +179,10 @@ public final class RedesignQaClient {
                 case 2 -> {
                     // Position camera for current roof-intact shot
                     if (shotIndex >= roofIntactShots.size()) {
+                        if (ironTail) {
+                            finish(mc);
+                            return;
+                        }
                         phase = 4;
                         return;
                     }
@@ -236,6 +248,17 @@ public final class RedesignQaClient {
     }
 
     private void buildShotLists() {
+        if (ironTail) {
+            roofIntactShots = List.of(
+                    new Shot("01-entrada.png", 48.5, FLOOR_Y + 2.0, 10.8, 48.5, FLOOR_Y + 8.1, 41.5, 6000L, 58),
+                    new Shot("02-lateral-oeste.png", 40.8, FLOOR_Y + 9.4, 36.5, 48.5, FLOOR_Y + 8.9, 41.5, 6000L, 65),
+                    new Shot("03-lateral-este.png", 56.7, FLOOR_Y + 9.4, 37.2, 48.5, FLOOR_Y + 8.9, 41.5, 6000L, 65),
+                    new Shot("04-elevada.png", 54.8, FLOOR_Y + 15.6, 32.7, 48.5, FLOOR_Y + 7.2, 41.5, 6000L, 57),
+                    new Shot("05-apoyo.png", 47.7, FLOOR_Y + 10.25, 37.2, 48.5, FLOOR_Y + 10.8, 41.5, 6000L, 59),
+                    new Shot("06-nocturna.png", 46.8, FLOOR_Y + 9.0, 29.5, 48.5, FLOOR_Y + 7.7, 41.5, 16000L, 57)
+            );
+            return;
+        }
         double py = FLOOR_Y;
         double sx = SALON_ORIGIN.getX();
         List<Shot> venueShots = new ArrayList<>(List.of(

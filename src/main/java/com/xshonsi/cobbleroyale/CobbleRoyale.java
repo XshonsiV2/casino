@@ -8,6 +8,7 @@ import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.v3.core.V3MinigameBootstrap;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
+import com.xshonsi.cobbleroyale.mc.block.IronTailDisplay;
 import com.xshonsi.cobbleroyale.mc.block.CasinoEffects;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandMultiblockCleanupLedger;
@@ -76,6 +77,7 @@ public final class CobbleRoyale implements ModInitializer {
         LOGGER.info("Initializing Casinomon Royale v{}", modVersion());
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve(ID + ".json");
         CasinoBlocks.initialize();
+        IronTailDisplay.initialize();
         V3MinigameBootstrap.initialize();
         CasinoEffects.initialize();
         MerchantModule.initialize();

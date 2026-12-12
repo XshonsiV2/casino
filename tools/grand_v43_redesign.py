@@ -800,6 +800,11 @@ def build_grand_royale_palace(Building, manifests):
 
     # --- 7. Central Poké Ball Fountain Plaza, Reception & Grand Horseshoe Bar ---
     build_pokeball_fountain(b, 48, 41, large=True)
+    # The ball's unmodified highest block is (48, 10, 41).
+    for pos in product(range(45, 52), range(11, 16), range(38, 45)):
+        assert pos not in b.blocks, ("Iron Tail display clearance", pos)
+    assert b.blocks[(48, 10, 41)] == mc(RED_CONC)
+    b.set(48, 11, 41, state(f"{NS}:iron_tail_display", facing="north"))
 
     # Twin low desks leave the five-block sightline open from entry to fountain.
     b.place("royale_reception", "lobby/reception-west", 38, 1, 18, "north")

@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.CobblemonItemComponents;
 import com.cobblemon.mod.common.block.entity.DisplayCaseBlockEntity;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.mc.block.IronTailDisplay;
 import com.xshonsi.cobbleroyale.mc.block.grand.AbstractGrandMultiblock;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
 import com.xshonsi.cobbleroyale.mc.world.GrandCasinoStructure;
@@ -90,6 +91,7 @@ public final class MerchantPlacementGameTest implements FabricGameTest {
                     assertAlreadyPlaced(test, spec, origin, rotation);
                     assertAssemblyParts(test, spec, origin, rotation);
                     assertExhibits(test, spec, origin, rotation);
+                    assertIronTailOnFountain(test, spec, origin, rotation);
                 }
             } finally {
                 for (Venue venue : venues) {
@@ -121,6 +123,7 @@ public final class MerchantPlacementGameTest implements FabricGameTest {
                             + " " + pos.getX() + " " + pos.getY() + " " + pos.getZ(), source);
                     test.assertValueEqual(result, 1, "Registered place command succeeds for " + venue.spec().id());
                     assertExhibits(test, venue.spec(), pos, rotation);
+                    assertIronTailOnFountain(test, venue.spec(), pos, rotation);
                 }
             } catch (CommandSyntaxException e) {
                 throw new IllegalStateException("Unable to execute registered place command: " + e.getMessage(), e);
@@ -144,6 +147,26 @@ public final class MerchantPlacementGameTest implements FabricGameTest {
                 test.assertTrue(test.getLevel().areEntitiesLoaded(ChunkPos.asLong(pos)), "Waiting for venue entities");
             }
         }
+    }
+
+    private static void assertIronTailOnFountain(GameTestHelper test, GrandStructureCatalog.StructureSpec spec,
+                                                  BlockPos origin, Rotation rotation) {
+        BlockPos local = spec.id().equals("grand_royale_palace")
+                ? new BlockPos(48, 11, 41) : new BlockPos(24, 8, 26);
+        BlockPos anchor = origin.offset(spec.rotateOffset(local, rotation));
+        var level = test.getLevel();
+        var state = level.getBlockState(anchor);
+        if (spec.id().equals("salon_royale")) {
+            test.assertTrue(!state.is(IronTailDisplay.BLOCK), "Boutique fountain stays unchanged");
+            return;
+        }
+        test.assertTrue(level.getBlockState(anchor.below()).is(Blocks.RED_CONCRETE),
+                "Iron Tail stands on the original red Poké Ball crown");
+        test.assertTrue(state.is(IronTailDisplay.BLOCK)
+                        && state.getValue(HorizontalDirectionalBlock.FACING) == rotation.rotate(Direction.NORTH),
+                "Iron Tail sits directly on the rotated fountain and faces the entrance");
+        test.assertTrue(level.getBlockEntity(anchor) instanceof IronTailDisplay.DisplayEntity,
+                "Installed fountain anchor creates a persistent display entity");
     }
 
     private static void assertExhibits(GameTestHelper test, GrandStructureCatalog.StructureSpec spec,

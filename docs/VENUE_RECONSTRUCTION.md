@@ -36,6 +36,8 @@ La recepción se dividió en dos mostradores bajos a ambos lados de un eje conti
 
 [Plano cenital del Palace](evidence/venue-reconstruction/plans/palace_blueprint_topdown.png)
 
+La plantilla de la plaza central incorpora una figura de Pikachu en Cola Férrea sobre la fuente original. [Integración y capturas de Cola Férrea](PALACE_IRON_TAIL.md).
+
 ## Salon Royale
 
 La sección suroeste de 108 bloques entre X=3–14 y Z=44–52 tenía 100 celdas alcanzables y poca actividad de servicio. La división interior deja el servicio detrás de un tabique y abre el mercado hacia cartas por el norte y hacia el bar por el este. El nuevo paso oriental permite seguir por el corredor incluso con un jugador frente a un Atelier. Los cuatro comerciantes de especialidad comparten el pabellón. Bulbasaur marca su acceso y las piezas altas se concentran en el perímetro.

@@ -130,7 +130,11 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
             }
         }
     }
+    def venueQaEntry = providers.gradleProperty('qaMode')
+            .map { it == 'iron_tail' ? 'startIronTailQa' : 'startProfileQa' }
+            .orElse('startProfileQa')
     def venueQaInput = tasks.register('venueQaJar', Jar) {
+        inputs.property('venueQaEntry', venueQaEntry)
         destinationDirectory = layout.buildDirectory.dir('venue-qa')
         archiveBaseName = 'royale-venue-visual-qa'
         archiveClassifier = 'dev'
@@ -139,6 +143,7 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
         }
         from('src/qa/venue-profile') {
             include 'fabric.mod.json'
+            expand(entrypoint: venueQaEntry.get())
         }
     }
 
@@ -388,6 +393,12 @@ tasks.register('verifyReleaseJar') {
                 requireEntry("data/cobbleroyale/structure/grand_v3/${seg}.nbt")
                 requireEntry("data/cobbleroyale/structure/grand_v3/venue_v2/${seg}.nbt")
             }
+            requireEntry("data/cobbleroyale/structure/grand_v3/venue_v3/grand_royale_palace/segment_1_1.nbt")
+            requireEntry("assets/cobbleroyale/blockstates/iron_tail_display.json")
+            requireEntry("assets/cobbleroyale/textures/block/iron_tail_metal.png")
+            requireEntry("assets/cobbleroyale/iron_tail/art.json")
+            requireEntry("assets/cobbleroyale/textures/block/iron_tail_stitch.png")
+            requireEntry("assets/cobbleroyale/textures/block/iron_tail_arc.png")
             def merchantRoles = [
                 'cashier', 'chip_dealer', 'banker', 'prize_dealer',
                 'tm_instructor', 'battle_gear', 'snackmaster', 'mr_lucky'

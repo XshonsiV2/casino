@@ -697,7 +697,6 @@ def export_building(b, check=False):
     w,h,d=b.size
     visited, p4_report = audit_redesign(b)
     route_count = len(visited)
-    output=HERE / "staging/data" / NS / "structure" / VENUE_TEMPLATES / b.name
     files=[]
     legacy_floor = set()
     for x0,z0 in product(range(0,w,SEGMENT),range(0,d,SEGMENT)):
@@ -706,8 +705,11 @@ def export_building(b, check=False):
         entities = {(x - x0, y, z - z0): nbt for (x, y, z), nbt in b.block_entities.items()
                     if x0 <= x < x0 + sx and z0 <= z < z0 + sz}
         key=f"segment_{x0//SEGMENT}_{z0//SEGMENT}"
-        path=output / (key+".nbt")
-        active=ACTIVE / "structure" / VENUE_TEMPLATES / b.name / path.name
+        version = "grand_v3/venue_v3" if any(
+            block.startswith(f"{NS}:iron_tail_display[") for block in cells.values()
+        ) else VENUE_TEMPLATES
+        path=HERE / "staging/data" / NS / "structure" / version / b.name / (key+".nbt")
+        active=ACTIVE / "structure" / version / b.name / path.name
         legacy = ACTIVE / "structure/grand_v3" / b.name / path.name
         old_blocks = unpack_file(legacy)["blocks"]
         legacy_floor.update((x0 + x, z0 + z) for block in old_blocks for x, y, z in [block["pos"]] if y == 0)
@@ -720,7 +722,7 @@ def export_building(b, check=False):
             template(path,(sx,h,sz),cells,DATA_VERSION,block_entities=entities)
             active.parent.mkdir(parents=True, exist_ok=True)
             copyfile(path,active)
-        files.append({"template":f"{NS}:{VENUE_TEMPLATES}/{b.name}/{key}","origin":(x0,0,z0),
+        files.append({"template":f"{NS}:{version}/{b.name}/{key}","origin":(x0,0,z0),
                       "size":(sx,h,sz),"blocks":len(cells),"sha256":digest(path)})
     assert legacy_floor == {(x, z) for x, y, z in b.blocks if y == 0}, (b.name, "legacy floor mask")
     inventory=Counter(item["id"] for item in b.placements)
