@@ -156,7 +156,7 @@ public final class GrandTableScreen extends Screen {
             button.visible = !label.getString().isEmpty();
             button.active = confirmation == null ? enabled(action) : i < 2;
             button.setMessage(label);
-            applyActionStyle(button, label.getString(), i, confirmation != null);
+            applyActionStyle(button, action == null ? ActionTone.NEUTRAL : action.tone(), i, confirmation != null);
             button.setTooltip(button.visible ? Tooltip.create(label) : null);
         }
         if (previous != null) {
@@ -166,41 +166,21 @@ public final class GrandTableScreen extends Screen {
         }
     }
 
-    private void applyActionStyle(RoyaleButton button, String rawLabel, int index, boolean confirming) {
+    private void applyActionStyle(RoyaleButton button, ActionTone tone, int index, boolean confirming) {
         if (confirming) {
-            if (index == 0) {
-                button.setStyle(RoyalePalette.ANTIQUE_GOLD, RoyalePalette.TEXT_DARK);
-            } else {
-                button.setStyle(RoyalePalette.ACTION_CRIMSON, RoyalePalette.IVORY);
-            }
+            button.setStyle(index == 0 ? RoyalePalette.ANTIQUE_GOLD : RoyalePalette.ACTION_CRIMSON,
+                    index == 0 ? RoyalePalette.TEXT_DARK : RoyalePalette.IVORY);
             return;
         }
-        String lower = rawLabel.toLowerCase(java.util.Locale.ROOT);
-        if (lower.contains("leave") || lower.contains("salir") || lower.contains("back") || lower.contains("volver")) {
-            button.setStyle(RoyalePalette.SURFACE_WELL, RoyalePalette.TEXT_MUTED);
-        } else if (lower.contains("stop") || lower.contains("detener") || lower.contains("cash")
-                || lower.contains("retirar") || lower.contains("higher") || lower.contains("mayor")
-                || lower.contains("call") || lower.contains("igualar") || lower.contains("inside")
-                || lower.contains("entre")) {
-            button.setStyle(RoyalePalette.ACTION_EMERALD, RoyalePalette.IVORY);
-        } else if (lower.contains("fold") || lower.contains("retir") || lower.contains("lower")
-                || lower.contains("menor") || lower.contains("bahar") || lower.contains("outside")
-                || lower.contains("fuera") || lower.contains("red") || lower.contains("rojo")
-                || lower.startsWith("−") || lower.startsWith("-")) {
-            button.setStyle(RoyalePalette.ACTION_CRIMSON, RoyalePalette.IVORY);
-        } else if (lower.contains("launch") || lower.contains("lanzar") || lower.contains("confirm")
-                || lower.contains("play") || lower.contains("jugar") || lower.contains("start")
-                || lower.contains("iniciar") || lower.contains("deal") || lower.contains("repartir")
-                || lower.contains("flip") || lower.contains("spin") || lower.contains("roll")
-                || lower.contains("crown") || lower.contains("corona")) {
-            button.setStyle(RoyalePalette.ANTIQUE_GOLD, RoyalePalette.TEXT_DARK);
-        } else if (lower.contains("raise") || lower.contains("subir") || lower.contains("andar")
-                || lower.contains("crest") || lower.contains("emblema") || lower.startsWith("+")) {
-            button.setStyle(RoyalePalette.ACTION_PURPLE, RoyalePalette.IVORY);
-        } else {
-            int base = index == 0 ? RoyalePalette.mix(game.tint(), RoyalePalette.ACTION_PURPLE, 0.35F)
-                    : RoyalePalette.mix(game.tint(), RoyalePalette.MIDNIGHT_NAVY, 0.35F);
-            button.setStyle(base, RoyalePalette.IVORY);
+        switch (tone) {
+            case PRIMARY -> button.setStyle(RoyalePalette.ANTIQUE_GOLD, RoyalePalette.TEXT_DARK);
+            case POSITIVE -> button.setStyle(RoyalePalette.ACTION_EMERALD, RoyalePalette.IVORY);
+            case CAUTION -> button.setStyle(RoyalePalette.BRONZE_BRIGHT, RoyalePalette.TEXT_DARK);
+            case DANGER -> button.setStyle(RoyalePalette.ACTION_CRIMSON, RoyalePalette.IVORY);
+            case SECONDARY -> button.setStyle(RoyalePalette.ACTION_PURPLE, RoyalePalette.IVORY);
+            case NEUTRAL -> button.setStyle(
+                    RoyalePalette.mix(game.tint(), index == 0 ? RoyalePalette.ACTION_PURPLE : RoyalePalette.MIDNIGHT_NAVY, 0.35F),
+                    RoyalePalette.IVORY);
         }
     }
 

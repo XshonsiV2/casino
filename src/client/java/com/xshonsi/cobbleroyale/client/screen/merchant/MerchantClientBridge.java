@@ -11,6 +11,7 @@ public final class MerchantClientBridge {
 
     public static void register() {
         MerchantNetworking.registerPayloadTypes();
+        CapsuleOpeningOverlay.register();
         ClientPlayNetworking.registerGlobalReceiver(MerchantNetworking.SnapshotPayload.TYPE, (payload, context) -> {
             Minecraft mc = context.client();
             if (mc.screen instanceof RoyaleMerchantScreen screen && screen.matches(payload.merchantEntityId())) {

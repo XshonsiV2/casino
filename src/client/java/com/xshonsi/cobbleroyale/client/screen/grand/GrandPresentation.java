@@ -33,16 +33,23 @@ public record GrandPresentation(Connection connection, boolean practice, boolean
         DIE_FOUR, DIE_FIVE, DIE_SIX, DIAMOND, COVER, STAR, ROCKET, CARD_BACK, TARGET, BALL
     }
 
+    public enum ActionTone { NEUTRAL, PRIMARY, POSITIVE, CAUTION, DANGER, SECONDARY }
+
     public enum TileState { EMPTY, HIDDEN, DISPLAY, SELECTED, REVEALED, ERROR }
 
-    public record Action(Component title, boolean enabled, Runnable submit, boolean confirm) {
+    public record Action(Component title, boolean enabled, Runnable submit, boolean confirm, ActionTone tone) {
         public Action {
             Objects.requireNonNull(title);
             Objects.requireNonNull(submit);
+            Objects.requireNonNull(tone);
+        }
+
+        public Action(Component title, boolean enabled, Runnable submit, boolean confirm) {
+            this(title, enabled, submit, confirm, ActionTone.NEUTRAL);
         }
 
         public Action(Component title, boolean enabled, Runnable submit) {
-            this(title, enabled, submit, false);
+            this(title, enabled, submit, false, ActionTone.NEUTRAL);
         }
     }
 

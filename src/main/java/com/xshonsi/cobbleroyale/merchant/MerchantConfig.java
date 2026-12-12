@@ -24,8 +24,8 @@ import java.util.Map;
  * - itemForItemTradesEnabled = true (safe 1-way vanilla/Cobblemon item trades with zero arbitrage)
  */
 public final class MerchantConfig {
-    public static final int SCHEMA_VERSION = 3;
-    private static final int DEFAULT_INTERVAL_SECONDS = 14_400;
+    public static final int SCHEMA_VERSION = 4;
+    private static final int DEFAULT_INTERVAL_SECONDS = 86_400;
     private static final String DEFAULT_ZONE = "America/Bogota";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -40,6 +40,8 @@ public final class MerchantConfig {
     private int defaultOfferStock = 16;
     private Map<String, Boolean> roleEnabled = defaultRoleFlags();
     private Map<String, Long> priceOverridesCd = new LinkedHashMap<>();
+    private Map<String, Integer> stockOverrides = new LinkedHashMap<>();
+    private Map<String, Integer> specialSlotWeights = defaultSpecialSlotWeights();
 
     public static MerchantConfig defaults() {
         return new MerchantConfig();
@@ -61,6 +63,9 @@ public final class MerchantConfig {
                 return defaults();
             }
             boolean migrated = loaded.schemaVersion < SCHEMA_VERSION;
+            if (migrated && loaded.rotationIntervalSeconds == 14_400) {
+                loaded.rotationIntervalSeconds = DEFAULT_INTERVAL_SECONDS;
+            }
             loaded.normalize();
             if (migrated) {
                 loaded.save(path);
@@ -105,6 +110,31 @@ public final class MerchantConfig {
         if (priceOverridesCd == null) {
             priceOverridesCd = new LinkedHashMap<>();
         }
+        if (stockOverrides == null) {
+            stockOverrides = new LinkedHashMap<>();
+        }
+        if (specialSlotWeights == null) {
+            specialSlotWeights = defaultSpecialSlotWeights();
+        }
+        defaultSpecialSlotWeights().forEach(specialSlotWeights::putIfAbsent);
+    }
+
+    private static Map<String, Integer> defaultSpecialSlotWeights() {
+        Map<String, Integer> weights = new LinkedHashMap<>();
+        weights.put("EPIC", 12);
+        weights.put("LEGENDARY", 2);
+        weights.put("EXCLUSIVE", 4);
+        return weights;
+    }
+
+    int cycleStock(MerchantCatalog.OfferDefinition offer) {
+        Integer value = stockOverrides.get(offer.offerId());
+        return value != null && value > 0 ? Math.min(256, value) : offer.maxStock();
+    }
+
+    int specialWeight(MerchantCatalog.MarketRarity rarity) {
+        Integer weight = specialSlotWeights.get(rarity.name());
+        return weight == null ? 0 : Math.clamp(weight, 0, 1000);
     }
 
     private static Map<String, Boolean> defaultRoleFlags() {
@@ -181,6 +211,8 @@ public final class MerchantConfig {
         copy.defaultOfferStock = this.defaultOfferStock;
         copy.roleEnabled = new LinkedHashMap<>(this.roleEnabled);
         copy.priceOverridesCd = new LinkedHashMap<>(this.priceOverridesCd);
+        copy.stockOverrides = new LinkedHashMap<>(this.stockOverrides);
+        copy.specialSlotWeights = new LinkedHashMap<>(this.specialSlotWeights);
         return copy;
     }
 }

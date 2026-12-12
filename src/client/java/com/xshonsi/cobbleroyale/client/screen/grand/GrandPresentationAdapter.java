@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.Action;
+import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.ActionTone;
 import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.Connection;
 import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.Icon;
 import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.Meter;
@@ -571,7 +572,7 @@ public final class GrandPresentationAdapter {
         if (!snap.seated()) {
             if (hasControl(snap, "join")) {
                 actions.add(new Action(Component.translatable("casino.cobbleroyale.action.join"), true,
-                        () -> submit.accept("join", "")));
+                        () -> submit.accept("join", ""), false, toneFor("join", "")));
             }
             return actions;
         }
@@ -584,16 +585,16 @@ public final class GrandPresentationAdapter {
             }
             if (game == GrandLayout.Game.LIMBO && "launch".equals(id)) {
                 int basis = limboBasisForPreset(limboPresetIndex);
-                actions.add(new Action(ui("target_down"), limboPresetIndex > 0, limboStepDown));
-                actions.add(new Action(ui("target_up"), limboPresetIndex < limboPresetCount() - 1, limboStepUp));
+                actions.add(new Action(ui("target_down"), limboPresetIndex > 0, limboStepDown, false, ActionTone.SECONDARY));
+                actions.add(new Action(ui("target_up"), limboPresetIndex < limboPresetCount() - 1, limboStepUp, false, ActionTone.SECONDARY));
                 actions.add(new Action(ui("launch_value", LimboRound.formatBasis(basis)), true,
-                        () -> submit.accept(id, Integer.toString(basis))));
+                        () -> submit.accept(id, Integer.toString(basis)), false, toneFor(id, "")));
                 continue;
             }
             if ("raise".equals(id)) {
                 String minimum = snap.publicFields().getOrDefault("min_raise_to", "");
                 if (parseIntSafe(minimum, 0) > 0) {
-                    actions.add(new Action(ui("raise_value", minimum), true, () -> submit.accept(id, minimum)));
+                    actions.add(new Action(ui("raise_value", minimum), true, () -> submit.accept(id, minimum), false, toneFor(id, minimum)));
                 }
                 continue;
             }
@@ -605,9 +606,21 @@ public final class GrandPresentationAdapter {
             }
             boolean confirm = "all_in".equals(id) || "cancel".equals(id)
                     || ("leave".equals(id) && MinigamePhase.PLAYING.equals(snap.phase()));
-            actions.add(new Action(label, true, () -> submit.accept(id, hint), confirm));
+            actions.add(new Action(label, true, () -> submit.accept(id, hint), confirm, toneFor(id, hint)));
         }
         return actions;
+    }
+
+    static ActionTone toneFor(String action, String option) {
+        return switch (action) {
+            case "join", "start", "deal", "flip", "spin", "roll", "launch", "play", "draw_third" -> ActionTone.PRIMARY;
+            case "cashout", "cash_out", "stop", "call", "check" -> ActionTone.POSITIVE;
+            case "fold", "cancel" -> ActionTone.DANGER;
+            case "all_in" -> ActionTone.CAUTION;
+            case "raise", "increase_wager", "decrease_wager" -> ActionTone.SECONDARY;
+            case "select_zone" -> option.startsWith("outside:") ? ActionTone.SECONDARY : ActionTone.NEUTRAL;
+            default -> ActionTone.NEUTRAL;
+        };
     }
 
     private static boolean isTileControl(GrandLayout.Game game, String action, String option) {

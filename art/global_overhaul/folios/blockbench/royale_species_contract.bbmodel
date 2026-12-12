@@ -1,0 +1,1289 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "royale_species_contract",
+  "model_identifier": "cobbleroyale:item/royale_species_contract",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "Contratapa",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.45,
+        2.05,
+        8.73
+      ],
+      "to": [
+        12.65,
+        13.95,
+        9.38
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            35.15,
+            19.15,
+            44.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "eb619305-c9ea-5456-a731-4f6bc9652910"
+    },
+    {
+      "name": "Cuadernillos",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.83,
+        2.52,
+        7.21
+      ],
+      "to": [
+        12.2,
+        13.52,
+        8.74
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            35.15,
+            3.15,
+            44.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            35.15,
+            3.15,
+            44.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            35.15,
+            3.15,
+            44.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            35.15,
+            3.15,
+            44.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            35.15,
+            3.15,
+            44.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            35.15,
+            3.15,
+            44.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "2ea9ea09-46fc-590f-a7b7-2d448c2dffdb"
+    },
+    {
+      "name": "Tapa",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.49,
+        2.17,
+        6.49
+      ],
+      "to": [
+        12.56,
+        13.86,
+        7.33
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.15,
+            3.15,
+            12.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "b162ca4f-85aa-5fde-84fc-fdc7866ca489"
+    },
+    {
+      "name": "Retrato y sello del contrato",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        4.02,
+        2.66,
+        6.42
+      ],
+      "to": [
+        12.03,
+        13.4,
+        6.47
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "texture": 1
+        }
+      },
+      "type": "cube",
+      "uuid": "426fac40-7b16-5905-a046-6b0214597989"
+    },
+    {
+      "name": "Lomo encuadernado",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.23,
+        2.24,
+        6.59
+      ],
+      "to": [
+        4.17,
+        13.85,
+        9.29
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.15,
+            19.15,
+            12.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.15,
+            19.15,
+            12.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            3.15,
+            19.15,
+            12.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.15,
+            19.15,
+            12.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.15,
+            19.15,
+            12.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.15,
+            19.15,
+            12.85,
+            28.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "34272578-a0d5-533c-a3d0-3e0524c9546e"
+    },
+    {
+      "name": "Nervio del lomo",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.1,
+        3.0399999999999996,
+        6.57
+      ],
+      "to": [
+        4.2,
+        3.48,
+        9.37
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "190db7ea-e1dc-5dc1-87c8-feaa89a3afff"
+    },
+    {
+      "name": "Nervio del lomo",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.1,
+        7.73,
+        6.57
+      ],
+      "to": [
+        4.2,
+        8.17,
+        9.37
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "e31a2c6d-72ae-5162-b0b5-2d8c01b40fca"
+    },
+    {
+      "name": "Nervio del lomo",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.1,
+        12.43,
+        6.57
+      ],
+      "to": [
+        4.2,
+        12.870000000000001,
+        9.37
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "30c0a611-d296-5c75-920e-942d9cd75143"
+    },
+    {
+      "name": "Esquinera",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.55,
+        2.23,
+        6.39
+      ],
+      "to": [
+        4.09,
+        2.75,
+        7.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ba5755b6-9d61-53ec-b8a7-4ad0a052b336"
+    },
+    {
+      "name": "Esquinera",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.55,
+        13.24,
+        6.39
+      ],
+      "to": [
+        4.09,
+        13.76,
+        7.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c6fe8410-efa5-51e1-985f-3e5ed616f0bd"
+    },
+    {
+      "name": "Esquinera",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        11.97,
+        2.23,
+        6.39
+      ],
+      "to": [
+        12.510000000000002,
+        2.75,
+        7.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0fa475c6-aa71-54a6-a462-41b35e761960"
+    },
+    {
+      "name": "Esquinera",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        11.97,
+        13.24,
+        6.39
+      ],
+      "to": [
+        12.510000000000002,
+        13.76,
+        7.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "fa651927-e1f5-5942-9e4d-c6c3a9d8072d"
+    },
+    {
+      "name": "Correa lateral",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        11.79,
+        6.77,
+        6.32
+      ],
+      "to": [
+        12.76,
+        8.67,
+        9.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            19.15,
+            3.15,
+            28.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            19.15,
+            3.15,
+            28.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            19.15,
+            3.15,
+            28.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            19.15,
+            3.15,
+            28.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            19.15,
+            3.15,
+            28.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            19.15,
+            3.15,
+            28.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "cca3ca75-837c-5ea7-b9a3-6bfb75eacf68"
+    },
+    {
+      "name": "Cierre del folio",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        11.78,
+        7.03,
+        6.13
+      ],
+      "to": [
+        12.83,
+        8.41,
+        6.55
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            19.15,
+            19.15,
+            28.85,
+            28.85
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51.15,
+            3.15,
+            60.85,
+            12.85
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "86855d74-e6cd-5287-bf90-a8aa041fbfb6"
+    }
+  ],
+  "outliner": [
+    "eb619305-c9ea-5456-a731-4f6bc9652910",
+    "2ea9ea09-46fc-590f-a7b7-2d448c2dffdb",
+    "b162ca4f-85aa-5fde-84fc-fdc7866ca489",
+    "426fac40-7b16-5905-a046-6b0214597989",
+    "34272578-a0d5-533c-a3d0-3e0524c9546e",
+    "190db7ea-e1dc-5dc1-87c8-feaa89a3afff",
+    "e31a2c6d-72ae-5162-b0b5-2d8c01b40fca",
+    "30c0a611-d296-5c75-920e-942d9cd75143",
+    "ba5755b6-9d61-53ec-b8a7-4ad0a052b336",
+    "c6fe8410-efa5-51e1-985f-3e5ed616f0bd",
+    "0fa475c6-aa71-54a6-a462-41b35e761960",
+    "fa651927-e1f5-5942-9e4d-c6c3a9d8072d",
+    "cca3ca75-837c-5ea7-b9a3-6bfb75eacf68",
+    "86855d74-e6cd-5287-bf90-a8aa041fbfb6"
+  ],
+  "textures": [
+    {
+      "path": "royale_folio_binding.png",
+      "name": "royale_folio_binding.png",
+      "folder": "item",
+      "namespace": "cobbleroyale",
+      "id": "0",
+      "width": 64,
+      "height": 64,
+      "uv_width": 64,
+      "uv_height": 64,
+      "particle": true,
+      "visible": true,
+      "mode": "bitmap",
+      "saved": true,
+      "uuid": "730038a5-29b6-5db6-82b5-4ba1ec63ab3e",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACWklEQVR42u2YT0jTYRjHn9VA6CjeYjYTxVs58rCCPKknlcibiaYoCgkFS+iwDu4gzJGCgqJUinQzIjvEqssU3MAxUyTCmU6H//8NCepmBxn7/XQ97n3f/UTY93N52Z49L+/73fd5fu/7MxUV3DsmBf4eHamkU+Oj+0r5G6EVpfwrlOFAgEwXwHz6i5aaZjZhaHyYjXeUVbNx99ePbNzprGPjLtcYGx/40M7G2x708QLMhsMU3VuWVvTb5hJFI+vyTW15gcK/9qTzt6bGyTsRYX6RxQsQp8peQRN+r/RCHttL6a3fJ5z3+t1sWqxd3+2g0ece8RKIo928JeemsCu0m7dYr6fsiqbaYtYBk4FoSvNoN19RZf2vK8ypTKZSEkQkXBIF+TnKAmjhSsJMlxCVHqD8FNAiY31dvoD1090DzrM+K8DW+ppuFGX3d+xkXIgJ5zbVFiuLEFg66fSBV5tnuv5pTLgL4CgMATIak816V6kHlFy9prQA75+YUn5kI2iCAyAABEjfSbD/ZT2b8KRzlI33ul1s/GmHk417npWzcUfPF2MF8H2eo5nVNekJp+dX6Wfou3T+e98BLa4kLjyFeRbd5wsrAUdrpdoJr6FaeXHxzRfmWS5eAM/gp8Sj7kau8MRvRhKvvopst6U2/7A0m1403DJUhJSaoEpJEJFwSSSzvVEiXMr3AfHNdo3MGd4LWAfIWF+LjPWT/eNGNsKkDojsHOhGUeZ/BHWjKPuH20RE5D/cJrvtDvlDQcJdAHcBHIUhAAAAAAAAAAAAAAAAAAAAAAAAAACADP8AEz3fTlyBiCoAAAAASUVORK5CYII="
+    },
+    {
+      "path": "royale_species_contract.png",
+      "name": "royale_species_contract.png",
+      "folder": "item",
+      "namespace": "cobbleroyale",
+      "id": "1",
+      "width": 32,
+      "height": 32,
+      "uv_width": 64,
+      "uv_height": 64,
+      "particle": false,
+      "visible": true,
+      "mode": "bitmap",
+      "saved": true,
+      "uuid": "27620119-0bf6-5601-b715-24287b461c6f",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACKUlEQVR4nGNgGAUDDBhxSUgKK/2nxODnb+8xku0ASajl6Q5cZDtg5oFvRDmCEZ/lJdXuJFvMLW/B0JjWSLQjmLAJUuJzEKifVQ83h1BUMqILgDSANNZPrWT4+uwcg3fmR5IsP7ANEWrEhAQLMYZuXxtBghPeo4QEyBEgD808oPQfmyOYGGgMYNGBC7CQY2h13gQGByVWOP/Avd8MrZMKwOzv3wXBtGfwCoat0/kJmsVEruUgS2EYxAeJkwOYSNUAsxwZwBxBDmAhRxMsuEG+Rma70sMBB0DBjhTc5AY93XIB1R3QCg1yYsU1PbfSLg3gAurGOWBa05OB4aeWBsPcIzcYWFjYqOcAYiwHWQwCRsm+DOfmQuTEtDTA9QL7tRsMj1/eYKSJA5AtL5uSDKbvqyszKNpogdnn5m4Gy8syMPwHOYJoByyc+wKvfHyyBNz3MMv3nH/FcP/INYZFrbEMcdWLwY6AhMhmuDoWYh0AsoAYAPIdyBIQgFmuL8SHxREM4FBgIdYBB3c8xyln7yGJITZ78gGwpSBw8d0nMI3sCBhgIdYB2CzBB0CWgCyDOQIE0C0nyQHYQoCQo5Adgc1ykhxAbAiAshgofmHpAOYImOWl2gwMkUWbweqIdgCobicGKCnYMNx7cASrI2AA2XJQNsTZJgQBULuQXCCn3wwvD5ABsuUgmurNcmLqAZjlWB2A7ghKAahFDAK4WsWMuDRS2jVDBsR20wYEAABYtO8X8xjHQwAAAABJRU5ErkJggg=="
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        206,
+        -3
+      ],
+      "scale": [
+        0.94,
+        0.94,
+        0.94
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        2.15,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        6,
+        0
+      ],
+      "scale": [
+        0.61,
+        0.61,
+        0.61
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        169,
+        -10
+      ],
+      "translation": [
+        0,
+        1.6,
+        0
+      ],
+      "scale": [
+        0.71,
+        0.71,
+        0.71
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        169,
+        -10
+      ],
+      "translation": [
+        0,
+        1.6,
+        0
+      ],
+      "scale": [
+        0.71,
+        0.71,
+        0.71
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        55,
+        190,
+        1
+      ],
+      "translation": [
+        0,
+        1.7,
+        0.5
+      ],
+      "scale": [
+        0.57,
+        0.57,
+        0.57
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        55,
+        190,
+        1
+      ],
+      "translation": [
+        0,
+        1.7,
+        0.5
+      ],
+      "scale": [
+        0.57,
+        0.57,
+        0.57
+      ]
+    }
+  }
+}

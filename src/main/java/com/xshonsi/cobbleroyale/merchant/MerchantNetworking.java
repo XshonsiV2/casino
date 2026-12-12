@@ -18,10 +18,20 @@ import java.util.function.BiConsumer;
  * (merchantEntityId, offerId, offerVersion, purchaseToken, clientNonce, cycleId).
  */
 public final class MerchantNetworking {
-    private static final int MAX_SNAPSHOT_OFFERS = 256;
+    private static final int MAX_SNAPSHOT_OFFERS = 6;
+    private static final int MAX_SPECIES_ODDS = 96;
     private static boolean registeredTypes;
 
     private MerchantNetworking() {}
+
+    /** The chance for a species or distinct form is weight / totalWeight. */
+    public record SpeciesOdds(String variant, int weight, int totalWeight) {
+        public SpeciesOdds {
+            if (variant.isBlank() || weight < 1 || weight > totalWeight) {
+                throw new IllegalArgumentException("Invalid capsule odds");
+            }
+        }
+    }
 
     public record OfferView(
             String offerId,
@@ -38,8 +48,24 @@ public final class MerchantNetworking {
             String statusTranslationKey,
             String statusReason,
             String previewSummary,
-            String rarity
+            String rarity,
+            List<SpeciesOdds> speciesOdds
     ) {
+        public OfferView {
+            speciesOdds = List.copyOf(speciesOdds);
+            if (speciesOdds.size() > MAX_SPECIES_ODDS) {
+                throw new IllegalArgumentException("Too many species odds in a merchant offer");
+            }
+        }
+
+        public OfferView(String offerId, String category, String tradeClass, String rewardItemId, int rewardQuantity,
+                         long priceCd, String costItemId, int costQuantity, int remainingStock, int maxStock,
+                         String statusName, String statusTranslationKey, String statusReason, String previewSummary,
+                         String rarity) {
+            this(offerId, category, tradeClass, rewardItemId, rewardQuantity, priceCd, costItemId, costQuantity,
+                    remainingStock, maxStock, statusName, statusTranslationKey, statusReason, previewSummary,
+                    rarity, List.of());
+        }
         public OfferView(String offerId, String category, String tradeClass, String rewardItemId, int rewardQuantity,
                          long priceCd, String costItemId, int costQuantity, int remainingStock, int maxStock,
                          String statusName, String statusTranslationKey, String statusReason, String previewSummary) {
@@ -70,7 +96,7 @@ public final class MerchantNetworking {
             long nextRenewalEpochMs,
             long serverNowEpochMs
     ) implements CustomPacketPayload {
-        public static final Type<SnapshotPayload> TYPE = new Type<>(CobbleRoyale.id("merchant_market_snapshot"));
+        public static final Type<SnapshotPayload> TYPE = new Type<>(CobbleRoyale.id("merchant_premium_snapshot"));
         public static final StreamCodec<FriendlyByteBuf, SnapshotPayload> CODEC = StreamCodec.of(
                 SnapshotPayload::write, SnapshotPayload::read);
 
@@ -115,6 +141,12 @@ public final class MerchantNetworking {
                 buf.writeUtf(o.statusReason, 256);
                 buf.writeUtf(o.previewSummary, 256);
                 buf.writeUtf(o.rarity, 16);
+                buf.writeVarInt(o.speciesOdds.size());
+                for (SpeciesOdds odds : o.speciesOdds) {
+                    buf.writeUtf(odds.variant, 96);
+                    buf.writeVarInt(odds.weight);
+                    buf.writeVarInt(odds.totalWeight);
+                }
             }
         }
 
@@ -151,11 +183,23 @@ public final class MerchantNetworking {
                         buf.readUtf(128),
                         buf.readUtf(256),
                         buf.readUtf(256),
-                        buf.readUtf(16)));
+                        buf.readUtf(16), readSpeciesOdds(buf)));
             }
             return new SnapshotPayload(entityId, roleKey, titleKey, accent, balance, token, version, open,
                     List.copyOf(offers), cycleId, nextRenewal, serverNow);
         }
+    }
+
+    private static List<SpeciesOdds> readSpeciesOdds(FriendlyByteBuf buf) {
+        int size = buf.readVarInt();
+        if (size < 0 || size > MAX_SPECIES_ODDS) {
+            throw new IllegalArgumentException("Invalid merchant species odds count");
+        }
+        List<SpeciesOdds> odds = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            odds.add(new SpeciesOdds(buf.readUtf(96), buf.readVarInt(), buf.readVarInt()));
+        }
+        return odds;
     }
 
     public record NoticePayload(

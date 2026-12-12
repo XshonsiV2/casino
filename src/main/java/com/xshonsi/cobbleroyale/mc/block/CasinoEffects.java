@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
 public final class CasinoEffects {
+    private static final SoundEvent ROOM_MUSIC = register("royale_room");
     private static final SoundEvent REELS = register("slots_turn");
     private static final SoundEvent WHEEL = register("wheel_turn");
     private static final SoundEvent DEAL = register("cards_deal");
@@ -35,6 +36,10 @@ public final class CasinoEffects {
     private CasinoEffects() {}
 
     public static void initialize() {}
+
+    public static SoundEvent roomMusic() {
+        return ROOM_MUSIC;
+    }
 
     public static void play(ServerLevel level, BlockPos pos, GameKind game, int visualPhase) {
         float volume = resolvedVolume(level);

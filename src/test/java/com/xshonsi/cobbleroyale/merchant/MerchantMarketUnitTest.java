@@ -21,17 +21,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MerchantMarketUnitTest {
     private static final long MIDNIGHT = Instant.parse("2026-12-11T05:00:00Z").toEpochMilli();
-    private static final long FOUR_HOURS = TimeUnit.HOURS.toMillis(4);
+    private static final long DAY = TimeUnit.DAYS.toMillis(1);
 
     @Test
     void renewsAtExactBogotaBoundaryInsteadOfMinecraftTime() {
         var defaults = MerchantConfig.defaults();
-        var before = MerchantMarket.windowAt(MIDNIGHT + FOUR_HOURS - 1, defaults.rotationZone(), defaults.rotationIntervalSeconds());
-        var after = MerchantMarket.windowAt(MIDNIGHT + FOUR_HOURS, defaults.rotationZone(), defaults.rotationIntervalSeconds());
+        var before = MerchantMarket.windowAt(MIDNIGHT + DAY - 1, defaults.rotationZone(), defaults.rotationIntervalSeconds());
+        var after = MerchantMarket.windowAt(MIDNIGHT + DAY, defaults.rotationZone(), defaults.rotationIntervalSeconds());
         assertEquals(MIDNIGHT, before.startsAt());
-        assertEquals(MIDNIGHT + FOUR_HOURS, before.renewsAt());
+        assertEquals(MIDNIGHT + DAY, before.renewsAt());
         assertEquals(before.renewsAt(), after.startsAt());
-        assertEquals(MIDNIGHT + 2 * FOUR_HOURS, after.renewsAt());
+        assertEquals(MIDNIGHT + 2 * DAY, after.renewsAt());
         var daylightSaving = MerchantMarket.windowAt(Instant.parse("2026-03-08T06:00:00Z").toEpochMilli(),
                 ZoneId.of("America/New_York"), 14_400);
         assertEquals(TimeUnit.HOURS.toMillis(3), daylightSaving.renewsAt() - daylightSaving.startsAt());
@@ -44,12 +44,12 @@ class MerchantMarketUnitTest {
         var market = new MerchantMarket(directory, new Random(2));
         var first = market.renew(MIDNIGHT, defaults, offers);
         var restarted = new MerchantMarket(directory, new Random(44));
-        assertEquals(first, restarted.renew(MIDNIGHT + FOUR_HOURS - 1, defaults, List.of()));
-        assertEquals(first, restarted.renew(MIDNIGHT - FOUR_HOURS, defaults, offers));
-        long later = MIDNIGHT + 29 * FOUR_HOURS;
+        assertEquals(first, restarted.renew(MIDNIGHT + DAY - 1, defaults, List.of()));
+        assertEquals(first, restarted.renew(MIDNIGHT - DAY, defaults, offers));
+        long later = MIDNIGHT + 29 * DAY;
         var current = restarted.renew(later + 120, defaults, offers);
         assertEquals(later, current.startsAt());
-        assertEquals(later + FOUR_HOURS, current.renewsAt());
+        assertEquals(later + DAY, current.renewsAt());
         assertEquals(first.turn() + 1, current.turn());
         assertEquals(current, new MerchantMarket(directory, new Random(0)).current());
     }
@@ -65,20 +65,20 @@ class MerchantMarketUnitTest {
         var restarted = MerchantOperationLedger.open(directory);
         restarted.reconcileOnStartup();
         assertEquals(1, restarted.reservedStock(MIDNIGHT, "last-unit"));
-        assertEquals(0, restarted.reservedStock(MIDNIGHT + FOUR_HOURS, "last-unit"));
+        assertEquals(0, restarted.reservedStock(MIDNIGHT + DAY, "last-unit"));
         var paid = prepared.transition(OperationState.ITEM_DELIVERY_PENDING, null, "");
         restarted.recordDurable(paid);
         var delivered = paid.transition(OperationState.COMPLETED, "receipt", "");
         restarted.recordDurable(delivered);
         restarted.recordDurable(delivered);
         assertEquals(1, restarted.reservedStock(MIDNIGHT, "last-unit"));
-        assertEquals(0, restarted.reservedStock(MIDNIGHT + FOUR_HOURS, "last-unit"));
+        assertEquals(0, restarted.reservedStock(MIDNIGHT + DAY, "last-unit"));
 
-        var secondCycle = pending("b", MIDNIGHT + FOUR_HOURS);
+        var secondCycle = pending("b", MIDNIGHT + DAY);
         restarted.recordDurable(secondCycle);
-        assertEquals(1, restarted.reservedStock(MIDNIGHT + FOUR_HOURS, "last-unit"));
+        assertEquals(1, restarted.reservedStock(MIDNIGHT + DAY, "last-unit"));
         restarted.recordDurable(secondCycle.transition(OperationState.CANCELLED, null, ""));
-        assertEquals(0, restarted.reservedStock(MIDNIGHT + FOUR_HOURS, "last-unit"));
+        assertEquals(0, restarted.reservedStock(MIDNIGHT + DAY, "last-unit"));
         assertEquals(1, restarted.reservedStock(MIDNIGHT, "last-unit"));
     }
 
@@ -96,9 +96,37 @@ class MerchantMarketUnitTest {
         assertFalse(config.isRoleEnabled(MerchantRole.BANKER));
         assertTrue(config.isRoleEnabled(MerchantRole.CASHIER));
         assertEquals(777L, config.resolvePriceCd("last-unit", 10L));
-        assertEquals(14_400, config.rotationIntervalSeconds());
+        assertEquals(86_400, config.rotationIntervalSeconds());
         assertEquals(ZoneId.of("America/Bogota"), config.rotationZone());
         assertFalse(Files.readString(configFile).contains("restockIntervalTicks"));
+    }
+
+    @Test
+    void migratedMarketKeepsLegacyReservationsAndLimitsDisplayImmediately(@TempDir Path directory) throws IOException {
+        var configPath = directory.resolve("merchant-config.json");
+        Files.writeString(configPath, """
+                {"schemaVersion":3,"rotationIntervalSeconds":14400,
+                 "stockOverrides":{"ref_126_mr_lucky_pokemon_poke_gachapon":2},
+                 "specialSlotWeights":{"LEGENDARY":0}}
+                """);
+        var config = MerchantConfig.loadOrCreate(configPath);
+        assertEquals(86_400, config.rotationIntervalSeconds());
+        var offers = MerchantCatalog.get();
+        var legacyLots = offers.offersFor(MerchantRole.CASHIER).stream().limit(10)
+                .map(offer -> new MerchantMarket.Lot(offer.offerId(), "cashier", offer.maxStock())).toList();
+        var first = legacyLots.getFirst();
+        Files.writeString(directory.resolve("market-cycle.json"), new com.google.gson.Gson().toJson(
+                new MerchantMarket.Cycle(1, MIDNIGHT, MIDNIGHT + TimeUnit.HOURS.toMillis(4), 1L,
+                        legacyLots, Map.of())));
+        var market = new MerchantMarket(directory, new Random(5));
+        assertEquals(6, market.lots().size());
+        assertEquals(first, market.lot(first.id()));
+        assertEquals(MIDNIGHT, market.renew(MIDNIGHT + TimeUnit.HOURS.toMillis(4), config, offers.allOffers()).startsAt());
+        market.renew(MIDNIGHT + DAY, config, offers.allOffers());
+        assertEquals(2, market.lot("ref_126_mr_lucky_pokemon_poke_gachapon").initialStock());
+        assertNull(market.lot("ref_130_mr_lucky_pokemon_cherish_gachapon"));
+        Files.writeString(configPath, "{\"schemaVersion\":3,\"rotationIntervalSeconds\":7200}");
+        assertEquals(7200, MerchantConfig.loadOrCreate(configPath).rotationIntervalSeconds());
     }
 
     @Test
@@ -118,20 +146,23 @@ class MerchantMarketUnitTest {
     }
 
     private static void simulate(String profile, List<MerchantCatalog.OfferDefinition> offers, StringBuilder output) {
-        final int rounds = 180 * 6;
+        final int rounds = 180;
         var random = new Random(20261211);
         var appearances = new HashMap<String, Integer>();
         var longestGap = new HashMap<String, Long>();
         Map<String, Long> history = Map.of();
+        var byId = offers.stream().collect(java.util.stream.Collectors.toMap(MerchantCatalog.OfferDefinition::offerId, o -> o));
         for (int turn = 1; turn <= rounds; turn++) {
-            long start = MIDNIGHT + (turn - 1) * FOUR_HOURS;
-            var cycle = MerchantMarket.select(new MerchantMarket.Window(start, start + FOUR_HOURS),
+            long start = MIDNIGHT + (turn - 1) * DAY;
+            var cycle = MerchantMarket.select(new MerchantMarket.Window(start, start + DAY),
                     turn, history, offers, random);
             assertEquals(cycle.lots().size(), new HashSet<>(cycle.lots().stream().map(MerchantMarket.Lot::id).toList()).size());
             for (MerchantRole role : MerchantRole.values()) {
-                long available = offers.stream().filter(offer -> offer.role() == role).count();
-                long selected = cycle.lots().stream().filter(lot -> lot.role().equals(role.key())).count();
-                assertEquals(Math.min(MerchantMarket.slots(role), available), selected, role.key());
+                var selected = cycle.lots().stream().filter(lot -> lot.role().equals(role.key())).toList();
+                assertFalse(selected.isEmpty(), role.key());
+                assertTrue(selected.size() <= 6, role.key());
+                assertTrue(selected.stream().filter(lot -> byId.get(lot.id()).rarity().ordinal() >= 3).count() <= 1,
+                        role.key() + " reserved more than one premium position");
             }
             for (var lot : cycle.lots()) {
                 appearances.merge(lot.id(), 1, Integer::sum);
@@ -141,14 +172,17 @@ class MerchantMarketUnitTest {
         }
         for (var offer : offers) {
             String id = offer.offerId();
-            assertTrue(appearances.getOrDefault(id, 0) > 0, id);
-            long gap = Math.max(longestGap.get(id), rounds - history.get(id));
-            int slots = MerchantMarket.slots(offer.role());
-            long cyclesToShowAll = Math.ceilDiv(offers.stream().filter(o -> o.role() == offer.role()).count(), slots);
-            assertTrue(gap <= 3L * cyclesToShowAll, id + " never selected for " + gap + " cycles");
+            int count = appearances.getOrDefault(id, 0);
+            long gap = Math.max(longestGap.getOrDefault(id, 0L), rounds - history.getOrDefault(id, 0L));
+            if (offer.rarity().ordinal() < 3) {
+                assertTrue(count > 0, id + " ordinary product did not appear in 180 days");
+            }
+            if (offer.role() == MerchantRole.MR_LUCKY && offer.rarity() == MerchantCatalog.MarketRarity.LEGENDARY) {
+                assertTrue(count > 0 && count < rounds / 4, "Legendary capsule must remain occasional");
+            }
             output.append(profile).append(',').append(offer.role().key()).append(',').append(id).append(',')
                     .append(offer.rarity()).append(',').append(offer.weight()).append(',')
-                    .append(appearances.get(id)).append(',').append(gap).append('\n');
+                    .append(count).append(',').append(gap).append('\n');
         }
     }
 
@@ -160,7 +194,7 @@ class MerchantMarketUnitTest {
         assertEquals(1, MerchantOperationLedger.open(directory).reservedStock(MIDNIGHT, "last-unit"));
         killAtMarker(directory, "after-renewal-commit");
         var renewed = new MerchantMarket(directory, new Random(3));
-        assertEquals(MIDNIGHT + FOUR_HOURS, renewed.current().startsAt());
+        assertEquals(MIDNIGHT + DAY, renewed.current().startsAt());
         assertEquals(1, MerchantOperationLedger.open(directory).reservedStock(MIDNIGHT, "last-unit"));
         assertEquals(0, MerchantOperationLedger.open(directory).reservedStock(renewed.current().startsAt(), "last-unit"));
     }
@@ -198,7 +232,7 @@ class MerchantMarketUnitTest {
                 // Represent a torn staging file from an interrupted next-cycle write.
                 Files.writeString(directory.resolve("market-cycle.json.tmp"), "{\"format\":1,");
             } else {
-                market.renew(MIDNIGHT + FOUR_HOURS, MerchantConfig.defaults(), List.of());
+                market.renew(MIDNIGHT + DAY, MerchantConfig.defaults(), List.of());
             }
             System.out.println("READY");
             Thread.sleep(TimeUnit.MINUTES.toMillis(1));

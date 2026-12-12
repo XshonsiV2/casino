@@ -204,13 +204,17 @@ public final class RoyalePokemonCapsuleItem extends Item {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(
-                    shiny ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.END_ROD,
-                    serverPlayer.getX(), serverPlayer.getY() + 1.1, serverPlayer.getZ(),
-                    shiny ? 28 : 16, 0.45, 0.55, 0.45, 0.08);
-            level.playSound(null, serverPlayer.blockPosition(),
-                    shiny || "legendary".equals(defaultPool) ? SoundEvents.PLAYER_LEVELUP : SoundEvents.AMETHYST_BLOCK_CHIME,
-                    SoundSource.PLAYERS, 0.9f, shiny ? 1.2f : 1.05f);
+            CapsulePresentation presentation = CapsulePresentation.ofPool(defaultPool);
+            if (presentation == null) {
+                serverLevel.sendParticles(shiny ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.END_ROD,
+                        serverPlayer.getX(), serverPlayer.getY() + 1.1, serverPlayer.getZ(),
+                        shiny ? 14 : 8, 0.36, 0.33, 0.36, 0.06);
+                level.playSound(null, serverPlayer.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                        SoundSource.PLAYERS, 0.66f, shiny ? 1.2f : 1.05f);
+            } else if (result.appearance() != null) {
+                presentation.play(serverLevel, serverPlayer, shiny);
+                CapsuleOpeningPayload.send(serverPlayer, presentation, result.appearance());
+            }
         }
 
         String destKey = "PC".equals(result.destination())

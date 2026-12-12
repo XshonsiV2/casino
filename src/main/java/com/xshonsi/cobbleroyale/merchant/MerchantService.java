@@ -9,6 +9,7 @@ import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.NoticePayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.OfferView;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.PurchaseRequestPayload;
 import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.SnapshotPayload;
+import com.xshonsi.cobbleroyale.merchant.MerchantNetworking.SpeciesOdds;
 import com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.AdminResolutionAction;
 import com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.OperationRecord;
 import com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.OperationState;
@@ -78,6 +79,7 @@ public final class MerchantService {
     private long lastObservedTime = Long.MIN_VALUE;
     private boolean marketLoadFailed;
     private final Map<UUID, ActiveSession> sessions = new HashMap<>();
+    private final Map<UUID, SnapshotPayload> lastSnapshots = new HashMap<>();
     private final Set<UUID> inFlightPlayers = new HashSet<>();
     private final Map<UUID, Integer> lastActionTick = new HashMap<>();
     private final Set<String> compensationInFlight = new HashSet<>();
@@ -85,6 +87,7 @@ public final class MerchantService {
     private final Set<String> verifiedPayments = new HashSet<>();
     private final SecureRandom rewardRandom = new SecureRandom();
     private volatile PokemonRewardCatalog.ValidationReport cachedPokemonReport;
+    private Map<String, List<SpeciesOdds>> cachedCapsuleOdds;
     private int tickCounter;
 
     public MerchantService(MinecraftServer server, Path configPath) throws IOException {
@@ -227,11 +230,13 @@ public final class MerchantService {
         ActiveSession s = sessions.get(player.getUUID());
         if (s != null && s.merchantEntityId() == merchantEntityId) {
             sessions.remove(player.getUUID());
+            lastSnapshots.remove(player.getUUID());
         }
     }
 
     public void onPlayerLeave(UUID playerUuid) {
         sessions.remove(playerUuid);
+        lastSnapshots.remove(playerUuid);
         lastActionTick.remove(playerUuid);
     }
 
@@ -292,6 +297,7 @@ public final class MerchantService {
         if (!(entity instanceof Villager villager) || !villager.getUUID().equals(session.merchantUuid())
                 || !isMerchantEligible(player, villager, session.role())) {
             sessions.remove(playerId);
+            lastSnapshots.remove(playerId);
             return reject(player, req.merchantEntityId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
         }
 
@@ -338,6 +344,19 @@ public final class MerchantService {
         if (price.signum() <= 0 || economy.balance(player).compareTo(price) < 0) {
             sendSnapshot(player, session);
             return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.insufficient", "", "");
+        }
+
+        if (offer.tradeClass() == TradeClass.GACHA_POKEMON || offer.tradeClass() == TradeClass.DIRECT_TRADE_POKEMON) {
+            try {
+                if (!PokemonRewardDelivery.hasStorageCapacity(player)) {
+                    sendSnapshot(player, session);
+                    return reject(player, villager.getId(), "item.cobbleroyale.royale_capsule.storage_full", "", "");
+                }
+            } catch (RuntimeException failure) {
+                CobbleRoyale.LOGGER.warn("Unable to check Pokémon storage before a merchant purchase", failure);
+                sendSnapshot(player, session);
+                return reject(player, villager.getId(), "screen.cobbleroyale.merchant.err.invalid", "", "");
+            }
         }
 
         UUID operation = UUID.randomUUID();
@@ -488,6 +507,13 @@ public final class MerchantService {
         return report;
     }
 
+    private List<SpeciesOdds> capsuleOdds(String pool) {
+        if (cachedCapsuleOdds == null) {
+            cachedCapsuleOdds = PokemonRewardCatalog.speciesOdds(pokemonReport().validEntries());
+        }
+        return cachedCapsuleOdds.getOrDefault(pool, List.of());
+    }
+
     /** Pre-rolls server-authoritative Pokemon specs BEFORE debit so crashes/replays can never reroll rewards. */
     private String prepareRewardSpec(OfferDefinition offer) {
         if (offer.tradeClass() == TradeClass.CD_FOR_TM) {
@@ -625,6 +651,7 @@ public final class MerchantService {
             if (!isPlayerEligible(player) || !(player.serverLevel().getEntity(session.merchantEntityId()) instanceof Villager villager)
                     || !villager.getUUID().equals(session.merchantUuid()) || !isMerchantEligible(player, villager, session.role())) {
                 open.remove();
+                lastSnapshots.remove(entry.getKey());
                 continue;
             }
             sendSnapshot(player, session);
@@ -657,7 +684,7 @@ public final class MerchantService {
         }
         String balanceStr = readBalanceText(player);
         List<OfferView> views = new ArrayList<>();
-        for (MerchantMarket.Lot lot : cycle.lots()) {
+        for (MerchantMarket.Lot lot : market.lots()) {
             if (!session.role().key().equals(lot.role())) {
                 continue;
             }
@@ -687,9 +714,10 @@ public final class MerchantService {
                     ro.status().name(),
                     ro.status().translationKey(),
                     ro.statusReason(),
-                    preview, def.rarity().name().toLowerCase(Locale.ROOT)));
+                    preview, def.rarity().name().toLowerCase(Locale.ROOT),
+                    def.tradeClass() == TradeClass.GACHA_POKEMON ? capsuleOdds(def.pokemonPoolId()) : List.of()));
         }
-        MerchantNetworking.sendSnapshot(player, new SnapshotPayload(
+        SnapshotPayload next = new SnapshotPayload(
                 session.merchantEntityId(),
                 session.role().key(),
                 session.role().villagerTranslationKey(),
@@ -698,7 +726,20 @@ public final class MerchantService {
                 session.purchaseToken(),
                 session.catalogVersion(),
                 open,
-                views, cycle.startsAt(), cycle.renewsAt(), marketTime()));
+                views, cycle.startsAt(), cycle.renewsAt(), marketTime());
+        SnapshotPayload previous = lastSnapshots.get(player.getUUID());
+        if (open || previous == null || !sameSnapshot(previous, next)) {
+            MerchantNetworking.sendSnapshot(player, next);
+            lastSnapshots.put(player.getUUID(), next);
+        }
+    }
+
+    private static boolean sameSnapshot(SnapshotPayload previous, SnapshotPayload next) {
+        return previous.merchantEntityId() == next.merchantEntityId() && previous.cycleId() == next.cycleId()
+                && previous.nextRenewalEpochMs() == next.nextRenewalEpochMs()
+                && previous.purchaseToken().equals(next.purchaseToken())
+                && previous.balanceText().equals(next.balanceText())
+                && previous.offers().equals(next.offers());
     }
 
     private void refreshIfOpen(ServerPlayer player) {
@@ -765,7 +806,7 @@ public final class MerchantService {
         if (!ensureMarket()) {
             return List.of();
         }
-        return market.current().lots().stream()
+        return market.lots().stream()
                 .filter(lot -> role.key().equals(lot.role()))
                 .map(lot -> catalog.byId(lot.id()))
                 .flatMap(Optional::stream)

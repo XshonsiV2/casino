@@ -51,6 +51,7 @@ public final class MerchantModule {
         initialized = true;
 
         MerchantRegistry.initialize();
+        CapsuleOpeningPayload.register();
         MerchantNetworking.registerServerReceivers(
                 (player, req) -> {
                     MerchantService svc = service(player.serverLevel().getServer());

@@ -201,7 +201,7 @@ public final class MerchantExpansionUnitTest {
     }
 
     @Test
-    void all22RoyaleItemsAnd5GuiIconsHave32x32TexturesModelsAndTranslations() throws IOException {
+    void allOriginalRoyaleItemsAndFallbackIconsHaveTheirAuthoredAssetsAndTranslations() throws IOException {
         Gson gson = new Gson();
         JsonObject en = gson.fromJson(Files.readString(ASSETS.resolve("lang/en_us.json"), StandardCharsets.UTF_8), JsonObject.class);
         JsonObject es = gson.fromJson(Files.readString(ASSETS.resolve("lang/es_es.json"), StandardCharsets.UTF_8), JsonObject.class);
@@ -220,8 +220,9 @@ public final class MerchantExpansionUnitTest {
             assertTrue(Files.exists(model), "Missing item model: " + model);
             BufferedImage img = ImageIO.read(tex.toFile());
             assertNotNull(img);
-            assertEquals(32, img.getWidth());
-            assertEquals(32, img.getHeight());
+            int expectedAtlasSize = id.startsWith("royale_capsule_") ? 64 : 32;
+            assertEquals(expectedAtlasSize, img.getWidth(), id);
+            assertEquals(expectedAtlasSize, img.getHeight(), id);
             String langKey = "item.cobbleroyale." + id;
             assertTrue(en.has(langKey), "Missing EN translation: " + langKey);
             assertTrue(es.has(langKey), "Missing ES_ES translation: " + langKey);

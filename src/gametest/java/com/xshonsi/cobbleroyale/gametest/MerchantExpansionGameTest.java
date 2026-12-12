@@ -213,14 +213,23 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "merchant_market_last_slot", timeoutTicks = 1500)
     public void merchant_last_unit_shared_between_two_villagers_and_rejects_stale_cycle(GameTestHelper test)
-            throws ReflectiveOperationException {
+            throws ReflectiveOperationException, java.io.IOException {
         ServerLevel level = test.getLevel();
         MerchantService service = MerchantModule.service(level.getServer());
         var economy = CobbleRoyale.runtime(level.getServer()).economy();
         var offer = service.currentOffers(MerchantRole.MR_LUCKY).stream()
-                .filter(candidate -> candidate.maxStock() == 1).findFirst().orElseThrow();
+                .min(java.util.Comparator.comparingInt(service::remainingStock)).orElseThrow();
+        long activeCycle = service.currentMarketCycleId();
+        // Seed already sold units so the race exercises the last unit regardless of the sampled special.
+        for (int sold = service.remainingStock(offer); sold > 1; sold--) {
+            String fixture = "historic-merchant-test-" + sold;
+            service.ledger().recordDurable(new com.xshonsi.cobbleroyale.merchant.MerchantOperationLedger.OperationRecord(
+                    fixture, fixture, fixture, fixture, offer.role().key(), offer.offerId(),
+                    MerchantCatalog.CATALOG_VERSION, offer.tradeClass().name(), 0, fixture, "", "",
+                    OperationState.COMPLETED, activeCycle, "GameTest stock fixture", activeCycle));
+        }
         test.assertValueEqual(service.remainingStock(offer), 1, "One globally available unit");
-        BigInteger balance = BigInteger.valueOf(1_000_000);
+        BigInteger balance = BigInteger.valueOf(offer.referencePriceCd() + 100_000L);
         BlockPos origin = test.absolutePos(new BlockPos(2, 2, 2));
         var sellers = new ArrayList<Villager>();
         var buyers = new ArrayList<ServerPlayer>();
@@ -242,7 +251,6 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         }
 
         ServerPlayer firstBuyer = buyers.getFirst();
-        long activeCycle = service.currentMarketCycleId();
         var stale = new MerchantNetworking.PurchaseRequestPayload(sellers.getFirst().getId(), offer.offerId(),
                 MerchantCatalog.CATALOG_VERSION, service.currentPurchaseToken(firstBuyer.getUUID()),
                 "old-cycle", activeCycle - 14_400_000);
@@ -274,6 +282,70 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
             }
             sellers.forEach(Villager::discard);
         }).thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "merchant_pokemon_storage")
+    public void merchant_rejects_full_pokemon_storage_before_payment(GameTestHelper test)
+            throws ReflectiveOperationException {
+        var level = test.getLevel();
+        var server = level.getServer();
+        var service = MerchantModule.service(server);
+        var economy = CobbleRoyale.runtime(server).economy();
+        var offer = service.currentOffers(MerchantRole.PRIZE_DEALER).getFirst();
+        var buyer = test.makeMockServerPlayerInLevel();
+        var merchant = EntityType.VILLAGER.create(level);
+        test.assertTrue(merchant != null, "Create the test merchant");
+        BlockPos anchor = test.absolutePos(new BlockPos(2, 2, 2));
+        merchant.moveTo(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5);
+        merchant.setVillagerData(merchant.getVillagerData().setProfession(MerchantRegistry.profession(offer.role())).setLevel(2));
+        merchant.setNoAi(true);
+        merchant.setNoGravity(true);
+        level.addFreshEntity(merchant);
+        buyer.setNoGravity(true);
+        buyer.moveTo(anchor.getX() + 1.5, anchor.getY(), anchor.getZ() + 0.5);
+
+        var storage = com.cobblemon.mod.common.Cobblemon.INSTANCE.getStorage();
+        Object party = storage.getClass().getMethod("getParty", ServerPlayer.class).invoke(storage, buyer);
+        Object pc = storage.getClass().getMethod("getPC", ServerPlayer.class).invoke(storage, buyer);
+        try {
+            Class<?> pcClass = Class.forName("com.cobblemon.mod.common.api.storage.pc.PCStore");
+            Class<?> function = Class.forName("kotlin.jvm.functions.Function1");
+            pcClass.getMethod("resize$default", pcClass, int.class, boolean.class, function, int.class, Object.class)
+                    .invoke(null, pc, 1, true, null, 4, null);
+            List<?> boxes = (List<?>) pc.getClass().getMethod("getBoxes").invoke(pc);
+            test.assertValueEqual(boxes.size(), 1, "One controlled PC box for the test");
+            fillPokemonSlots(party, 6);
+            fillPokemonSlots(boxes.getFirst(), 30);
+            test.assertFalse(PokemonRewardDelivery.hasStorageCapacity(buyer), "The native party and PC are both full");
+
+            BigInteger before = BigInteger.valueOf(offer.referencePriceCd() + 5_000);
+            buyer.getClass().getMethod("cobbleDollars$setCobbleDollars", BigInteger.class).invoke(buyer, before);
+            int stock = service.remainingStock(offer);
+            int orders = service.ledger().allRecords().size();
+            service.openSession(buyer, merchant, offer.role());
+            var outcome = service.handlePurchase(buyer, purchase(service, buyer, merchant, offer.offerId(), "storage-full"));
+            test.assertFalse(outcome.accepted(), "Full storage must block contract purchases");
+            test.assertValueEqual(outcome.messageKey(), "item.cobbleroyale.royale_capsule.storage_full", "Storage notice");
+            test.assertValueEqual(economy.balance(buyer), before, "No provider debit");
+            test.assertValueEqual(service.remainingStock(offer), stock, "No stock reservation");
+            test.assertValueEqual(service.ledger().allRecords().size(), orders, "No durable order was made");
+        } finally {
+            party.getClass().getMethod("clearParty").invoke(party);
+            pc.getClass().getMethod("clearPC").invoke(pc);
+            service.onPlayerLeave(buyer.getUUID());
+            CobbleRoyale.runtime(server).onPlayerLeave(buyer.getUUID());
+            server.getPlayerList().remove(buyer);
+            merchant.discard();
+        }
+        test.succeed();
+    }
+
+    private static void fillPokemonSlots(Object storage, int count) throws ReflectiveOperationException {
+        var set = storage.getClass().getMethod("set", int.class, com.cobblemon.mod.common.pokemon.Pokemon.class);
+        var properties = com.cobblemon.mod.common.api.pokemon.PokemonProperties.Companion.parse("rattata");
+        for (int i = 0; i < count; i++) {
+            set.invoke(storage, i, properties.create());
+        }
     }
 
     private static MerchantNetworking.PurchaseRequestPayload purchase(MerchantService service, ServerPlayer player,

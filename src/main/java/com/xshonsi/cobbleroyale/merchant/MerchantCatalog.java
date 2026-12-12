@@ -27,7 +27,7 @@ import java.util.function.Predicate;
 
 /** Bundled merchant offers, resolved against server registries and the merchant configuration. */
 public final class MerchantCatalog {
-    public static final int CATALOG_VERSION = 5;
+    public static final int CATALOG_VERSION = 6;
     private static final String RESOURCES = "/data/cobbleroyale/merchants/";
     private static final String BASE_OFFERS = "exclusive_offers.json";
     private static final List<String> MARKET_OFFERS = List.of(BASE_OFFERS,

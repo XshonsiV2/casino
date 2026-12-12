@@ -4,12 +4,14 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.stats.Stats;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -23,7 +25,18 @@ import java.util.UUID;
 public final class PokemonRewardDelivery {
     public static final String NBT_OPERATION_ID_KEY = "cobbleroyale_merchant_op_id";
 
-    public record DeliveryResult(boolean delivered, String destination, UUID pokemonUuid, String summary) {}
+    public record Appearance(ResourceLocation speciesId, Set<String> aspects) {
+        public Appearance {
+            aspects = Set.copyOf(aspects);
+        }
+    }
+
+    public record DeliveryResult(boolean delivered, String destination, UUID pokemonUuid, String summary,
+                                 Appearance appearance) {
+        public DeliveryResult(boolean delivered, String destination, UUID pokemonUuid, String summary) {
+            this(delivered, destination, pokemonUuid, summary, null);
+        }
+    }
 
     private PokemonRewardDelivery() {}
 
@@ -129,15 +142,20 @@ public final class PokemonRewardDelivery {
 
         Object party = getPartyStore(player);
         if (invokeInt(party, "occupied") < invokeInt(party, "size") && invokeAdd(party, pokemon)) {
-            return new DeliveryResult(true, "PARTY", pokemon.getUuid(),
-                    entry.resolvedSpeciesName() + " Lv." + entry.raw().level() + (shiny ? " [Shiny]" : ""));
+            return deliveredPokemon("PARTY", pokemon, entry, shiny);
         }
         Object pc = getPcStore(player);
         if (invokeNoArg(pc, "getFirstAvailablePosition") != null && invokeAdd(pc, pokemon)) {
-            return new DeliveryResult(true, "PC", pokemon.getUuid(),
-                    entry.resolvedSpeciesName() + " Lv." + entry.raw().level() + (shiny ? " [Shiny]" : ""));
+            return deliveredPokemon("PC", pokemon, entry, shiny);
         }
         return new DeliveryResult(false, "FULL", null, "Party and PC storage became full before delivery");
+    }
+
+    private static DeliveryResult deliveredPokemon(String destination, Pokemon pokemon,
+                                                     PokemonRewardCatalog.ValidatedEntry entry, boolean shiny) {
+        return new DeliveryResult(true, destination, pokemon.getUuid(),
+                entry.resolvedSpeciesName() + " Lv." + entry.raw().level() + (shiny ? " [Shiny]" : ""),
+                new Appearance(pokemon.getSpecies().getResourceIdentifier(), pokemon.getAspects()));
     }
 
     private static Object getPartyStore(ServerPlayer player) {

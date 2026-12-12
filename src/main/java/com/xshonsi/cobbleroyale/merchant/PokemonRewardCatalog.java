@@ -271,6 +271,26 @@ public final class PokemonRewardCatalog {
         return new ValidatedEntry(entry, species.getName(), propsText, true, "");
     }
 
+    static Map<String, List<MerchantNetworking.SpeciesOdds>> speciesOdds(List<ValidatedEntry> entries) {
+        Map<String, Map<String, Integer>> pools = new LinkedHashMap<>();
+        for (ValidatedEntry entry : entries) {
+            if (entry.valid() && entry.raw().weight() > 0) {
+                pools.computeIfAbsent(entry.raw().pool(), ignored -> new LinkedHashMap<>())
+                        .merge(entry.raw().rawPokemonId(), entry.raw().weight(), Math::addExact);
+            }
+        }
+        Map<String, List<MerchantNetworking.SpeciesOdds>> result = new LinkedHashMap<>();
+        for (var pool : pools.entrySet()) {
+            int total = pool.getValue().values().stream().reduce(0, Math::addExact);
+            List<MerchantNetworking.SpeciesOdds> probabilities = pool.getValue().entrySet().stream()
+                    .sorted(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry::getKey))
+                    .map(entry -> new MerchantNetworking.SpeciesOdds(entry.getKey(), entry.getValue(), total))
+                    .toList();
+            result.put(pool.getKey(), probabilities);
+        }
+        return Map.copyOf(result);
+    }
+
     /** Server-authoritative weighted selection within a validated pool (weights kept raw, never invented). */
     public static Optional<ValidatedEntry> selectWeighted(List<ValidatedEntry> validatedPool, Random random) {
         if (validatedPool == null || validatedPool.isEmpty()) {

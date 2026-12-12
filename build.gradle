@@ -391,6 +391,7 @@ tasks.register('verifyReleaseJar') {
             requireEntry('data/cobbleroyale/merchants/rotating_contracts.json')
             requireEntry('assets/cobbleroyale/models/item/royale_species_contract.json')
             requireEntry('assets/cobbleroyale/textures/item/royale_species_contract.png')
+            requireEntry('assets/cobbleroyale/sounds/royale_room.ogg')
             json(requireEntry('data/cobbleroyale/merchants/rotating_royale_offers.json')).entries.each { offer ->
                 def item = offer.rewardItemId.split(':', 2)[1]
                 requireEntry("assets/cobbleroyale/models/item/${item}.json")
@@ -401,6 +402,8 @@ tasks.register('verifyReleaseJar') {
             ['common', 'uncommon', 'rare', 'ultrarare', 'legendary', 'bonus'].each { tier ->
                 requireEntry("assets/cobbleroyale/models/item/royale_capsule_${tier}.json")
                 requireEntry("assets/cobbleroyale/textures/item/royale_capsule_${tier}.png")
+                requireEntry("assets/cobbleroyale/models/item/capsule/${tier}_base.json")
+                requireEntry("assets/cobbleroyale/models/item/capsule/${tier}_lid.json")
             }
             ['eevee', 'scyther', 'dratini', 'rotom', 'ditto', 'porygon'].each { sp ->
                 requireEntry("assets/cobbleroyale/models/item/royale_contract_${sp}.json")

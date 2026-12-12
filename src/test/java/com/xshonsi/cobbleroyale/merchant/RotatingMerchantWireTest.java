@@ -39,6 +39,27 @@ class RotatingMerchantWireTest {
         assertEquals(expected, roundTrip(PurchaseRequestPayload.CODEC, expected));
     }
 
+    @Test
+    void soldOutCapsuleOddsMatchTheServerValidatedPopulation() {
+        var first = new PokemonRewardCatalog.RawEntry(1, "bonus", "rattata", 5, 18, "default", 7);
+        var duplicate = new PokemonRewardCatalog.RawEntry(2, "bonus", "rattata", 12, 20, "boosted", 3);
+        var second = new PokemonRewardCatalog.RawEntry(3, "bonus", "alolan_rattata", 6, 18, "default", 2);
+        var excluded = new PokemonRewardCatalog.RawEntry(4, "bonus", "absent", 5, 18, "default", 100);
+        var entries = List.of(
+                new PokemonRewardCatalog.ValidatedEntry(first, "Rattata", "rattata", true, ""),
+                new PokemonRewardCatalog.ValidatedEntry(duplicate, "Rattata", "rattata", true, ""),
+                new PokemonRewardCatalog.ValidatedEntry(second, "Rattata", "rattata alolan", true, ""),
+                new PokemonRewardCatalog.ValidatedEntry(excluded, "", "", false, "Missing"));
+        var probabilities = PokemonRewardCatalog.speciesOdds(entries).get("bonus");
+        assertEquals(List.of(new MerchantNetworking.SpeciesOdds("rattata", 10, 12),
+                new MerchantNetworking.SpeciesOdds("alolan_rattata", 2, 12)), probabilities);
+        var offer = new OfferView("capsule", "capsules", "GACHA_POKEMON", "cobbleroyale:royale_capsule_bonus",
+                1, 70_000, "", 0, 0, 1, "ACTIVE", "active", "", "bonus", "exclusive", probabilities);
+        var snapshot = new SnapshotPayload(12, "mr_lucky", "mr_lucky", 0, "100000", "token", 6, true,
+                List.of(offer), 100, 86_400_100L, 200);
+        assertEquals(snapshot, roundTrip(SnapshotPayload.CODEC, snapshot));
+    }
+
     private static OfferView view(String rarity, int remainingStock) {
         return new OfferView("rotating_banker_" + rarity, "specialty_banker", "CD_FOR_ITEM", "cobblemon:armor_fossil",
                 1, 22_000, "", 0, remainingStock, 3, "ACTIVE", "screen.cobbleroyale.merchant.status.active",

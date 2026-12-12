@@ -1,6 +1,7 @@
 package com.xshonsi.cobbleroyale.client;
 
 import com.xshonsi.cobbleroyale.client.render.CasinoRenderers;
+import com.xshonsi.cobbleroyale.client.audio.RoyaleRoomAudio;
 import com.xshonsi.cobbleroyale.client.screen.CasinoTableScreen;
 import com.xshonsi.cobbleroyale.client.screen.grand.GrandClientBridge;
 import com.xshonsi.cobbleroyale.client.screen.merchant.MerchantClientBridge;
@@ -20,6 +21,9 @@ public final class CobbleRoyaleClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CasinoRenderers.register();
+        var roomAudio = new RoyaleRoomAudio();
+        ClientTickEvents.END_CLIENT_TICK.register(roomAudio::tick);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> roomAudio.stop(client));
         ClientPlayNetworking.registerGlobalReceiver(TableSnapshot.TYPE, (snapshot, context) ->
                 show(context.client(), new TableVisualSnapshot(snapshot, TableVisualSnapshot.Cards.EMPTY)));
         ClientPlayNetworking.registerGlobalReceiver(TableVisualSnapshot.TYPE,

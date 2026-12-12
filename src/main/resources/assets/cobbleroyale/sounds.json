@@ -1,4 +1,9 @@
 {
+  "royale_room": {
+    "sounds": [
+      { "name": "cobbleroyale:royale_room", "stream": true }
+    ]
+  },
   "slots_turn": {
     "subtitle": "subtitles.cobbleroyale.slots_turn",
     "sounds": [
