@@ -12,12 +12,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,10 +23,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerData;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -58,7 +51,6 @@ public final class MerchantModule {
         initialized = true;
 
         MerchantRegistry.initialize();
-        registerVanillaItemForItemOffers();
         MerchantNetworking.registerServerReceivers(
                 (player, req) -> {
                     MerchantService svc = service(player.serverLevel().getServer());
@@ -75,12 +67,16 @@ public final class MerchantModule {
 
         // Open RoyaleMerchantScreen when right-clicking any of the 8 Casinomon Royale merchant villagers
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (hand != InteractionHand.MAIN_HAND || !(entity instanceof Villager villager) || villager.isBaby()) {
+            if (!(entity instanceof Villager villager) || villager.isBaby()) {
                 return InteractionResult.PASS;
             }
             Optional<MerchantRole> role = MerchantRegistry.roleOf(villager.getVillagerData().getProfession());
             if (role.isEmpty()) {
                 return InteractionResult.PASS;
+            }
+            // The dedicated server-authoritative market is the only trading path for these professions.
+            if (hand != InteractionHand.MAIN_HAND) {
+                return InteractionResult.FAIL;
             }
             if (!world.isClientSide() && player instanceof ServerPlayer sp) {
                 MerchantService svc = service(sp.serverLevel().getServer());
@@ -130,42 +126,6 @@ public final class MerchantModule {
         registerAdminCommands();
     }
 
-    /**
-     * Registers safe 1-way ITEM_FOR_ITEM vanilla MerchantOffers for our professions so vanilla villager
-     * leveling, restock, and trade tables work seamlessly alongside RoyaleMerchantScreen.
-     */
-    private static void registerVanillaItemForItemOffers() {
-        MerchantCatalog catalog = MerchantCatalog.get();
-        for (MerchantRole role : MerchantRole.values()) {
-            var profession = MerchantRegistry.profession(role);
-            for (MerchantCatalog.OfferDefinition offer : catalog.offersFor(role)) {
-                if (offer.tradeClass() != MerchantCatalog.TradeClass.ITEM_FOR_ITEM
-                        || offer.costItemId().isBlank() || offer.costQuantity() <= 0) {
-                    continue;
-                }
-                for (int tradeLevel = 1; tradeLevel <= 2; tradeLevel++) {
-                    TradeOfferHelper.registerVillagerOffers(profession, tradeLevel, factories -> factories.add((entity, random) -> {
-                        ResourceLocation costId = ResourceLocation.tryParse(offer.costItemId());
-                        ResourceLocation rewardId = ResourceLocation.tryParse(offer.rewardItemId());
-                        if (costId == null || rewardId == null
-                                || !BuiltInRegistries.ITEM.containsKey(costId)
-                                || !BuiltInRegistries.ITEM.containsKey(rewardId)) {
-                            return null;
-                        }
-                        Item costItem = BuiltInRegistries.ITEM.get(costId);
-                        Item rewardItem = BuiltInRegistries.ITEM.get(rewardId);
-                        return new MerchantOffer(
-                                new ItemCost(costItem, offer.costQuantity()),
-                                new ItemStack(rewardItem, offer.rewardQuantity()),
-                                offer.maxStock(),
-                                2,
-                                0.05F);
-                    }));
-                }
-            }
-        }
-    }
-
     private static void registerAdminCommands() {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             var roleArg = Commands.argument("role", StringArgumentType.word());
@@ -179,6 +139,7 @@ public final class MerchantModule {
                         int compCount = svc.ledger().pendingCompensation().size();
                         ctx.getSource().sendSuccess(() -> Component.literal(
                                 "Casinomon Royale Merchants: roles=8 | catalog=" + svc.catalog().allOffers().size()
+                                        + " | marketCycle=" + svc.currentMarketCycleId()
                                         + " | cdPurchasesEnabled=" + cfg.cdPurchasesEnabled()
                                         + " | pokemonRewardsEnabled=" + cfg.pokemonRewardsEnabled()
                                         + " | manualReview=" + reviewCount + " | pendingComp=" + compCount), false);

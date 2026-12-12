@@ -15,9 +15,10 @@ import java.util.function.BiConsumer;
 /**
  * Dedicated server-authoritative networking protocol for Royale Merchants.
  * Client packets NEVER carry prices, items, quantities, or rewards — only
- * (merchantEntityId, offerId, offerVersion, purchaseToken, clientNonce).
+ * (merchantEntityId, offerId, offerVersion, purchaseToken, clientNonce, cycleId).
  */
 public final class MerchantNetworking {
+    private static final int MAX_SNAPSHOT_OFFERS = 256;
     private static boolean registeredTypes;
 
     private MerchantNetworking() {}
@@ -36,10 +37,22 @@ public final class MerchantNetworking {
             String statusName,
             String statusTranslationKey,
             String statusReason,
-            String previewSummary
+            String previewSummary,
+            String rarity
     ) {
+        public OfferView(String offerId, String category, String tradeClass, String rewardItemId, int rewardQuantity,
+                         long priceCd, String costItemId, int costQuantity, int remainingStock, int maxStock,
+                         String statusName, String statusTranslationKey, String statusReason, String previewSummary) {
+            this(offerId, category, tradeClass, rewardItemId, rewardQuantity, priceCd, costItemId, costQuantity,
+                    remainingStock, maxStock, statusName, statusTranslationKey, statusReason, previewSummary, "common");
+        }
+
         public boolean active() {
             return "ACTIVE".equals(statusName) && remainingStock > 0;
+        }
+
+        public boolean soldOut() {
+            return "ACTIVE".equals(statusName) && remainingStock == 0;
         }
     }
 
@@ -52,11 +65,21 @@ public final class MerchantNetworking {
             String purchaseToken,
             int catalogVersion,
             boolean open,
-            List<OfferView> offers
+            List<OfferView> offers,
+            long cycleId,
+            long nextRenewalEpochMs,
+            long serverNowEpochMs
     ) implements CustomPacketPayload {
-        public static final Type<SnapshotPayload> TYPE = new Type<>(CobbleRoyale.id("merchant_snapshot"));
+        public static final Type<SnapshotPayload> TYPE = new Type<>(CobbleRoyale.id("merchant_market_snapshot"));
         public static final StreamCodec<FriendlyByteBuf, SnapshotPayload> CODEC = StreamCodec.of(
                 SnapshotPayload::write, SnapshotPayload::read);
+
+        public SnapshotPayload(int merchantEntityId, String roleKey, String villagerTranslationKey, int accentColor,
+                               String balanceText, String purchaseToken, int catalogVersion, boolean open,
+                               List<OfferView> offers) {
+            this(merchantEntityId, roleKey, villagerTranslationKey, accentColor, balanceText, purchaseToken,
+                    catalogVersion, open, offers, 0, 0, 0);
+        }
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -72,6 +95,9 @@ public final class MerchantNetworking {
             buf.writeUtf(p.purchaseToken, 64);
             buf.writeVarInt(p.catalogVersion);
             buf.writeBoolean(p.open);
+            buf.writeVarLong(p.cycleId);
+            buf.writeVarLong(p.nextRenewalEpochMs);
+            buf.writeVarLong(p.serverNowEpochMs);
             buf.writeVarInt(p.offers.size());
             for (OfferView o : p.offers) {
                 buf.writeUtf(o.offerId, 96);
@@ -88,6 +114,7 @@ public final class MerchantNetworking {
                 buf.writeUtf(o.statusTranslationKey, 128);
                 buf.writeUtf(o.statusReason, 256);
                 buf.writeUtf(o.previewSummary, 256);
+                buf.writeUtf(o.rarity, 16);
             }
         }
 
@@ -100,7 +127,13 @@ public final class MerchantNetworking {
             String token = buf.readUtf(64);
             int version = buf.readVarInt();
             boolean open = buf.readBoolean();
-            int count = Math.min(256, Math.max(0, buf.readVarInt()));
+            long cycleId = buf.readVarLong();
+            long nextRenewal = buf.readVarLong();
+            long serverNow = buf.readVarLong();
+            int count = buf.readVarInt();
+            if (count < 0 || count > MAX_SNAPSHOT_OFFERS) {
+                throw new IllegalArgumentException("Merchant snapshot contains an invalid offer count: " + count);
+            }
             List<OfferView> offers = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 offers.add(new OfferView(
@@ -117,9 +150,11 @@ public final class MerchantNetworking {
                         buf.readUtf(32),
                         buf.readUtf(128),
                         buf.readUtf(256),
-                        buf.readUtf(256)));
+                        buf.readUtf(256),
+                        buf.readUtf(16)));
             }
-            return new SnapshotPayload(entityId, roleKey, titleKey, accent, balance, token, version, open, List.copyOf(offers));
+            return new SnapshotPayload(entityId, roleKey, titleKey, accent, balance, token, version, open,
+                    List.copyOf(offers), cycleId, nextRenewal, serverNow);
         }
     }
 
@@ -157,9 +192,10 @@ public final class MerchantNetworking {
             String offerId,
             int offerVersion,
             String purchaseToken,
-            String clientNonce
+            String clientNonce,
+            long cycleId
     ) implements CustomPacketPayload {
-        public static final Type<PurchaseRequestPayload> TYPE = new Type<>(CobbleRoyale.id("merchant_purchase"));
+        public static final Type<PurchaseRequestPayload> TYPE = new Type<>(CobbleRoyale.id("merchant_market_purchase"));
         public static final StreamCodec<FriendlyByteBuf, PurchaseRequestPayload> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeVarInt(p.merchantEntityId);
@@ -167,13 +203,20 @@ public final class MerchantNetworking {
                     buf.writeVarInt(p.offerVersion);
                     buf.writeUtf(p.purchaseToken, 64);
                     buf.writeUtf(p.clientNonce, 64);
+                    buf.writeVarLong(p.cycleId);
                 },
                 buf -> new PurchaseRequestPayload(
                         buf.readVarInt(),
                         buf.readUtf(96),
                         buf.readVarInt(),
                         buf.readUtf(64),
-                        buf.readUtf(64)));
+                        buf.readUtf(64),
+                        buf.readVarLong()));
+
+        public PurchaseRequestPayload(int merchantEntityId, String offerId, int offerVersion, String purchaseToken,
+                                      String clientNonce) {
+            this(merchantEntityId, offerId, offerVersion, purchaseToken, clientNonce, 0);
+        }
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -216,7 +259,9 @@ public final class MerchantNetworking {
     }
 
     public static void sendSnapshot(ServerPlayer player, SnapshotPayload payload) {
-        ServerPlayNetworking.send(player, payload);
+        if (ServerPlayNetworking.canSend(player, SnapshotPayload.TYPE)) {
+            ServerPlayNetworking.send(player, payload);
+        }
     }
 
     public static void sendNotice(ServerPlayer player, NoticePayload payload) {

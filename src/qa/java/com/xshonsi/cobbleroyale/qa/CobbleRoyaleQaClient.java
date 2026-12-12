@@ -158,6 +158,10 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new DedicatedMerchantQa().initialize();
             return;
         }
+        if ("market_gallery".equalsIgnoreCase(mode)) {
+            new MerchantQaClient(true).initialize();
+            return;
+        }
         if ("merchants".equalsIgnoreCase(mode)) {
             new MerchantQaClient().initialize();
             return;

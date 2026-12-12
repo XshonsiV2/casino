@@ -1,0 +1,14 @@
+player=MarketQA_A
+merchant_id=42
+role=mr_lucky
+cycle_id=1797037200000
+renewal_epoch_ms=1797051600000
+balance=460000
+offer=ref_130_mr_lucky_pokemon_cherish_gachapon
+reward_item=cobbleroyale:royale_capsule_legendary
+reward_count=1
+price=540000
+stock=0/1
+notice=screen.cobbleroyale.merchant.err.replay
+sent_epoch_ms=1797038882437
+gui=480x270

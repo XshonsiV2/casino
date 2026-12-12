@@ -126,6 +126,8 @@ public final class MerchantRegistry {
         registerContract("rotom", 25, 22, "boosted", Rarity.RARE);
         registerContract("ditto", 25, 24, "boosted", Rarity.EPIC);
         registerContract("porygon", 25, 24, "boosted", Rarity.EPIC);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse(RotatingContracts.ITEM_ID),
+                new RoyalePokemonCapsuleItem("direct", "", 1, 0, "default", Rarity.UNCOMMON, true));
 
         // 7. Register 10 original pixel-art Collectible Royale Pokemon Enamel Pins
         for (String species : COLLECTIBLE_PIN_SPECIES) {
@@ -139,7 +141,9 @@ public final class MerchantRegistry {
             COLLECTIBLE_PINS.put(species, pin);
         }
 
-        // Append the 8 Atelier workstations & 22 Royale merchant items to the existing creative tab without touching CasinoBlocks
+        RoyalePinSeries.registerExpandedPins(COLLECTIBLE_PINS);
+
+        // Append the Atelier workstations and merchant items to the existing creative tab.
         ResourceKey<CreativeModeTab> casinoTab = ResourceKey.create(
                 Registries.CREATIVE_MODE_TAB, CobbleRoyale.id("casino"));
         ItemGroupEvents.modifyEntriesEvent(casinoTab).register(entries -> {

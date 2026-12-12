@@ -22,6 +22,10 @@ public final class MerchantTechnicalMachines {
         return stack;
     }
 
+    static boolean registered(String id) {
+        return find(id) != null;
+    }
+
     public static Component moveName(String id) {
         TechnicalMachine machine = find(id);
         return machine == null ? Component.literal(id) : machine.translatedMoveName();

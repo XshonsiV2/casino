@@ -1,0 +1,37 @@
+# item|rarity|price CD|max stock|weight|economic reason
+royale_carpet|COMMON|3200|20|24|Alfombra Royale de acento; permite decorar pasillos sin mecanica asociada.
+art_deco_lamp|COMMON|4500|16|22|Lampara de sobremesa para superficies pequenas.
+velvet_chair|COMMON|4200|18|25|Asiento individual de terciopelo para conjuntos de comedor.
+royale_wall_sconce|COMMON|4850|16|21|Iluminacion de pared; ocupa menos espacio que una lampara de pie.
+royale_velvet_stanchion|COMMON|4950|16|20|Postes decorativos para delimitar zonas, sin permisos ni control de acceso.
+royale_column|UNCOMMON|8100|12|16|Columna ornamental con fuste y capiteles del Salon.
+royale_floor_lamp|UNCOMMON|7600|12|17|Lampara alta para rincones y conjuntos de lectura.
+high_back_chair|UNCOMMON|7300|12|15|Asiento de respaldo alto con silueta propia.
+royale_sign_royale|UNCOMMON|6850|10|15|Cartel de salon de geometria aprobada. Un solo cartel de esta familia.
+royale_coffee_table|UNCOMMON|8800|12|16|Mesa baja para conversaciones y mobiliario de espera.
+royale_bistro_table|UNCOMMON|9400|10|14|Mesa circular de comedor para espacios compactos.
+royale_bar_high_table|UNCOMMON|9600|9|14|Mesa alta para composiciones de bar sin servicio de NPC.
+royale_vip_standard|UNCOMMON|8750|8|13|Estandarte de pie para salones tematicos.
+royale_lounge_armchair|UNCOMMON|9950|10|14|Sillon individual ancho con brazos; asiento independiente.
+royale_lectern_welcome|UNCOMMON|8900|8|12|Atril decorativo de bienvenida, sin funciones administrativas.
+royale_loveseat|RARE|13800|6|10|Sofa compacto de dos plazas para interiores pequenos.
+royale_settee|RARE|14200|6|10|Divan alargado de salon, geometria diferente al sofa compacto.
+royale_ottoman_bench|RARE|11700|7|11|Banco bajo sin respaldo, para colocar en islas o al pie de una cama.
+royale_screen|RARE|12600|7|11|Biombo de paneles articulados con presencia de media altura.
+royale_planter_divider|RARE|13200|6|11|Separador jardinera, alternativa vegetal al biombo.
+royale_planter_bench|RARE|14100|6|10|Jardinera reutilizable con asiento integrado.
+royale_vitrine|RARE|15400|6|9|Vitrina general de exposicion, cuerpo ancho.
+royale_trophy_shelf|RARE|13900|6|10|Estanteria abierta para una exposicion de trofeos dibujada.
+royale_reception|RARE|15700|4|9|Mostrador monumental de bienvenida, sin interfaz comercial ni economia.
+royale_vip_table|RARE|16300|4|9|Mesa de conversacion VIP, geometria mas ancha que la mesa bistro.
+royale_bar_backbar|RARE|16500|4|9|Estanteria de barra con atrezo integrado, sin almacenamiento ni dispensacion.
+royale_chandelier|EPIC|19600|3|6|Arana de techo para vestibuos; mantiene su modelo aprobado.
+royale_vip_booth|EPIC|20600|3|6|Sofa curvo VIP con varias plazas, sin enlace a ninguna mesa de juego.
+royale_blossom_tree|EPIC|21200|3|6|Arbol ornamental completo para interior; no produce recursos.
+royale_automaton_grand|EPIC|22400|2|5|Escultura de portero automata. No crea entidades ni resuelve accesos.
+royale_sculpture_flame|EPIC|21700|3|6|Escultura elemental con silueta de llama de aristas ascendentes.
+royale_sculpture_tide|EPIC|22200|3|6|Escultura elemental de ola curvada, composicion propia.
+royale_sculpture_nature|EPIC|21800|3|6|Escultura elemental vegetal, con volumen y altura distintos.
+royale_accent_fountain|EPIC|23700|2|5|Fuente de ornato estatica, sin fluidos ni generacion de recursos.
+royale_grand_chandelier|LEGENDARY|31600|2|3|Gran arana monumental de cristal, de volumen arquitectonico.
+royale_crown_monument|EXCLUSIVE|34800|1|2|Monumento para vestibuos amplios con coronacion geometrica.

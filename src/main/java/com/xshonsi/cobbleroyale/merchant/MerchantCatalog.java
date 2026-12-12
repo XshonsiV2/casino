@@ -27,8 +27,11 @@ import java.util.function.Predicate;
 
 /** Bundled merchant offers, resolved against server registries and the merchant configuration. */
 public final class MerchantCatalog {
-    public static final int CATALOG_VERSION = 4;
-    private static final String RESOURCE_PATH = "/data/cobbleroyale/merchants/exclusive_offers.json";
+    public static final int CATALOG_VERSION = 5;
+    private static final String RESOURCES = "/data/cobbleroyale/merchants/";
+    private static final String BASE_OFFERS = "exclusive_offers.json";
+    private static final List<String> MARKET_OFFERS = List.of(BASE_OFFERS,
+            "rotating_native_offers.json", "rotating_royale_offers.json");
 
     public enum TradeClass {
         ITEM_FOR_ITEM,
@@ -36,6 +39,10 @@ public final class MerchantCatalog {
         CD_FOR_TM,
         DIRECT_TRADE_POKEMON,
         GACHA_POKEMON
+    }
+
+    public enum MarketRarity {
+        COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, EXCLUSIVE
     }
 
     public enum OfferStatus {
@@ -78,15 +85,31 @@ public final class MerchantCatalog {
             String dependencyModId,
             String rewardVariant,
             int maxStock,
-            String notes
+            String notes,
+            MarketRarity rarity,
+            int weight
     ) {
+        public OfferDefinition(int sourceRowIndex, String offerId, MerchantRole role, String category,
+                               TradeClass tradeClass, String rewardItemId, int rewardQuantity,
+                               long referencePriceCd, String costItemId, int costQuantity,
+                               boolean referenceEnabledByDefault, String dependencyModId, String rewardVariant,
+                               int maxStock, String notes) {
+            this(sourceRowIndex, offerId, role, category, tradeClass, rewardItemId, rewardQuantity,
+                    referencePriceCd, costItemId, costQuantity, referenceEnabledByDefault, dependencyModId,
+                    rewardVariant, maxStock, notes, MarketRarity.COMMON, 1);
+        }
+
         public String pokemonPoolId() {
             return tradeClass == TradeClass.DIRECT_TRADE_POKEMON || tradeClass == TradeClass.GACHA_POKEMON
                     ? rewardVariant : "";
         }
 
         public String productKey() {
-            return tradeClass == TradeClass.CD_FOR_TM ? rewardItemId + "#" + rewardVariant : rewardItemId;
+            return switch (tradeClass) {
+                case CD_FOR_TM -> rewardItemId + "#" + rewardVariant;
+                case DIRECT_TRADE_POKEMON -> "pokemon-contract:" + rewardVariant;
+                default -> rewardItemId;
+            };
         }
     }
 
@@ -124,9 +147,21 @@ public final class MerchantCatalog {
 
     public static MerchantCatalog loadDefault() {
         List<OfferDefinition> offers = new ArrayList<>();
-        try (InputStream in = MerchantCatalog.class.getResourceAsStream(RESOURCE_PATH)) {
+        for (String resource : MARKET_OFFERS) {
+            offers.addAll(loadOffers(resource));
+        }
+        return new MerchantCatalog(offers);
+    }
+
+    static MerchantCatalog loadSpecialties() {
+        return new MerchantCatalog(loadOffers(BASE_OFFERS));
+    }
+
+    private static List<OfferDefinition> loadOffers(String resource) {
+        List<OfferDefinition> offers = new ArrayList<>();
+        try (InputStream in = MerchantCatalog.class.getResourceAsStream(RESOURCES + resource)) {
             if (in == null) {
-                throw new IllegalStateException("Missing bundled merchant catalog resource: " + RESOURCE_PATH);
+                throw new IllegalStateException("Missing bundled merchant catalog " + resource);
             }
             JsonObject root = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), JsonObject.class);
             for (JsonElement element : root.getAsJsonArray("entries")) {
@@ -139,18 +174,13 @@ public final class MerchantCatalog {
                         "specialty_" + role.key(), TradeClass.valueOf(row.get("tradeClass").getAsString()),
                         row.get("rewardItemId").getAsString(), row.get("quantity").getAsInt(),
                         row.get("priceCd").getAsLong(), "", 0, true, row.get("dependency").getAsString(),
-                        row.get("variant").getAsString(), row.get("maxStock").getAsInt(), row.get("notes").getAsString()));
+                        row.get("variant").getAsString(), row.get("maxStock").getAsInt(), row.get("notes").getAsString(),
+                        MarketRarity.valueOf(row.get("rarity").getAsString()), row.get("weight").getAsInt()));
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to load bundled merchant catalog", e);
+            throw new IllegalStateException("Failed to load bundled merchant catalog " + resource, e);
         }
-        Set<String> products = new HashSet<>();
-        for (OfferDefinition offer : offers) {
-            if (!products.add(offer.productKey())) {
-                throw new IllegalStateException("Duplicate merchant product: " + offer.productKey());
-            }
-        }
-        return new MerchantCatalog(offers);
+        return offers;
     }
 
     public MerchantCatalog(List<OfferDefinition> offers) {
@@ -160,7 +190,15 @@ public final class MerchantCatalog {
         for (MerchantRole role : MerchantRole.values()) {
             roleMap.put(role, new ArrayList<>());
         }
+        Set<String> products = new HashSet<>();
         for (OfferDefinition offer : this.allOffers) {
+            if (!products.add(offer.productKey())) {
+                throw new IllegalStateException("Duplicate merchant product: " + offer.productKey());
+            }
+            if (offer.weight() < 1 || offer.maxStock() < 1 || offer.rewardQuantity() < 1
+                    || (offer.tradeClass() != TradeClass.ITEM_FOR_ITEM && offer.referencePriceCd() < 1)) {
+                throw new IllegalStateException("Invalid balance data for " + offer.offerId());
+            }
             if (idMap.put(offer.offerId(), offer) != null) {
                 throw new IllegalStateException("Duplicate merchant offerId: " + offer.offerId());
             }
@@ -184,19 +222,40 @@ public final class MerchantCatalog {
         return offerId == null ? Optional.empty() : Optional.ofNullable(byId.get(offerId));
     }
 
+    /** Filters the assortment by real content, independently of current administrative gates. */
+    public boolean availableForRotation(OfferDefinition offer) {
+        if (!offer.referenceEnabledByDefault() || offer.tradeClass() == TradeClass.ITEM_FOR_ITEM
+                || !dependencyLoaded(offer.dependencyModId()) || !itemRegistered(offer.rewardItemId())) {
+            return false;
+        }
+        if (offer.tradeClass() == TradeClass.CD_FOR_TM) {
+            return MerchantTechnicalMachines.registered(offer.rewardVariant());
+        }
+        if (RotatingContracts.ITEM_ID.equals(offer.rewardItemId())) {
+            var contract = RotatingContracts.find(offer.rewardVariant());
+            return contract != null && contract.validate().valid();
+        }
+        return true;
+    }
+
+    private static boolean dependencyLoaded(String id) {
+        return "minecraft".equals(id) || "cobbleroyale".equals(id) || FabricLoader.getInstance().isModLoaded(id);
+    }
+
+    private static boolean itemRegistered(String id) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        return key != null && BuiltInRegistries.ITEM.containsKey(key);
+    }
+
     /** Runtime resolver using live FabricLoader + BuiltInRegistries.ITEM. */
     public ResolvedOffer resolveLive(OfferDefinition offer, MerchantConfig config, int remainingStock) {
         ResolvedOffer result = resolve(
                 offer,
                 config,
                 remainingStock,
-                modId -> "minecraft".equals(modId) || "cobbleroyale".equals(modId) || FabricLoader.getInstance().isModLoaded(modId),
-                itemId -> {
-                    ResourceLocation rl = ResourceLocation.tryParse(itemId);
-                    return rl != null && BuiltInRegistries.ITEM.containsKey(rl);
-                });
+                MerchantCatalog::dependencyLoaded, MerchantCatalog::itemRegistered);
         if (result.status().purchasable() && offer.tradeClass() == TradeClass.CD_FOR_TM
-                && MerchantTechnicalMachines.stack(offer.rewardVariant(), 1).isEmpty()) {
+                && !MerchantTechnicalMachines.registered(offer.rewardVariant())) {
             return new ResolvedOffer(offer, OfferStatus.LOCKED_INVALID_ITEM, result.effectivePriceCd(),
                     result.remainingStock(), "Native Technical Machine not registered: " + offer.rewardVariant());
         }

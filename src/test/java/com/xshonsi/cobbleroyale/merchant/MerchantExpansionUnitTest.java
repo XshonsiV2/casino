@@ -139,7 +139,7 @@ public final class MerchantExpansionUnitTest {
 
     @Test
     void allMerchantsHaveExclusiveProductsAndValidPricesAcrossProfiles() {
-        MerchantCatalog catalog = MerchantCatalog.get();
+        MerchantCatalog catalog = MerchantCatalog.loadSpecialties();
         assertEquals(53, catalog.allOffers().size());
         assertEquals(53, catalog.allOffers().stream().map(OfferDefinition::productKey).distinct().count());
 

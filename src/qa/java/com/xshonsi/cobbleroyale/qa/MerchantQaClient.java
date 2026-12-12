@@ -2,6 +2,8 @@ package com.xshonsi.cobbleroyale.qa;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.xshonsi.cobbleroyale.client.screen.merchant.RoyaleMerchantScreen;
+import com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacer;
 import com.xshonsi.cobbleroyale.merchant.MerchantModule;
 import com.xshonsi.cobbleroyale.merchant.MerchantRegistry;
 import com.xshonsi.cobbleroyale.merchant.MerchantRole;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,6 +68,9 @@ public final class MerchantQaClient {
     private final Map<MerchantRole, Villager> spawnedMerchants = new EnumMap<>(MerchantRole.class);
     private final List<String> capturedFiles = new ArrayList<>();
     private final List<Double> frameTimesMs = new ArrayList<>();
+    private final boolean marketGallery;
+    private volatile boolean galleryReady;
+    private volatile RuntimeException galleryFailure;
 
     private boolean launched;
     private boolean sceneBuilt;
@@ -72,8 +78,17 @@ public final class MerchantQaClient {
     private int phase; // 0=boot, 1=build, 2=capture shots, 3=bench, 4=finish
     private int shotIndex;
     private int waitTicks;
+    private int screenWaitTicks;
     private boolean recordingFrames;
     private long lastFrameNs;
+
+    public MerchantQaClient() {
+        this(false);
+    }
+
+    MerchantQaClient(boolean marketGallery) {
+        this.marketGallery = marketGallery;
+    }
 
     public void initialize() {
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
@@ -90,8 +105,14 @@ public final class MerchantQaClient {
 
     private void onTick(Minecraft mc) {
         if (done) return;
+        if (galleryFailure != null) throw galleryFailure;
         if (!launched && mc.screen instanceof TitleScreen) {
             launched = true;
+            if (marketGallery) {
+                mc.options.guiScale().set(Integer.getInteger("cobbleroyale.qa.scale", 2));
+                mc.getWindow().setWindowed(Integer.getInteger("cobbleroyale.qa.width", 1280),
+                        Integer.getInteger("cobbleroyale.qa.height", 720));
+            }
             launchSuperflatWorld(mc);
             return;
         }
@@ -108,13 +129,18 @@ public final class MerchantQaClient {
             case 0 -> {
                 if (!sceneBuilt) {
                     sceneBuilt = true;
-                    buildShowcaseScene(server);
+                    if (marketGallery) {
+                        buildMarketGallery(server);
+                    } else {
+                        buildShowcaseScene(server);
+                    }
                     phase = 1;
                     waitTicks = 30;
                 }
             }
             case 1 -> {
-                prepareShotPlan();
+                if (marketGallery && !galleryReady) return;
+                if (!marketGallery) prepareShotPlan();
                 phase = 2;
                 shotIndex = 0;
                 positionForShot(mc, server, shots.get(0));
@@ -122,6 +148,11 @@ public final class MerchantQaClient {
             }
             case 2 -> {
                 Shot current = shots.get(shotIndex);
+                if (marketGallery && !(mc.screen instanceof RoyaleMerchantScreen)) {
+                    if (++screenWaitTicks >= 200) throw new IllegalStateException("Missing market screen " + current.uiRole());
+                    return;
+                }
+                screenWaitTicks = 0;
                 capturePng(mc, outDir.resolve(current.file()));
                 capturedFiles.add(current.file());
                 if (current.uiRole() != null) {
@@ -131,6 +162,8 @@ public final class MerchantQaClient {
                 if (shotIndex < shots.size()) {
                     positionForShot(mc, server, shots.get(shotIndex));
                     waitTicks = shots.get(shotIndex).uiRole() != null ? 16 : 8;
+                } else if (marketGallery) {
+                    finish(mc, server);
                 } else {
                     // Start 6-second real performance benchmark facing all 8 merchants + 8 Ateliers
                     mc.setScreen(null);
@@ -144,19 +177,23 @@ public final class MerchantQaClient {
             }
             case 3 -> {
                 recordingFrames = false;
-                writeReport(mc, server);
-                phase = 4;
-                done = true;
-                mc.stop();
-                Thread halt = new Thread(() -> {
-                    try { Thread.sleep(2500L); } catch (InterruptedException ignored) {}
-                    Runtime.getRuntime().halt(0);
-                }, "merchant-qa-halt");
-                halt.setDaemon(true);
-                halt.start();
+                finish(mc, server);
             }
             default -> {}
         }
+    }
+
+    private void finish(Minecraft mc, IntegratedServer server) {
+        writeReport(mc, server);
+        phase = 4;
+        done = true;
+        mc.stop();
+        Thread halt = new Thread(() -> {
+            try { Thread.sleep(2500L); } catch (InterruptedException ignored) {}
+            Runtime.getRuntime().halt(0);
+        }, "merchant-qa-halt");
+        halt.setDaemon(true);
+        halt.start();
     }
 
     private void launchSuperflatWorld(Minecraft mc) {
@@ -168,6 +205,51 @@ public final class MerchantQaClient {
                 registries -> registries.registryOrThrow(Registries.WORLD_PRESET)
                         .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                 mc.screen);
+    }
+
+    private void buildMarketGallery(IntegratedServer server) {
+        server.execute(() -> {
+            try {
+                ServerLevel level = server.overworld();
+                BlockPos origin = new BlockPos(0, FLOOR_Y + 3, 0);
+                level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+                level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+                level.setWeatherParameters(100_000, 0, false, false);
+                level.setDayTime(6000L);
+                for (int x = -1; x <= 3; x++) {
+                    for (int z = -1; z <= 4; z++) {
+                        level.getChunk(x, z);
+                    }
+                }
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    player.teleportTo(-5.5, origin.getY() + 2, -5.5);
+                }
+                var placement = GrandStructurePlacer.place(level, origin, "salon_royale",
+                        GrandStructurePlacer.ConfirmationActor.from(server.createCommandSourceStack()),
+                        GrandStructurePlacer.DEFAULT_MAX_VOLUME, true);
+                if (!placement.success()) {
+                    throw new IllegalStateException("Could not place the Salón Royale for market QA: " + placement);
+                }
+                AABB salon = new AABB(origin).expandTowards(48, 24, 56);
+                for (Villager merchant : level.getEntitiesOfClass(Villager.class, salon)) {
+                    MerchantRegistry.roleOf(merchant.getVillagerData().getProfession())
+                            .ifPresent(role -> spawnedMerchants.put(role, merchant));
+                }
+                for (MerchantRole role : MerchantRole.values()) {
+                    Villager merchant = spawnedMerchants.get(role);
+                    if (merchant == null) throw new IllegalStateException("Missing merchant " + role + " in the Salón Royale");
+                    Direction front = level.getBlockState(merchant.blockPosition().below()).getValue(RoyaleTradeAtelierBlock.FACING);
+                    double cameraX = merchant.getX() + front.getStepX() * 2.2;
+                    double cameraY = merchant.getY() - 0.9;
+                    double cameraZ = merchant.getZ() + front.getStepZ() * 2.2;
+                    shots.add(new Shot("market_" + role.key() + ".png", cameraX, cameraY, cameraZ,
+                            merchant.getX(), cameraY - 0.5, merchant.getZ(), 6000, role));
+                }
+                galleryReady = true;
+            } catch (RuntimeException failure) {
+                galleryFailure = failure;
+            }
+        });
     }
 
     private void buildShowcaseScene(IntegratedServer server) {

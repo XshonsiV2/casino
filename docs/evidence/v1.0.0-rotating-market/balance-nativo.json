@@ -1,0 +1,34 @@
+{
+  "registry": 21542,
+  "sales": 716,
+  "buybacks": 80,
+  "archives": 187,
+  "files": {
+    "tags/item": 1395,
+    "recipe": 11929,
+    "nbt": 6212,
+    "npcShopDocument": 182
+  },
+  "indexedRecipes": 11661,
+  "tags": 1270,
+  "directPokemonTradeMarkers": [],
+  "conversions": {
+    "direct": 2,
+    "oneStep": 34,
+    "twoStep": 34
+  },
+  "worstCaseRatio": 0.22727272727272727,
+  "worstCase": {
+    "offerId": "v5_battle_gear_lum_berry",
+    "item": "cobblemon:lum_berry",
+    "priceCd": 6600,
+    "directBuybackLotCd": 0,
+    "oneStepCd": 1500,
+    "twoStepCd": 1500,
+    "twoStepSource": "Cobblemon-fabric-1.8.4+1.21.1.jar!data/cobblemon/recipe/brewing_stand/full_restore_in_brewing_stand.json"
+  },
+  "jarHashes": {
+    "cobblemon": "77c4866b2e4c38afb488ed09b62ffd2729ce291dc793fca9c055c087f0b03978",
+    "cobblecuisine": "34a4131de8398b783403941b90789b3711f90999b1268efa6df6fe836c7d72ce"
+  }
+}

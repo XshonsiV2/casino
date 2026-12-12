@@ -16,6 +16,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,8 +90,17 @@ public final class MerchantOperationLedger {
             String deliveredEvidence,
             OperationState state,
             long updatedAtEpochMs,
-            String note
+            String note,
+            long marketCycleId
     ) {
+        public OperationRecord(String operationId, String playerUuid, String sessionId, String merchantUuid,
+                               String roleKey, String offerId, int offerVersion, String tradeClass, long priceCd,
+                               String clientNonce, String rewardSpec, String deliveredEvidence,
+                               OperationState state, long updatedAtEpochMs, String note) {
+            this(operationId, playerUuid, sessionId, merchantUuid, roleKey, offerId, offerVersion, tradeClass,
+                    priceCd, clientNonce, rewardSpec, deliveredEvidence, state, updatedAtEpochMs, note, 0L);
+        }
+
         public OperationRecord transition(OperationState next, String evidence, String nextNote) {
             return new OperationRecord(
                     operationId, playerUuid, sessionId, merchantUuid, roleKey, offerId, offerVersion,
@@ -98,7 +108,7 @@ public final class MerchantOperationLedger {
                     evidence != null ? evidence : deliveredEvidence,
                     next,
                     Instant.now().toEpochMilli(),
-                    nextNote != null ? nextNote : note);
+                    nextNote != null ? nextNote : note, marketCycleId);
         }
     }
 
@@ -117,7 +127,10 @@ public final class MerchantOperationLedger {
     private final Path quarantineFile;
     private final Map<String, OperationRecord> records = new LinkedHashMap<>();
     private final Map<String, String> intentKeyToOperationId = new LinkedHashMap<>();
+    private final Map<Long, Map<String, Integer>> stockReservations = new HashMap<>();
     private int corruptLinesQuarantined;
+    private boolean writeFailed;
+
 
     private MerchantOperationLedger(Path directory) {
         this.directory = directory;
@@ -129,6 +142,7 @@ public final class MerchantOperationLedger {
         Files.createDirectories(directory);
         MerchantOperationLedger ledger = new MerchantOperationLedger(directory);
         ledger.loadExisting();
+        ledger.rebuildReservations();
         return ledger;
     }
 
@@ -208,8 +222,42 @@ public final class MerchantOperationLedger {
         return false;
     }
 
+    boolean hasQuarantinedRecords() {
+        return corruptLinesQuarantined != 0;
+    }
+
+    public synchronized int reservedStock(long cycleId, String offerId) {
+        return stockReservations.getOrDefault(cycleId, Map.of()).getOrDefault(offerId, 0);
+    }
+
+    private void rebuildReservations() {
+        stockReservations.clear();
+        records.values().forEach(record -> adjustReservation(record, 1));
+    }
+
+    private void adjustReservation(OperationRecord record, int change) {
+        if (record == null || record.marketCycleId() == 0L || record.state() == OperationState.REQUESTED
+                || record.state() == OperationState.CANCELLED || record.state() == OperationState.COMPENSATED) {
+            return;
+        }
+        Map<String, Integer> counts = stockReservations.computeIfAbsent(record.marketCycleId(),
+                ignored -> new HashMap<>());
+        int count = counts.getOrDefault(record.offerId(), 0) + change;
+        if (count == 0) {
+            counts.remove(record.offerId());
+            if (counts.isEmpty()) {
+                stockReservations.remove(record.marketCycleId());
+            }
+        } else {
+            counts.put(record.offerId(), count);
+        }
+    }
+
     /** Records a new durable state transition using fsynced atomic persistence. */
     public synchronized OperationRecord recordDurable(OperationRecord rec) throws IOException {
+        if (writeFailed) {
+            throw new IOException("Merchant ledger is unavailable after an unsuccessful durable write");
+        }
         OperationRecord previous = records.put(rec.operationId(), rec);
         try {
             persistAtomicSnapshot();
@@ -221,6 +269,8 @@ public final class MerchantOperationLedger {
             }
             throw error;
         }
+        adjustReservation(previous, -1);
+        adjustReservation(rec, 1);
         if (rec.clientNonce() != null && !rec.clientNonce().isBlank()) {
             intentKeyToOperationId.put(
                     intentKey(rec.playerUuid(), rec.sessionId(), rec.offerId(), rec.clientNonce()),
@@ -292,6 +342,7 @@ public final class MerchantOperationLedger {
         }
         if (dirty) {
             persistAtomicSnapshot();
+            rebuildReservations();
         }
         return new ReconciliationSummary(
                 records.size(), cancelled, compQueued, ambigDebit, ambigDelivery, finalized, corruptLinesQuarantined);
@@ -340,14 +391,18 @@ public final class MerchantOperationLedger {
             ch.force(true);
         }
         Files.move(tmp, ledgerFile, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        syncDirectory(directory);
+        try {
+            syncDirectory(directory);
+        } catch (IOException failure) {
+            // Rename may have succeeded, so future transitions must reopen the persisted ledger.
+            writeFailed = true;
+            throw failure;
+        }
     }
 
-    private static void syncDirectory(Path dir) {
+    private static void syncDirectory(Path dir) throws IOException {
         try (FileChannel dirChannel = FileChannel.open(dir, StandardOpenOption.READ)) {
             dirChannel.force(true);
-        } catch (IOException ignored) {
-            // Best-effort directory fsync on filesystems that allow directory FileChannels
         }
     }
 

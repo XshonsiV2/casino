@@ -386,6 +386,18 @@ tasks.register('verifyReleaseJar') {
             requireEntry('data/cobbleroyale/merchants/reference_trades_defaults.json')
             requireEntry('data/cobbleroyale/merchants/pokemon_rewards_defaults.json')
             requireEntry('data/cobbleroyale/merchants/exclusive_offers.json')
+            requireEntry('data/cobbleroyale/merchants/rotating_native_offers.json')
+            requireEntry('data/cobbleroyale/merchants/rotating_royale_offers.json')
+            requireEntry('data/cobbleroyale/merchants/rotating_contracts.json')
+            requireEntry('assets/cobbleroyale/models/item/royale_species_contract.json')
+            requireEntry('assets/cobbleroyale/textures/item/royale_species_contract.png')
+            json(requireEntry('data/cobbleroyale/merchants/rotating_royale_offers.json')).entries.each { offer ->
+                def item = offer.rewardItemId.split(':', 2)[1]
+                requireEntry("assets/cobbleroyale/models/item/${item}.json")
+                if (offer.role == 'cashier') {
+                    requireEntry("assets/cobbleroyale/textures/item/${item}.png")
+                }
+            }
             ['common', 'uncommon', 'rare', 'ultrarare', 'legendary', 'bonus'].each { tier ->
                 requireEntry("assets/cobbleroyale/models/item/royale_capsule_${tier}.json")
                 requireEntry("assets/cobbleroyale/textures/item/royale_capsule_${tier}.png")

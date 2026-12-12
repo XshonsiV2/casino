@@ -73,6 +73,10 @@ public final class RoyalePokemonCapsuleItem extends Item {
         return fixedSpeciesId != null && !fixedSpeciesId.isBlank();
     }
 
+    private boolean isMarketContract() {
+        return "direct".equals(defaultPool) && !isDirectContract();
+    }
+
     public String defaultPool() {
         return defaultPool;
     }
@@ -130,6 +134,13 @@ public final class RoyalePokemonCapsuleItem extends Item {
         try {
             purchase = tag.contains(TAG_OP_ID) ? UUID.fromString(tag.getString(TAG_OP_ID)) : null;
         } catch (IllegalArgumentException invalid) {
+            serverPlayer.sendSystemMessage(Component.translatable("screen.cobbleroyale.merchant.err.invalid")
+                    .withStyle(ChatFormatting.RED));
+            return InteractionResultHolder.fail(stack);
+        }
+
+        if (isMarketContract() && (purchase == null || !tag.getBoolean(TAG_DIRECT)
+                || tag.getString(TAG_PROPS).isBlank())) {
             serverPlayer.sendSystemMessage(Component.translatable("screen.cobbleroyale.merchant.err.invalid")
                     .withStyle(ChatFormatting.RED));
             return InteractionResultHolder.fail(stack);
@@ -222,7 +233,10 @@ public final class RoyalePokemonCapsuleItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         CustomData cd = stack.get(DataComponents.CUSTOM_DATA);
         CompoundTag tag = cd != null ? cd.copyTag() : null;
-        if (isDirectContract()) {
+        if (isDirectContract() || isMarketContract()) {
+            if (isMarketContract() && tag != null && !tag.getString(TAG_SPECIES).isBlank()) {
+                tooltip.add(Component.literal(tag.getString(TAG_SPECIES)).withStyle(ChatFormatting.AQUA));
+            }
             int lv = (tag != null && tag.getInt(TAG_LEVEL) > 0) ? tag.getInt(TAG_LEVEL) : defaultLevel;
             int iv = (tag != null && tag.contains(TAG_IV)) ? tag.getInt(TAG_IV) : defaultIv;
             tooltip.add(Component.translatable("item.cobbleroyale.royale_contract.stats",

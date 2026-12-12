@@ -13,7 +13,7 @@
 - `/casino admin structure remove <id> [origin] [rotation] [confirm <token>]` elimina un edificio de forma transaccional con rollback ante fallos y el mismo bloqueo económico.
 - `/casino admin structure merchants <id> <x> <y> <z> <rotation>` añade los puestos de comerciantes a un casino existente. Conserva los bloques y omite los puestos ocupados o con chunks sin cargar. [Coordenadas y procedimiento de Merchant V4.2](evidence/v1.0.0-merchant-placement/INFORME.md#distribución-física)
 - `/casino admin structure status` informa de operaciones en curso, marcadores de caída tras reinicio, métricas de generación natural e incidentes recientes.
-- `/casinomerchant status` muestra el total de ofertas del catálogo y las puertas del comercio. Los precios predeterminados y la disponibilidad por dependencia están en el [informe de especialidades](evidence/v1.0.0-merchant-specialties/INFORME.md).
+- `/casinomerchant status` muestra el total de ofertas del catálogo y las puertas del comercio. El ciclo vigente, los precios y la disponibilidad por dependencia se documentan en el [informe de Merchant V5.0](evidence/v1.0.0-rotating-market/INFORME.md).
 - `/casino stats` agrega apuestas y retornos financiados del jugador. Los puntos de práctica quedan fuera de estas estadísticas.
 
 ## Generación natural de casinos (`worldgen`)

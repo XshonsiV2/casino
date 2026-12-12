@@ -1,0 +1,25 @@
+{
+  "junit": {
+    "tests": 551,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gametests": {
+    "base": {
+      "tests": 98,
+      "failures": 0,
+      "errors": 0
+    },
+    "beta61": {
+      "tests": 98,
+      "failures": 0,
+      "errors": 0
+    },
+    "cuisine": {
+      "tests": 98,
+      "failures": 0,
+      "errors": 0
+    }
+  }
+}

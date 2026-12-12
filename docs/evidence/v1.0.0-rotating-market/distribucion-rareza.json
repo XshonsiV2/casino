@@ -1,0 +1,78 @@
+{
+  "base": {
+    "COMMON": {
+      "ofertas": 33,
+      "apariciones": 11614,
+      "proporcion_pct": 9.35,
+      "mayor_ausencia_ciclos": 11
+    },
+    "EPIC": {
+      "ofertas": 69,
+      "apariciones": 14106,
+      "proporcion_pct": 11.36,
+      "mayor_ausencia_ciclos": 20
+    },
+    "EXCLUSIVE": {
+      "ofertas": 5,
+      "apariciones": 1596,
+      "proporcion_pct": 1.29,
+      "mayor_ausencia_ciclos": 11
+    },
+    "LEGENDARY": {
+      "ofertas": 9,
+      "apariciones": 2154,
+      "proporcion_pct": 1.73,
+      "mayor_ausencia_ciclos": 20
+    },
+    "RARE": {
+      "ofertas": 221,
+      "apariciones": 49425,
+      "proporcion_pct": 39.79,
+      "mayor_ausencia_ciclos": 20
+    },
+    "UNCOMMON": {
+      "ofertas": 225,
+      "apariciones": 45305,
+      "proporcion_pct": 36.48,
+      "mayor_ausencia_ciclos": 20
+    }
+  },
+  "cobblecuisine": {
+    "COMMON": {
+      "ofertas": 34,
+      "apariciones": 11484,
+      "proporcion_pct": 8.44,
+      "mayor_ausencia_ciclos": 11
+    },
+    "EPIC": {
+      "ofertas": 72,
+      "apariciones": 14889,
+      "proporcion_pct": 10.94,
+      "mayor_ausencia_ciclos": 20
+    },
+    "EXCLUSIVE": {
+      "ofertas": 5,
+      "apariciones": 1591,
+      "proporcion_pct": 1.17,
+      "mayor_ausencia_ciclos": 11
+    },
+    "LEGENDARY": {
+      "ofertas": 9,
+      "apariciones": 2170,
+      "proporcion_pct": 1.59,
+      "mayor_ausencia_ciclos": 19
+    },
+    "RARE": {
+      "ofertas": 265,
+      "apariciones": 59560,
+      "proporcion_pct": 43.77,
+      "mayor_ausencia_ciclos": 20
+    },
+    "UNCOMMON": {
+      "ofertas": 233,
+      "apariciones": 46386,
+      "proporcion_pct": 34.09,
+      "mayor_ausencia_ciclos": 20
+    }
+  }
+}

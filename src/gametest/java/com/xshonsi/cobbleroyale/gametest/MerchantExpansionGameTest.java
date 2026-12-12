@@ -130,7 +130,8 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         ServerLevel level = test.getLevel();
         MerchantService service = MerchantModule.service(level.getServer());
         var economy = CobbleRoyale.runtime(level.getServer()).economy();
-        var offer = service.catalog().byId("native_tm_helpinghand").orElseThrow();
+        var offer = service.currentOffers(MerchantRole.TM_INSTRUCTOR).stream()
+                .filter(candidate -> candidate.maxStock() >= 2).findFirst().orElseThrow();
         var tm = MerchantTechnicalMachines.stack(offer.rewardVariant(), 1);
         BigInteger starting = BigInteger.valueOf(100_000);
         BigInteger afterPurchase = starting.subtract(BigInteger.valueOf(offer.referencePriceCd()));
@@ -144,13 +145,21 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         merchant.setNoGravity(true);
         level.addFreshEntity(merchant);
 
+        Villager secondMerchant = EntityType.VILLAGER.create(level);
+        test.assertTrue(secondMerchant != null, "Failed to create the second TM Instructor");
+        secondMerchant.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 1.5);
+        secondMerchant.setVillagerData(merchant.getVillagerData());
+        secondMerchant.setNoAi(true);
+        secondMerchant.setNoGravity(true);
+        level.addFreshEntity(secondMerchant);
+
         ServerPlayer p1 = test.makeMockServerPlayerInLevel();
         ServerPlayer p2 = test.makeMockServerPlayerInLevel();
         for (ServerPlayer player : List.of(p1, p2)) {
             player.setNoGravity(true);
             player.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5);
             player.getClass().getMethod("cobbleDollars$setCobbleDollars", BigInteger.class).invoke(player, starting);
-            service.openSession(player, merchant, offer.role());
+            service.openSession(player, player == p1 ? merchant : secondMerchant, offer.role());
         }
 
         MerchantConfig original = service.config();
@@ -166,7 +175,7 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
         test.startSequence().thenIdle(original.minRequestIntervalTicks() + 1).thenExecute(() -> {
             var first = purchase(service, p1, merchant, offer.offerId(), "first");
             orders.add(service.handlePurchase(p1, first));
-            orders.add(service.handlePurchase(p2, purchase(service, p2, merchant, offer.offerId(), "second")));
+            orders.add(service.handlePurchase(p2, purchase(service, p2, secondMerchant, offer.offerId(), "second")));
             test.assertTrue(orders.stream().allMatch(MerchantService.PurchaseOutcome::accepted),
                     "Both paid TM orders must be accepted");
             test.assertFalse(service.handlePurchase(p1, first).accepted(), "Replaying the first order must fail");
@@ -174,21 +183,21 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
             for (var order : orders) {
                 var record = service.ledger().find(order.operationId()).orElseThrow();
                 test.assertValueEqual(record.state(), OperationState.COMPLETED, "Durable paid TM delivery");
-                test.assertTrue(record.rewardSpec().endsWith("|tm|cobblemon:helpinghand"), "The paid order must persist the move");
+                test.assertTrue(record.rewardSpec().endsWith("|tm|" + offer.rewardVariant()), "The paid order must persist the move");
             }
             for (ServerPlayer player : List.of(p1, p2)) {
                 int count = player.getInventory().items.stream()
                         .filter(stack -> ItemStack.isSameItemSameComponents(stack, tm)).mapToInt(ItemStack::getCount).sum();
-                test.assertTrue(count == 1, "One native Helping Hand TM with the correct move component per order");
+                test.assertTrue(count == 1, "One native TM with the correct move component per order");
                 test.assertValueEqual(economy.balance(player), afterPurchase, "Exactly one debit");
             }
-            test.assertTrue(service.remainingStock(merchant.getUUID(), offer) == offer.maxStock() - 2, "Exactly two stock units");
+            test.assertTrue(service.remainingStock(offer) == offer.maxStock() - 2, "Exactly two stock units");
         }).thenIdle(original.minRequestIntervalTicks() + 1).thenExecute(() -> {
             try {
                 var wrongRole = service.handlePurchase(p1, purchase(service, p1, merchant, "direct_prize_eevee", "wrong-role"));
                 test.assertValueEqual(wrongRole.messageKey(), "screen.cobbleroyale.merchant.err.invalid", "Wrong role");
                 p2.moveTo(pos.getX() + 30.0, pos.getY(), pos.getZ());
-                var outOfRange = service.handlePurchase(p2, purchase(service, p2, merchant, offer.offerId(), "range"));
+                var outOfRange = service.handlePurchase(p2, purchase(service, p2, secondMerchant, offer.offerId(), "range"));
                 test.assertValueEqual(outOfRange.messageKey(), "screen.cobbleroyale.merchant.err.invalid", "Out of range");
             } finally {
                 for (ServerPlayer player : List.of(p1, p2)) {
@@ -197,14 +206,80 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
                     level.getServer().getPlayerList().remove(player);
                 }
                 merchant.discard();
+                secondMerchant.discard();
             }
+        }).thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "merchant_market_last_slot", timeoutTicks = 1500)
+    public void merchant_last_unit_shared_between_two_villagers_and_rejects_stale_cycle(GameTestHelper test)
+            throws ReflectiveOperationException {
+        ServerLevel level = test.getLevel();
+        MerchantService service = MerchantModule.service(level.getServer());
+        var economy = CobbleRoyale.runtime(level.getServer()).economy();
+        var offer = service.currentOffers(MerchantRole.MR_LUCKY).stream()
+                .filter(candidate -> candidate.maxStock() == 1).findFirst().orElseThrow();
+        test.assertValueEqual(service.remainingStock(offer), 1, "One globally available unit");
+        BigInteger balance = BigInteger.valueOf(1_000_000);
+        BlockPos origin = test.absolutePos(new BlockPos(2, 2, 2));
+        var sellers = new ArrayList<Villager>();
+        var buyers = new ArrayList<ServerPlayer>();
+        for (int i = 0; i < 2; i++) {
+            Villager seller = EntityType.VILLAGER.create(level);
+            test.assertTrue(seller != null, "Cannot make merchant");
+            seller.moveTo(origin.getX() + i * 2.0, origin.getY(), origin.getZ());
+            seller.setVillagerData(seller.getVillagerData().setProfession(MerchantRegistry.profession(offer.role())).setLevel(2));
+            seller.setNoAi(true);
+            seller.setNoGravity(true);
+            level.addFreshEntity(seller);
+            sellers.add(seller);
+            ServerPlayer buyer = test.makeMockServerPlayerInLevel();
+            buyer.setNoGravity(true);
+            buyer.moveTo(origin.getX() + i * 2.0, origin.getY(), origin.getZ() + 1.0);
+            buyer.getClass().getMethod("cobbleDollars$setCobbleDollars", BigInteger.class).invoke(buyer, balance);
+            buyers.add(buyer);
+            service.openSession(buyer, seller, offer.role());
+        }
+
+        ServerPlayer firstBuyer = buyers.getFirst();
+        long activeCycle = service.currentMarketCycleId();
+        var stale = new MerchantNetworking.PurchaseRequestPayload(sellers.getFirst().getId(), offer.offerId(),
+                MerchantCatalog.CATALOG_VERSION, service.currentPurchaseToken(firstBuyer.getUUID()),
+                "old-cycle", activeCycle - 14_400_000);
+        test.assertValueEqual(service.handlePurchase(firstBuyer, stale).messageKey(),
+                "screen.cobbleroyale.merchant.err.cycle_changed", "Reject the previous displayed cycle");
+
+        var accepted = new ArrayList<MerchantService.PurchaseOutcome>();
+        test.startSequence().thenIdle(service.config().minRequestIntervalTicks() + 1).thenExecute(() -> {
+            accepted.add(service.handlePurchase(firstBuyer,
+                    purchase(service, firstBuyer, sellers.getFirst(), offer.offerId(), "last-slot")));
+            var blocked = service.handlePurchase(buyers.getLast(),
+                    purchase(service, buyers.getLast(), sellers.getLast(), offer.offerId(), "same-last-slot"));
+            test.assertTrue(accepted.getFirst().accepted(), "First buyer reserves the last unit");
+            test.assertValueEqual(blocked.messageKey(), "screen.cobbleroyale.merchant.err.out_of_stock",
+                    "A second villager must share the pending reservation");
+        }).thenWaitUntil(() -> {
+            var order = service.ledger().find(accepted.getFirst().operationId()).orElseThrow();
+            test.assertValueEqual(order.state(), OperationState.COMPLETED, "Single durable capsule delivery");
+            test.assertValueEqual(order.marketCycleId(), activeCycle, "Cycle persisted with the reservation");
+            test.assertValueEqual(service.remainingStock(offer), 0, "One globally sold-out offer");
+            test.assertValueEqual(economy.balance(firstBuyer), balance.subtract(BigInteger.valueOf(offer.referencePriceCd())),
+                    "Winner charged once");
+            test.assertValueEqual(economy.balance(buyers.getLast()), balance, "Other buyer had no debit");
+        }).thenExecute(() -> {
+            for (ServerPlayer buyer : buyers) {
+                service.onPlayerLeave(buyer.getUUID());
+                CobbleRoyale.runtime(level.getServer()).onPlayerLeave(buyer.getUUID());
+                level.getServer().getPlayerList().remove(buyer);
+            }
+            sellers.forEach(Villager::discard);
         }).thenSucceed();
     }
 
     private static MerchantNetworking.PurchaseRequestPayload purchase(MerchantService service, ServerPlayer player,
                                                                        Villager merchant, String offer, String nonce) {
         return new MerchantNetworking.PurchaseRequestPayload(merchant.getId(), offer, MerchantCatalog.CATALOG_VERSION,
-                service.currentPurchaseToken(player.getUUID()), nonce);
+                service.currentPurchaseToken(player.getUUID()), nonce, service.currentMarketCycleId());
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
@@ -269,6 +344,7 @@ public final class MerchantExpansionGameTest implements FabricGameTest {
                 continue;
             }
             test.assertTrue(live.active(), "Expected registered offer " + offer.offerId() + ": " + live.status());
+            test.assertTrue(catalog.availableForRotation(offer), "Expected live product for market rotation: " + offer.offerId());
             var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(offer.rewardItemId()));
             test.assertTrue(item != Items.AIR && offer.rewardQuantity() <= new ItemStack(item).getMaxStackSize(),
                     "Invalid item or lot quantity for " + offer.offerId());
