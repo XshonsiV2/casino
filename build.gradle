@@ -399,6 +399,7 @@ tasks.register('verifyReleaseJar') {
             requireEntry("assets/cobbleroyale/iron_tail/art.json")
             requireEntry("assets/cobbleroyale/textures/block/iron_tail_stitch.png")
             requireEntry("assets/cobbleroyale/textures/block/iron_tail_arc.png")
+            requireEntry("assets/cobbleroyale/textures/block/iron_tail_halo.png")
             def merchantRoles = [
                 'cashier', 'chip_dealer', 'banker', 'prize_dealer',
                 'tm_instructor', 'battle_gear', 'snackmaster', 'mr_lucky'

@@ -253,9 +253,11 @@ public final class RedesignQaClient {
                     new Shot("01-entrada.png", 48.5, FLOOR_Y + 2.0, 10.8, 48.5, FLOOR_Y + 8.1, 41.5, 6000L, 58),
                     new Shot("02-lateral-oeste.png", 40.8, FLOOR_Y + 9.4, 36.5, 48.5, FLOOR_Y + 8.9, 41.5, 6000L, 65),
                     new Shot("03-lateral-este.png", 56.7, FLOOR_Y + 9.4, 37.2, 48.5, FLOOR_Y + 8.9, 41.5, 6000L, 65),
-                    new Shot("04-elevada.png", 54.8, FLOOR_Y + 15.6, 32.7, 48.5, FLOOR_Y + 7.2, 41.5, 6000L, 57),
+                    new Shot("04-elevada.png", 43.2, FLOOR_Y + 15.6, 31.7, 48.5, FLOOR_Y + 8.6, 41.5, 6000L, 57),
                     new Shot("05-apoyo.png", 47.7, FLOOR_Y + 10.25, 37.2, 48.5, FLOOR_Y + 10.8, 41.5, 6000L, 59),
-                    new Shot("06-nocturna.png", 46.8, FLOOR_Y + 9.0, 29.5, 48.5, FLOOR_Y + 7.7, 41.5, 16000L, 57)
+                    new Shot("06-nocturna.png", 46.8, FLOOR_Y + 9.0, 29.5, 48.5, FLOOR_Y + 7.7, 41.5, 16000L, 57),
+                    new Shot("07-desde-abajo.png", 49.5, FLOOR_Y + 4.2, 31.5, 48.5, FLOOR_Y + 11.8, 41.5, 6000L, 48),
+                    new Shot("08-cenital.png", 49.0, FLOOR_Y + 22.6, 40.0, 48.5, FLOOR_Y + 9.0, 41.5, 6000L, 61)
             );
             return;
         }

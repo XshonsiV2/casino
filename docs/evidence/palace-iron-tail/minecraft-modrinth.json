@@ -15,11 +15,18 @@
   "palace_villagers": 8,
   "salon_villagers": 8,
   "screenshots": [
-    "01-entrada.png",
-    "02-lateral-oeste.png",
-    "03-lateral-este.png",
-    "04-elevada.png",
-    "05-apoyo.png",
-    "06-nocturna.png"
-  ]
+    "01-entrada.webp",
+    "02-lateral-oeste.webp",
+    "03-lateral-este.webp",
+    "04-elevada.webp",
+    "05-apoyo.webp",
+    "06-nocturna.webp",
+    "07-desde-abajo.webp",
+    "08-cenital.webp"
+  ],
+  "launcher": "Modrinth App",
+  "shaderpack": "ComplementaryReimagined_r5.10.1.zip",
+  "profile": "CASINO PRUEBAS",
+  "iris_version": "1.8.14-beta.1+mc1.21.1",
+  "jar_sha256": "66fb274e0af81c726b006297e94dc5e90c13f77a66ca577529ce801888a037e4"
 }
