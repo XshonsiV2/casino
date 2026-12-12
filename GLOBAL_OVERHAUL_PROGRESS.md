@@ -1,0 +1,17 @@
+# Casinomon Royale 1.0 · Renovación integral
+
+La rama `engineering/global-premium-overhaul` parte de `ef339e0909003aa59362a2b6457f9cfaea0c0a89`, Merchant V5.0. La revisión integrada se probó con Minecraft 1.21.1, Fabric, Java 21, Cobblemon 1.8.4 y CobbleDollars.
+
+| Fase | Estado | Evidencia |
+|---|---|---|
+| Inventario y referencia | Verificada | 2.407 archivos enumerados, 17 juegos, ocho roles y planos con 16 puestos entre ambas sedes. [Inventario y planos](docs/evidence/global-premium-overhaul/auditoria/INVENTARIO.md) |
+| Mercado diario | Verificada | 618 ofertas conservadas, hasta 6 por rol, renovación diaria, stock compartido y configurable. Validación de equipo y PC antes de cobrar. Dos clientes compitieron por una unidad. [Pruebas](docs/evidence/global-premium-overhaul/qa/INFORME.md) |
+| Comercio y visores | Verificada para los casos registrados | Cuadrícula 3 × 2 en los ocho puestos. Probabilidades del registro Cobblemon, retratos con giro y zoom, y cuenta regresiva. Capturas a 854 × 480 en Modrinth y a 3840 × 2160 con escala 8 en Fabric. [Tiendas y retratos](docs/evidence/global-premium-overhaul/qa/tiendas-4k/) |
+| Cápsulas y contratos | Verificada para trece modelos | Seis cápsulas con apertura y siete contratos volumétricos con fuentes Blockbench. Se observaron los seis canjes en Minecraft. [Cápsulas y aperturas](docs/evidence/global-premium-overhaul/capsules/INFORME.md) · [Contratos](docs/evidence/global-premium-overhaul/folios/INFORME.md) |
+| Juegos, sedes y audio | Parcial | Recorrido financiado de 17 juegos con 20 rondas, cambio de señales visuales por acción en las mesas Grand, planos de circulación y música original. [Recorrido y capturas](docs/evidence/global-premium-overhaul/qa/INFORME.md) · [Audio](docs/evidence/global-premium-overhaul/audio/INFORME.md) |
+| Economía y rendimiento | Parcial | Precios de cápsulas y reposición administrables, proyección de 1.200 trayectorias, microbenchmarks CPU y tiempos de fotograma de desarrollo. [Balance](docs/evidence/global-premium-overhaul/auditoria/ECONOMIA.md) · [Rendimiento](docs/evidence/global-premium-overhaul/auditoria/RENDIMIENTO.md) |
+| Artefacto de esta revisión | Verificada | `verifyReleaseJar`, 556 JUnit, 99 GameTests en cada uno de tres perfiles y SHA-256 `5d6de1f0e1fe1676a1ef12b4045644e500de4a9d81336e9e8088c637864c0b2b`. [Matriz de verificación](docs/evidence/global-premium-overhaul/qa/matriz-pruebas.json) |
+
+La rotación tiene un máximo de seis tarjetas por rol. Mr. Lucky tiene tres cápsulas ordinarias y una especial por ciclo con los pesos predeterminados. Si una instalación venía del intervalo de cuatro horas, el primer corte diario conserva las existencias y reservas del ciclo en curso. Los intervalos personalizados distintos de cuatro horas se mantienen.
+
+Quedan pendientes el rediseño completo de las interfaces y modelos de las 17 mesas, la ejecución de cambios arquitectónicos y de NPCs, y la comparación controlada de FPS, MSPT, memoria y CPU/GPU bajo carga mixta. Las simulaciones se basan en configuraciones y recompensas publicadas en los repositorios. Para calibrar tasas globales de juego, hacen falta tasas observadas de generación y consumo de CD por los jugadores. La franja de encuadre del 65–80 % se usa como objetivo del visor y queda pendiente su medición para todo el registro de especies y poses. Modrinth conserva el perfil anterior y su copia de mundo de QA nueva permite conservar las comprobaciones del rediseño.

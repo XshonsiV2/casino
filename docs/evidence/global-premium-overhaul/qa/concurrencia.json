@@ -1,0 +1,42 @@
+{
+  "cycle_id": 1797051600000,
+  "role": "mr_lucky",
+  "offer": "ref_126_mr_lucky_pokemon_poke_gachapon",
+  "request_skew_ms": 16,
+  "total_debit_cd": 25000,
+  "total_items_delivered": 1,
+  "clients": [
+    {
+      "player": "PremiumQA_A",
+      "merchant_id": "324",
+      "role": "mr_lucky",
+      "cycle_id": "1797051600000",
+      "renewal_epoch_ms": "1797138000000",
+      "balance": "975000",
+      "offer": "ref_126_mr_lucky_pokemon_poke_gachapon",
+      "reward_item": "cobbleroyale:royale_capsule_common",
+      "reward_count": "1",
+      "price": "25000",
+      "stock": "0/1",
+      "notice": "screen.cobbleroyale.merchant.ok.purchased",
+      "sent_epoch_ms": "1797054968841",
+      "gui": "480x270"
+    },
+    {
+      "player": "PremiumQA_B",
+      "merchant_id": "325",
+      "role": "mr_lucky",
+      "cycle_id": "1797051600000",
+      "renewal_epoch_ms": "1797138000000",
+      "balance": "1000000",
+      "offer": "ref_126_mr_lucky_pokemon_poke_gachapon",
+      "reward_item": "cobbleroyale:royale_capsule_common",
+      "reward_count": "0",
+      "price": "25000",
+      "stock": "0/1",
+      "notice": "screen.cobbleroyale.merchant.err.out_of_stock",
+      "sent_epoch_ms": "1797054968857",
+      "gui": "480x270"
+    }
+  ]
+}

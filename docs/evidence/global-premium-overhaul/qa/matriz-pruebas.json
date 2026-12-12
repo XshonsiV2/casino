@@ -1,0 +1,25 @@
+{
+  "junit": {
+    "tests": 556,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gametests": {
+    "beta51": {
+      "tests": 99,
+      "failures": 0,
+      "errors": 0
+    },
+    "beta61": {
+      "tests": 99,
+      "failures": 0,
+      "errors": 0
+    },
+    "cobblecuisine_y_tmcraft": {
+      "tests": 99,
+      "failures": 0,
+      "errors": 0
+    }
+  }
+}
