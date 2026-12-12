@@ -1,0 +1,214 @@
+{
+  "revision": "ef339e0909003aa59362a2b6457f9cfaea0c0a89",
+  "archivos_total": 2407,
+  "categorias": {
+    "botin": 82,
+    "catalogo_comercial": 7,
+    "cliente_qa": 10,
+    "compilacion_config_ci": 7,
+    "ensamblaje": 64,
+    "estado_bloque": 82,
+    "fixture": 16,
+    "gametest": 18,
+    "generacion": 5,
+    "java_cliente": 38,
+    "java_servidor_comun": 149,
+    "junit": 76,
+    "modelo": 1355,
+    "otro_recurso": 5,
+    "plantilla_nbt": 13,
+    "receta": 57,
+    "recurso_gametest": 15,
+    "recurso_qa": 1,
+    "sonido": 16,
+    "textura": 388,
+    "traduccion": 3
+  },
+  "json_png_nbt_ogg_con_problemas": [],
+  "dependencias_declaradas": {
+    "fabricloader": ">=${loader_min_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": ">=0.116.6+1.21.1",
+    "cobblemon": ">=1.8.0",
+    "cobbledollars": ">=2.0.0 <3.0.0"
+  },
+  "sugeridas": {
+    "tmcraft": "*",
+    "cobblecuisine": "*"
+  },
+  "localizacion": {
+    "en_us": {
+      "claves": 689,
+      "faltantes": []
+    },
+    "es_es": {
+      "claves": 689,
+      "faltantes": []
+    },
+    "es_mx": {
+      "claves": 689,
+      "faltantes": []
+    }
+  },
+  "ofertas": 618,
+  "roles": {
+    "banker": 41,
+    "battle_gear": 50,
+    "cashier": 119,
+    "chip_dealer": 42,
+    "mr_lucky": 6,
+    "prize_dealer": 200,
+    "snackmaster": 60,
+    "tm_instructor": 100
+  },
+  "dependencias_catalogo": {
+    "cobblecuisine": 56,
+    "cobblemon": 401,
+    "cobbleroyale": 161
+  },
+  "puntos_planos": {
+    "grand_royale_palace/comerciante": 8,
+    "grand_royale_palace/entrada": 1,
+    "grand_royale_palace/mesa": 28,
+    "grand_royale_palace/punto_interes": 12,
+    "grand_royale_palace/ruta": 18,
+    "salon_royale/comerciante": 8,
+    "salon_royale/entrada": 1,
+    "salon_royale/mesa": 15,
+    "salon_royale/punto_interes": 6,
+    "salon_royale/ruta": 10
+  },
+  "nbt": [
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_0_0.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 3583,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_0_1.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 4072,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_0_2.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 4336,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_1_0.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 4084,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_1_1.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 2981,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_1_2.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 4236,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_2_0.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 3533,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_2_1.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 4158,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/grand_royale_palace/segment_2_2.nbt",
+      "tam": [
+        32,
+        28,
+        32
+      ],
+      "bloques": 4271,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/salon_royale/segment_0_0.nbt",
+      "tam": [
+        32,
+        23,
+        32
+      ],
+      "bloques": 3677,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/salon_royale/segment_0_1.nbt",
+      "tam": [
+        32,
+        23,
+        24
+      ],
+      "bloques": 3153,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/salon_royale/segment_1_0.nbt",
+      "tam": [
+        16,
+        23,
+        32
+      ],
+      "bloques": 1842,
+      "entidades": []
+    },
+    {
+      "ruta": "src/main/resources/data/cobbleroyale/structure/grand_v3/salon_royale/segment_1_1.nbt",
+      "tam": [
+        16,
+        23,
+        24
+      ],
+      "bloques": 1705,
+      "entidades": []
+    }
+  ]
+}

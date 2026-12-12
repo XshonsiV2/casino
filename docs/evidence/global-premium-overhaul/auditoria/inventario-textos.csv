@@ -1,0 +1,690 @@
+clave,en_us,es_es,es_mx
+block.cobbleroyale.american_roulette,American Roulette,Ruleta americana,Ruleta americana
+block.cobbleroyale.american_roulette_grand,Grand American Roulette Table,Gran mesa de ruleta americana,Gran mesa de ruleta americana
+block.cobbleroyale.american_roulette_grand_v3,Liberty Wheel,Ruleta Libertad Grand,Ruleta Libertad Grand
+block.cobbleroyale.andar_bahar_grand,Andar Bahar · Hoenn Dual Shrine,Andar Bahar · Santuario Hoenn,Andar Bahar · Santuario Hoenn
+block.cobbleroyale.art_deco_lamp,Art Deco Casino Lamp,Lámpara Art Déco,Lámpara Art Déco
+block.cobbleroyale.blackjack,Blackjack Table,Mesa de blackjack,Mesa de blackjack
+block.cobbleroyale.blackjack_grand,Emerald Salon,Blackjack · Salón Esmeralda,Blackjack · Salón Esmeralda
+block.cobbleroyale.boule_grand,Boule · Elemental Sphere Arena,Boule · Arena de Esferas,Boule · Arena de Esferas
+block.cobbleroyale.casino_counter,Casino Reception Counter,Mostrador de casino,Mostrador de casino
+block.cobbleroyale.chuck_a_luck_grand,Chuck-a-Luck · Electric Dice Chamber,Chuck-a-Luck · Cámara Eléctrica,Chuck-a-Luck · Cámara Eléctrica
+block.cobbleroyale.coin_flip_grand,Coin Flip · Poké Token Mint,Moneda · Ceca Poké Token,Moneda · Ceca Poké Token
+block.cobbleroyale.crash_grand,Crash · Celestial Flight Simulator,Crash · Vuelo Celestial,Crash · Vuelo Celestial
+block.cobbleroyale.dealer_stool,Dealer’s Chair,Asiento de crupier,Asiento de crupier
+block.cobbleroyale.european_roulette,European Roulette,Ruleta europea,Ruleta europea
+block.cobbleroyale.european_roulette_grand,Grand European Roulette Table,Gran mesa de ruleta europea,Gran mesa de ruleta europea
+block.cobbleroyale.european_roulette_grand_v3,Continental Wheel,Ruleta Continental Grand,Ruleta Continental Grand
+block.cobbleroyale.fan_tan_grand,Fan-Tan · Johto Fortune Pavilion,Fan-Tan · Pabellón Johto,Fan-Tan · Pabellón Johto
+block.cobbleroyale.high_back_chair,High-Back Velvet Chair,Silla de respaldo alto,Silla de respaldo alto
+block.cobbleroyale.hilo_grand,Hi-Lo · Trainer Card Terminal,Mayor o menor · Terminal de Cartas,Mayor o menor · Terminal de Cartas
+block.cobbleroyale.limbo_grand,Limbo · Psychic Energy Reactor,Limbo · Reactor Psíquico,Limbo · Reactor Psíquico
+block.cobbleroyale.mines_grand,Mines · Underground Crystal Vault,Minas · Bóveda Subterránea,Minas · Bóveda Subterránea
+block.cobbleroyale.omaha_grand,Omaha · Champion's Royal Table,Omaha · Mesa Real del Campeón,Omaha · Mesa Real del Campeón
+block.cobbleroyale.poker,Texas Hold’em Table,Mesa de Texas Hold’em,Mesa de Texas Hold’em
+block.cobbleroyale.poker_grand,Crown Hold’em,Hold’em · Mesa de la Corona,Hold’em · Mesa de la Corona
+block.cobbleroyale.red_dog_grand,Red Dog · Fire-Type Card Table,Red Dog · Mesa Fuego,Red Dog · Mesa Fuego
+block.cobbleroyale.royale_accent_fountain,Royale Accent Fountain,Fuente Ornamental de Salón,Fuente Ornamental de Salón
+block.cobbleroyale.royale_automaton,Casinomon Royale Automaton,Autómata Casinomon Royale,Autómata Casinomon Royale
+block.cobbleroyale.royale_automaton_grand,Royale Doorman,Portero autómata Royale,Portero autómata Royale
+block.cobbleroyale.royale_bar_backbar,Royale Bar Back-Shelf,Estantería Posterior de Bar,Estantería Posterior de Bar
+block.cobbleroyale.royale_bar_high_table,Royale Bar High Table,Mesa Alta de Bar Royale,Mesa Alta de Bar Royale
+block.cobbleroyale.royale_bistro_table,Royale Bistro Table,Mesa Circular Bistró Royale,Mesa Circular Bistró Royale
+block.cobbleroyale.royale_blossom_tree,Royale Blossom Indoor Tree,Árbol Ornamental de Interior,Árbol Ornamental de Interior
+block.cobbleroyale.royale_carpet,Royale Marquetry Carpet,Alfombra Royale,Alfombra Royale
+block.cobbleroyale.royale_chandelier,Royale Chandelier,Araña Royale,Araña Royale
+block.cobbleroyale.royale_coffee_table,Royale Lounge Coffee Table,Mesa Baja de Salón Royale,Mesa de Centro Royale
+block.cobbleroyale.royale_column,Royale Column,Columna Royale,Columna Royale
+block.cobbleroyale.royale_crown_monument,Casinomon Royale Crown Monument,Monumento de la Corona Royale,Monumento de la Corona Royale
+block.cobbleroyale.royale_elemental_lamp,Royale Elemental Pillar Lamp,Columna Luminosa Elemental,Columna Luminosa Elemental
+block.cobbleroyale.royale_floor_lamp,Royale Standing Lamp,Lámpara de pie Royale,Lámpara de pie Royale
+block.cobbleroyale.royale_grand_chandelier,Royale Grand Crystal Chandelier,Gran Araña de Cristal Royale,Gran Candil de Cristal Royale
+block.cobbleroyale.royale_grand_clock,Royale Monumental Clock,Reloj Monumental Royale,Reloj Monumental Royale
+block.cobbleroyale.royale_lectern_welcome,Royale Welcome Lectern,Atril de Bienvenida Royale,Atril de Bienvenida Royale
+block.cobbleroyale.royale_lounge_armchair,Royale Executive Armchair,Sillón Ejecutivo Royale,Sillón Ejecutivo Royale
+block.cobbleroyale.royale_loveseat,Royale Velvet Loveseat,Sofá Royale de Dos Plazas,Sofá Royale de Dos Plazas
+block.cobbleroyale.royale_medal_display,Royale Medal Display,Panel Ornamental de Medallas,Panel Ornamental de Medallas
+block.cobbleroyale.royale_ottoman_bench,Royale Tufted Ottoman Bench,Banco Tapizado Royale,Banca Tapizada Royale
+block.cobbleroyale.royale_planter_bench,Royale Planter Bench,Jardinera con Asiento Integrado,Jardinera con Banca Integrada
+block.cobbleroyale.royale_planter_divider,Royale Botanical Trellis Divider,Separador Vegetal Ornamental,Separador Vegetal Ornamental
+block.cobbleroyale.royale_reception,Royale Reception,Recepción Royale,Recepción Royale
+block.cobbleroyale.royale_screen,Royale Lattice,Biombo Royale,Biombo Royale
+block.cobbleroyale.royale_sculpture_astral,Elemental Sculpture: Astral Prism,Escultura Elemental: Energía Astral,Escultura Elemental: Energía Astral
+block.cobbleroyale.royale_sculpture_flame,Elemental Sculpture: Flame,Escultura Elemental: Llama,Escultura Elemental: Llama
+block.cobbleroyale.royale_sculpture_nature,Elemental Sculpture: Nature,Escultura Elemental: Naturaleza,Escultura Elemental: Naturaleza
+block.cobbleroyale.royale_sculpture_tide,Elemental Sculpture: Tide,Escultura Elemental: Marea,Escultura Elemental: Marea
+block.cobbleroyale.royale_settee,Royale Settee,Diván Royale,Diván Royale
+block.cobbleroyale.royale_sign_cards,Cards,Cartel de cartas,Cartel de cartas
+block.cobbleroyale.royale_sign_classic,Classics,Cartel de clásicos,Cartel de clásicos
+block.cobbleroyale.royale_sign_mechanisms,Mechanisms,Cartel de mecanismos,Cartel de mecanismos
+block.cobbleroyale.royale_sign_royale,Royale,Cartel Royale,Cartel Royale
+block.cobbleroyale.royale_table_perch,Royale Table Perch,Taburete de mesa Royale,Taburete de mesa Royale
+block.cobbleroyale.royale_trade_atelier_banker,Royale Trade Atelier — Banker,Atelier Comercial Royale — Banquero,Atelier Comercial Royale — Banquero
+block.cobbleroyale.royale_trade_atelier_battle_gear,Royale Trade Atelier — Battle Gear,Atelier Comercial Royale — Equipo de Combate,Atelier Comercial Royale — Equipo de Batalla
+block.cobbleroyale.royale_trade_atelier_cashier,Royale Trade Atelier — Cashier,Atelier Comercial Royale — Cajero,Atelier Comercial Royale — Cajero
+block.cobbleroyale.royale_trade_atelier_chip_dealer,Royale Trade Atelier — Chip Dealer,Atelier Comercial Royale — Repartidor de Fichas,Atelier Comercial Royale — Repartidor de Fichas
+block.cobbleroyale.royale_trade_atelier_mr_lucky,Royale Trade Atelier — Mr. Lucky,Atelier Comercial Royale — Mr. Lucky,Atelier Comercial Royale — Mr. Lucky
+block.cobbleroyale.royale_trade_atelier_prize_dealer,Royale Trade Atelier — Prize Dealer,Atelier Comercial Royale — Maestro de Premios,Atelier Comercial Royale — Maestro de Premios
+block.cobbleroyale.royale_trade_atelier_snackmaster,Royale Trade Atelier — Snackmaster,Atelier Comercial Royale — Maestro Culinario,Atelier Comercial Royale — Chef Royale
+block.cobbleroyale.royale_trade_atelier_tm_instructor,Royale Trade Atelier — TM Instructor,Atelier Comercial Royale — Instructor de MT,Atelier Comercial Royale — Instructor de MT
+block.cobbleroyale.royale_trophy_shelf,Royale Trophy Bookcase,Estantería de Trofeos Royale,Estantería de Trofeos Royale
+block.cobbleroyale.royale_trophy_vitrine,Royale Trophy Vitrine,Vitrina Vertical de Trofeo,Vitrina Vertical de Trofeo
+block.cobbleroyale.royale_velvet_stanchion,Royale Velvet Rope Stanchion,Poste con Cuerda de Terciopelo,Poste con Cuerda de Terciopelo
+block.cobbleroyale.royale_vip_booth,Royale VIP Curved Booth,Sofá Semicircular VIP,Sofá Semicircular VIP
+block.cobbleroyale.royale_vip_standard,Royale Standing Banner,Estandarte de Pie Royale,Estandarte de Pie Royale
+block.cobbleroyale.royale_vip_table,Royale VIP Conversation Table,Mesa Privada VIP de Conversación,Mesa Privada VIP de Conversación
+block.cobbleroyale.royale_vitrine,Royale Cabinet of Curiosities,Vitrina Royale,Vitrina Royale
+block.cobbleroyale.royale_wall_banner,Royale Wall Tapestry Banner,Tapiz Mural Royale,Tapiz Mural Royale
+block.cobbleroyale.royale_wall_sconce,Royale Wall Sconce,Aplique Mural Royale,Aplique Mural Royale
+block.cobbleroyale.royale_zone_directory,Royale Casino Directory,Directorio de Zonas Royale,Directorio de Zonas Royale
+block.cobbleroyale.slots,Slot Machine,Tragaperras,Tragamonedas
+block.cobbleroyale.slots_grand,Royale Three-Reel,Crown · Tragamonedas Grand,Crown · Tragamonedas Grand
+block.cobbleroyale.stud_grand,Caribbean Stud · Alola Resort,Caribbean Stud · Salón Alola,Caribbean Stud · Salón Alola
+block.cobbleroyale.velvet_chair,Velvet Casino Chair,Silla de terciopelo,Silla de terciopelo
+casino.cobbleroyale.action.all_in,All-in,Ir con todo,Ir con todo
+casino.cobbleroyale.action.bet,Place wager,Apostar,Apostar
+casino.cobbleroyale.action.bet_exact,Straight up,Pleno,Número directo
+casino.cobbleroyale.action.call,Call,Igualar,Igualar
+casino.cobbleroyale.action.check,Check,Pasar,Pasar
+casino.cobbleroyale.action.deal_now,Deal now,Repartir ya,Repartir ya
+casino.cobbleroyale.action.double,Double,Doblar,Doblar
+casino.cobbleroyale.action.fold,Fold,Retirarse,Retirarse
+casino.cobbleroyale.action.hit,Hit,Pedir carta,Pedir carta
+casino.cobbleroyale.action.invalid,That action is unavailable at this table.,Esa acción no está disponible en esta mesa.,Esa acción no está disponible en esta mesa.
+casino.cobbleroyale.action.join,Take a seat,Sentarse,Tomar asiento
+casino.cobbleroyale.action.leave,Leave seat,Dejar asiento,Dejar asiento
+casino.cobbleroyale.action.poker_ai_cycle,AI Level,Nivel IA,Nivel IA
+casino.cobbleroyale.action.poker_mode_1v1,1v1,1v1,1v1
+casino.cobbleroyale.action.poker_mode_ai,vs AI,vs IA,vs IA
+casino.cobbleroyale.action.poker_mode_open,Open,Mesa,Mesa
+casino.cobbleroyale.action.practice_toggle,Practice,Práctica,Práctica
+casino.cobbleroyale.action.raise,Raise,Subir,Subir
+casino.cobbleroyale.action.roulette_clear,Clear,Limpiar,Limpiar
+casino.cobbleroyale.action.roulette_double,Double,Doblar,Doblar
+casino.cobbleroyale.action.roulette_repeat,Repeat,Repetir,Repetir
+casino.cobbleroyale.action.roulette_undo,Undo,Deshacer,Deshacer
+casino.cobbleroyale.action.split,Split,Dividir,Dividir
+casino.cobbleroyale.action.stand,Stand,Plantarse,Quedarse
+casino.cobbleroyale.balance,Balance: %s CobbleDollars,Saldo de CobbleDollars: %s,Saldo de CobbleDollars: %s
+casino.cobbleroyale.bet.black,Black,Negro,Negro
+casino.cobbleroyale.bet.even,Even,Par,Par
+casino.cobbleroyale.bet.first_column,Column 1,Columna 1,Columna 1
+casino.cobbleroyale.bet.first_dozen,First dozen,Primera docena,Primera docena
+casino.cobbleroyale.bet.high,19–36,19–36,19–36
+casino.cobbleroyale.bet.low,1–18,1–18,1–18
+casino.cobbleroyale.bet.odd,Odd,Impar,Impar
+casino.cobbleroyale.bet.red,Red,Rojo,Rojo
+casino.cobbleroyale.bet.second_column,Column 2,Columna 2,Columna 2
+casino.cobbleroyale.bet.second_dozen,Second dozen,Segunda docena,Segunda docena
+casino.cobbleroyale.bet.third_column,Column 3,Columna 3,Columna 3
+casino.cobbleroyale.bet.third_dozen,Third dozen,Tercera docena,Tercera docena
+casino.cobbleroyale.blackjack.active_hand,Hand %s/%s,Mano %s/%s,Mano %s/%s
+casino.cobbleroyale.blackjack.dealer,Dealer: %s,Crupier: %s,Crupier: %s
+casino.cobbleroyale.blackjack.dealer_score,Dealer: %s,Crupier: %s,Crupier: %s
+casino.cobbleroyale.blackjack.hand,%s · %s · %s points · %s wagered,%s · %s · %s puntos · apuesta de %s,%s · %s · %s puntos · apuesta de %s
+casino.cobbleroyale.blackjack.own_score,Hand: %s,Mano: %s,Mano: %s
+casino.cobbleroyale.command.diagnostics,"Tables=%s (active=%s, stuck=%s) · Seats=%s · Viewers=%s · Economy=%s · PendingOps=%s · Committed=%s · Refunded=%s · LastError=%s","Mesas=%s (activas=%s, bloqueadas=%s) · Asientos=%s · Espectadores=%s · Economía=%s · Pendientes=%s · Confirmadas=%s · Reembolsadas=%s · ÚltimoError=%s","Mesas=%s (activas=%s, bloqueadas=%s) · Asientos=%s · Espectadores=%s · Economía=%s · Pendientes=%s · Confirmadas=%s · Reembolsadas=%s · ÚltimoError=%s"
+casino.cobbleroyale.command.diagnostics_log,See the server log,Consulta el registro del servidor,Consulta el registro del servidor
+casino.cobbleroyale.command.economy_metrics,Journal queue=%s · Refunds=%s · Checkpoints in progress=%s · Immediate saves=%s · Mean=%s µs · Max=%s µs,Cola del diario=%s · Devoluciones=%s · Confirmaciones en curso=%s · Guardados inmediatos=%s · Media=%s µs · Máximo=%s µs,Cola del diario=%s · Devoluciones=%s · Confirmaciones en curso=%s · Guardados inmediatos=%s · Media=%s µs · Máximo=%s µs
+casino.cobbleroyale.command.help,Casinomon Royale — Right-click a casino table to play. Use /casino balance or /casino stats.,Casinomon Royale — Pulsa con el botón derecho sobre una mesa. Usa /casino balance o /casino stats.,Casinomon Royale — Haz clic derecho en una mesa. Usa /casino balance o /casino stats.
+casino.cobbleroyale.command.recover,Recovered %s stuck casino table(s).,Se han recuperado %s mesa(s) bloqueada(s).,Se recuperaron %s mesa(s) bloqueada(s).
+casino.cobbleroyale.command.reload_busy,A configuration reload is already running.,Ya se está recargando la configuración.,Ya se está recargando la configuración.
+casino.cobbleroyale.command.reload_failure,Could not reload casino settings. See the server log.,No se pudo recargar la configuración. Consulta el registro del servidor.,No se pudo recargar la configuración. Consulta el registro del servidor.
+casino.cobbleroyale.command.reload_restart,Restart the server to change whether the economy opens.,Reinicia el servidor para aplicar el cambio de activación de la economía.,Reinicia el servidor para aplicar el cambio de activación de la economía.
+casino.cobbleroyale.command.reload_success,Casino settings reloaded for new rounds.,Configuración recargada para las próximas rondas.,Configuración recargada para las próximas rondas.
+casino.cobbleroyale.command.status,Economy=%s · Mode=%s · DemoOnly=%s · PokerAI=%s · Disabled=%s,Economía=%s · Modo=%s · SoloDemo=%s · IAPóker=%s · Desactivados=%s,Economía=%s · Modo=%s · SoloDemo=%s · IAPóker=%s · Desactivados=%s
+casino.cobbleroyale.economy.disabled,Casino wagers are disabled in config/cobbleroyale.json (set economyEnabled to true).,Las apuestas están desactivadas en config/cobbleroyale.json (pon economyEnabled en true).,Las apuestas están desactivadas en config/cobbleroyale.json (pon economyEnabled en true).
+casino.cobbleroyale.economy.failed,The casino could not verify the transaction. See the server log.,El casino no pudo verificar la transacción. Consulta el registro del servidor.,El casino no pudo verificar la transacción. Consulta el registro del servidor.
+casino.cobbleroyale.economy.paused,CobbleDollars economy is paused after a persistence or verification error. See the server log.,La economía de CobbleDollars está en pausa tras un error de persistencia o verificación. Consulta el registro del servidor.,La economía de CobbleDollars está en pausa tras un error de persistencia o verificación. Consulta el registro del servidor.
+casino.cobbleroyale.economy.provider_incompatible,Installed CobbleDollars version or runtime contract is incompatible. Install CobbleDollars 2.0.0+Beta-5.1 or newer (<3.0.0).,La versión o el contrato en tiempo de ejecución de CobbleDollars es incompatible. Instala CobbleDollars 2.0.0+Beta-5.1 o superior (<3.0.0).,La versión o el contrato en tiempo de ejecución de CobbleDollars es incompatible. Instala CobbleDollars 2.0.0+Beta-5.1 o superior (<3.0.0).
+casino.cobbleroyale.economy.provider_missing,CobbleDollars is not installed. Install CobbleDollars 2.0.0+Beta-5.1 or newer.,CobbleDollars no está instalado. Instala CobbleDollars 2.0.0+Beta-5.1 o superior.,CobbleDollars no está instalado. Instala CobbleDollars 2.0.0+Beta-5.1 o superior.
+casino.cobbleroyale.economy.starting,Connecting to CobbleDollars economy…,Conectando con la economía de CobbleDollars…,Conectando con la economía de CobbleDollars…
+casino.cobbleroyale.economy.storage_failed,Casino journal or playerdata storage failed verification. See the server log.,No se pudo verificar el journal o el almacenamiento de playerdata. Consulta el registro del servidor.,No se pudo verificar el journal o el almacenamiento de playerdata. Consulta el registro del servidor.
+casino.cobbleroyale.economy.unavailable,CobbleDollars wagers are unavailable.,Las apuestas en CobbleDollars no están disponibles.,Las apuestas en CobbleDollars no están disponibles.
+casino.cobbleroyale.economy.wager_unconfigured,No valid CobbleDollars wager fits the configured wager limits for this game.,Ninguna apuesta válida en CobbleDollars encaja en los límites configurados para este juego.,Ninguna apuesta válida en CobbleDollars entra en los límites configurados para este juego.
+casino.cobbleroyale.game.disabled,This game is currently disabled by server configuration.,Este juego está desactivado en la configuración del servidor.,Este juego está desactivado en la configuración del servidor.
+casino.cobbleroyale.phase.animating,Revealing the result,Revelando el resultado,Revelando el resultado
+casino.cobbleroyale.phase.betting,Betting is open,Apuestas abiertas,Apuestas abiertas
+casino.cobbleroyale.phase.funding,Reserving wagers,Reservando apuestas,Reservando apuestas
+casino.cobbleroyale.phase.lobby,Awaiting bets,Esperando apuestas,Esperando apuestas
+casino.cobbleroyale.phase.playing,Round in progress,Ronda en curso,Ronda en juego
+casino.cobbleroyale.phase.saving,Recording the result,Guardando el resultado,Guardando el resultado
+casino.cobbleroyale.phase.showing,Round complete,Ronda terminada,Ronda terminada
+casino.cobbleroyale.poker.ai_all_in,%s goes all-in!,¡%s va con todo!,¡%s va con todo!
+casino.cobbleroyale.poker.ai_call,%s calls,%s iguala,%s iguala
+casino.cobbleroyale.poker.ai_check,%s checks,%s pasa,%s pasa
+casino.cobbleroyale.poker.ai_fold,%s folds,%s se retira,%s se retira
+casino.cobbleroyale.poker.ai_profile.advanced,AI: Advanced,IA: Avanzada,IA: Avanzada
+casino.cobbleroyale.poker.ai_profile.balanced,AI: Balanced,IA: Equilibrada,IA: Equilibrada
+casino.cobbleroyale.poker.ai_profile.beginner,AI: Beginner,IA: Novato,IA: Principiante
+casino.cobbleroyale.poker.ai_profile.conservative,AI: Tight,IA: Prudente,IA: Conservadora
+casino.cobbleroyale.poker.ai_profile.unpredictable,AI: Wild,IA: Agresiva,IA: Impredecible
+casino.cobbleroyale.poker.ai_raise,%s raises to %s,%s sube a %s,%s sube a %s
+casino.cobbleroyale.poker.blinds,Blinds %s/%s,Ciegas %s/%s,Ciegas %s/%s
+casino.cobbleroyale.poker.board,Community cards: %s,Cartas comunitarias: %s,Cartas comunitarias: %s
+casino.cobbleroyale.poker.call,To call: %s · Minimum raise to: %s,Para igualar: %s · Subida mínima hasta: %s,Para igualar: %s · Subida mínima hasta: %s
+casino.cobbleroyale.poker.cards,%s: %s,%s: %s,%s: %s
+casino.cobbleroyale.poker.dealer,Dealer: %s,Repartidor: %s,Repartidor: %s
+casino.cobbleroyale.poker.mode.heads_up_1v1,Mode: 1v1 PvP,Modo: 1v1 PvP,Modo: 1v1 PvP
+casino.cobbleroyale.poker.mode.open_table,Mode: Open table,Modo: Mesa abierta,Modo: Mesa abierta
+casino.cobbleroyale.poker.mode.vs_ai,Mode: vs AI,Modo: vs IA,Modo: vs IA
+casino.cobbleroyale.poker.mode_too_many,Too many players are seated for that mode.,Hay demasiados jugadores sentados para ese modo.,Hay demasiados jugadores sentados para ese modo.
+casino.cobbleroyale.poker.more_players,Texas Hold’em needs at least two funded seats. Wagers will be returned.,Texas Hold’em requiere dos jugadores con entrada pagada. Las apuestas se devolverán.,Texas Hold’em requiere dos jugadores con entrada pagada. Las apuestas se devolverán.
+casino.cobbleroyale.poker.seat.active,%s · stack %s · pot %s,%s · saldo en mesa %s · al bote %s,%s · saldo en mesa %s · al pozo %s
+casino.cobbleroyale.poker.seat.all_in,%s · all-in · stack %s · pot %s,%s · con todo · saldo %s · al bote %s,%s · con todo · saldo %s · al pozo %s
+casino.cobbleroyale.poker.seat.folded,%s · folded · stack %s · pot %s,%s · retirado · saldo %s · al bote %s,%s · retirado · saldo %s · al pozo %s
+casino.cobbleroyale.poker.street.finished,Hand finished,Mano terminada,Mano terminada
+casino.cobbleroyale.poker.street.flop,Flop,Flop,Flop
+casino.cobbleroyale.poker.street.preflop,Preflop,Preflop,Preflop
+casino.cobbleroyale.poker.street.river,River,River,River
+casino.cobbleroyale.poker.street.turn,Turn,Turn,Turn
+casino.cobbleroyale.poker.waiting_1v1,1v1 mode needs a second player to buy in. Wagers will be returned.,El modo 1v1 necesita un segundo rival con entrada. Las apuestas se devolverán.,El modo 1v1 necesita un segundo rival con entrada. Las apuestas se devolverán.
+casino.cobbleroyale.practice.active,Practice mode (no CobbleDollars),Modo práctica (sin CobbleDollars),Modo práctica (sin CobbleDollars)
+casino.cobbleroyale.protocol.incompatible,Incompatible Casinomon Royale client version (protocol v%s required). Please update the mod.,Versión incompatible del cliente de Casinomon Royale (se requiere protocolo v%s). Actualiza el mod.,Versión incompatible del cliente de Casinomon Royale (se requiere protocolo v%s). Actualiza el mod.
+casino.cobbleroyale.result.cards,Hand result recorded.,Resultado de la mano registrado.,Resultado de la mano registrado.
+casino.cobbleroyale.result.payout,Recorded gross return: %s CobbleDollars,Retorno bruto registrado: %s CobbleDollars,Retorno bruto registrado: %s CobbleDollars
+casino.cobbleroyale.result.roulette,Winning pocket: %s,Casilla ganadora: %s,Casilla ganadora: %s
+casino.cobbleroyale.result.slots,Center row: %s · %s · %s,Fila central: %s · %s · %s,Fila central: %s · %s · %s
+casino.cobbleroyale.result.slots_win,WIN! %s paylines · ×%s,¡PREMIO! %s líneas · ×%s,¡PREMIO! %s líneas · ×%s
+casino.cobbleroyale.roulette.no_bets,Place at least one chip before doubling.,Coloca al menos una ficha antes de doblar.,Coloca al menos una ficha antes de doblar.
+casino.cobbleroyale.roulette.no_previous,No previous roulette round to repeat.,No hay una ronda anterior de ruleta para repetir.,No hay una ronda anterior de ruleta para repetir.
+casino.cobbleroyale.round.seconds,%s s remaining,Quedan %s s,Quedan %s s
+casino.cobbleroyale.round.turn,Turn: %s,Turno de %s,Turno de %s
+casino.cobbleroyale.session.limit_reached,You reached the server’s real-wager round limit. Practice mode remains available.,Has alcanzado el límite de rondas con saldo de esta sesión. Puedes seguir en modo práctica.,Llegaste al límite de rondas con saldo de esta sesión. Puedes seguir en modo práctica.
+casino.cobbleroyale.slots.rule,%s: ×%s,%s: ×%s,%s: ×%s
+casino.cobbleroyale.stats.summary,Rounds: %s · Wagered: %s · Authorized gross returns: %s,Rondas: %s · Apostado: %s · Retornos brutos autorizados: %s,Rondas: %s · Apostado: %s · Retornos brutos autorizados: %s
+casino.cobbleroyale.symbol.berry,Berry,Baya,Baya
+casino.cobbleroyale.symbol.great_ball,Great Ball,Super Ball,Super Ball
+casino.cobbleroyale.symbol.poke_ball,Poké Ball,Poké Ball,Poké Ball
+casino.cobbleroyale.symbol.star,Golden 9,9 dorado,9 dorado
+casino.cobbleroyale.symbol.ultra_ball,Ultra Ball,Ultra Ball,Ultra Ball
+casino.cobbleroyale.table.full,This table has reached its viewer limit.,La mesa ha alcanzado su límite de espectadores.,La mesa llegó a su límite de espectadores.
+casino.cobbleroyale.table.join_closed,Wait for the next round to take a seat.,Espera a la próxima ronda para sentarte.,Espera a la siguiente ronda para sentarte.
+casino.cobbleroyale.table.no_chair,No seat is available here.,No hay asientos disponibles en esta mesa.,No hay asientos disponibles en esta mesa.
+casino.cobbleroyale.table.seated,Seated,En un asiento,En un asiento
+casino.cobbleroyale.table.seats,Seats: %s/%s,Asientos: %s/%s,Asientos: %s/%s
+casino.cobbleroyale.table.watching,Spectating,Observando la mesa,Observando la mesa
+casino.cobbleroyale.v3.action.all_in,All-in,Todo,Todo
+casino.cobbleroyale.v3.action.board,Board launch,Embarcar,Embarcar
+casino.cobbleroyale.v3.action.call,Call,Igualar,Igualar
+casino.cobbleroyale.v3.action.cancel,Cancel,Cancelar,Cancelar
+casino.cobbleroyale.v3.action.check,Check,Pasar,Pasar
+casino.cobbleroyale.v3.action.deal_now,Deal cards,Repartir cartas,Repartir cartas
+casino.cobbleroyale.v3.action.draw_third,Draw 3rd card,Robar 3.ª carta,Tomar 3.ª carta
+casino.cobbleroyale.v3.action.finish_round,Finish round,Finalizar ronda,Finalizar ronda
+casino.cobbleroyale.v3.action.flip,Flip coin,Lanzar moneda,Lanzar moneda
+casino.cobbleroyale.v3.action.fold,Fold,Retirarse,Retirarse
+casino.cobbleroyale.v3.action.guess,Guess card,Elegir carta,Elegir carta
+casino.cobbleroyale.v3.action.launch,Launch,Lanzar,Lanzar
+casino.cobbleroyale.v3.action.launch_now,Launch now,Despegar,Despegar
+casino.cobbleroyale.v3.action.new_round,New round,Nueva ronda,Nueva ronda
+casino.cobbleroyale.v3.action.omaha_mode_ai,vs AI,contra IA,contra IA
+casino.cobbleroyale.v3.action.omaha_mode_open,Open table,Mesa abierta,Mesa abierta
+casino.cobbleroyale.v3.action.pass,Pass,Pasar,Pasar
+casino.cobbleroyale.v3.action.play,Play hand,Jugar mano,Jugar mano
+casino.cobbleroyale.v3.action.raise,Raise,Subir,Subir
+casino.cobbleroyale.v3.action.reveal,Reveal tile,Revelar casilla,Revelar casilla
+casino.cobbleroyale.v3.action.reveal_now,Reveal result,Revelar resultado,Revelar resultado
+casino.cobbleroyale.v3.action.roll_now,Roll dice,Lanzar dados,Lanzar dados
+casino.cobbleroyale.v3.action.select_number,Choose number,Elegir número,Elegir número
+casino.cobbleroyale.v3.action.select_sector,Choose sector,Elegir sector,Elegir sector
+casino.cobbleroyale.v3.action.select_side,Choose side,Elegir lado,Elegir lado
+casino.cobbleroyale.v3.action.select_zone,Choose zone,Elegir zona,Elegir zona
+casino.cobbleroyale.v3.action.spin_now,Spin wheel,Girar rueda,Girar rueda
+casino.cobbleroyale.v3.action.start_round,Start round,Iniciar ronda,Iniciar ronda
+casino.cobbleroyale.v3.action.stop,Eject,Detener,Detener
+casino.cobbleroyale.v3.andar_bahar.result,Matched on %s after %s cards.,Coincidencia en %s tras %s cartas.,Coincidencia en %s tras %s cartas.
+casino.cobbleroyale.v3.andar_bahar.status,Reference: %s · Starting: %s · Dealt: %s,Referencia: %s · Inicio: %s · Repartidas: %s,Referencia: %s · Inicio: %s · Repartidas: %s
+casino.cobbleroyale.v3.boule.result,Winning sector: %s (%s),Sector ganador: %s (%s),Sector ganador: %s (%s)
+casino.cobbleroyale.v3.chuck_a_luck.result,"Dice: %s, %s, %s · Matches: %s","Dados: %s, %s, %s · Coincidencias: %s","Dados: %s, %s, %s · Coincidencias: %s"
+casino.cobbleroyale.v3.coin_flip.result,Coin landed on %s (%s).,La moneda cayó en %s (%s).,La moneda cayó en %s (%s).
+casino.cobbleroyale.v3.crash.result,Rocket stopped at %s,Cohete detenido en %s,Cohete detenido en %s
+casino.cobbleroyale.v3.crash.status,Flight altitude: %s · Tick: %s,Altitud: %s · Tick: %s,Altitud: %s · Tick: %s
+casino.cobbleroyale.v3.economy.client_required,Update Casinomon Royale to play at this CobbleDollars table.,Actualiza Casinomon Royale para jugar en esta mesa de CobbleDollars.,Actualiza Casinomon Royale para jugar en esta mesa de CobbleDollars.
+casino.cobbleroyale.v3.economy.gross,Round return: %s CD,Retorno de la ronda: %s CD,Retorno de la ronda: %s CD
+casino.cobbleroyale.v3.economy.waiting_for_players,Waiting for the other players to confirm.,Esperando la confirmación de los demás jugadores.,Esperando la confirmación de los demás jugadores.
+casino.cobbleroyale.v3.fan_tan.result,Winning sector: %s,Sector ganador: %s,Sector ganador: %s
+casino.cobbleroyale.v3.hilo.result,Hi-Lo ended (%s) · +%s pts,Hi-Lo finalizado (%s) · +%s pts,Hi-Lo finalizado (%s) · +%s pts
+casino.cobbleroyale.v3.hilo.status,Current card: %s · Deck: %s · Streak: %s,Carta actual: %s · Mazo: %s · Racha: %s,Carta actual: %s · Mazo: %s · Racha: %s
+casino.cobbleroyale.v3.limbo.result,Target: %s · Result: %s (%s),Objetivo: %s · Resultado: %s (%s),Objetivo: %s · Resultado: %s (%s)
+casino.cobbleroyale.v3.mines.result,Vault outcome: %s · +%s pts,Resultado de bóveda: %s · +%s pts,Resultado de bóveda: %s · +%s pts
+casino.cobbleroyale.v3.mines.status,Vault safe tiles: %s · Hazards: %s,Casillas seguras: %s · Peligros: %s,Casillas seguras: %s · Peligros: %s
+casino.cobbleroyale.v3.omaha.status,Omaha %s · Pot: %s · Board: %s,Omaha %s · Bote: %s · Mesa: %s,Omaha %s · Bote: %s · Mesa: %s
+casino.cobbleroyale.v3.omaha.turn,Turn: %s,Turno: %s,Turno: %s
+casino.cobbleroyale.v3.phase.funding,Reserving CobbleDollars…,Reservando CobbleDollars…,Reservando CobbleDollars…
+casino.cobbleroyale.v3.phase.lobby,Ready to play,Listo para jugar,Listo para jugar
+casino.cobbleroyale.v3.phase.playing,Round in progress,Ronda en curso,Ronda en curso
+casino.cobbleroyale.v3.phase.saving,Recording the result…,Guardando el resultado…,Guardando el resultado…
+casino.cobbleroyale.v3.phase.showing,Round complete,Ronda completada,Ronda completada
+casino.cobbleroyale.v3.phase.staging,Selections open,Selecciones abiertas,Selecciones abiertas
+casino.cobbleroyale.v3.points.round,Round points: +%s,Puntos de ronda: +%s,Puntos de ronda: +%s
+casino.cobbleroyale.v3.points.session,Practice score: %s (practice mode),Puntuación de práctica: %s (modo práctica),Puntuación de práctica: %s (modo práctica)
+casino.cobbleroyale.v3.red_dog.bounds,Bounds: %s – %s · Spread: %s,Límites: %s – %s · Margen: %s,Límites: %s – %s · Margen: %s
+casino.cobbleroyale.v3.red_dog.result,Third card: %s · Outcome: %s,Tercera carta: %s · Resultado: %s,Tercera carta: %s · Resultado: %s
+casino.cobbleroyale.v3.round.cancelled,Round cancelled.,Ronda cancelada.,Ronda cancelada.
+casino.cobbleroyale.v3.stud.result,Court hand: %s · Result: %s,Mano de la corte: %s · Resultado: %s,Mano de la corte: %s · Resultado: %s
+casino.cobbleroyale.v3.stud.status,Court upcard: %s,Carta visible de la corte: %s,Carta visible de la corte: %s
+casino.cobbleroyale.wager.cancelled,The wager could not be confirmed. Affected balances will be reconciled.,No se pudo confirmar la apuesta. Se conciliarán los saldos afectados.,No se pudo confirmar la apuesta. Se conciliarán los saldos afectados.
+casino.cobbleroyale.wager.insufficient,Wager could not be reserved. Check your balance.,No se pudo reservar la apuesta. Comprueba tu saldo.,No se pudo reservar la apuesta. Revisa tu saldo.
+casino.cobbleroyale.wager.limit,Wager outside the allowed range (%s–%s).,Apuesta fuera del intervalo permitido (%s–%s).,Apuesta fuera del rango permitido (%s–%s).
+casino.cobbleroyale.wager.pending,Waiting for Minecraft to save the reserved balance…,Esperando a que Minecraft guarde el saldo en custodia…,Esperando a que Minecraft guarde el saldo en custodia…
+casino.cobbleroyale.wager.proposed,Wager submitted: %s CobbleDollars,Apuesta enviada: %s CobbleDollars,Apuesta enviada: %s CobbleDollars
+casino.cobbleroyale.wager.range,Wager range: %s–%s,Apuesta permitida: %s–%s,Apuesta permitida: %s–%s
+casino.cobbleroyale.wager.reserved,Reserved: %s CobbleDollars,En custodia: %s CobbleDollars,En custodia: %s CobbleDollars
+casino.cobbleroyale.wager.round_limit,Round total exceeds the allowed limit (%s).,El total de la ronda supera el límite permitido (%s).,El total de la ronda supera el límite permitido (%s).
+casino.cobbleroyale.wager.too_many,You can place at most %s bets per spin.,Puedes hacer hasta %s apuestas por giro.,Puedes hacer hasta %s apuestas por giro.
+casino.cobbleroyale.wager.total,Wagered: %s CobbleDollars,Total apostado: %s CobbleDollars,Total apostado: %s CobbleDollars
+entity.cobbleroyale.seat,Casino Seat,Asiento del casino,Asiento del casino
+entity.minecraft.villager.royale_banker,Royale Vault,Cámara Acorazada Royale,Bóveda Royale
+entity.minecraft.villager.royale_battle_gear,Royale Battle Outfitters,Armería Táctica Royale,Armería Táctica Royale
+entity.minecraft.villager.royale_cashier,Royale Pin Gallery,Galería de Pines Royale,Galería de Pines Royale
+entity.minecraft.villager.royale_chip_dealer,Royale Design Atelier,Atelier de Diseño Royale,Atelier de Diseño Royale
+entity.minecraft.villager.royale_mr_lucky,Mr. Lucky’s Capsules,Cápsulas de Mr. Lucky,Cápsulas de Mr. Lucky
+entity.minecraft.villager.royale_prize_dealer,Royale Contract Desk,Salón de Contratos Royale,Salón de Contratos Royale
+entity.minecraft.villager.royale_snackmaster,Royale Tasting Room,Mesa Gourmet Royale,Mesa Gourmet Royale
+entity.minecraft.villager.royale_tm_instructor,Royale Move Salon,Salón de MT Royale,Salón de MT Royale
+item.cobbleroyale.royale_capsule.claim_recorded,This purchase already has a claim receipt or needs administrator review.,Esta compra ya tiene un recibo de canje o requiere revisión de un administrador.,Esta compra ya tiene un recibo de canje o requiere que la revise un administrador.
+item.cobbleroyale.royale_capsule.claimed,Received %s (Lv.%s) in your %s!,¡Recibiste a %s (Nv.%s) en tu %s!,¡Recibiste a %s (Nv.%s) en tu %s!
+item.cobbleroyale.royale_capsule.claimed_shiny,★ SHINY! Received %s (Lv.%s) in your %s! ★,★ ¡SHINY! ¡Recibiste a %s (Nv.%s) en tu %s! ★,★ ¡SHINY! ¡Recibiste a %s (Nv.%s) en tu %s! ★
+item.cobbleroyale.royale_capsule.dest_party,Party,Equipo,Equipo
+item.cobbleroyale.royale_capsule.dest_pc,PC,PC,PC
+item.cobbleroyale.royale_capsule.hint,Right-click to release into your Party or PC,Clic derecho para recibirlo en tu equipo o PC,Clic derecho para recibirlo en tu equipo o PC
+item.cobbleroyale.royale_capsule.storage_full,Your Party and PC are completely full! Free a slot first.,¡Tu equipo y tu PC están llenos! Libera un espacio primero.,¡Tu equipo y tu PC están llenos! Libera un espacio primero.
+item.cobbleroyale.royale_capsule.tier.bonus,Tier: Bonus Pool (43 species),Nivel: Pool Bonus (43 especies),Nivel: Pool Bonus (43 especies)
+item.cobbleroyale.royale_capsule.tier.common,Tier: Common Pool (45 species),Nivel: Pool Común (45 especies),Nivel: Pool Común (45 especies)
+item.cobbleroyale.royale_capsule.tier.legendary,Tier: Legendary Pool (48 species),Nivel: Pool Legendario (48 especies),Nivel: Pool Legendario (48 especies)
+item.cobbleroyale.royale_capsule.tier.rare,Tier: Rare Pool (46 species),Nivel: Pool Raro (46 especies),Nivel: Pool Raro (46 especies)
+item.cobbleroyale.royale_capsule.tier.ultrarare,Tier: Ultra Rare Pool (45 species),Nivel: Pool Ultrararo (45 especies),Nivel: Pool Ultrararo (45 especies)
+item.cobbleroyale.royale_capsule.tier.uncommon,Tier: Uncommon Pool (41 species),Nivel: Pool Poco Común (41 especies),Nivel: Pool Poco Común (41 especies)
+item.cobbleroyale.royale_capsule_bonus,Royale Bonus Pokémon Capsule,Cápsula Pokémon Bonus Royale,Cápsula Pokémon Bonus Royale
+item.cobbleroyale.royale_capsule_common,Royale Common Pokémon Capsule,Cápsula Pokémon Común Royale,Cápsula Pokémon Común Royale
+item.cobbleroyale.royale_capsule_legendary,Royale Legendary Pokémon Capsule,Cápsula Pokémon Legendaria Royale,Cápsula Pokémon Legendaria Royale
+item.cobbleroyale.royale_capsule_rare,Royale Rare Pokémon Capsule,Cápsula Pokémon Rara Royale,Cápsula Pokémon Rara Royale
+item.cobbleroyale.royale_capsule_ultrarare,Royale Ultra Rare Pokémon Capsule,Cápsula Pokémon Ultrarara Royale,Cápsula Pokémon Ultrarara Royale
+item.cobbleroyale.royale_capsule_uncommon,Royale Uncommon Pokémon Capsule,Cápsula Pokémon Poco Común Royale,Cápsula Pokémon Poco Común Royale
+item.cobbleroyale.royale_contract.hint,Right-click to recruit into your Party or PC,Clic derecho para reclutarlo en tu equipo o PC,Clic derecho para reclutarlo en tu equipo o PC
+item.cobbleroyale.royale_contract.stats,Guaranteed Lv.%s · %s+ IVs · Boosted Shiny (1/512),Nv.%s garantizado · %s+ IVs · Shiny potenciado (1/512),Nv.%s garantizado · %s+ IVs · Shiny potenciado (1/512)
+item.cobbleroyale.royale_contract_ditto,Royale Pokémon Contract: Ditto,Contrato Pokémon Royale: Ditto,Contrato Pokémon Royale: Ditto
+item.cobbleroyale.royale_contract_dratini,Royale Pokémon Contract: Dratini,Contrato Pokémon Royale: Dratini,Contrato Pokémon Royale: Dratini
+item.cobbleroyale.royale_contract_eevee,Royale Pokémon Contract: Eevee,Contrato Pokémon Royale: Eevee,Contrato Pokémon Royale: Eevee
+item.cobbleroyale.royale_contract_porygon,Royale Pokémon Contract: Porygon,Contrato Pokémon Royale: Porygon,Contrato Pokémon Royale: Porygon
+item.cobbleroyale.royale_contract_rotom,Royale Pokémon Contract: Rotom,Contrato Pokémon Royale: Rotom,Contrato Pokémon Royale: Rotom
+item.cobbleroyale.royale_contract_scyther,Royale Pokémon Contract: Scyther,Contrato Pokémon Royale: Scyther,Contrato Pokémon Royale: Scyther
+item.cobbleroyale.royale_pin.lore,Casinomon Royale Collectible Enamel Medallion,Medallón esmaltado coleccionable de Casinomon Royale,Medallón esmaltado coleccionable de Casinomon Royale
+item.cobbleroyale.royale_pin.series_name,%s Royale Pin,Pin Royale de %s,Pin Royale de %s
+item.cobbleroyale.royale_pin_bellsprout,Royale Bellsprout Pin,Pin Royale de Bellsprout,Pin Royale de Bellsprout
+item.cobbleroyale.royale_pin_ditto,Royale Ditto Pin,Pin Royale de Ditto,Pin Royale de Ditto
+item.cobbleroyale.royale_pin_dratini,Royale Dratini Pin,Pin Royale de Dratini,Pin Royale de Dratini
+item.cobbleroyale.royale_pin_eevee,Royale Eevee Pin,Pin Royale de Eevee,Pin Royale de Eevee
+item.cobbleroyale.royale_pin_litwick,Royale Litwick Pin,Pin Royale de Litwick,Pin Royale de Litwick
+item.cobbleroyale.royale_pin_porygon,Royale Porygon Pin,Pin Royale de Porygon,Pin Royale de Porygon
+item.cobbleroyale.royale_pin_rotom,Royale Rotom Pin,Pin Royale de Rotom,Pin Royale de Rotom
+item.cobbleroyale.royale_pin_scyther,Royale Scyther Pin,Pin Royale de Scyther,Pin Royale de Scyther
+item.cobbleroyale.royale_pin_staryu,Royale Staryu Pin,Pin Royale de Staryu,Pin Royale de Staryu
+item.cobbleroyale.royale_pin_tyrogue,Royale Tyrogue Pin,Pin Royale de Tyrogue,Pin Royale de Tyrogue
+item.cobbleroyale.royale_species_contract,Royale Pokémon Contract,Contrato Pokémon Royale,Contrato Pokémon Royale
+itemGroup.cobbleroyale.casino,Casinomon Royale,Casinomon Royale,Casinomon Royale
+screen.cobbleroyale.balance,Balance · CD,Saldo · CD,Saldo · CD
+screen.cobbleroyale.blackjack.banner,BLACKJACK · 3:2,BLACKJACK · 3:2,BLACKJACK · 3:2
+screen.cobbleroyale.blackjack.dealer_hand,Dealer’s Hand: %s,Mano del crupier: %s,Mano del crupier: %s
+screen.cobbleroyale.blackjack.lose_banner,DEALER WINS,GANA LA BANCA,GANA LA CASA
+screen.cobbleroyale.blackjack.play,Play,Jugar,Jugar
+screen.cobbleroyale.blackjack.player_hand,Your Hand: %s,Tu mano: %s,Tu mano: %s
+screen.cobbleroyale.blackjack.push_banner,PUSH · TIE,EMPATE,EMPATE
+screen.cobbleroyale.blackjack.return_banner,RETURNED %s,DEVUELTO %s,DEVUELTO %s
+screen.cobbleroyale.blackjack.win_banner,WIN! +%s,¡PREMIO! +%s,¡GANASTE! +%s
+screen.cobbleroyale.blinds,Blinds,Ciegas,Ciegas
+screen.cobbleroyale.close,Close,Cerrar,Cerrar
+screen.cobbleroyale.community,Community cards,Comunitarias,Comunitarias
+screen.cobbleroyale.compact.american_roulette,Roulette · 00,Ruleta · 00,Ruleta · 00
+screen.cobbleroyale.compact.blackjack,Blackjack,Blackjack,Blackjack
+screen.cobbleroyale.compact.european_roulette,Roulette · 0,Ruleta · 0,Ruleta · 0
+screen.cobbleroyale.compact.poker,Hold’em,Hold’em,Hold’em
+screen.cobbleroyale.compact.slots,Slots,Tragaperras,Tragamonedas
+screen.cobbleroyale.currency,CobbleDollars,CobbleDollars,CobbleDollars
+screen.cobbleroyale.dealer,Dealer,Crupier,Crupier
+screen.cobbleroyale.disconnected,The table connection is unavailable.,La conexión con la mesa no está disponible.,La conexión con la mesa no está disponible.
+screen.cobbleroyale.grand.action_value,%s %s,%s %s,%s %s
+screen.cobbleroyale.grand.andar,Andar,Andar,Andar
+screen.cobbleroyale.grand.andar_bahar,Andar Bahar · Hoenn Dual Shrine,Andar Bahar · Santuario Hoenn,Andar Bahar · Santuario Hoenn
+screen.cobbleroyale.grand.bahar,Bahar,Bahar,Bahar
+screen.cobbleroyale.grand.black,Black,Negro,Negro
+screen.cobbleroyale.grand.boule,Boule · Elemental Sphere Arena,Boule · Arena de Esferas,Boule · Arena de Esferas
+screen.cobbleroyale.grand.cash_out,Stop,Detener,Detener
+screen.cobbleroyale.grand.cd_balance,Balance: %s CD,Saldo: %s CD,Saldo: %s CD
+screen.cobbleroyale.grand.cd_confirmed,✓ %s CD,✓ %s CD,✓ %s CD
+screen.cobbleroyale.grand.cd_insufficient,Low CD: %s CD,Saldo bajo: %s CD,Saldo bajo: %s CD
+screen.cobbleroyale.grand.cd_wager,Wager: %s CD,Apuesta: %s CD,Apuesta: %s CD
+screen.cobbleroyale.grand.chuck_a_luck,Chuck-a-Luck · Electric Dice Chamber,Chuck-a-Luck · Cámara Eléctrica,Chuck-a-Luck · Cámara Eléctrica
+screen.cobbleroyale.grand.coin_flip,Coin Flip · Poké Token Mint,Moneda · Ceca Poké Token,Moneda · Ceca Poké Token
+screen.cobbleroyale.grand.community,Community,Comunitarias,Comunitarias
+screen.cobbleroyale.grand.confirm,Confirm,Confirmar,Confirmar
+screen.cobbleroyale.grand.confirm_action,Confirm %s?,¿Confirmar %s?,¿Confirmar %s?
+screen.cobbleroyale.grand.covered,Covered,Oculto,Oculto
+screen.cobbleroyale.grand.crash,Crash · Celestial Flight Simulator,Crash · Vuelo Celestial,Crash · Vuelo Celestial
+screen.cobbleroyale.grand.dealer,Dealer,Crupier,Crupier
+screen.cobbleroyale.grand.disconnected,Disconnected,Sin conexión,Sin conexión
+screen.cobbleroyale.grand.down,Lower,Menor,Menor
+screen.cobbleroyale.grand.eco_config_error,Wager config error,Error de apuesta,Error de apuesta
+screen.cobbleroyale.grand.eco_disabled,Economy off,Economía desact.,Economía desact.
+screen.cobbleroyale.grand.eco_funding,Reserving CD…,Reservando CD…,Reservando CD…
+screen.cobbleroyale.grand.eco_paused,Economy paused,Economía en pausa,Economía en pausa
+screen.cobbleroyale.grand.eco_provider_incompatible,Incompatible CD,CD incompatible,CD incompatible
+screen.cobbleroyale.grand.eco_provider_missing,No CobbleDollars,Sin CobbleDollars,Sin CobbleDollars
+screen.cobbleroyale.grand.eco_saving,Settling CD…,Liquidando CD…,Liquidando CD…
+screen.cobbleroyale.grand.eco_starting,Connecting CD…,Conectando CD…,Conectando CD…
+screen.cobbleroyale.grand.eco_storage_failed,Storage fault,Fallo almacén,Fallo almacén
+screen.cobbleroyale.grand.eco_unavailable,CD unavailable,CD no disponible,CD no disponible
+screen.cobbleroyale.grand.error,Table unavailable,Mesa no disponible,Mesa no disponible
+screen.cobbleroyale.grand.even,Even,Par,Par
+screen.cobbleroyale.grand.fan_tan,Fan-Tan · Johto Fortune Pavilion,Fan-Tan · Pabellón Johto,Fan-Tan · Pabellón Johto
+screen.cobbleroyale.grand.free_mode_badge,CobbleDollars,CobbleDollars,CobbleDollars
+screen.cobbleroyale.grand.free_mode_tooltip,CobbleDollars economy,Economía CobbleDollars,Economía CobbleDollars
+screen.cobbleroyale.grand.go_back,Back,Volver,Volver
+screen.cobbleroyale.grand.gold,Gold,Dorado,Dorado
+screen.cobbleroyale.grand.hand,Your hand,Tu mano,Tu mano
+screen.cobbleroyale.grand.heads,Crown,Corona,Corona
+screen.cobbleroyale.grand.height,Height,Altura,Altura
+screen.cobbleroyale.grand.high,High,Alto,Alto
+screen.cobbleroyale.grand.hilo,Hi-Lo · Trainer Card Terminal,Mayor o menor · Terminal de Cartas,Mayor o menor · Terminal de Cartas
+screen.cobbleroyale.grand.launch_value,Launch %s,Lanzar %s,Lanzar %s
+screen.cobbleroyale.grand.leave,Leave,Salir,Salir
+screen.cobbleroyale.grand.limbo,Limbo · Psychic Energy Reactor,Limbo · Reactor Psíquico,Limbo · Reactor Psíquico
+screen.cobbleroyale.grand.low,Low,Bajo,Bajo
+screen.cobbleroyale.grand.mine,Hazard,Peligro,Peligro
+screen.cobbleroyale.grand.mines,Mines · Underground Crystal Vault,Minas · Bóveda Subterránea,Minas · Bóveda Subterránea
+screen.cobbleroyale.grand.next_actions,More actions,Más acciones,Más acciones
+screen.cobbleroyale.grand.odd,Odd,Impar,Impar
+screen.cobbleroyale.grand.omaha,Omaha · Champion's Royal Table,Omaha · Mesa Real del Campeón,Omaha · Mesa Real del Campeón
+screen.cobbleroyale.grand.open,Open cell %s,Abrir casilla %s,Abrir casilla %s
+screen.cobbleroyale.grand.outcome_dealer_no_qualify,Dealer did not qualify,El crupier no calificó,El crupier no calificó
+screen.cobbleroyale.grand.outcome_deck_exhausted,Deck exhausted,Mazo agotado,Mazo agotado
+screen.cobbleroyale.grand.outcome_finished,Stopped,Final voluntario,Final voluntario
+screen.cobbleroyale.grand.outcome_folded,Folded,Retirada,Retirada
+screen.cobbleroyale.grand.outcome_hazard,Mine revealed,Mina descubierta,Mina descubierta
+screen.cobbleroyale.grand.outcome_hit,Hit,Acierto,Acierto
+screen.cobbleroyale.grand.outcome_loss,Loss,Derrota,Derrota
+screen.cobbleroyale.grand.outcome_miss,Miss,Fallo,Fallo
+screen.cobbleroyale.grand.outcome_none,No match,Sin coincidencia,Sin coincidencia
+screen.cobbleroyale.grand.outcome_push,Tie,Empate,Empate
+screen.cobbleroyale.grand.outcome_safe,Safe,Casilla segura,Casilla segura
+screen.cobbleroyale.grand.outcome_spectator,Spectating,Observando,Observando
+screen.cobbleroyale.grand.outcome_vault_cleared,Vault cleared,Bóveda despejada,Bóveda despejada
+screen.cobbleroyale.grand.outcome_win,Win,Victoria,Victoria
+screen.cobbleroyale.grand.pending,Awaiting confirmation,Esperando confirmación,Esperando confirmación
+screen.cobbleroyale.grand.pick,Select %s,Elegir %s,Elegir %s
+screen.cobbleroyale.grand.points,%s round points,%s puntos de ronda,%s puntos de ronda
+screen.cobbleroyale.grand.pot,Pot,Bote,Bote
+screen.cobbleroyale.grand.pot_value,Pot %s,Bote %s,Bote %s
+screen.cobbleroyale.grand.practice,Practice,Práctica,Práctica
+screen.cobbleroyale.grand.previous_actions,Previous actions,Acciones anteriores,Acciones anteriores
+screen.cobbleroyale.grand.raise_value,Raise to %s,Subir a %s,Subir a %s
+screen.cobbleroyale.grand.rank_flush,Flush,Color,Color
+screen.cobbleroyale.grand.rank_four_of_a_kind,Four of a kind,Póker,Póker
+screen.cobbleroyale.grand.rank_full_house,Full house,Full,Full
+screen.cobbleroyale.grand.rank_high_card,High card,Carta alta,Carta alta
+screen.cobbleroyale.grand.rank_pair,Pair,Pareja,Pareja
+screen.cobbleroyale.grand.rank_straight,Straight,Escalera,Escalera
+screen.cobbleroyale.grand.rank_straight_flush,Straight flush,Escalera de color,Escalera de color
+screen.cobbleroyale.grand.rank_three_of_a_kind,Three of a kind,Trío,Trío
+screen.cobbleroyale.grand.rank_two_pair,Two pair,Doble pareja,Doble pareja
+screen.cobbleroyale.grand.ready,Ready,En espera,En espera
+screen.cobbleroyale.grand.red,Red,Rojo,Rojo
+screen.cobbleroyale.grand.red_dog,Red Dog · Fire-Type Card Table,Red Dog · Mesa Fuego,Red Dog · Mesa Fuego
+screen.cobbleroyale.grand.red_dog_result_consecutive_push,Consecutive ranks,Valores consecutivos,Valores consecutivos
+screen.cobbleroyale.grand.red_dog_result_in_spread,Inside the spread,Dentro del intervalo,Dentro del intervalo
+screen.cobbleroyale.grand.red_dog_result_out_of_spread,Outside the spread,Fuera del intervalo,Fuera del intervalo
+screen.cobbleroyale.grand.red_dog_result_pair_push,Pair push,Empate por pareja,Empate por pareja
+screen.cobbleroyale.grand.red_dog_result_pair_triple,Three of a kind,Trío,Trío
+screen.cobbleroyale.grand.red_dog_result_passed,Passed,Pasó,Pasó
+screen.cobbleroyale.grand.remainder,Remainder,Resto,Resto
+screen.cobbleroyale.grand.result,Result,Resultado,Resultado
+screen.cobbleroyale.grand.safe,Gem,Gema,Gema
+screen.cobbleroyale.grand.session_points,%s CD,%s CD,%s CD
+screen.cobbleroyale.grand.side_count,%s (%s),%s (%s),%s (%s)
+screen.cobbleroyale.grand.spread,Spread %s,Intervalo %s,Intervalo %s
+screen.cobbleroyale.grand.stud,Caribbean Stud · Alola Resort,Caribbean Stud · Salón Alola,Caribbean Stud · Salón Alola
+screen.cobbleroyale.grand.tails,Crest,Emblema,Emblema
+screen.cobbleroyale.grand.target,Target,Objetivo,Objetivo
+screen.cobbleroyale.grand.target_down,− Target,− Objetivo,− Objetivo
+screen.cobbleroyale.grand.target_up,+ Target,+ Objetivo,+ Objetivo
+screen.cobbleroyale.grand.tie,Tie,Empate,Empate
+screen.cobbleroyale.grand.up,Higher,Mayor,Mayor
+screen.cobbleroyale.grand.waiting,Waiting for table,Esperando a la mesa,Esperando a la mesa
+screen.cobbleroyale.last_payout,Last payout,Último pago,Último pago
+screen.cobbleroyale.merchant.balance,Balance: %s CD,Saldo: %s CD,Saldo: %s CD
+screen.cobbleroyale.merchant.buy,Buy,Comprar,Comprar
+screen.cobbleroyale.merchant.category.ability_training,Ability Training,Entrenamiento de habilidad,Entrenamiento de habilidad
+screen.cobbleroyale.merchant.category.advanced_training,Advanced training,Entrenamiento avanzado,Entrenamiento avanzado
+screen.cobbleroyale.merchant.category.all,All offers,Todas las ofertas,Todas las ofertas
+screen.cobbleroyale.merchant.category.attack_tms,Attack TMs,MT de ataque,MT de ataque
+screen.cobbleroyale.merchant.category.barter_1_way,Barters,Trueques,Trueques
+screen.cobbleroyale.merchant.category.battle_items,Battle items,Objetos de combate,Objetos de combate
+screen.cobbleroyale.merchant.category.capture_supplies,Capture supplies,Captura,Captura
+screen.cobbleroyale.merchant.category.curries,Curries,Curris,Curris
+screen.cobbleroyale.merchant.category.ev_vitamins,EV Vitamins,Vitaminas de EV,Vitaminas de EV
+screen.cobbleroyale.merchant.category.evolution_stones,Evolution Stones,Piedras evolutivas,Piedras evolutivas
+screen.cobbleroyale.merchant.category.featured_pokemon,Featured Pokémon,Pokémon directos,Pokémon directos
+screen.cobbleroyale.merchant.category.food,Food,Comida,Comida
+screen.cobbleroyale.merchant.category.fossil_barter_1_way,Fossil barters,Trueques de fósiles,Trueques de fósiles
+screen.cobbleroyale.merchant.category.fossils,Fossils,Fósiles,Fósiles
+screen.cobbleroyale.merchant.category.nature_mints,Nature Mints,Mentas de naturaleza,Mentas de naturaleza
+screen.cobbleroyale.merchant.category.pokemon_gacha,Random Pokémon,Pokémon al azar,Pokémon al azar
+screen.cobbleroyale.merchant.category.pokemon_pins,Pokémon Pins,Pins Pokémon Royale,Pins Pokémon Royale
+screen.cobbleroyale.merchant.category.recovery_supplies,Recovery supplies,Botiquín y curación,Botiquín y curación
+screen.cobbleroyale.merchant.category.royale_cafe,Royale Café,Café Royale,Café Royale
+screen.cobbleroyale.merchant.category.sandwiches,Sandwiches,Sándwiches,Sándwiches
+screen.cobbleroyale.merchant.category.special_food,Specialty food,Especialidades,Especialidades
+screen.cobbleroyale.merchant.category.specialty_banker,Rare Materials,Materiales de alto valor,Materiales de alto valor
+screen.cobbleroyale.merchant.category.specialty_battle_gear,Competitive Held Items,Equipamiento competitivo,Equipamiento competitivo
+screen.cobbleroyale.merchant.category.specialty_cashier,Pokémon Enamel Pins,Pines Pokémon,Pines Pokémon
+screen.cobbleroyale.merchant.category.specialty_chip_dealer,Royale Decor,Decoración Royale,Decoración Royale
+screen.cobbleroyale.merchant.category.specialty_mr_lucky,Random Pokémon Capsules,Cápsulas Pokémon,Cápsulas Pokémon
+screen.cobbleroyale.merchant.category.specialty_pok_balls,Specialty Poké Balls,Poké Balls especiales,Poké Balls especiales
+screen.cobbleroyale.merchant.category.specialty_prize_dealer,Guaranteed Pokémon,Pokémon garantizados,Pokémon garantizados
+screen.cobbleroyale.merchant.category.specialty_snackmaster,Signature Dishes,Gastronomía de autor,Gastronomía de autor
+screen.cobbleroyale.merchant.category.specialty_tm_instructor,Special Technical Machines,MT especiales,MT especiales
+screen.cobbleroyale.merchant.category.status_tms,Status TMs,MT de estado,MT de estado
+screen.cobbleroyale.merchant.category.tms,TMs,MT,MT
+screen.cobbleroyale.merchant.category.training_supplies,Training supplies,Suministros de entrenamiento,Suministros de entrenamiento
+screen.cobbleroyale.merchant.category.type_boost,Type boosts,Potenciadores de tipo,Potenciadores de tipo
+screen.cobbleroyale.merchant.confirm,Confirm,Confirmar,Confirmar
+screen.cobbleroyale.merchant.direct_pokemon,Direct Pokémon · %s,Pokémon directo · %s,Pokémon directo · %s
+screen.cobbleroyale.merchant.empty,No available offers,Sin ofertas disponibles,Sin ofertas disponibles
+screen.cobbleroyale.merchant.err.ambiguous,Operation frozen for manual admin review,Operación congelada para revisión manual,Operación congelada para revisión manual
+screen.cobbleroyale.merchant.err.cycle_changed,The market renewed. Select an offer from the new cycle.,El mercado se ha renovado. Elige una oferta del nuevo ciclo.,El mercado se renovó. Elige una oferta del nuevo ciclo.
+screen.cobbleroyale.merchant.err.in_flight,Another merchant operation is already in flight,Ya hay una operación comercial en curso,Ya hay una operación comercial en curso
+screen.cobbleroyale.merchant.err.insufficient,Insufficient CobbleDollars or items,CobbleDollars u objetos insuficientes,CobbleDollars u objetos insuficientes
+screen.cobbleroyale.merchant.err.invalid,"Invalid merchant, range, or offer state","Comerciante, distancia u oferta inválidos","Comerciante, distancia u oferta inválidos"
+screen.cobbleroyale.merchant.err.inventory_full,Inventory is full,Inventario lleno,Inventario lleno
+screen.cobbleroyale.merchant.err.market_unavailable,The market is temporarily unavailable.,El mercado no está disponible en este momento.,El mercado no está disponible por el momento.
+screen.cobbleroyale.merchant.err.out_of_stock,Out of stock,Sin stock,Sin stock
+screen.cobbleroyale.merchant.err.payment_cancelled,Purchase canceled. Any debit is reversed.,Compra cancelada. Se revierte cualquier débito.,Compra cancelada. Se revierte cualquier débito.
+screen.cobbleroyale.merchant.err.replay,Duplicate or expired purchase confirmation,Confirmación de compra duplicada o caducada,Confirmación de compra duplicada o caducada
+screen.cobbleroyale.merchant.err.storage_full,Party and PC storage are full,Equipo y PC llenos,Equipo y PC llenos
+screen.cobbleroyale.merchant.example,Example from this pool,Ejemplo de la selección,Ejemplo de la selección
+screen.cobbleroyale.merchant.filter_rarity,Filter by rarity (%s),Filtrar por rareza (%s),Filtrar por rareza (%s)
+screen.cobbleroyale.merchant.locked,Locked,Bloqueado,Bloqueado
+screen.cobbleroyale.merchant.move_disc,TM %s,MT %s,MT %s
+screen.cobbleroyale.merchant.no_matches,No matching offers,Sin coincidencias,Sin coincidencias
+screen.cobbleroyale.merchant.ok.pokemon,Pokemon reward delivered: %s (Lv.%s),Recompensa Pokémon entregada: %s (Nv.%s),Recompensa Pokémon entregada: %s (Nv.%s)
+screen.cobbleroyale.merchant.ok.purchased,Purchase completed: %s,Compra completada: %s,Compra completada: %s
+screen.cobbleroyale.merchant.pending,Processing…,Procesando…,Procesando…
+screen.cobbleroyale.merchant.pokemon_form.alolan,Alolan %s,%s de Alola,%s de Alola
+screen.cobbleroyale.merchant.pokemon_form.galarian,Galarian %s,%s de Galar,%s de Galar
+screen.cobbleroyale.merchant.pokemon_form.hisuian,Hisuian %s,%s de Hisui,%s de Hisui
+screen.cobbleroyale.merchant.pokemon_form.paldean,Paldean %s,%s de Paldea,%s de Paldea
+screen.cobbleroyale.merchant.pool.bonus,Random Pokémon · Bonus,Pokémon aleatorio · Bonus,Pokémon aleatorio · Bonus
+screen.cobbleroyale.merchant.pool.common,Random Pokémon · Common,Pokémon al azar · Común,Pokémon al azar · Común
+screen.cobbleroyale.merchant.pool.legendary,Random Pokémon · Legendary,Pokémon aleatorio · Legendario,Pokémon aleatorio · Legendario
+screen.cobbleroyale.merchant.pool.rare,Random Pokémon · Rare,Pokémon al azar · Raro,Pokémon al azar · Raro
+screen.cobbleroyale.merchant.pool.ultrarare,Random Pokémon · Ultra Rare,Pokémon aleatorio · Ultrararo,Pokémon aleatorio · Ultrararo
+screen.cobbleroyale.merchant.pool.uncommon,Random Pokémon · Uncommon,Pokémon al azar · Poco común,Pokémon al azar · Poco común
+screen.cobbleroyale.merchant.pool_showcase,%s (%s in pool),%s (%s en el pool),%s (%s en el pool)
+screen.cobbleroyale.merchant.preview_only,Preview Only,Solo vista previa,Solo vista previa
+screen.cobbleroyale.merchant.price_cd,%s CD,%s CD,%s CD
+screen.cobbleroyale.merchant.product.cobblecuisine.bean_medley_curry,§3Bean Medley Curry§r,Curry de legumbres variadas,Curry de legumbres variadas
+screen.cobbleroyale.merchant.product.cobblecuisine.beanburger_curry,§6Beanburger Curry§r,Curry de hamburguesa vegetal,Curry de hamburguesa vegetal
+screen.cobbleroyale.merchant.product.cobblecuisine.berry_grain_cake,§eBerry & Grain Cake§r,Pastel de bayas y cereales,Pastel de bayas y cereales
+screen.cobbleroyale.merchant.product.cobblecuisine.bitter_herb_medley_curry,§5Bitter Herb Medley Curry§r,Curry de hierbas amargas,Curry de hierbas amargas
+screen.cobbleroyale.merchant.product.cobblecuisine.bitter_jambon_beurre,§fJambon Beurre§r,Bocadillo de jamón y mantequilla,Sándwich de jamón y mantequilla
+screen.cobbleroyale.merchant.product.cobblecuisine.bitter_leek_curry,§9Bitter Leek Curry§r,Curry amargo de puerro,Curry amargo de puerro
+screen.cobbleroyale.merchant.product.cobblecuisine.bitter_potato_sandwich,§6Bitter Potato Sandwich§r,Bocadillo amargo de patata,Sándwich amargo de papa
+screen.cobbleroyale.merchant.product.cobblecuisine.calm_mind_fruit_salad,Calm Mind Fruit Salad,Ensalada de frutas de Paz Mental,Ensalada de frutas de Paz Mental
+screen.cobbleroyale.merchant.product.cobblecuisine.citrus_pokepuff,Citrus Poképuff,Pokélito cítrico,Pokélito cítrico
+screen.cobbleroyale.merchant.product.cobblecuisine.coffee,§bTeddiursa Iced Coffee§r,Café helado de Teddiursa,Café frío de Teddiursa
+screen.cobbleroyale.merchant.product.cobblecuisine.deluxe_bb_shake,Deluxe BB Shake,Batido BB prémium,Batido BB prémium
+screen.cobbleroyale.merchant.product.cobblecuisine.dream_eater_butter_curry,§1Dream-Eater Butter Curry§r,Curry de mantequilla de Comesueños,Curry de mantequilla de Comesueños
+screen.cobbleroyale.merchant.product.cobblecuisine.drought_katsu_curry,§cDrought Katsu Curry§r,Curry katsu de Sequía,Curry katsu de Sequía
+screen.cobbleroyale.merchant.product.cobblecuisine.dry_bone_curry,§6Salty Bone Curry§r,Curry salado de hueso,Curry salado de hueso
+screen.cobbleroyale.merchant.product.cobblecuisine.dry_frozen_curry,§bDry Frozen Curry§r,Curry seco helado,Curry seco helado
+screen.cobbleroyale.merchant.product.cobblecuisine.dry_hefty_sandwich,§3Dry Hefty Sandwich§r,Bocadillo seco contundente,Sándwich seco contundente
+screen.cobbleroyale.merchant.product.cobblecuisine.dry_smoked_tail_curry,§dDry-Smoked Tail Curry§r,Curry seco de cola ahumada,Curry seco de cola ahumada
+screen.cobbleroyale.merchant.product.cobblecuisine.dry_smoky_sandwich,§1Dry Smoky Sandwich§r,Bocadillo seco ahumado,Sándwich seco ahumado
+screen.cobbleroyale.merchant.product.cobblecuisine.dry_tower_sandwich,§7Dry Tower Sandwich§r,Bocadillo seco de varios pisos,Sándwich seco de varios niveles
+screen.cobbleroyale.merchant.product.cobblecuisine.eclair,Clodsire Éclair,Éclair de Clodsire,Éclair de Clodsire
+screen.cobbleroyale.merchant.product.cobblecuisine.fruit_honey_cake,§2Fruit & Honey Cake§r,Pastel de frutas y miel,Pastel de frutas y miel
+screen.cobbleroyale.merchant.product.cobblecuisine.fruit_punch,§dFruit Punch§r,Ponche de frutas,Ponche de frutas
+screen.cobbleroyale.merchant.product.cobblecuisine.fruity_flan,Jigglypuff Fruit Flan,Flan de frutas de Jigglypuff,Flan de frutas de Jigglypuff
+screen.cobbleroyale.merchant.product.cobblecuisine.lemon_soda,§9Bouncy Brionne Soda§r,Refresco de limón de Brionne,Refresco de limón de Brionne
+screen.cobbleroyale.merchant.product.cobblecuisine.lilligant_floral_tea,Lilligant Floral Tea,Té floral de Lilligant,Té floral de Lilligant
+screen.cobbleroyale.merchant.product.cobblecuisine.mild_honey_curry,§2Mild Honey Curry§r,Curry suave de miel,Curry suave de miel
+screen.cobbleroyale.merchant.product.cobblecuisine.miltank_mix_au_lait,§aMiltank Mix au Lait§r,Batido lácteo de Miltank,Batido lácteo de Miltank
+screen.cobbleroyale.merchant.product.cobblecuisine.mint_pokepuff,Mint Poképuff,Pokélito de menta,Pokélito de menta
+screen.cobbleroyale.merchant.product.cobblecuisine.mocha_pokepuff,Mocha Poképuff,Pokélito de moca,Pokélito de moca
+screen.cobbleroyale.merchant.product.cobblecuisine.moomoo_caprese_salad,Moomoo Caprese Salad,Ensalada caprese de Leche Mu-mu,Ensalada caprese de Leche Mu-mu
+screen.cobbleroyale.merchant.product.cobblecuisine.ninja_curry,§8Ninja Curry§r,Curry ninja,Curry ninja
+screen.cobbleroyale.merchant.product.cobblecuisine.petal_blizzard_layered_salad,Petal Blizzard Layered Salad,Ensalada en capas de Tormenta Floral,Ensalada en capas de Tormenta Floral
+screen.cobbleroyale.merchant.product.cobblecuisine.protein_smoothie,§cProtein Smoothie§r,Batido de proteínas,Batido de proteínas
+screen.cobbleroyale.merchant.product.cobblecuisine.salty_boiled_egg_curry,§fSalty Boiled Egg Curry§r,Curry salado de huevo cocido,Curry salado de huevo cocido
+screen.cobbleroyale.merchant.product.cobblecuisine.salty_egg_sandwich,§4Salty Egg Sandwich§r,Bocadillo salado de huevo,Sándwich salado de huevo
+screen.cobbleroyale.merchant.product.cobblecuisine.salty_tofu_sandwich,§9Salty Tofu Sandwich§r,Bocadillo salado de tofu,Sándwich salado de tofu
+screen.cobbleroyale.merchant.product.cobblecuisine.salty_vegetable_sandwich,§aBitter Veggie Sandwich§r,Bocadillo amargo de verduras,Sándwich amargo de verduras
+screen.cobbleroyale.merchant.product.cobblecuisine.snoozy_tomato_salad,Snoozy Tomato Salad,Ensalada de tomate soñolienta,Ensalada de tomate soñolienta
+screen.cobbleroyale.merchant.product.cobblecuisine.sour_cheese_sandwich,§fSour Cheese Sandwich§r,Bocadillo ácido de queso,Sándwich ácido de queso
+screen.cobbleroyale.merchant.product.cobblecuisine.sour_pickle_sandwich,§dSour Pickle Sandwich§r,Bocadillo ácido de pepinillos,Sándwich ácido de pepinillos
+screen.cobbleroyale.merchant.product.cobblecuisine.spice_pokepuff,Spice Poképuff,Pokélito especiado,Pokélito especiado
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_claw_sandwich,§6Salty Claw Sandwich§r,Bocadillo salado de pinza,Sándwich salado de pinza
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_fillet_sandwich,§5Bitter Fillet Sandwich§r,Bocadillo amargo de filete,Sándwich amargo de filete
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_five_alarm_sandwich,§cSpicy Five Alarm Sandwich§r,Bocadillo de cinco alarmas,Sándwich de cinco alarmas
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_ham_sandwich,§8Spicy Ham Sandwich§r,Bocadillo picante de jamón,Sándwich picante de jamón
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_mushroom_medley_curry,§aSpicy Mushroom Medley Curry§r,Curry picante de setas variadas,Curry picante de hongos variadas
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_noodle_sandwich,§3Spicy Noodle Sandwich§r,Bocadillo picante de fideos,Sándwich picante de fideos
+screen.cobbleroyale.merchant.product.cobblecuisine.spicy_potato_curry,§7Spicy Potato Curry§r,Curry picante de patata,Curry picante de papa
+screen.cobbleroyale.merchant.product.cobblecuisine.superpower_extreme_salad,Superpower Extreme Salad,Ensalada extrema de Fuerza Bruta,Ensalada extrema de Fuerza Bruta
+screen.cobbleroyale.merchant.product.cobblecuisine.sweet_apple_curry,§3Sweet Apple Curry§r,Curry dulce de manzana,Curry dulce de manzana
+screen.cobbleroyale.merchant.product.cobblecuisine.sweet_dessert_sandwich,§bSweet Dessert Sandwich§r,Bocadillo dulce de postre,Sándwich dulce de postre
+screen.cobbleroyale.merchant.product.cobblecuisine.sweet_pokepuff,Sweet Poképuff,Pokélito dulce,Pokélito dulce
+screen.cobbleroyale.merchant.product.cobblecuisine.sweet_whipped_cream_curry,§dSweet Whipped Cream Curry§r,Curry dulce de nata montada,Curry dulce de crema batida
+screen.cobbleroyale.merchant.product.cobblecuisine.twin_mushroom_cake,§5Twin Mushroom Cake§r,Pastel de dos setas,Pastel de dos hongos
+screen.cobbleroyale.merchant.product.cobblecuisine.vegetable_honey_cake,§dVegetable & Honey Cake§r,Pastel de verduras y miel,Pastel de verduras y miel
+screen.cobbleroyale.merchant.product.cobblecuisine.zing_zap_curry,§eZing-Zap Curry§r,Curry de Electropunzada,Curry de Electropunzada
+screen.cobbleroyale.merchant.quantity,%s × %s,%s × %s,%s × %s
+screen.cobbleroyale.merchant.rarity.all,All rarities,Todas las rarezas,Todas las rarezas
+screen.cobbleroyale.merchant.rarity.common,Common,Común,Común
+screen.cobbleroyale.merchant.rarity.epic,Epic,Épica,Épica
+screen.cobbleroyale.merchant.rarity.exclusive,Exclusive,Exclusiva,Exclusiva
+screen.cobbleroyale.merchant.rarity.legendary,Legendary,Legendaria,Legendaria
+screen.cobbleroyale.merchant.rarity.rare,Rare,Rara,Rara
+screen.cobbleroyale.merchant.rarity.uncommon,Uncommon,Poco común,Poco común
+screen.cobbleroyale.merchant.renewal,Renews in %s,Renueva en %s,Renueva en %s
+screen.cobbleroyale.merchant.renewing,Refreshing…,Renovando…,Renovando…
+screen.cobbleroyale.merchant.search,Search offers,Buscar ofertas,Buscar ofertas
+screen.cobbleroyale.merchant.specialty.banker,Choose restoration-grade fossils and limited ability tools.,Elige fósiles para restaurar y herramientas de habilidad de disponibilidad limitada.,Elige fósiles para restaurar y herramientas de habilidad de disponibilidad limitada.
+screen.cobbleroyale.merchant.specialty.battle_gear,"Select held items for weather teams, type coverage and tactical protection.","Prepara objetos equipados para clima, cobertura de tipos y protección táctica.","Prepara objetos equipados para clima, cobertura de tipos y protección táctica."
+screen.cobbleroyale.merchant.specialty.cashier,"Collect the original Royale enamel series, from Bellsprout to Porygon.","Colecciona la serie original de pines esmaltados Royale, de Bellsprout a Porygon.","Colecciona los pines esmaltados originales de Royale, de Bellsprout a Porygon."
+screen.cobbleroyale.merchant.specialty.chip_dealer,"Furnish your own lounge with original Royale lighting, display furniture and statement pieces.","Viste tu salón con iluminación, expositores y piezas decorativas originales de Royale.","Decora tu salón con luminarias, vitrinas y piezas originales de Royale."
+screen.cobbleroyale.merchant.specialty.mr_lucky,Choose a reward pool. Each sealed capsule contains one Pokémon.,Escoge un grupo de recompensas. Cada cápsula sellada contiene un Pokémon al azar.,Elige un grupo de recompensas. Cada cápsula sellada contiene un Pokémon al azar.
+screen.cobbleroyale.merchant.specialty.prize_dealer,"Choose the species, then redeem its sealed contract into your party or PC.",Escoge la especie y canjea el contrato sellado en tu equipo o PC.,Elige la especie y canjea el contrato sellado en tu equipo o PC.
+screen.cobbleroyale.merchant.specialty.snackmaster,"Order Pokémon confectionery, unusual teas and selected tasting plates.","Pide confitería Pokémon, infusiones singulares y platos de degustación.","Prueba dulces Pokémon, tés especiales y platillos de degustación."
+screen.cobbleroyale.merchant.specialty.tm_instructor,"Choose native move discs for speed control, terrain, weather and doubles support.","Elige MT nativas para controlar la velocidad, el campo y el clima, o dar apoyo en dobles.","Elige MT nativas para controlar la velocidad, el campo y el clima, o apoyar en dobles."
+screen.cobbleroyale.merchant.status.active,Available,Disponible,Disponible
+screen.cobbleroyale.merchant.status.disabled_ref,Disabled by default in reference catalog,Deshabilitado por defecto en el catálogo,Deshabilitado por defecto en el catálogo
+screen.cobbleroyale.merchant.status.gate_cd,CD purchases disabled,Compras en CD desactivadas,Compras en CD desactivadas
+screen.cobbleroyale.merchant.status.gate_pokemon,Rewards pending validation,Recompensas pendientes de validación,Recompensas pendientes de validación
+screen.cobbleroyale.merchant.status.invalid_item,Unavailable: item not registered,No disponible: objeto no registrado,No disponible: objeto no registrado
+screen.cobbleroyale.merchant.status.missing_dep,Unavailable: optional mod '%s' not installed,No disponible: mod opcional '%s' no instalado,No disponible: mod opcional '%s' no instalado
+screen.cobbleroyale.merchant.status.not_copied,Reference-only currency/item (not duplicated),Moneda/objeto del referente (no duplicado),Moneda/objeto del referente (no duplicado)
+screen.cobbleroyale.merchant.status.sold_out,SOLD OUT,AGOTADO,AGOTADO
+screen.cobbleroyale.merchant.stock,Stock: %s/%s,Stock: %s/%s,Stock: %s/%s
+screen.cobbleroyale.merchant.title,Casinomon Royale — %s,Casinomon Royale — %s,Casinomon Royale — %s
+screen.cobbleroyale.merchant.trade,Trade,Intercambiar,Intercambiar
+screen.cobbleroyale.merchant.unavailable_item,Item unavailable,Objeto no disponible,Objeto no disponible
+screen.cobbleroyale.next,Next,Siguiente,Siguiente
+screen.cobbleroyale.no_response,Still waiting for the table. Check its state before retrying.,La mesa aún no responde. Comprueba su estado antes de volver a intentarlo.,La mesa aún no responde. Comprueba su estado antes de volver a intentarlo.
+screen.cobbleroyale.option,Pocket,Casilla,Casilla
+screen.cobbleroyale.page,Page %s of %s,Página %s de %s,Página %s de %s
+screen.cobbleroyale.pocket_hint,Enter a pocket number or select one on the board.,Escribe el número de una casilla o selecciónala en el tablero.,Escribe el número de una casilla o selecciónala en el tablero.
+screen.cobbleroyale.poker.ai_cycle_tip,Cycle AI opponent difficulty profile.,Cambia el perfil de dificultad de la IA.,Cambia el nivel de dificultad de la IA.
+screen.cobbleroyale.poker.ai_tag,[AI],[IA],[IA]
+screen.cobbleroyale.poker.play_1v1,Enter 1v1,Entrar en 1v1,Entrar a 1v1
+screen.cobbleroyale.poker.play_ai,Play vs AI,Jugar vs IA,Jugar vs IA
+screen.cobbleroyale.poker.status.all_in,All-in,All-in,All-in
+screen.cobbleroyale.poker.status.folded,Folded,Retirado,Retirado
+screen.cobbleroyale.poker.status.winner,Winner,Ganador,Ganador
+screen.cobbleroyale.poker.waiting_opponent,Waiting for opponent…,Esperando rival…,Esperando rival…
+screen.cobbleroyale.poker.your_turn,Your turn,Tu turno,Tu turno
+screen.cobbleroyale.pot,Pot,Bote,Bote
+screen.cobbleroyale.practice.off,CD balance,Saldo CD,Saldo CD
+screen.cobbleroyale.practice.on,Practice,Práctica,Práctica
+screen.cobbleroyale.practice.tooltip,Toggle practice mode (uses no CobbleDollars).,Alterna el modo práctica (sin CobbleDollars).,Alterna el modo práctica (sin CobbleDollars).
+screen.cobbleroyale.practice.virtual,Demo,Demo,Demo
+screen.cobbleroyale.prev,Previous,Anterior,Anterior
+screen.cobbleroyale.raise_hint,Enter the total to commit for this betting street.,Escribe el total que quieres aportar en esta calle.,Escribe el total que quieres aportar en esta calle.
+screen.cobbleroyale.raise_to,Raise to,Subir a,Subir a
+screen.cobbleroyale.reduced_motion.off,Full animations enabled (M).,Animaciones completas activadas (M).,Animaciones completas activadas (M).
+screen.cobbleroyale.reduced_motion.on,Reduced motion enabled (M).,Movimiento reducido activado (M).,Movimiento reducido activado (M).
+screen.cobbleroyale.roulette.bet.corner,Corner %s,Cuadro %s,Cuadro %s
+screen.cobbleroyale.roulette.bet.first_four,First four (0–3),Primeros cuatro (0–3),Primeros cuatro (0–3)
+screen.cobbleroyale.roulette.bet.six_line,Six line %s–%s,Seisena %s–%s,Seisena %s–%s
+screen.cobbleroyale.roulette.bet.split,Split %s & %s,Caballo %s y %s,Caballo %s y %s
+screen.cobbleroyale.roulette.bet.straight,Straight %s,Pleno %s,Pleno %s
+screen.cobbleroyale.roulette.bet.street,Street %s,Calle %s,Calle %s
+screen.cobbleroyale.roulette.bet.trio,Trio %s,Trío %s,Trío %s
+screen.cobbleroyale.roulette.history,Last,Últimos,Últimos
+screen.cobbleroyale.roulette.pays,%s · pays %s to 1,%s · paga %s a 1,%s · paga %s a 1
+screen.cobbleroyale.roulette.short.dozen1,1st 12,1.ª 12,1.ª 12
+screen.cobbleroyale.roulette.short.dozen2,2nd 12,2.ª 12,2.ª 12
+screen.cobbleroyale.roulette.short.dozen3,3rd 12,3.ª 12,3.ª 12
+screen.cobbleroyale.roulette.tab_board,Board,Mesa,Mesa
+screen.cobbleroyale.roulette.tab_wheel,Wheel,Rueda,Rueda
+screen.cobbleroyale.roulette.zone_stake,Your stake here: %s,Tu apuesta aquí: %s,Tu apuesta aquí: %s
+screen.cobbleroyale.scroll_hint,Use Page Up and Page Down to read the table status.,Usa Re Pág y Av Pág para leer el estado de la mesa.,Usa Re Pág y Av Pág para leer el estado de la mesa.
+screen.cobbleroyale.slots.back,Reels,Carretes,Carretes
+screen.cobbleroyale.slots.paytable,Paytable,Pagos,Pagos
+screen.cobbleroyale.slots.paytable_footer,Bet range: %s,Apuesta: %s,Apuesta: %s
+screen.cobbleroyale.slots.paytable_lines,Top triple ×%s per line,Trío máximo ×%s por línea,Trío máximo ×%s por línea
+screen.cobbleroyale.slots.paytable_title,5-Line Paytable (3 in a row),Tabla de pagos · 5 líneas (3 iguales),Tabla de pagos · 5 líneas (3 iguales)
+screen.cobbleroyale.slots.rule_unavailable,Waiting for server paytable rules…,Sincronizando tabla de pagos del servidor…,Sincronizando tabla de pagos del servidor…
+screen.cobbleroyale.spectator,Spectator,Espectador,Espectador
+screen.cobbleroyale.spin,Spin,Girar,Girar
+screen.cobbleroyale.total_bet,Total bet,Total apostado,Total apostado
+screen.cobbleroyale.wager,Wager,Apuesta,Apuesta
+screen.cobbleroyale.wager_decrease,Decrease wager,Reducir apuesta,Reducir apuesta
+screen.cobbleroyale.wager_hint,Enter an amount in CobbleDollars.,Escribe un importe en CobbleDollars.,Escribe un importe en CobbleDollars.
+screen.cobbleroyale.wager_increase,Increase wager,Aumentar apuesta,Aumentar apuesta
+screen.cobbleroyale.waiting,Waiting for the server…,Esperando al servidor…,Esperando al servidor…
+screen.cobbleroyale.your_cards,Your cards,Tus cartas,Tus cartas
+subtitles.cobbleroyale.card_flip,Card revealed,Carta revelada,Carta revelada
+subtitles.cobbleroyale.cards_deal,Cards are dealt,Se reparten las cartas,Se reparten las cartas
+subtitles.cobbleroyale.chip_place,Casino chip placed,Ficha colocada en la mesa,Ficha colocada en la mesa
+subtitles.cobbleroyale.coin_flip,Poké Token chimes,Suena la Poké Moneda,Suena la Poké Moneda
+subtitles.cobbleroyale.crash_cashout,Flight cashout confirmed,Retiro de vuelo confirmado,Retiro de vuelo confirmado
+subtitles.cobbleroyale.crash_launch,Celestial craft launches,Despega la nave celestial,Despega la nave celestial
+subtitles.cobbleroyale.dice_roll,Dice tumble in chamber,Dados ruedan en la cámara,Dados ruedan en la cámara
+subtitles.cobbleroyale.limbo_pulse,Psychic reactor pulses,Pulsa el reactor psíquico,Pulsa el reactor psíquico
+subtitles.cobbleroyale.mine_gem,Crystal gem revealed,Gema cristalina revelada,Gema cristalina revelada
+subtitles.cobbleroyale.mine_hazard,Vault hazard triggers,Se activa un peligro de bóveda,Se activa un peligro de bóveda
+subtitles.cobbleroyale.round_end,Casino round ends,Termina la ronda de casino,Termina la ronda de casino
+subtitles.cobbleroyale.slots_turn,Slot reels turn,Giran los rodillos,Giran los carretes
+subtitles.cobbleroyale.ui_click,Casino button clicks,Clic de botón del casino,Clic de botón del casino
+subtitles.cobbleroyale.wheel_turn,Roulette wheel spins,Gira la ruleta,Gira la ruleta
+subtitles.cobbleroyale.win_fanfare,Casino victory fanfare,Fanfarria de victoria del casino,Fanfarria de victoria del casino
+subtitles.cobbleroyale.work_royale_banker,Royale Banker stamps vault seal,Banquero Royale sella el registro,Banquero Royale sella el registro
+subtitles.cobbleroyale.work_royale_battle_gear,Royale Battle Gear inspects kit,Especialista de Combate revisa equipo,Especialista de Batalla revisa equipo
+subtitles.cobbleroyale.work_royale_cashier,Royale Cashier tallies ledger,Cajero Royale revisa el libro,Cajero Royale revisa el libro
+subtitles.cobbleroyale.work_royale_chip_dealer,Royale Chip Dealer stacks chips,Repartidor Royale apila fichas,Repartidor Royale apila fichas
+subtitles.cobbleroyale.work_royale_mr_lucky,Royale Mr. Lucky shuffles fortunes,Mr. Lucky baraja fortunas,Mr. Lucky baraja fortunas
+subtitles.cobbleroyale.work_royale_prize_dealer,Royale Prize Dealer polishes trophy,Maestro de Premios pule trofeo,Maestro de Premios pule trofeo
+subtitles.cobbleroyale.work_royale_snackmaster,Royale Snackmaster prepares dish,Maestro Culinario prepara plato,Chef Royale prepara platillo
+subtitles.cobbleroyale.work_royale_tm_instructor,Royale TM Instructor tunes disc,Instructor de MT calibra disco,Instructor de MT calibra disco

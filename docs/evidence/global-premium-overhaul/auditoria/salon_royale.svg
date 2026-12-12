@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="945" viewBox="0 0 1140 945">
+<rect width="1140" height="945" fill="#181522"/>
+<text x="40" y="50" fill="#fff1d7" font-size="31" font-family="sans-serif">Salon Royale</text>
+<text x="40" y="79" fill="#cbbcaa" font-size="15" font-family="sans-serif">48 × 23 × 56 bloques · coordenadas locales · norte arriba</text>
+<rect x="40" y="105" width="651.43" height="760.00" fill="#292337" stroke="#b38d50"/>
+<path d="M40.0 105v760.0" stroke="#3d334d" stroke-width="1"/>
+<path d="M148.6 105v760.0" stroke="#3d334d" stroke-width="1"/>
+<path d="M257.1 105v760.0" stroke="#3d334d" stroke-width="1"/>
+<path d="M365.7 105v760.0" stroke="#3d334d" stroke-width="1"/>
+<path d="M474.3 105v760.0" stroke="#3d334d" stroke-width="1"/>
+<path d="M582.9 105v760.0" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 105.0h651.4" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 213.6h651.4" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 322.1h651.4" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 430.7h651.4" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 539.3h651.4" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 647.9h651.4" stroke="#3d334d" stroke-width="1"/>
+<path d="M40 756.4h651.4" stroke="#3d334d" stroke-width="1"/>
+<circle cx="175.7" cy="254.3" r="2.3" fill="#958eaa"/>
+<circle cx="148.6" cy="390.0" r="4" fill="#edbd72"/>
+<circle cx="162.1" cy="485.0" r="4" fill="#edbd72"/>
+<circle cx="148.6" cy="580.0" r="4" fill="#edbd72"/>
+<circle cx="148.6" cy="661.4" r="4" fill="#edbd72"/>
+<circle cx="515.0" cy="349.3" r="4" fill="#edbd72"/>
+<circle cx="515.0" cy="376.4" r="4" fill="#edbd72"/>
+<circle cx="515.0" cy="430.7" r="4" fill="#edbd72"/>
+<circle cx="515.0" cy="457.9" r="4" fill="#edbd72"/>
+<circle cx="596.4" cy="362.9" r="4" fill="#edbd72"/>
+<circle cx="596.4" cy="390.0" r="4" fill="#edbd72"/>
+<circle cx="596.4" cy="444.3" r="4" fill="#edbd72"/>
+<circle cx="596.4" cy="471.4" r="4" fill="#edbd72"/>
+<circle cx="555.7" cy="539.3" r="4" fill="#edbd72"/>
+<circle cx="555.7" cy="634.3" r="4" fill="#edbd72"/>
+<circle cx="515.0" cy="756.4" r="4" fill="#edbd72"/>
+<circle cx="270.7" cy="254.3" r="2.3" fill="#958eaa"/>
+<circle cx="175.7" cy="295.0" r="2.3" fill="#958eaa"/>
+<circle cx="270.7" cy="349.3" r="2.3" fill="#958eaa"/>
+<circle cx="433.6" cy="349.3" r="2.3" fill="#958eaa"/>
+<circle cx="487.9" cy="702.1" r="2.3" fill="#958eaa"/>
+<circle cx="189.3" cy="240.7" r="3.4" fill="#7ee0c7"/>
+<circle cx="487.9" cy="281.4" r="3.4" fill="#7ee0c7"/>
+<circle cx="365.7" cy="390.0" r="3.4" fill="#7ee0c7"/>
+<circle cx="365.7" cy="525.7" r="3.4" fill="#7ee0c7"/>
+<circle cx="216.4" cy="485.0" r="3.4" fill="#7ee0c7"/>
+<circle cx="555.7" cy="403.6" r="3.4" fill="#7ee0c7"/>
+<circle cx="501.4" cy="566.4" r="3.4" fill="#7ee0c7"/>
+<circle cx="365.7" cy="675.0" r="3.4" fill="#7ee0c7"/>
+<circle cx="542.1" cy="715.7" r="3.4" fill="#7ee0c7"/>
+<circle cx="175.7" cy="729.3" r="3.4" fill="#7ee0c7"/>
+<circle cx="202.9" cy="240.7" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="202.9" y="244.6" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">1</text>
+<text x="830" y="176" fill="#b9effe" font-size="16" font-family="sans-serif">1. Cashier (12, 10)</text>
+<circle cx="555.7" cy="335.7" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="555.7" y="339.6" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">2</text>
+<text x="830" y="202" fill="#b9effe" font-size="16" font-family="sans-serif">2. Chip Dealer (38, 17)</text>
+<circle cx="162.1" cy="322.1" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="162.1" y="326.0" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">3</text>
+<text x="830" y="228" fill="#b9effe" font-size="16" font-family="sans-serif">3. Banker (9, 16)</text>
+<circle cx="596.4" cy="281.4" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="596.4" y="285.3" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">4</text>
+<text x="830" y="254" fill="#b9effe" font-size="16" font-family="sans-serif">4. Prize Dealer (41, 13)</text>
+<circle cx="460.7" cy="308.6" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="460.7" y="312.5" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">5</text>
+<text x="830" y="280" fill="#b9effe" font-size="16" font-family="sans-serif">5. Tm Instructor (31, 15)</text>
+<circle cx="515.0" cy="580.0" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="515.0" y="583.9" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">6</text>
+<text x="830" y="306" fill="#b9effe" font-size="16" font-family="sans-serif">6. Battle Gear (35, 35)</text>
+<circle cx="352.1" cy="688.6" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="352.1" y="692.5" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">7</text>
+<text x="830" y="332" fill="#b9effe" font-size="16" font-family="sans-serif">7. Snackmaster (23, 43)</text>
+<circle cx="596.4" cy="688.6" r="10" fill="#4d9ec0" stroke="#d9f9ff" stroke-width="1"/>
+<text x="596.4" y="692.5" text-anchor="middle" fill="#141a20" font-size="11" font-weight="bold" font-family="sans-serif">8</text>
+<text x="830" y="358" fill="#b9effe" font-size="16" font-family="sans-serif">8. Mr Lucky (41, 43)</text>
+<text x="830" y="145" fill="#fff1d7" font-size="20" font-family="sans-serif">Puestos comerciales</text>
+<text x="830" y="420" fill="#edbd72" font-size="17" font-family="sans-serif">● Mesa de juego</text>
+<text x="830" y="450" fill="#7ee0c7" font-size="17" font-family="sans-serif">● Hito de circulación</text>
+<text x="830" y="480" fill="#bbb3c8" font-size="17" font-family="sans-serif">● Señal o punto de interés</text>
+<text x="830" y="535" fill="#cbbcaa" font-size="13" font-family="sans-serif">Plano derivado de anclajes y plantillas.</text>
+<text x="830" y="556" fill="#cbbcaa" font-size="13" font-family="sans-serif">Ver CSV para identificar cada mesa.</text>
+</svg>
