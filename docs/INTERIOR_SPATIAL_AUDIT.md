@@ -1,5 +1,7 @@
 # Auditoría Espacial Real — Grand Royale Palace & Salon Royale
 
+> Documento histórico de la expansión interior. La [reconstrucción de los edificios](VENUE_RECONSTRUCTION.md) documenta las plantillas activas y la validación de esta rama.
+
 **Fecha:** 2026-12-09  
 **Rama:** `design/v1.0.0-interior-expansion` (comparado contra `release/v1.0.0` `6463c41`)  
 **Método:** Inspección directa del código fuente (`tools/grand_v43_redesign.py`), las 13 plantillas NBT (`DataVersion 3955`), ambos manifiestos de estructura y capturas reales en Minecraft 1.21.1 (RTX 5060, `1900×1032`, 27 ángulos).

@@ -150,7 +150,7 @@ def parse_state(state):
     return name,{key:value for key,value in fields}
 
 
-def template(path,size,cells,data_version):
+def template(path,size,cells,data_version,*,block_entities=None):
     """Write structure-template NBT with deterministic palette/state ordering."""
     names=sorted(set(cells.values()))
     palette=[]
@@ -165,7 +165,10 @@ def template(path,size,cells,data_version):
     entries=[]
     for (x,y,z),state in sorted(cells.items(),key=lambda item:(item[0][1],item[0][2],item[0][0])):
         assert 0<=x<w and 0<=y<h and 0<=z<d
-        entries.append({"pos":(LIST,(INT,(x,y,z))),"state":(INT,states[state])})
+        entry = {"pos":(LIST,(INT,(x,y,z))),"state":(INT,states[state])}
+        if block_entities and (x, y, z) in block_entities:
+            entry["nbt"] = (COMPOUND, block_entities[(x, y, z)])
+        entries.append(entry)
     root={"DataVersion":(INT,data_version), "size":(LIST,(INT,size)),
           "palette":(LIST,(COMPOUND,palette)), "blocks":(LIST,(COMPOUND,entries)),
           "entities":(LIST,(COMPOUND,[]))}

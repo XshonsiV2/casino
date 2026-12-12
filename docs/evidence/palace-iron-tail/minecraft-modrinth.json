@@ -1,0 +1,32 @@
+{
+  "minecraft_version": "1.21.1",
+  "fabricloader": "0.20.1",
+  "cobbleroyale": "1.0.0",
+  "cobblemon": "1.8.4+1.21.1",
+  "cobbledollars": "2.0.0+Beta-6.1+1.21.1",
+  "renderer": "LWJGL version 3.3.3-snapshot",
+  "framebuffer": "1900x1032",
+  "palace_place_success": true,
+  "palace_anchors_verified": 359,
+  "palace_expected_anchors": 359,
+  "salon_place_success": true,
+  "salon_anchors_verified": 140,
+  "salon_expected_anchors": 140,
+  "palace_villagers": 8,
+  "salon_villagers": 8,
+  "screenshots": [
+    "01-entrada.webp",
+    "02-lateral-oeste.webp",
+    "03-lateral-este.webp",
+    "04-elevada.webp",
+    "05-apoyo.webp",
+    "06-nocturna.webp",
+    "07-desde-abajo.webp",
+    "08-cenital.webp"
+  ],
+  "launcher": "Modrinth App",
+  "shaderpack": "ComplementaryReimagined_r5.10.1.zip",
+  "profile": "CASINO PRUEBAS",
+  "iris_version": "1.8.14-beta.1+mc1.21.1",
+  "jar_sha256": "66fb274e0af81c726b006297e94dc5e90c13f77a66ca577529ce801888a037e4"
+}

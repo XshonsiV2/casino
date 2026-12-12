@@ -109,7 +109,8 @@ final class CanonicalEconomicIdsAndNbtAuditTest {
         assertEquals(13, ALL_THIRTEEN_STRUCTURE_TEMPLATES.size());
         assertEquals(2, GrandStructureCatalog.STRUCTURE_IDS.size());
 
-        for (String template : ALL_THIRTEEN_STRUCTURE_TEMPLATES) {
+        for (String template : ALL_THIRTEEN_STRUCTURE_TEMPLATES.stream()
+                .flatMap(id -> java.util.stream.Stream.of(id, "venue_v2/" + id)).toList()) {
             String resourcePath = "/data/cobbleroyale/structure/grand_v3/" + template + ".nbt";
             try (InputStream stream = getClass().getResourceAsStream(resourcePath)) {
                 assertNotNull(stream, "Missing structure template: " + resourcePath);

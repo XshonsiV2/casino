@@ -1,6 +1,7 @@
 package com.xshonsi.cobbleroyale.client.render;
 
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
+import com.xshonsi.cobbleroyale.mc.block.IronTailDisplay;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlocks;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblySpec;
@@ -21,6 +22,7 @@ public final class CasinoRenderers {
 
     public static void register() {
         BlockEntityRenderers.register(CasinoBlocks.TABLE_ENTITY, CasinoTableRenderer::new);
+        BlockEntityRenderers.register(IronTailDisplay.ENTITY, IronTailRenderer::new);
         BlockEntityRenderers.register(MinigameBlocks.MINIGAME_TABLE_ENTITY, GrandAssemblyRenderer::new);
         EntityRendererRegistry.register(CasinoBlocks.SEAT_ENTITY, NoopRenderer::new);
         ModelLoadingPlugin.register(GrandAssemblyRenderer::registerModels);

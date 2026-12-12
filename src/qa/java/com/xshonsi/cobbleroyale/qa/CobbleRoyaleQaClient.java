@@ -150,7 +150,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new WorldgenQaClient().initialize();
             return;
         }
-        if ("redesign".equalsIgnoreCase(mode)) {
+        if ("redesign".equalsIgnoreCase(mode) || "iron_tail".equalsIgnoreCase(mode)) {
             new RedesignQaClient().initialize();
             return;
         }

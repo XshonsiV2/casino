@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.mc.world;
 
+import com.cobblemon.mod.common.block.DisplayCaseBlock;
 import com.xshonsi.cobbleroyale.CobbleRoyale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -212,9 +214,27 @@ public final class GrandCasinoStructurePiece extends StructurePiece {
                 .setIgnoreEntities(false);
         maybeTemplate.get().placeInWorld(
                 level, segmentWorldOrigin, segmentWorldOrigin, settings, random, Block.UPDATE_CLIENTS);
+        orientDisplayCases(level, spec, chunkBox);
         if (generateMerchants) {
-            GrandMerchantStations.placeGenerated(level, spec, buildingOrigin, rotation, boundingBox, chunkBox);
+            GrandMerchantStations.placeGenerated(level, spec, buildingOrigin, rotation, boundingBox, chunkBox, templateId);
         }
         GrandWorldgenRuntime.recordPiecePostProcessed();
     }
+    private void orientDisplayCases(WorldGenLevel level, GrandStructureCatalog.StructureSpec spec, BoundingBox chunk) {
+        if (rotation == Rotation.NONE || !templateId.getPath().startsWith("grand_v3/venue_v2/")) {
+            return;
+        }
+        // Cobblemon 1.8's display-case block lacks a StructureTemplate rotation override.
+        for (var exhibit : spec.exhibits()) {
+            BlockPos pos = buildingOrigin.offset(spec.rotateOffset(exhibit.localPos(), rotation));
+            if (boundingBox.isInside(pos) && chunk.isInside(pos)) {
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof DisplayCaseBlock) {
+                    level.setBlock(pos, state.setValue(HorizontalDirectionalBlock.FACING,
+                            rotation.rotate(exhibit.facing())), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
 }
