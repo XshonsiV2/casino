@@ -1,5 +1,7 @@
 # Distribución Interior — Grand Royale Palace (`96 × 28 × 96`)
 
+> Documento histórico de la expansión interior. La [reconstrucción de los edificios](VENUE_RECONSTRUCTION.md) documenta las plantillas activas y la validación de esta rama.
+
 **Rama:** `design/v1.0.0-interior-expansion`  
 **Dimensiones exteriores:** `96 × 28 × 96` (intactas, 0 voladizos fuera de `y=0`, fachada, cúpula acristalada y fuente Poké Ball central intactas)  
 **Segmentos NBT:** 9 (`segment_0_0.nbt` .. `segment_2_2.nbt`, `DataVersion 3955`)  

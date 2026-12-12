@@ -130,6 +130,27 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
             }
         }
     }
+    def venueQaInput = tasks.register('venueQaJar', Jar) {
+        destinationDirectory = layout.buildDirectory.dir('venue-qa')
+        archiveBaseName = 'royale-venue-visual-qa'
+        archiveClassifier = 'dev'
+        from(sourceSets.qa.output.classesDirs) {
+            include 'com/xshonsi/cobbleroyale/qa/RedesignQaClient*.class'
+        }
+        from('src/qa/venue-profile') {
+            include 'fabric.mod.json'
+        }
+    }
+
+    tasks.register('remapVenueQaJar', net.fabricmc.loom.task.RemapJarTask) {
+        dependsOn venueQaInput
+        inputFile = venueQaInput.flatMap { it.archiveFile }
+        classpath.from(sourceSets.qa.compileClasspath)
+        destinationDirectory = layout.buildDirectory.dir('venue-qa')
+        archiveBaseName = 'royale-venue-visual-qa'
+        archiveClassifier = ''
+        addNestedDependencies = false
+    }
 }
 
 dependencies {
@@ -365,6 +386,7 @@ tasks.register('verifyReleaseJar') {
                 'salon_royale/segment_0_0', 'salon_royale/segment_0_1',
                 'salon_royale/segment_1_0', 'salon_royale/segment_1_1'].each { seg ->
                 requireEntry("data/cobbleroyale/structure/grand_v3/${seg}.nbt")
+                requireEntry("data/cobbleroyale/structure/grand_v3/venue_v2/${seg}.nbt")
             }
             def merchantRoles = [
                 'cashier', 'chip_dealer', 'banker', 'prize_dealer',

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructureCatalog;
 import com.xshonsi.cobbleroyale.mc.world.GrandStructurePlacer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -14,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,16 +44,30 @@ import java.util.UUID;
  * and isometric cutaway screenshots directly comparable to the V4.3 architectural sketches.
  * NEVER included in release JARs.
  */
-final class RedesignQaClient {
+public final class RedesignQaClient {
     private static final Logger LOGGER = LoggerFactory.getLogger("CobbleRoyaleRedesignQA");
     private static final int FLOOR_Y = -60;
+    private static final double STANDING_EYE_HEIGHT = 1.62;
     private static final BlockPos PALACE_ORIGIN = new BlockPos(0, FLOOR_Y, 0);
     private static final BlockPos SALON_ORIGIN = new BlockPos(128, FLOOR_Y, 0);
 
     private record Shot(String filename, double x, double y, double z,
                         double tx, double ty, double tz, long dayTime, int fov) {}
 
-    private final Path outDir = Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v43-redesign"));
+    private final Path outDir;
+
+    RedesignQaClient() {
+        this(Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v43-redesign")));
+    }
+
+    private RedesignQaClient(Path outDir) {
+        this.outDir = outDir;
+    }
+
+    public static void startProfileQa() {
+        Path output = Path.of("screenshots", "royale-venues-" + System.currentTimeMillis());
+        new RedesignQaClient(output).initialize();
+    }
     private final Map<String, Object> report = new LinkedHashMap<>();
     private final List<String> screenshots = new ArrayList<>();
 
@@ -107,6 +124,10 @@ final class RedesignQaClient {
                     mc.mouseHandler.releaseMouse();
 
                     report.put("minecraft_version", "1.21.1");
+                    for (String mod : List.of("fabricloader", "cobbleroyale", "cobblemon", "cobbledollars")) {
+                        FabricLoader.getInstance().getModContainer(mod).ifPresent(info ->
+                                report.put(mod, info.getMetadata().getVersion().getFriendlyString()));
+                    }
                     report.put("renderer", com.mojang.blaze3d.systems.RenderSystem.getBackendDescription());
                     report.put("framebuffer", mc.getMainRenderTarget().width + "x" + mc.getMainRenderTarget().height);
 
@@ -135,6 +156,8 @@ final class RedesignQaClient {
                         report.put("salon_place_success", salonRes.success());
                         report.put("salon_anchors_verified", salonRes.anchorsVerified());
                         report.put("salon_expected_anchors", GrandStructureCatalog.byId("salon_royale").placements().size());
+                        report.put("palace_villagers", merchantCount(level, PALACE_ORIGIN, "grand_royale_palace"));
+                        report.put("salon_villagers", merchantCount(level, SALON_ORIGIN, "salon_royale"));
                         LOGGER.info("Placed Palace ({}/{}) and Salon ({}/{})",
                                 palaceRes.anchorsVerified(), GrandStructureCatalog.byId("grand_royale_palace").placements().size(),
                                 salonRes.anchorsVerified(), GrandStructureCatalog.byId("salon_royale").placements().size());
@@ -215,7 +238,7 @@ final class RedesignQaClient {
     private void buildShotLists() {
         double py = FLOOR_Y;
         double sx = SALON_ORIGIN.getX();
-        roofIntactShots = List.of(
+        List<Shot> venueShots = new ArrayList<>(List.of(
                 // --- GRAND ROYALE PALACE (Roof Intact) ---
                 new Shot("palace_exterior_front.png", 48.5, py + 15.0, -34.0, 48.5, py + 10.0, 12.0, 6000L, 65),
                 new Shot("palace_exterior_isometric.png", -20.0, py + 42.0, -24.0, 48.5, py + 8.0, 46.0, 6000L, 62),
@@ -231,14 +254,84 @@ final class RedesignQaClient {
                 new Shot("salon_exterior_front.png", sx + 24.5, py + 11.0, -24.0, sx + 24.5, py + 8.0, 10.0, 6000L, 65),
                 new Shot("salon_exterior_isometric.png", sx - 16.0, py + 28.0, -18.0, sx + 24.5, py + 7.0, 28.0, 6000L, 62),
                 new Shot("salon_interior_entrance_plaza.png", sx + 24.5, py + 3.5, 9.5, sx + 24.5, py + 3.8, 30.0, 6000L, 82),
-                new Shot("salon_interior_bar_vip.png", sx + 17.5, py + 4.5, 36.5, sx + 30.0, py + 2.2, 48.0, 16000L, 82)
-        );
+                new Shot("salon_interior_bar_vip.png", sx + 17.5, py + 4.5, 36.5, sx + 30.0, py + 2.2, 48.0, 16000L, 82),
+                room("palace_front_night", 0, 48.5, -24.0, 9, 48.5, 8, 16000L),
+                room("palace_reception", 0, 48.5, 10.5, 3.5, 42, 18, 6000L),
+                room("palace_banking", 0, 29.5, 18.5, 3.6, 22.0, 13, 6000L),
+                room("palace_gallery", 0, 25.5, 23, 3.8, 11.5, 16, 6000L),
+                room("palace_market", 0, 65.5, 20.0, 4.4, 78.5, 13.5, 6000L),
+                room("palace_market_night", 0, 88.5, 20.5, 4.4, 78.5, 13.5, 16000L),
+                room("palace_cards", 0, 28.5, 52.5, 5.3, 17.5, 53.5, 6000L),
+                room("palace_machines", 0, 78.5, 26.7, 4.0, 77.5, 37.5, 6000L),
+                room("palace_specials", 0, 89.5, 57.5, 6.5, 78.5, 50, 6000L),
+                room("palace_vault", 0, 80.1, 86.5, 3.7, 85.0, 84.5, 16000L),
+                room("palace_storage", 0, 28.5, 84.5, 3.1, 28, 89, 6000L),
+                room("palace_staff", 0, 48.5, 84.5, 3.4, 48, 88, 6000L),
+                room("palace_office", 0, 65.0, 84.5, 3.4, 67, 88, 6000L),
+                room("palace_service_west", 0, 16.5, 81.2, 3.2, 8.0, 81.6, 6000L),
+                room("palace_service_south", 0, 16.2, 87.0, 3.2, 8.0, 88.5, 6000L),
+                room("palace_service_corridor", 0, 38.5, 81.6, 3.2, 62.0, 81.6, 6000L),
+                room("salon_front_night", sx, 24.5, -19.5, 8.5, 24.5, 6.5, 16000L),
+                room("salon_reception", sx, 19.5, 9.2, 3.4, 12.0, 12.5, 6000L),
+                room("salon_lounge", sx, 30.5, 16.5, 3.6, 37.0, 11.8, 6000L),
+                room("salon_cards", sx, 15.5, 37.5, 4.8, 8.5, 27.5, 6000L),
+                room("salon_machines", sx, 38.5, 17.2, 3.4, 38.5, 25.5, 6000L),
+                room("salon_specials", sx, 33.5, 30.5, 4.5, 38.5, 36.5, 6000L),
+                room("salon_market", sx, 14.5, 45.4, 3.6, 10.4, 49.7, 6000L),
+                room("salon_market_night", sx, 11.6, 44.0, 3.5, 11.8, 49.6, 16000L),
+                room("salon_service", sx, 6.45, 46.0, 3.2, 4.4, 50.2, 6000L),
+                room("salon_bar", sx, 24.5, 39.0, 3.7, 24.5, 47.5, 16000L),
+                room("salon_vip", sx, 42.8, 44.5, 4.2, 37.2, 48.7, 16000L)
+        ));
+        addMerchantShots(venueShots, "palace", "grand_royale_palace", 0);
+        addMerchantShots(venueShots, "salon", "salon_royale", sx);
+        addExhibitShots(venueShots, "palace", "grand_royale_palace", 0);
+        addExhibitShots(venueShots, "salon", "salon_royale", sx);
+        roofIntactShots = List.copyOf(venueShots);
         cutawayShots = List.of(
                 new Shot("palace_topdown_cutaway.png", 48.0, py + 94.0, 47.5, 48.0, py + 1.0, 48.0, 6000L, 65),
                 new Shot("palace_isometric_cutaway.png", -16.0, py + 58.0, -16.0, 48.0, py + 2.0, 50.0, 6000L, 60),
                 new Shot("salon_topdown_cutaway.png", sx + 24.0, py + 58.0, 27.5, sx + 24.0, py + 1.0, 28.0, 6000L, 65),
                 new Shot("salon_isometric_cutaway.png", sx - 14.0, py + 38.0, -14.0, sx + 24.0, py + 2.0, 29.0, 6000L, 60)
         );
+    }
+
+    private static Shot room(String name, double offset, double x, double z, double y,
+                             double targetX, double targetZ, long time) {
+        return new Shot(name + ".png", offset + x, FLOOR_Y + y, z,
+                offset + targetX, FLOOR_Y + 2.4, targetZ, time, 77);
+    }
+
+    private static void addMerchantShots(List<Shot> shots, String prefix, String structure, double offset) {
+        for (var station : GrandStructureCatalog.byId(structure).merchants()) {
+            double x = station.localPos().getX() + 0.5;
+            double z = station.localPos().getZ() + 0.5;
+            var facing = station.facing();
+            shots.add(new Shot(prefix + "_merchant_" + station.role().key() + ".png",
+                    offset + x + facing.getStepX() * 2.2, FLOOR_Y + 3.20 - STANDING_EYE_HEIGHT,
+                    z + facing.getStepZ() * 2.2, offset + x, FLOOR_Y + 3.05 - STANDING_EYE_HEIGHT, z, 6000L, 60));
+        }
+    }
+
+    private static void addExhibitShots(List<Shot> shots, String prefix, String structure, double offset) {
+        for (var exhibit : GrandStructureCatalog.byId(structure).exhibits()) {
+            var pos = exhibit.localPos();
+            var facing = exhibit.facing();
+            double x = offset + pos.getX() + 0.5;
+            double y = FLOOR_Y + pos.getY() + 0.45;
+            double z = pos.getZ() + 0.5;
+            shots.add(new Shot(prefix + "_exhibit_" + exhibit.species().getPath() + ".png",
+                    x + facing.getStepX() * 1.7, y + 0.65 - STANDING_EYE_HEIGHT,
+                    z + facing.getStepZ() * 1.7, x, y - STANDING_EYE_HEIGHT, z, 6000L, 49));
+        }
+    }
+
+    private static int merchantCount(ServerLevel level, BlockPos origin, String structure) {
+        var spec = GrandStructureCatalog.byId(structure);
+        var end = origin.offset(spec.sizeX(), spec.sizeY(), spec.sizeZ());
+        return level.getEntitiesOfClass(Villager.class,
+                new AABB(origin.getX(), origin.getY(), origin.getZ(), end.getX(), end.getY(), end.getZ()),
+                villager -> villager.getTags().contains("cobbleroyale.grand_merchant")).size();
     }
 
     private static void stripRoof(ServerLevel level, BlockPos origin, int sizeX, int sizeY, int sizeZ, int minY) {

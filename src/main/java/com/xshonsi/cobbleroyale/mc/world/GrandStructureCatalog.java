@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.xshonsi.cobbleroyale.merchant.MerchantRole;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +60,8 @@ public final class GrandStructureCatalog {
             Map<String, BlockPos> partOffsets
     ) {}
 
+    public record ExhibitPlacement(ResourceLocation species, BlockPos localPos, Direction facing) {}
+
     public record StructureSpec(
             String id,
             int sizeX,
@@ -66,7 +70,9 @@ public final class GrandStructureCatalog {
             BlockPos entryOffset,
             int dataVersion,
             List<Segment> segments,
-            List<AnchorPlacement> placements
+            List<AnchorPlacement> placements,
+            List<GrandMerchantStations.Station> merchants,
+            List<ExhibitPlacement> exhibits
     ) {
         public long boundingVolume() {
             return (long) sizeX * sizeY * sizeZ;
@@ -268,13 +274,56 @@ public final class GrandStructureCatalog {
                         new BlockPos(entry.get(0).getAsInt(), entry.get(1).getAsInt(), entry.get(2).getAsInt()),
                         doc.get("data_version").getAsInt(),
                         List.copyOf(segments),
-                        List.copyOf(placements)
+                        List.copyOf(placements),
+                        readMerchants(doc, id, size),
+                        readExhibits(doc)
                 ));
             } catch (IOException e) {
                 throw new IllegalStateException("Failed to read Grand V3 structure manifest: " + path, e);
             }
         }
         SPECS = Collections.unmodifiableMap(map);
+    }
+
+    private static List<GrandMerchantStations.Station> readMerchants(JsonObject doc, String id, JsonArray size) {
+        var stations = new ArrayList<GrandMerchantStations.Station>();
+        var roles = new HashSet<MerchantRole>();
+        var positions = new HashSet<BlockPos>();
+        for (JsonElement element : doc.getAsJsonArray("merchants")) {
+            JsonObject station = element.getAsJsonObject();
+            var role = MerchantRole.byKey(station.get("role").getAsString()).orElseThrow();
+            JsonArray xyz = station.getAsJsonArray("position");
+            var pos = new BlockPos(xyz.get(0).getAsInt(), xyz.get(1).getAsInt(), xyz.get(2).getAsInt());
+            var facing = Direction.byName(station.get("facing").getAsString());
+            var floorId = ResourceLocation.parse(station.get("floor").getAsString());
+            if (facing == null || !facing.getAxis().isHorizontal()
+                    || pos.getX() < 1 || pos.getX() >= size.get(0).getAsInt() - 1
+                    || pos.getY() != 1 || pos.getZ() < 1 || pos.getZ() >= size.get(2).getAsInt() - 1
+                    || !roles.add(role) || !positions.add(pos)) {
+                throw new IllegalStateException("Invalid merchant station for " + id + ": " + station);
+            }
+            stations.add(new GrandMerchantStations.Station(role, pos, facing, floorId));
+        }
+        if (stations.size() != MerchantRole.values().length) {
+            throw new IllegalStateException("Missing merchant roles for " + id);
+        }
+        return List.copyOf(stations);
+    }
+
+    private static List<ExhibitPlacement> readExhibits(JsonObject doc) {
+        List<ExhibitPlacement> exhibits = new ArrayList<>();
+        for (JsonElement element : doc.getAsJsonArray("exhibits")) {
+            JsonObject exhibit = element.getAsJsonObject();
+            JsonArray xyz = exhibit.getAsJsonArray("position");
+            ResourceLocation species = ResourceLocation.fromNamespaceAndPath("cobblemon", exhibit.get("species").getAsString());
+            BlockPos pos = new BlockPos(xyz.get(0).getAsInt(), xyz.get(1).getAsInt(), xyz.get(2).getAsInt());
+            Direction facing = Direction.byName(exhibit.get("facing").getAsString());
+            if (facing == null || !facing.getAxis().isHorizontal()) {
+                throw new IllegalStateException("Invalid exhibit facing: " + exhibit);
+            }
+            exhibits.add(new ExhibitPlacement(species, pos, facing));
+        }
+        return List.copyOf(exhibits);
     }
 
     private GrandStructureCatalog() {}

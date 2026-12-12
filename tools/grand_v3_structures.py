@@ -4,10 +4,12 @@ from argparse import ArgumentParser
 from collections import Counter, deque
 from hashlib import sha256
 from itertools import product
+from pathlib import Path
 from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 from generate_grand_v3 import ART, NS, ROOT, json_file
-from grand_v3_nbt import template
+from grand_v3_nbt import BYTE, COMPOUND, INT, LIST, STRING, template, unpack_file
 
 from grand_v4_architecture import palace as palace_overhaul, station as station_overhaul
 from grand_v43_redesign import (
@@ -21,6 +23,7 @@ HERE=ART / "structures"
 ACTIVE=ROOT / "src/main/resources/data" / NS
 DATA_VERSION=3955
 SEGMENT=32
+VENUE_TEMPLATES="grand_v3/venue_v2"
 DIRECTIONS={"north":(0,-1),"east":(1,0),"south":(0,1),"west":(-1,0)}
 QUARTZ="smooth_quartz"
 DARK="polished_blackstone"
@@ -57,6 +60,10 @@ class Building:
         self.passages=[]
         self.waypoints={}
         self.stairs=set()
+        self.merchants=[]
+        self.merchant_volume=set()
+        self.exhibits=[]
+        self.block_entities={}
 
     def set(self,x,y,z,block):
         pos=(x,y,z)
@@ -178,6 +185,32 @@ class Building:
                 entry["seats"].append({"seat_index":i,"position":(sx,sy,sz),"perch":perch,
                                        "approach":approach})
         return entry
+
+    def merchant(self, role, x, z, facing, zone):
+        self.merchants.append({"role": role, "position": (x, 1, z), "facing": facing, "zone": zone})
+
+    def pokemon_exhibit(self, species, x, z, facing):
+        pedestal = (x, 1, z)
+        case = (x, 2, z)
+        assert pedestal not in self.blocks and case not in self.blocks, (self.name, species, case)
+        self.set(*pedestal, "polished_deepslate")
+        self.set(*case, state("cobblemon:display_case", facing=facing))
+        self.owners[pedestal] = self.owners[case] = f"exhibit/{species}"
+        self.exhibits.append({"species": species, "position": case, "facing": facing})
+        self.block_entities[case] = {
+            "id": (STRING, "cobblemon:display_case"),
+            "Items": (LIST, (COMPOUND, [{
+                "Slot": (BYTE, 0),
+                "id": (STRING, "cobblemon:pokemon_model"),
+                "count": (INT, 1),
+                "components": (COMPOUND, {
+                    "cobblemon:pokemon_item": (COMPOUND, {
+                        "species": (STRING, f"cobblemon:{species}"),
+                        "aspects": (LIST, (STRING, [])),
+                    }),
+                }),
+            }])),
+        }
 
     def attach_chandeliers(self):
         for placement in self.placements:
@@ -660,34 +693,53 @@ def audit_routes(b, *, coordinates=False):
     return visited if coordinates else len(visited)
 
 
-def export_building(b):
+def export_building(b, check=False):
     w,h,d=b.size
     visited, p4_report = audit_redesign(b)
     route_count = len(visited)
-    output=HERE / "staging/data" / NS / "structure/grand_v3" / b.name
+    output=HERE / "staging/data" / NS / "structure" / VENUE_TEMPLATES / b.name
     files=[]
+    legacy_floor = set()
     for x0,z0 in product(range(0,w,SEGMENT),range(0,d,SEGMENT)):
         sx,sz=min(SEGMENT,w-x0),min(SEGMENT,d-z0)
         cells={(x-x0,y,z-z0):v for (x,y,z),v in b.blocks.items() if x0<=x<x0+sx and z0<=z<z0+sz}
+        entities = {(x - x0, y, z - z0): nbt for (x, y, z), nbt in b.block_entities.items()
+                    if x0 <= x < x0 + sx and z0 <= z < z0 + sz}
         key=f"segment_{x0//SEGMENT}_{z0//SEGMENT}"
         path=output / (key+".nbt")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        template(path,(sx,h,sz),cells,DATA_VERSION)
-        active=ACTIVE / "structure/grand_v3" / b.name / path.name
-        active.parent.mkdir(parents=True, exist_ok=True)
-        copyfile(path,active)
-        files.append({"template":f"{NS}:grand_v3/{b.name}/{key}","origin":(x0,0,z0),
+        active=ACTIVE / "structure" / VENUE_TEMPLATES / b.name / path.name
+        legacy = ACTIVE / "structure/grand_v3" / b.name / path.name
+        old_blocks = unpack_file(legacy)["blocks"]
+        legacy_floor.update((x0 + x, z0 + z) for block in old_blocks for x, y, z in [block["pos"]] if y == 0)
+        if check:
+            with TemporaryDirectory() as temporary:
+                regenerated = Path(temporary) / path.name
+                template(regenerated,(sx,h,sz),cells,DATA_VERSION,block_entities=entities)
+                assert regenerated.read_bytes() == active.read_bytes() == path.read_bytes(), active
+        else:
+            template(path,(sx,h,sz),cells,DATA_VERSION,block_entities=entities)
+            active.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(path,active)
+        files.append({"template":f"{NS}:{VENUE_TEMPLATES}/{b.name}/{key}","origin":(x0,0,z0),
                       "size":(sx,h,sz),"blocks":len(cells),"sha256":digest(path)})
+    assert legacy_floor == {(x, z) for x, y, z in b.blocks if y == 0}, (b.name, "legacy floor mask")
     inventory=Counter(item["id"] for item in b.placements)
     meta={"structure":b.name,"size_xyz":b.size,"data_version":DATA_VERSION,"entry":b.entry,
-          "registered_in_base":False,"pieces":files,"placements":b.placements,"inventory":dict(sorted(inventory.items())),
+          "registered_in_base":False,"pieces":files,"placements":b.placements,
+          "merchants": b.merchants, "exhibits": b.exhibits, "inventory":dict(sorted(inventory.items())),
           "palette":dict(sorted(Counter(b.blocks.values()).items())),
           "routes":{"checked_walkable_cells":route_count,"passages":b.passages,"waypoints":b.waypoints},
           "import":None}
-    json_file(HERE / f"{b.name}.json",meta)
-    json_file(ACTIVE / "grand_v3/structures" / f"{b.name}.json",meta)
-    bp_name = "palace_blueprint_topdown.png" if b.name == "grand_royale_palace" else "salon_blueprint_topdown.png"
-    render_topdown_blueprint(b, ROOT / "docs/evidence/v43-redesign" / bp_name)
+    if check:
+        import json
+        as_json = json.loads(json.dumps(meta))
+        for path in (HERE / f"{b.name}.json", ACTIVE / "grand_v3/structures" / f"{b.name}.json"):
+            assert json.loads(path.read_text()) == as_json, path
+    else:
+        json_file(HERE / f"{b.name}.json",meta)
+        json_file(ACTIVE / "grand_v3/structures" / f"{b.name}.json",meta)
+        bp_name = "palace_blueprint_topdown.png" if b.name == "grand_royale_palace" else "salon_blueprint_topdown.png"
+        render_topdown_blueprint(b, ROOT / "docs/evidence/venue-reconstruction/plans" / bp_name)
     print(f"{b.name}: {len(b.blocks):,} blocks / {len(files)} NBT / {len(b.placements)} furnished anchors "
           f"/ {route_count:,} walkable cells / phase4_outer={p4_report}")
 
@@ -704,10 +756,11 @@ def main():
         "salon_royale": lambda m: build_salon_royale(Building, m),
     }
     parser.add_argument("structure",nargs="?",choices=kinds)
+    parser.add_argument("--check", action="store_true", help="verify committed manifests and NBT without writing them")
     args=parser.parse_args()
     manifests=read_manifests()
     for builder in ([kinds[args.structure]] if args.structure else kinds.values()):
-        export_building(builder(manifests))
+        export_building(builder(manifests), check=args.check)
 
 
 if __name__=="__main__":

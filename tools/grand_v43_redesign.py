@@ -1,22 +1,8 @@
-"""Luxury Pokémon Casino architectural redesign for Grand Royale Palace (96x28x96)
-and Salon Royale (48x23x56).
+"""Architectural layouts for Grand Royale Palace and Salon Royale on Minecraft 1.21.1.
 
-Faithfully translates the two V4.3 architectural reference sketches into Minecraft 1.21.1:
-- Monumental neoclassical facade with sculpted Poké Ball arch pediment & banners
-- Grand reception foyer flanked by symmetrical waiting lounges & emergency exits
-- Central circular/octagonal plaza featuring a 3D sculpted Poké Ball fountain,
-  4 lush planter beds, 4 atrium columns, and a soaring domed glass skylight
-- Wide continuous loop promenades connecting symmetrically framed, clearly zoned halls:
-  * Grand Royale Palace (96x28x96): all 17 games grouped into Poker (Hold'em, Omaha),
-    Roulette (European, American), Card Games (Blackjack, Stud, Red Dog, Hi-Lo),
-    Fast Games (Coin Flip, Chuck-a-Luck, Fan-Tan, Andar Bahar, Boule),
-    Slots Gallery (12 organized machines), and Special/Arcade Games (Mines, Crash, Limbo),
-    plus a grand curved Horseshoe Bar & Lounge, restrooms, admin office, staff room & storage.
-  * Salon Royale (48x23x56): compact boutique sibling preserving all 8 existing games
-    (4 Slots, Blackjack, Andar Bahar, Red Dog, Hi-Lo, Coin Flip, Mines, VIP European Roulette),
-    central Poké Ball fountain plaza, curved Bar & Lounge, reception, waiting lounge,
-    compact restrooms/service alcove, and 3 emergency exits.
-- Zero roof overhang beyond y=0 floor footprint (100% compatible with FloorFootprint & worldgen).
+The Palace organizes 17 games and three service destinations around its central
+Poké Ball plaza. The Salon fits eight games and a four-stall market behind the
+west card hall. New placements preserve both exterior floor footprints.
 """
 
 from collections import Counter, deque
@@ -24,7 +10,7 @@ from itertools import product
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 NS = "cobbleroyale"
 DIRECTIONS = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
@@ -435,8 +421,11 @@ def build_horseshoe_bar(b, cx, front_z, half_w, depth, large=True):
     back_z = front_z + depth
     # Curved U-shaped counter using cobbleroyale:casino_counter
     for x in range(cx - half_w + 1, cx + half_w):
+        if x == cx:
+            b.merchant("snackmaster", x, front_z, "north", "bar")
+            continue
         b.set(x, 1, front_z, decor("casino_counter", "north"))
-        # Barstools along front edge (sittable!)
+        # Keep a public approach in front of the central Atelier.
         if (x - cx) % 2 == 0 or abs(x - cx) <= 2:
             b.set(x, 1, front_z - 1, decor("dealer_stool", "south"))
     # Curved corners & side wings of horseshoe counter
@@ -560,9 +549,17 @@ def build_grand_royale_palace(Building, manifests):
             b.set(48 + dx, 0, 14 + dz, BLACK_CONC if dz == 0 else (RED_CONC if dz < 0 else QUARTZ))
     b.set(48, 0, 14, SEA_LIGHT)
 
-    # Symmetrical Waiting Lounges (Front-West & Front-East, z=10..24)
-    paint_zone_floor(b, 5, 10, 30, 24, VELVET, border=GOLD, trim=SLATE, light_step=7)
-    paint_zone_floor(b, 65, 10, 90, 24, VELVET, border=GOLD, trim=SLATE, light_step=7)
+    # The north wings announce the two service destinations from the entrance.
+    copper = "waxed_cut_copper"
+    paint_zone_floor(b, 5, 10, 30, 24, VELVET, border=copper, trim=SLATE, light_step=7)
+    paint_zone_floor(b, 19, 10, 30, 23, "brown_terracotta", border=copper, trim=WALNUT)
+    paint_zone_floor(b, 65, 10, 90, 24, CYAN_T, border=copper, trim=SLATE)
+    for x, color in ((69, EMERALD), (75, SAPPHIRE), (81, VELVET), (87, PURPLE_T)):
+        paint_zone_floor(b, x - 2, 10, x + 2, 15, color, border=copper, trim=WALNUT)
+    paint_zone_floor(b, 65, 16, 90, 21, QUARTZ, border=copper, trim=SLATE)
+    for x in range(46, 51):
+        for z in range(16, 25):
+            b.set(x, 0, z, VELVET if 47 <= x <= 49 else copper)
 
     # West Wings: Fast Games (Amber), Card Games (Sapphire), VIP Poker (Emerald)
     paint_zone_floor(b, 5, 26, 30, 42, AMBER_T, border=TEAL, trim=SLATE, light_step=8)
@@ -804,20 +801,48 @@ def build_grand_royale_palace(Building, manifests):
     # --- 7. Central Poké Ball Fountain Plaza, Reception & Grand Horseshoe Bar ---
     build_pokeball_fountain(b, 48, 41, large=True)
 
-    # Curved Reception Desk (x=42..54, z=18..20) — unified continuous luxury counter!
-    b.place("royale_reception", "lobby/reception-west", 44, 1, 18, "north")
-    b.place("royale_reception", "lobby/reception-east", 49, 1, 18, "north")
-    b.set(48, 1, 18, decor("casino_counter", "north"))
-    b.set(48, 2, 18, FLOWER_POT_AZALEA)
-    for cx_wing, f_wing in ((42, "west"), (43, "north"), (53, "north"), (54, "east")):
-        b.set(cx_wing, 1, 19, decor("casino_counter", f_wing))
-    b.set(42, 1, 20, decor("casino_counter", "west"))
-    b.set(54, 1, 20, decor("casino_counter", "east"))
-    b.set(42, 2, 19, decor("art_deco_lamp", "north"))
-    b.set(54, 2, 19, decor("art_deco_lamp", "north"))
-    # Seamless connected velvet rope stanchions framing the reception queue (z=13, x=37..40 & 56..59)
-    for idx_s, sx in enumerate((37, 38, 39, 40, 56, 57, 58, 59)):
-        b.place("royale_velvet_stanchion", f"lobby/stanchion-{idx_s}", sx, 1, 13, "north")
+    # Twin low desks leave the five-block sightline open from entry to fountain.
+    b.place("royale_reception", "lobby/reception-west", 38, 1, 18, "north")
+    b.merchant("cashier", 42, 18, "north", "reception")
+    b.place("royale_reception", "lobby/reception-east", 55, 1, 18, "north")
+    for x, facing in ((37, "west"), (59, "east")):
+        b.set(x, 1, 18, decor("casino_counter", facing))
+        b.set(x, 2, 18, decor("art_deco_lamp", "north"))
+    for x in (35, 36, 60, 61):
+        b.place("royale_velvet_stanchion", f"lobby/stanchion-{x}", x, 1, 14, "north")
+
+    # Banking desks have their own queue, on the way into the west lounge.
+    b.merchant("banker", 20, 13, "south", "banking")
+    b.merchant("chip_dealer", 26, 13, "south", "banking")
+    for x in (18, 24):
+        b.place("royale_trophy_shelf", f"bank/cabinet-{x}", x, 1, 11, "south")
+    for x in (21, 27):
+        b.set(x, 1, 13, decor("casino_counter", "south"))
+    b.place("royale_zone_directory", "bank/directory", 27, 1, 22, "north")
+
+    # Four ateliers share a gallery, with displays behind the counters and a continuous public aisle.
+    market_stalls = (
+        ("prize_dealer", 69, "royale_medal_display"),
+        ("tm_instructor", 75, "royale_trophy_shelf"),
+        ("battle_gear", 81, "royale_medal_display"),
+        ("mr_lucky", 87, "royale_trophy_shelf"),
+    )
+    for role, x, showcase in market_stalls:
+        b.merchant(role, x, 13, "south", "market")
+        b.place(showcase, f"market/{role}-collection", x - 1, 1, 11, "south")
+        b.place("royale_trophy_vitrine", f"market/{role}-vitrine", x + 1, 1, 13, "south")
+        b.set(x - 1, 1, 13, decor("casino_counter", "south"))
+        for xx in range(x - 2, x + 3):
+            b.set(xx, 5, 13, copper if xx in (x - 2, x + 2) else WALNUT)
+            b.set(xx, 5, 12, WALNUT)
+        for xx in (x - 2, x + 2):
+            b.set(xx, 4, 13, LANTERN_HANG)
+            for y in range(6, 16):
+                if (xx, y, 13) in b.blocks:
+                    break
+                b.set(xx, y, 13, CHAIN_Y)
+    b.place("royale_zone_directory", "market/directory", 66, 1, 22, "north")
+    b.place("royale_settee", "market/rest", 83, 1, 22, "north")
 
     # Grand Horseshoe Bar & Lounge (z=68..75, centered at x=48)
     build_horseshoe_bar(b, 48, 68, 7, 6, large=True)
@@ -827,57 +852,31 @@ def build_grand_royale_palace(Building, manifests):
     place_bistro_table(b, 43, 63, ("north", "south", "west", "east"), "bar/bistro-sw")
     place_bistro_table(b, 53, 63, ("north", "south", "west", "east"), "bar/bistro-se")
 
-    # --- 8. ALL 17 GAMES — Grouped Symmetrically per Architectural Sketch ---
+    # Separate tables by play family and preserve two ways around every cabinet row.
     games = [
-        # --- WEST FRONT (z=26..42): JUEGOS RÁPIDOS (5 games, abundant Phase-4 perimeter clearance) ---
-        ("coin_flip", "fast/coin-flip", 8, 1, 29, "north"),
-        ("chuck_a_luck", "fast/chuck-a-luck", 15, 1, 29, "north"),
-        ("fan_tan", "fast/fan-tan", 23, 1, 29, "north"),
-        ("andar_bahar", "fast/andar-bahar", 8, 1, 37, "north"),
-        ("boule", "fast/boule", 20, 1, 36, "north"),
-
-        # --- WEST MID (z=44..60): JUEGOS DE CARTAS (4 games in clean 2x2 salon) ---
-        ("blackjack", "cards/blackjack", 9, 1, 48, "north"),
+        ("coin_flip", "fast/coin-flip", 8, 1, 31, "north"),
+        ("chuck_a_luck", "fast/chuck-a-luck", 15, 1, 30, "north"),
+        ("fan_tan", "fast/fan-tan", 23, 1, 31, "north"),
+        ("blackjack", "cards/blackjack", 8, 1, 48, "north"),
         ("stud", "cards/caribbean-stud", 20, 1, 48, "north"),
-        ("red_dog", "cards/red-dog", 9, 1, 55, "north"),
-        ("hilo", "cards/hilo", 21, 1, 55, "north"),
-
-        # --- WEST BACK (z=62..78): SALA VIP DE PÓKER (Hold'em + Omaha) ---
-        ("poker", "poker/texas-holdem", 8, 1, 68, "north"),
-        ("omaha", "poker/omaha", 20, 1, 68, "north"),
-
-        # --- EAST FRONT (z=26..42): GALERÍA DE SLOTS (12 organized back-to-back machines!) ---
-        ("slots", "slots/bank-n-1", 68, 1, 31, "north"),
-        ("slots", "slots/bank-n-2", 70, 1, 31, "north"),
-        ("slots", "slots/bank-n-3", 75, 1, 31, "north"),
-        ("slots", "slots/bank-n-4", 77, 1, 31, "north"),
-        ("slots", "slots/bank-n-5", 82, 1, 31, "north"),
-        ("slots", "slots/bank-n-6", 84, 1, 31, "north"),
-        ("slots", "slots/bank-s-1", 68, 1, 34, "south"),
-        ("slots", "slots/bank-s-2", 70, 1, 34, "south"),
-        ("slots", "slots/bank-s-3", 75, 1, 34, "south"),
-        ("slots", "slots/bank-s-4", 77, 1, 34, "south"),
-        ("slots", "slots/bank-s-5", 82, 1, 34, "south"),
-        ("slots", "slots/bank-s-6", 84, 1, 34, "south"),
-
-        # --- EAST MID (z=44..60): JUEGOS ESPECIALES (Mines, Crash, Limbo — 360° Crash clearance!) ---
-        ("mines", "specials/mines", 68, 1, 50, "north"),
-        ("crash", "specials/crash", 75, 1, 49, "north"),
-        ("limbo", "specials/limbo", 84, 1, 50, "north"),
-
-        # --- EAST BACK (z=62..78): SALA DE RULETAS (Europea + Americana) ---
+        ("red_dog", "cards/red-dog", 7, 1, 55, "north"),
+        ("hilo", "cards/hilo", 15, 1, 55, "north"),
+        ("andar_bahar", "cards/andar-bahar", 23, 1, 55, "north"),
+        ("poker", "poker/texas-holdem", 8, 1, 67, "north"),
+        ("omaha", "poker/omaha", 20, 1, 70, "south"),
+        ("mines", "specials/mines", 68, 1, 47, "north"),
+        ("crash", "specials/crash", 76, 1, 48, "north"),
+        ("limbo", "specials/limbo", 85, 1, 47, "north"),
+        ("boule", "specials/boule", 77, 1, 55, "north"),
         ("european_roulette", "roulette/european", 68, 1, 69, "north"),
-        ("american_roulette", "roulette/american", 80, 1, 69, "north"),
+        ("american_roulette", "roulette/american", 80, 1, 69, "south"),
     ]
+    for side, x, facing in (("west", 69, "east"), ("east", 85, "west")):
+        for index, z in enumerate((27, 29, 32, 35, 38, 40), 1):
+            games.append(("slots", f"slots/{side}-{index}", x, 1, z, facing))
     for key, label, x, y, z, facing in games:
         b.place(key, label, x, y, z, facing, with_seats=True)
-
-    # Illuminated brass-and-lamp divider spine between the two back-to-back Slot Machine banks (z=33)
-    for x in range(68, 86):
-        b.set(x, 1, 33, SLATE)
-        b.set(x, 2, 33, GOLD if x in (72, 73, 79, 80) else WALNUT)
-        if x in (73, 79):
-            b.set(x, 3, 33, decor("art_deco_lamp", "north"))
+    paint_zone_floor(b, 74, 26, 81, 42, WALNUT, border=copper, trim=SLATE, light_step=5)
 
     # --- 9. ALL 14 GRAND FURNITURE FAMILIES + Lush Luxury Accents ---
     furniture = [
@@ -885,14 +884,11 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_sign_royale", "lobby/sign-royale", 43, 1, 11, "north"),
         ("royale_automaton_grand", "lobby/greeter-west", 40, 1, 11, "north"),
         ("royale_automaton_grand", "lobby/greeter-east", 55, 1, 11, "north"),
-        ("royale_automaton_grand", "lobby/concierge", 47, 1, 21, "north"),
-        ("royale_carpet", "lobby/carpet-west", 36, 1, 16, "north"),
-        ("royale_carpet", "lobby/carpet-east", 57, 1, 16, "north"),
+        ("royale_carpet", "lobby/carpet-west", 36, 1, 15, "north"),
+        ("royale_carpet", "lobby/carpet-east", 57, 1, 15, "north"),
         ("royale_grand_chandelier", "lobby/chandelier", 47, 13, 16, "north"),
         ("royale_zone_directory", "lobby/directory-west", 33, 1, 10, "south"),
         ("royale_zone_directory", "lobby/directory-east", 61, 1, 10, "south"),
-        ("royale_lectern_welcome", "lobby/lectern-west", 42, 1, 16, "north"),
-        ("royale_lectern_welcome", "lobby/lectern-east", 54, 1, 16, "north"),
         ("royale_grand_clock", "lobby/clock-west", 36, 1, 10, "south"),
         ("royale_grand_clock", "lobby/clock-east", 59, 1, 10, "south"),
         ("royale_ottoman_bench", "lobby/bench-west", 34, 1, 20, "north"),
@@ -905,9 +901,8 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_settee", "wait-west/sofa-south", 12, 1, 20, "north"),
         ("royale_lounge_armchair", "wait-west/armchair-w", 9, 1, 16, "east"),
         ("royale_lounge_armchair", "wait-west/armchair-e", 17, 1, 16, "west"),
-        ("royale_carpet", "wait-west/rug", 21, 1, 17, "north"),
-        ("royale_vitrine", "wait-west/vitrine", 22, 1, 11, "south"),
-        ("royale_accent_fountain", "wait-west/fountain", 20, 1, 21, "north"),
+        ("royale_vitrine", "wait-west/vitrine", 8, 1, 22, "south"),
+        ("royale_accent_fountain", "wait-west/fountain", 22, 1, 20, "north"),
         ("royale_trophy_shelf", "wait-west/shelf-n", 17, 1, 10, "south"),
         ("royale_medal_display", "wait-west/medals-s", 16, 1, 23, "north"),
         ("royale_sculpture_flame", "wait-west/sculpt-flame", 7, 1, 12, "east"),
@@ -916,19 +911,6 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_floor_lamp", "wait-west/lamp-2", 16, 1, 12, "north"),
         ("royale_grand_chandelier", "wait-west/chandelier", 16, 9, 17, "north"),
 
-        ("royale_settee", "wait-east/sofa-north", 81, 1, 12, "south"),
-        ("royale_settee", "wait-east/sofa-south", 81, 1, 20, "north"),
-        ("royale_lounge_armchair", "wait-east/armchair-w", 78, 1, 16, "east"),
-        ("royale_lounge_armchair", "wait-east/armchair-e", 86, 1, 16, "west"),
-        ("royale_carpet", "wait-east/rug", 72, 1, 17, "north"),
-        ("royale_vitrine", "wait-east/vitrine", 71, 1, 11, "south"),
-        ("royale_accent_fountain", "wait-east/fountain", 74, 1, 21, "north"),
-        ("royale_trophy_shelf", "wait-east/shelf-n", 77, 1, 10, "south"),
-        ("royale_medal_display", "wait-east/medals-s", 78, 1, 23, "north"),
-        ("royale_sculpture_astral", "wait-east/sculpt-astral", 88, 1, 12, "west"),
-        ("royale_sculpture_nature", "wait-east/sculpt-nature", 88, 1, 21, "west"),
-        ("royale_floor_lamp", "wait-east/lamp-1", 79, 1, 12, "north"),
-        ("royale_floor_lamp", "wait-east/lamp-2", 85, 1, 12, "north"),
         ("royale_grand_chandelier", "wait-east/chandelier", 78, 9, 17, "north"),
 
         # Central Poké Ball Plaza — 4 Columns + 4 Benches + Peripheral Sculptures & Planter Benches (Fountain 100% intact!)
@@ -1019,15 +1001,15 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_floor_lamp", "slots/lamp-se", 89, 1, 41, "north"),
         ("royale_elemental_lamp", "slots/elamp-nw", 66, 1, 27, "north"),
         ("royale_elemental_lamp", "slots/elamp-sw", 66, 1, 41, "north"),
-        ("royale_trophy_vitrine", "slots/trophy-n", 69, 1, 27, "south"),
-        ("royale_trophy_vitrine", "slots/trophy-s", 69, 1, 41, "north"),
+        ("royale_trophy_vitrine", "slots/trophy-n", 73, 1, 27, "south"),
+        ("royale_trophy_vitrine", "slots/trophy-s", 73, 1, 41, "north"),
         ("royale_ottoman_bench", "slots/bench-s", 81, 1, 41, "north"),
         ("royale_sculpture_astral", "slots/sculpt-n", 83, 1, 27, "south"),
         ("royale_chandelier", "slots/chandelier-w", 72, 9, 33, "north"),
         ("royale_chandelier", "slots/chandelier-e", 82, 9, 33, "north"),
 
         # Special / Arcade Games Decor (East Mid — Cyan, preserving full 360° Crash clearance!)
-        ("royale_settee", "specials/spectator-sofa", 76, 1, 58, "north"),
+        ("royale_settee", "specials/spectator-sofa", 68, 1, 58, "north"),
         ("royale_floor_lamp", "specials/lamp-ne", 89, 1, 45, "north"),
         ("royale_floor_lamp", "specials/lamp-se", 89, 1, 59, "north"),
         ("royale_planter_divider", "specials/trellis-n", 81, 1, 44, "south"),
@@ -1035,7 +1017,6 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_sculpture_tide", "specials/sculpt-sw", 66, 1, 59, "east"),
         ("royale_trophy_vitrine", "specials/trophy-s", 83, 1, 59, "north"),
         ("royale_lounge_armchair", "specials/chair-s1", 72, 1, 59, "north"),
-        ("royale_lounge_armchair", "specials/chair-s2", 80, 1, 59, "north"),
         ("royale_chandelier", "specials/chandelier-w", 72, 9, 52, "north"),
         ("royale_chandelier", "specials/chandelier-e", 82, 9, 52, "north"),
 
@@ -1060,7 +1041,6 @@ def build_grand_royale_palace(Building, manifests):
         ("royale_grand_chandelier", "roulette/chandelier-us", 83, 9, 70, "north"),
 
         # Grand Bar & Lounge Decor (Center Back — Luxury Cocktail Social Hub)
-        ("royale_automaton_grand", "bar/bartender", 47, 1, 70, "north"),
         ("royale_vitrine", "bar/display-w", 42, 1, 76, "north"),
         ("royale_vitrine", "bar/display-e", 52, 1, 76, "north"),
         ("royale_settee", "bar/lounge-w", 34, 1, 72, "east"),
@@ -1096,12 +1076,9 @@ def build_grand_royale_palace(Building, manifests):
 
     # Waiting Lounge Luxury Coffee Tables, Side Bistro Vignettes & Indoor Blossom Trees
     place_coffee_table(b, 12, 16, "north", "wait-west/coffee")
-    place_bistro_table(b, 26, 19, ("north", "south", "west", "east"), "wait-west/bistro")
 
-    place_coffee_table(b, 81, 16, "north", "wait-east/coffee")
-    place_bistro_table(b, 69, 19, ("north", "south", "west", "east"), "wait-east/bistro")
 
-    for tx, tz in ((6, 11), (28, 11), (67, 11), (89, 11),
+    for tx, tz in ((6, 11), (28, 11), (68, 22), (89, 22),
                    (33, 23), (62, 23), (33, 58), (62, 58),
                    (33, 77), (62, 77), (6, 23), (89, 23)):
         place_potted_tree(b, tx, tz, tall=True)
@@ -1163,25 +1140,34 @@ def build_grand_royale_palace(Building, manifests):
     b.set(69, 1, 85, decor("velvet_chair", "south"))
     b.set(60, 1, 85, decor("art_deco_lamp", "north"))
 
+    # Cobblemon's display cases render the installed species models as collectible figures.
+    b.pokemon_exhibit("eevee", 10, 14, "east")
+    b.pokemon_exhibit("vulpix", 10, 19, "east")
+    b.pokemon_exhibit("squirtle", 72, 12, "south")
+    b.pokemon_exhibit("growlithe", 84, 12, "south")
+
     # Chandelier chains up to solid ceiling
     b.attach_chandeliers()
 
     # Key Circulation Passages & Waypoints for strict BFS reachability verification
-    b.path(45, 1, 51, 15, 1)      # Front arrival corridor
+    b.path(46, 1, 50, 29, 1)      # Front arrival and the open reception axis
+    b.path(64, 16, 89, 19, 1)     # Four-block entrance and market gallery
+    b.path(75, 27, 80, 40, 1)     # Six-block aisle between the facing machine banks
     b.path(34, 21, 38, 25, 1)     # West lobby -> plaza passage
     b.path(57, 21, 61, 25, 1)     # East lobby -> plaza passage
     b.path(46, 56, 50, 60, 1)     # Plaza -> Bar & Lounge axis
     b.waypoints.update({
         "reception": (48, 1, 15),
-        "wait_west": (18, 1, 17),
-        "wait_east": (77, 1, 17),
+        "west_lounge": (18, 1, 17),
+        "banking": (23, 1, 16),
+        "pokemon_market": (77, 1, 17),
         "plaza_north": (48, 1, 33),
         "plaza_south": (48, 1, 49),
         "fast_games": (17, 1, 34),
         "card_games": (17, 1, 52),
         "poker_vip": (17, 1, 65),
         "slots_gallery": (76, 1, 28),
-        "specials": (74, 1, 47),
+        "specials": (74, 1, 51),
         "roulette_vip": (76, 1, 66),
         "bar_lounge": (48, 1, 65),
         "service_corridor": (48, 1, 81),
@@ -1190,6 +1176,7 @@ def build_grand_royale_palace(Building, manifests):
         "storage": (28, 1, 86),
         "staff_room": (48, 1, 85),
         "admin_office": (67, 1, 85),
+        "vip_vault": (86, 1, 83),
     })
     return b
 
@@ -1221,7 +1208,9 @@ def build_salon_royale(Building, manifests):
         for z in range(0, 20):
             b.set(x, 0, z, GOLD if x in (21, 27) else VELVET)
     paint_zone_floor(b, 16, 38, 31, 52, SPRUCE, border=GOLD, trim=WALNUT)        # Curved Bar & Lounge
-    paint_zone_floor(b, 3, 43, 14, 52, LIGHT_GRAY_T, border=QUARTZ, trim=SLATE)  # Restrooms/Service
+    paint_zone_floor(b, 3, 44, 6, 52, LIGHT_GRAY_T, border=QUARTZ, trim=SLATE)
+    paint_zone_floor(b, 8, 43, 15, 52, EMERALD, border="waxed_cut_copper", trim=WALNUT)
+    paint_zone_floor(b, 9, 44, 15, 48, QUARTZ, border="waxed_cut_copper", trim=SLATE)
     paint_zone_floor(b, 33, 43, 44, 52, VELVET, border=GOLD, trim=SLATE)         # VIP Roulette Salon
 
     # --- 3. Neoclassical Exterior Perimeter Walls (y=1..12) ---
@@ -1271,18 +1260,13 @@ def build_salon_royale(Building, manifests):
     build_emergency_exit_x(b, 45, 47, "west")
 
     # --- 5. Interior Partitions (Service Alcove + VIP Roulette Arch) ---
-    # Rear-Left Restrooms & Service Alcove (x=3..14, z=43..52) with neoclassical paneling & warm sconces
-    for x in range(3, 15):
-        for y in range(1, 11):
-            mat = SLATE if y == 1 else (WALNUT if y == 2 else (GOLD if y == 10 else (TEAL if y == 9 else (QUARTZ_PILLAR if x % 4 == 0 else (WARM_LIGHT if y == 6 and x % 4 == 2 else QUARTZ)))))
-            b.set(x, y, 43, mat)
-    for z in range(43, 53):
-        for y in range(1, 11):
-            mat = SLATE if y == 1 else (WALNUT if y == 2 else (GOLD if y == 10 else (TEAL if y == 9 else (QUARTZ_PILLAR if z % 4 == 0 else (WARM_LIGHT if y == 6 and z % 4 == 2 else QUARTZ)))))
-            b.set(15, y, z, mat)
-    b.fill(15, 1, 45, 15, 2, 45, None)
-    single_door(b, 15, 45, "west")
-    b.set(15, 3, 45, GLASS_GOLD)
+    # The rear annex has two public entrances and a shielded service room.
+    build_arched_partition_x(b, 43, 3, 14, 10, [(10, 13)])
+    build_arched_partition_z(b, 15, 43, 52, 10, [(45, 48)])
+    b.fill(7, 1, 43, 7, 10, 52, QUARTZ)
+    b.fill(7, 1, 47, 7, 2, 47, None)
+    single_door(b, 7, 47, "west")
+    b.set(7, 3, 47, GLASS_GOLD)
     # VIP Roulette Salon Arched Entrance (x=32, z=43..52 & z=43, x=32..44)
     build_arched_partition_z(b, 32, 43, 52, 11, [(45, 50)])
     build_arched_partition_x(b, 43, 33, 44, 11, [(36, 41)])
@@ -1309,12 +1293,15 @@ def build_salon_royale(Building, manifests):
     # --- 7. Central Poké Ball Fountain, Reception & Horseshoe Bar ---
     build_pokeball_fountain(b, 24, 26, large=False)
 
-    # Reception Counter (West-Front, x=8..14, z=11..13)
-    b.place("royale_reception", "lobby/reception", 9, 1, 11, "north")
-    b.set(8, 1, 12, decor("casino_counter", "west"))
-    b.set(13, 1, 12, decor("casino_counter", "east"))
-    b.set(8, 2, 12, decor("art_deco_lamp", "north"))
-    b.set(13, 2, 12, decor("art_deco_lamp", "north"))
+    # The entry wing doubles as a compact service desk with a continuous public route.
+    b.place("royale_reception", "lobby/reception", 7, 1, 12, "north")
+    b.merchant("cashier", 11, 12, "north", "reception")
+    b.merchant("banker", 14, 12, "north", "reception")
+    b.merchant("chip_dealer", 17, 12, "north", "reception")
+    for x in (12, 15, 18):
+        b.set(x, 1, 12, decor("casino_counter", "north"))
+    b.set(6, 1, 12, decor("casino_counter", "west"))
+    b.set(6, 2, 12, decor("art_deco_lamp", "north"))
 
     # Curved Horseshoe Bar & Lounge (Rear-Center, x=18..30, z=45..50)
     build_horseshoe_bar(b, 24, 45, 5, 5, large=False)
@@ -1328,17 +1315,17 @@ def build_salon_royale(Building, manifests):
         ("blackjack", "cards/blackjack", 6, 1, 20, "north"),
         ("andar_bahar", "cards/andar-bahar", 6, 1, 27, "north"),
         ("red_dog", "cards/red-dog", 6, 1, 34, "north"),
-        ("hilo", "cards/hilo", 6, 1, 40, "north"),
+        ("hilo", "cards/hilo", 5, 1, 39, "north"),
 
         # East Slots Gallery (8 gleaming machines in 2 facing arcade rows — matching Image 1!)
         ("slots", "slots/west-1", 34, 1, 18, "east"),
-        ("slots", "slots/west-2", 34, 1, 20, "east"),
+        ("slots", "slots/west-2", 34, 1, 21, "east"),
         ("slots", "slots/west-3", 34, 1, 24, "east"),
-        ("slots", "slots/west-4", 34, 1, 26, "east"),
+        ("slots", "slots/west-4", 34, 1, 27, "east"),
         ("slots", "slots/east-1", 41, 1, 18, "west"),
-        ("slots", "slots/east-2", 41, 1, 20, "west"),
+        ("slots", "slots/east-2", 41, 1, 21, "west"),
         ("slots", "slots/east-3", 41, 1, 24, "west"),
-        ("slots", "slots/east-4", 41, 1, 26, "west"),
+        ("slots", "slots/east-4", 41, 1, 27, "west"),
 
         # East Quick & Special Bay
         ("coin_flip", "specials/coin-flip", 36, 1, 31, "north"),
@@ -1350,13 +1337,13 @@ def build_salon_royale(Building, manifests):
     for key, label, x, y, z, facing in games:
         b.place(key, label, x, y, z, facing, with_seats=True)
     # Lamp between paired Slot Machines
-    b.set(42, 1, 22, SLATE)
-    b.set(42, 2, 22, decor("art_deco_lamp", "west"))
+    b.set(42, 1, 23, SLATE)
+    b.set(42, 2, 23, decor("art_deco_lamp", "west"))
 
     # --- 9. ALL 14 GRAND FURNITURE FAMILIES + BOUTIQUE INTERIOR EXPANSION (SALON ROYALE) ---
     furniture = [
         # Lobby, Reception & Boutique Waiting Lounge
-        ("royale_sign_royale", "lobby/sign", 17, 1, 11, "north"),
+        ("royale_sign_royale", "lobby/sign", 16, 1, 15, "north"),
         ("royale_automaton_grand", "lobby/concierge", 10, 1, 14, "north"),
         ("royale_carpet", "lobby/runner", 23, 1, 13, "north"),
         ("royale_zone_directory", "lobby/directory", 5, 1, 15, "north"),
@@ -1408,7 +1395,6 @@ def build_salon_royale(Building, manifests):
         ("royale_chandelier", "east/chandelier-s", 37, 8, 36, "north"),
 
         # Bar & Boutique VIP Roulette Salon Decor
-        ("royale_automaton_grand", "bar/bartender", 23, 1, 47, "north"),
         ("royale_vitrine", "bar/display", 23, 1, 51, "north"),
         ("royale_bar_high_table", "bar/high-w", 17, 1, 44, "north"),
         ("royale_bar_high_table", "bar/high-e", 30, 1, 44, "north"),
@@ -1425,7 +1411,7 @@ def build_salon_royale(Building, manifests):
         b.place(key, label, x, y, z, facing)
 
     # Waiting Lounge Luxury Coffee Table & Indoor Blossom Trees
-    place_coffee_table(b, 35, 11, "north", "wait/coffee")
+    place_coffee_table(b, 35, 12, "north", "wait/coffee")
     for tx, tz in ((4, 9), (16, 9), (29, 9), (43, 15), (17, 41), (31, 41)):
         place_potted_tree(b, tx, tz, tall=True)
 
@@ -1445,25 +1431,36 @@ def build_salon_royale(Building, manifests):
     try_place_wall_decor(b, "royale_wall_sconce", "salon-part/sconce-w2", 11, 4, 42, "north")
     try_place_wall_decor(b, "royale_wall_sconce", "salon-part/sconce-bar", 16, 4, 48, "east")
 
-    # Compact Restroom & Service Alcove detailing (x=3..14, z=44..52)
-    for sx in (5, 7):
-        b.set(sx, 1, 52, CAULDRON)
-        b.set(sx, 2, 52, GLASS_SKY)
-    b.set(4, 1, 46, stairs("smooth_quartz_stairs", "east", "bottom"))
-    b.set(6, 1, 46, WALNUT)
-    b.set(6, 2, 46, WALNUT)
-    for sx in (11, 12, 13):
-        b.set(sx, 1, 51, BOOKSHELF)
-        b.set(sx, 2, 51, SPRUCE)
-    b.set(10, 1, 49, decor("art_deco_lamp", "north"))
+    # Specialty stalls face the same cross-aisle, with a small specimen display at its head.
+    for role, x, z, facing in (
+        ("prize_dealer", 9, 50, "north"),
+        ("tm_instructor", 12, 50, "north"),
+        ("battle_gear", 14, 50, "north"),
+        ("mr_lucky", 8, 45, "east"),
+    ):
+        b.merchant(role, x, z, facing, "market")
+    b.place("royale_trophy_shelf", "market/specimen-wall", 9, 1, 52, "north")
+    b.place("royale_medal_display", "market/rewards-wall", 12, 1, 52, "north")
+    b.place("royale_trophy_vitrine", "market/vitrine", 14, 1, 52, "north")
+    b.pokemon_exhibit("bulbasaur", 8, 44, "east")
+    b.place("royale_grand_chandelier", "market/chandelier", 10, 8, 47, "north")
+    b.place("royale_wall_sconce", "market/sconce", 8, 4, 51, "east")
+    b.place("royale_wall_sconce", "market/service-sconce", 6, 4, 50, "west")
+    b.place("royale_trophy_shelf", "service/linen", 4, 1, 44, "south")
+    b.set(4, 1, 52, CAULDRON)
+    b.set(4, 2, 52, GLASS_SKY)
+    b.set(4, 1, 50, stairs("smooth_quartz_stairs", "east", "bottom"))
 
     b.attach_chandeliers()
 
     b.path(22, 1, 26, 16, 1)
-    b.path(15, 21, 16, 33, 1)
+    b.path(14, 21, 16, 33, 1)
+    b.path(10, 41, 13, 48, 1)
+    b.path(12, 45, 16, 48, 1)
+    b.path(37, 18, 39, 28, 1)
     b.path(31, 21, 33, 33, 1)
     b.waypoints.update({
-        "reception": (11, 1, 10),
+        "reception": (12, 1, 10),
         "wait_lounge": (33, 1, 13),
         "plaza_north": (24, 1, 21),
         "plaza_south": (24, 1, 31),
@@ -1472,7 +1469,8 @@ def build_salon_royale(Building, manifests):
         "specials_east": (34, 1, 34),
         "bar_lounge": (24, 1, 42),
         "vip_roulette": (37, 1, 45),
-        "service_restroom": (10, 1, 46),
+        "pokemon_market": (11, 1, 48),
+        "service_restroom": (5, 1, 47),
     })
     return b
 
@@ -1496,6 +1494,11 @@ SALON_8_GAMES = {
     "slots", "blackjack", "european_roulette", "coin_flip",
     "hilo", "mines", "red_dog", "andar_bahar",
 }
+MERCHANT_ROLES = {
+    "cashier", "banker", "chip_dealer", "prize_dealer", "tm_instructor",
+    "battle_gear", "snackmaster", "mr_lucky",
+}
+SINGLE_BLOCK_SEATS = {"velvet_chair", "dealer_stool", "high_back_chair"}
 ALL_14_FURNITURE = {
     "royale_automaton_grand", "royale_carpet", "royale_chandelier", "royale_column",
     "royale_floor_lamp", "royale_reception", "royale_screen", "royale_settee",
@@ -1506,8 +1509,9 @@ ALL_14_FURNITURE = {
 
 def passable_v43(b, p):
     v = b.blocks.get(p, "")
-    return (not v or v.startswith(f"{NS}:royale_carpet[")
-            or "dark_oak_door[" in v)
+    return p not in b.merchant_volume and (
+        not v or v.startswith(f"{NS}:royale_carpet[") or "dark_oak_door[" in v
+    )
 
 
 def walkable_v43(b, p):
@@ -1532,7 +1536,12 @@ def audit_redesign(b):
     missing_furn = ALL_14_FURNITURE - set(ids)
     assert not missing_furn, f"{b.name}: missing furniture families {missing_furn}"
 
-    # 3. Full BFS walkability from b.entry (allowing passing through doors!)
+    assert sum(ids[game] for game in required_games) >= (
+        28 if b.name == "grand_royale_palace" else 15
+    ), (b.name, "station count")
+    audit_merchant_volume(b)
+
+    # Full BFS walkability from the main entrance, with doors opened by the player.
     assert walkable_v43(b, b.entry), f"{b.name}: entry {b.entry} not walkable"
     visited = {b.entry}
     q = deque([b.entry])
@@ -1550,7 +1559,15 @@ def audit_redesign(b):
         for x, z in product(range(x0, x1 + 1), range(z0, z1 + 1)):
             assert (x, y, z) in visited, f"{b.name}: passage {(x, y, z)} obstructed by {b.blocks.get((x, y, z))}"
 
-    # 4. Verify every manifest seat & its approach + Phase-4 outer perimeter clearance
+    for station in b.merchants:
+        assert station["approach"] in visited, (b.name, station["role"], "approach unreachable")
+    for exhibit in b.exhibits:
+        x, y, z = exhibit["position"]
+        dx, dz = DIRECTIONS[exhibit["facing"]]
+        assert (x + dx, y - 1, z + dz) in visited, (b.name, exhibit, "unreachable exhibit")
+    audit_model_access(b, visited)
+
+    # Verify every custom perch and its approach, plus special-game perimeter clearance.
     p4_report = {}
     for p in b.placements:
         for seat in p["seats"]:
@@ -1575,13 +1592,80 @@ def audit_redesign(b):
     return visited, p4_report
 
 
+def audit_merchant_volume(b):
+    assert {m["role"] for m in b.merchants} == MERCHANT_ROLES and len(b.merchants) == len(MERCHANT_ROLES), b.name
+    b.merchant_volume.clear()
+    for station in b.merchants:
+        x, y, z = station["position"]
+        dx, dz = DIRECTIONS[station["facing"]]
+        approach = (x + dx, y, z + dz)
+        floor = b.blocks.get((x, y - 1, z))
+        assert floor and "[" not in floor, (b.name, station, "unsupported merchant")
+        for py in range(y, y + 3):
+            pos = (x, py, z)
+            assert all(0 <= a < limit for a, limit in zip(pos, b.size)), (b.name, station, "out of bounds")
+            assert pos not in b.blocks and pos not in b.merchant_volume, (b.name, station, "station overlap")
+            b.merchant_volume.add(pos)
+        station.update(floor=floor, approach=approach)
+    for station in b.merchants:
+        x, y, z = station["approach"]
+        assert all((x, py, z) not in b.blocks and (x, py, z) not in b.merchant_volume for py in (y, y + 1)), (
+            b.name, station, "blocked front"
+        )
+
+
+def audit_model_access(b, visited):
+    def adjacent_floor(pos):
+        x, y, z = pos
+        return any((x + dx, y, z + dz) in visited for dx, dz in DIRECTIONS.values())
+
+    for model in b.placements:
+        key, facing = model["id"], model["facing"]
+        manifest = b.manifests[key]
+        turn = manifest["rotation"][facing]
+        parts = model["parts"]
+        assert {part: tuple(a + b for a, b in zip(model["root"], offset))
+                for part, offset in turn["offsets"].items()} == parts, (b.name, model["label"], "unmatched parts")
+        for part, pos in parts.items():
+            assert b.blocks[pos] == state(manifest["block_id"], facing=facing, part=part)
+        ground = [pos for pos in parts.values() if pos[1] == 1]
+        if ground:
+            assert all((x, 0, z) in b.blocks for x, _, z in ground), (b.name, model["label"], "missing floor")
+        elif key in ("royale_wall_sconce", "royale_wall_banner"):
+            dx, dz = DIRECTIONS[facing]
+            for x, y, z in parts.values():
+                wall = b.blocks.get((x - dx, y, z - dz), "")
+                assert wall and "glass" not in wall and "door" not in wall, (b.name, model["label"], "missing backing")
+        if manifest["game_id"]:
+            assert model["seats"] and all(s["approach"] in visited for s in model["seats"]), (
+                b.name, model["label"], "game without a public interaction"
+            )
+        elif key != "royale_table_perch":
+            for seat in turn["seats"]:
+                pos = tuple(a + b for a, b in zip(model["root"], seat["offset"]))
+                assert adjacent_floor(pos), (b.name, model["label"], pos, "unreachable furniture seat")
+    for pos, block in b.blocks.items():
+        if pos[1] == 1 and block.removeprefix(f"{NS}:").partition("[")[0] in SINGLE_BLOCK_SEATS:
+            assert adjacent_floor(pos), (b.name, pos, "unreachable chair")
+
+
 def render_topdown_blueprint(b, out_path: Path):
     """Render a crisp color-coded block-scale top-down floorplan PNG for visual comparison against sketches."""
     w, _, d = b.size
     scale = 10 if w > 60 else 16
-    pad = 24
-    img = Image.new("RGB", (w * scale + pad * 2, d * scale + pad * 2), (245, 242, 234))
+    pad = 44
+    sheet_width = w * scale + pad * 2
+    footer = pad + d * scale
+    ink = "#222b35"
+    paper = "#f4f1e8"
+    img = Image.new("RGB", (sheet_width, footer + 142), paper)
     draw = ImageDraw.Draw(img)
+    title = ImageFont.load_default(size=26)
+    text = ImageFont.load_default(size=14)
+    marker = ImageFont.load_default(size=12)
+    draw.text((pad, 7), b.name.replace("_", " ").title(), font=title, fill=ink)
+    draw.text((sheet_width - pad, 13), "N arriba  ·  1 celda = 1 bloque  ·  planta y=1",
+              anchor="ra", font=text, fill=ink)
 
     floor_colors = {
         mc(QUARTZ): (236, 232, 224),
@@ -1589,6 +1673,8 @@ def render_topdown_blueprint(b, out_path: Path):
         mc(DIORITE): (208, 206, 202),
         mc(SLATE): (82, 86, 94),
         mc(GOLD): (232, 192, 74),
+        mc("waxed_cut_copper"): (181, 106, 77),
+        mc("brown_terracotta"): (92, 69, 56),
         mc(TEAL): (94, 158, 148),
         mc(VELVET): (158, 56, 56),
         mc(EMERALD): (62, 118, 72),
@@ -1663,7 +1749,7 @@ def render_topdown_blueprint(b, out_path: Path):
         "european_roulette": (196, 46, 56), "american_roulette": (196, 46, 56),
         "blackjack": (46, 98, 192), "stud": (46, 98, 192), "red_dog": (46, 98, 192), "hilo": (46, 98, 192),
         "coin_flip": (214, 126, 38), "chuck_a_luck": (214, 126, 38), "fan_tan": (214, 126, 38),
-        "andar_bahar": (214, 126, 38), "boule": (214, 126, 38),
+        "andar_bahar": (46, 98, 192), "boule": (34, 162, 174),
         "slots": (152, 66, 186), "mines": (34, 162, 174), "crash": (34, 162, 174), "limbo": (34, 162, 174),
     }
     for p in b.placements:
@@ -1673,6 +1759,29 @@ def render_topdown_blueprint(b, out_path: Path):
         rx0, ry0 = pad + x0 * scale, pad + z0 * scale
         rx1, ry1 = pad + (x1 + 1) * scale - 1, pad + (z1 + 1) * scale - 1
         draw.rectangle((rx0, ry0, rx1, ry1), fill=game_colors[p["id"]], outline=(255, 240, 180), width=2)
+
+    # Label local grid ticks and mark both occupation and approach for each merchant.
+    for x in range(0, w, 8):
+        px = pad + x * scale + scale / 2
+        draw.text((px, footer + 3), str(x), anchor="mt", font=marker, fill=ink)
+    for z in range(0, d, 8):
+        pz = pad + z * scale + scale / 2
+        draw.text((pad - 6, pz), str(z), anchor="rm", font=marker, fill=ink)
+    draw.text((pad - 10, pad - 9), "Z", font=marker, fill=ink)
+    draw.text((sheet_width - pad, footer + 4), "X", anchor="rt", font=marker, fill=ink)
+
+    for index, station in enumerate(b.merchants, 1):
+        x, _, z = station["position"]
+        dx, dz = DIRECTIONS[station["facing"]]
+        px, pz = pad + (x + 0.5) * scale, pad + (z + 0.5) * scale
+        draw.line((px, pz, px + dx * scale * 1.4, pz + dz * scale * 1.4), fill=ink, width=3)
+        draw.ellipse((px - 8, pz - 8, px + 8, pz + 8), fill=ink, outline=paper)
+        draw.text((px, pz), str(index), anchor="mm", font=marker, fill=paper)
+        role = station["role"].replace("_", " ").title().replace("Tm ", "TM ").replace("Mr ", "Mr. ")
+        label = f"{index}. {role} ({x}, {z})"
+        lx = pad + (index - 1) % 3 * (sheet_width - 2 * pad) / 3
+        ly = footer + 37 + (index - 1) // 3 * 23
+        draw.text((lx, ly), label, font=text, fill=ink)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path)

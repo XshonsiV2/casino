@@ -1,5 +1,11 @@
 package com.xshonsi.cobbleroyale.gametest;
 
+import com.cobblemon.mod.common.CobblemonItemComponents;
+import com.cobblemon.mod.common.block.entity.DisplayCaseBlockEntity;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.xshonsi.cobbleroyale.CobbleRoyale;
+import com.xshonsi.cobbleroyale.mc.block.grand.AbstractGrandMultiblock;
+import com.xshonsi.cobbleroyale.mc.block.grand.GrandAssemblyCatalog;
 import com.xshonsi.cobbleroyale.mc.world.GrandCasinoStructure;
 import com.xshonsi.cobbleroyale.mc.world.GrandCasinoStructurePiece;
 import com.xshonsi.cobbleroyale.mc.world.GrandMerchantStations;
@@ -12,8 +18,10 @@ import com.xshonsi.cobbleroyale.merchant.RoyalePokemonCapsuleItem;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -30,42 +38,152 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.phys.AABB;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.UUID;
 
 public final class MerchantPlacementGameTest implements FabricGameTest {
-    @GameTest(template = EMPTY_STRUCTURE, batch = "merchant_station_worldgen", timeoutTicks = 800)
-    public void both_casino_templates_spawn_eight_facing_merchants(GameTestHelper test) {
-        var level = test.getLevel();
-        watchVenue(test, 40);
-        var palace = GrandStructureCatalog.byId("grand_royale_palace");
-        var salon = GrandStructureCatalog.byId("salon_royale");
-        var palaceOrigin = new BlockPos(-48, 40, -48);
-        var salonOrigin = new BlockPos(-28, 72, -24);
-        var palaceRotation = Rotation.CLOCKWISE_180;
-        var salonRotation = Rotation.CLOCKWISE_90;
-        forceChunks(level, palace, palaceOrigin, palaceRotation, true);
-        forceChunks(level, salon, salonOrigin, salonRotation, true);
+    @GameTest(template = EMPTY_STRUCTURE, batch = "venue_north", timeoutTicks = 800)
+    public void both_venues_assemble_facing_north(GameTestHelper test) {
+        assertRotatedVenues(test, Rotation.NONE, -52);
+    }
 
-        test.runAfterDelay(10, () -> {
-            placePieces(level, palace, palaceOrigin, palaceRotation, false);
-            placePieces(level, salon, salonOrigin, salonRotation, false);
-            test.succeedWhen(() -> {
-                assertStations(test, palace, palaceOrigin, palaceRotation, 8);
-                assertStations(test, salon, salonOrigin, salonRotation, 8);
-                assertAlreadyPlaced(test, palace, palaceOrigin, palaceRotation);
-                assertAlreadyPlaced(test, salon, salonOrigin, salonRotation);
-                forceChunks(level, palace, palaceOrigin, palaceRotation, false);
-                forceChunks(level, salon, salonOrigin, salonRotation, false);
-            });
-        });
+    @GameTest(template = EMPTY_STRUCTURE, batch = "venue_east", timeoutTicks = 800)
+    public void both_venues_assemble_facing_east(GameTestHelper test) {
+        assertRotatedVenues(test, Rotation.CLOCKWISE_90, 12);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "venue_south", timeoutTicks = 800)
+    public void both_venues_assemble_facing_south(GameTestHelper test) {
+        assertRotatedVenues(test, Rotation.CLOCKWISE_180, 76);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "venue_west", timeoutTicks = 800)
+    public void both_venues_assemble_facing_west(GameTestHelper test) {
+        assertRotatedVenues(test, Rotation.COUNTERCLOCKWISE_90, 140);
+    }
+
+    private record Venue(GrandStructureCatalog.StructureSpec spec, BlockPos origin) {}
+
+    private static void assertRotatedVenues(GameTestHelper test, Rotation rotation, int y) {
+        var level = test.getLevel();
+        watchVenue(test, y + 16);
+        var venues = List.of(
+                new Venue(GrandStructureCatalog.byId("grand_royale_palace"), new BlockPos(-48, y, -48)),
+                new Venue(GrandStructureCatalog.byId("salon_royale"), new BlockPos(-28, y + 32, -24)));
+        for (Venue venue : venues) {
+            forceChunks(level, venue.spec(), venue.origin(), rotation, true);
+        }
+        test.startSequence().thenWaitUntil(() -> awaitMerchantEntityChunks(test, venues, rotation)).thenExecute(() -> {
+            try {
+                for (Venue venue : venues) {
+                    var spec = venue.spec();
+                    var origin = venue.origin();
+                    placePieces(level, spec, origin, rotation, false);
+                    assertStations(test, spec, origin, rotation, spec.merchants().size());
+                    for (var station : spec.merchants()) {
+                        var pos = origin.offset(spec.rotateOffset(station.localPos(), rotation));
+                        var table = level.getBlockState(pos);
+                        test.assertTrue(table.is(MerchantRegistry.atelierBlock(station.role()))
+                                        && table.getValue(HorizontalDirectionalBlock.FACING) == rotation.rotate(station.facing()),
+                                spec.id() + " misplaced station " + station.role() + " in " + rotation);
+                    }
+                    assertAlreadyPlaced(test, spec, origin, rotation);
+                    assertAssemblyParts(test, spec, origin, rotation);
+                    assertExhibits(test, spec, origin, rotation);
+                }
+            } finally {
+                for (Venue venue : venues) {
+                    stationVillagers(level, venue.spec(), venue.origin(), rotation).forEach(Villager::discard);
+                    forceChunks(level, venue.spec(), venue.origin(), rotation, false);
+                }
+            }
+        }).thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "venue_commands", timeoutTicks = 800)
+    public void registered_place_command_builds_both_venues(GameTestHelper test) {
+        var level = test.getLevel();
+        watchVenue(test, 210);
+        var venues = List.of(
+                new Venue(GrandStructureCatalog.byId("grand_royale_palace"), new BlockPos(-48, 198, -48)),
+                new Venue(GrandStructureCatalog.byId("salon_royale"), new BlockPos(64, 264, -28)));
+        var rotation = Rotation.NONE;
+        for (Venue venue : venues) {
+            forceChunks(level, venue.spec(), venue.origin(), rotation, true);
+        }
+        test.startSequence().thenWaitUntil(() -> awaitMerchantEntityChunks(test, venues, rotation)).thenExecute(() -> {
+            try {
+                var source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4);
+                var dispatcher = level.getServer().getCommands().getDispatcher();
+                for (Venue venue : venues) {
+                    var pos = venue.origin();
+                    int result = dispatcher.execute("casino admin structure place " + venue.spec().id()
+                            + " " + pos.getX() + " " + pos.getY() + " " + pos.getZ(), source);
+                    test.assertValueEqual(result, 1, "Registered place command succeeds for " + venue.spec().id());
+                    assertExhibits(test, venue.spec(), pos, rotation);
+                }
+            } catch (CommandSyntaxException e) {
+                throw new IllegalStateException("Unable to execute registered place command: " + e.getMessage(), e);
+            }
+        }).thenWaitUntil(() -> {
+            for (Venue venue : venues) {
+                assertStations(test, venue.spec(), venue.origin(), rotation, venue.spec().merchants().size());
+            }
+        }).thenExecute(() -> {
+            for (Venue venue : venues) {
+                stationVillagers(level, venue.spec(), venue.origin(), rotation).forEach(Villager::discard);
+                forceChunks(level, venue.spec(), venue.origin(), rotation, false);
+            }
+        }).thenSucceed();
+    }
+
+    private static void awaitMerchantEntityChunks(GameTestHelper test, List<Venue> venues, Rotation rotation) {
+        for (Venue venue : venues) {
+            for (var station : venue.spec().merchants()) {
+                var pos = venue.origin().offset(venue.spec().rotateOffset(station.localPos(), rotation));
+                test.assertTrue(test.getLevel().areEntitiesLoaded(ChunkPos.asLong(pos)), "Waiting for venue entities");
+            }
+        }
+    }
+
+    private static void assertExhibits(GameTestHelper test, GrandStructureCatalog.StructureSpec spec,
+                                       BlockPos origin, Rotation rotation) {
+        test.assertTrue(!spec.exhibits().isEmpty(), spec.id() + " should have a Pokémon gallery");
+        for (var exhibit : spec.exhibits()) {
+            var pos = origin.offset(spec.rotateOffset(exhibit.localPos(), rotation));
+            var state = test.getLevel().getBlockState(pos);
+            var blockEntity = test.getLevel().getBlockEntity(pos);
+            test.assertTrue(blockEntity instanceof DisplayCaseBlockEntity
+                            && state.getValue(HorizontalDirectionalBlock.FACING) == rotation.rotate(exhibit.facing()),
+                    spec.id() + " expected facing on Pokémon case at " + pos);
+            var model = ((DisplayCaseBlockEntity) blockEntity).getStack().get(CobblemonItemComponents.POKEMON_ITEM);
+            test.assertTrue(model != null && model.getSpecies().equals(exhibit.species()),
+                    spec.id() + " missing Pokémon figure " + exhibit.species());
+        }
+    }
+
+    private static void assertAssemblyParts(GameTestHelper test, GrandStructureCatalog.StructureSpec spec,
+                                            BlockPos origin, Rotation rotation) {
+        for (var anchor : spec.placements()) {
+            var assembly = GrandAssemblyCatalog.byKey(anchor.assemblyKey());
+            var block = (AbstractGrandMultiblock) BuiltInRegistries.BLOCK.get(CobbleRoyale.id(assembly.blockId()));
+            var facing = rotation.rotate(anchor.facing());
+            for (var part : anchor.partOffsets().entrySet()) {
+                var pos = origin.offset(spec.rotateOffset(part.getValue(), rotation));
+                var state = test.getLevel().getBlockState(pos);
+                test.assertTrue(state.is(block) && state.getValue(AbstractGrandMultiblock.FACING) == facing
+                                && state.getValue(block.partProperty()).equals(assembly.partByName(part.getKey())),
+                        spec.id() + " malformed rotated part " + anchor.label() + "/" + part.getKey() + " at " + pos);
+            }
+        }
     }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "merchant_station_retrofit", timeoutTicks = 800)
     public void retrofit_preserves_old_casino_and_skips_a_player_block(GameTestHelper test) {
         var level = test.getLevel();
-        watchVenue(test, 104);
+        watchVenue(test, 232);
         var spec = GrandStructureCatalog.byId("salon_royale");
-        var origin = new BlockPos(-24, 104, -28);
+        var origin = new BlockPos(-24, 232, -28);
         BlockPos cashier = origin.offset(12, 1, 10);
         forceChunks(level, spec, origin, Rotation.NONE, true);
         test.startSequence().thenWaitUntil(() -> {
@@ -92,6 +210,7 @@ public final class MerchantPlacementGameTest implements FabricGameTest {
                         "Retry must create only the missing station: " + second);
                 assertStations(test, spec, origin, Rotation.NONE, 8);
             } finally {
+                stationVillagers(level, spec, origin, Rotation.NONE).forEach(Villager::discard);
                 forceChunks(level, spec, origin, Rotation.NONE, false);
             }
         }).thenSucceed();
@@ -164,9 +283,7 @@ public final class MerchantPlacementGameTest implements FabricGameTest {
     private static void assertStations(GameTestHelper test, GrandStructureCatalog.StructureSpec spec,
                                        BlockPos origin, Rotation rotation, int count) {
         var level = test.getLevel();
-        BlockPos max = origin.offset(spec.rotatedSizeX(rotation) - 1, spec.sizeY() - 1, spec.rotatedSizeZ(rotation) - 1);
-        var villagers = level.getEntitiesOfClass(Villager.class, new AABB(origin.getX(), origin.getY(), origin.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1),
-                villager -> villager.getTags().contains("cobbleroyale.grand_merchant"));
+        var villagers = stationVillagers(level, spec, origin, rotation);
         EnumSet<MerchantRole> roles = EnumSet.noneOf(MerchantRole.class);
         test.assertTrue(villagers.size() == count, spec.id() + " expected " + count + " merchants; got "
                 + villagers.stream().map(villager -> MerchantRegistry.roleOf(villager.getVillagerData().getProfession()))
@@ -183,12 +300,23 @@ public final class MerchantPlacementGameTest implements FabricGameTest {
         }
     }
 
+    private static List<Villager> stationVillagers(ServerLevel level, GrandStructureCatalog.StructureSpec spec,
+                                                    BlockPos origin, Rotation rotation) {
+        BlockPos max = origin.offset(spec.rotatedSizeX(rotation) - 1, spec.sizeY() - 1, spec.rotatedSizeZ(rotation) - 1);
+        return level.getEntitiesOfClass(Villager.class, new AABB(origin.getX(), origin.getY(), origin.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1),
+                villager -> villager.getTags().contains("cobbleroyale.grand_merchant"));
+    }
+
     private static void placePieces(ServerLevel level, GrandStructureCatalog.StructureSpec spec, BlockPos origin,
                                     Rotation rotation, boolean historical) {
         for (int i = 0; i < spec.segments().size(); i++) {
             var segment = spec.segments().get(i);
             var bounds = GrandCasinoStructure.rotatedSegmentBoundingBox(origin, spec, segment, rotation);
-            var piece = new GrandCasinoStructurePiece(level.getStructureManager(), spec.id(), i, segment.template(),
+            var template = historical
+                    ? ResourceLocation.fromNamespaceAndPath(segment.template().getNamespace(),
+                            segment.template().getPath().replace("grand_v3/venue_v2/", "grand_v3/"))
+                    : segment.template();
+            var piece = new GrandCasinoStructurePiece(level.getStructureManager(), spec.id(), i, template,
                     rotation, origin, origin.offset(spec.segmentOrigin(segment, rotation)), bounds, 0);
             if (historical) {
                 var tag = piece.createTag(StructurePieceSerializationContext.fromLevel(level));

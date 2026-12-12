@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "royale-venue-visual-qa",
+  "version": "1.0.0",
+  "name": "Royale Venue Visual QA",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.xshonsi.cobbleroyale.qa.RedesignQaClient::startProfileQa"]
+  },
+  "depends": {
+    "minecraft": "1.21.1",
+    "fabric-api": "*",
+    "cobbleroyale": "*"
+  }
+}

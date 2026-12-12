@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,29 +31,33 @@ import static com.xshonsi.cobbleroyale.merchant.MerchantRole.*;
 /** The installed Atelier and villager share one template-local column. */
 public final class GrandMerchantStations {
     private static final String STATION_TAG = "cobbleroyale.grand_merchant";
-    private static final Map<String, List<Station>> STATIONS = Map.of(
+    private static final Map<String, List<Station>> LEGACY_STATIONS = Map.of(
             "grand_royale_palace", List.of(
-                    new Station(CASHIER, 44, 14, Direction.NORTH, Blocks.CALCITE),
-                    new Station(CHIP_DEALER, 66, 30, Direction.WEST, Blocks.GOLD_BLOCK),
-                    new Station(BANKER, 16, 17, Direction.EAST, Blocks.RED_TERRACOTTA),
-                    new Station(PRIZE_DEALER, 74, 14, Direction.SOUTH, Blocks.RED_TERRACOTTA),
-                    new Station(TM_INSTRUCTOR, 76, 16, Direction.WEST, Blocks.RED_TERRACOTTA),
-                    new Station(BATTLE_GEAR, 74, 52, Direction.SOUTH, Blocks.CYAN_TERRACOTTA),
-                    new Station(SNACKMASTER, 44, 66, Direction.EAST, Blocks.SPRUCE_PLANKS),
-                    new Station(MR_LUCKY, 86, 65, Direction.WEST, Blocks.RED_TERRACOTTA)),
+                    new Station(CASHIER, 44, 14, Direction.NORTH, "calcite"),
+                    new Station(CHIP_DEALER, 66, 30, Direction.WEST, "gold_block"),
+                    new Station(BANKER, 16, 17, Direction.EAST, "red_terracotta"),
+                    new Station(PRIZE_DEALER, 74, 14, Direction.SOUTH, "red_terracotta"),
+                    new Station(TM_INSTRUCTOR, 76, 16, Direction.WEST, "red_terracotta"),
+                    new Station(BATTLE_GEAR, 74, 52, Direction.SOUTH, "cyan_terracotta"),
+                    new Station(SNACKMASTER, 44, 66, Direction.EAST, "spruce_planks"),
+                    new Station(MR_LUCKY, 86, 65, Direction.WEST, "red_terracotta")),
             "salon_royale", List.of(
-                    new Station(CASHIER, 12, 10, Direction.NORTH, Blocks.CALCITE),
-                    new Station(CHIP_DEALER, 38, 17, Direction.SOUTH, Blocks.POLISHED_DEEPSLATE),
-                    new Station(BANKER, 9, 16, Direction.EAST, Blocks.POLISHED_DEEPSLATE),
-                    new Station(PRIZE_DEALER, 41, 13, Direction.WEST, Blocks.RED_TERRACOTTA),
-                    new Station(TM_INSTRUCTOR, 31, 15, Direction.EAST, Blocks.GOLD_BLOCK),
-                    new Station(BATTLE_GEAR, 35, 35, Direction.NORTH, Blocks.CYAN_TERRACOTTA),
-                    new Station(SNACKMASTER, 23, 43, Direction.NORTH, Blocks.SPRUCE_PLANKS),
-                    new Station(MR_LUCKY, 41, 43, Direction.WEST, Blocks.POLISHED_DEEPSLATE)));
+                    new Station(CASHIER, 12, 10, Direction.NORTH, "calcite"),
+                    new Station(CHIP_DEALER, 38, 17, Direction.SOUTH, "polished_deepslate"),
+                    new Station(BANKER, 9, 16, Direction.EAST, "polished_deepslate"),
+                    new Station(PRIZE_DEALER, 41, 13, Direction.WEST, "red_terracotta"),
+                    new Station(TM_INSTRUCTOR, 31, 15, Direction.EAST, "gold_block"),
+                    new Station(BATTLE_GEAR, 35, 35, Direction.NORTH, "cyan_terracotta"),
+                    new Station(SNACKMASTER, 23, 43, Direction.NORTH, "spruce_planks"),
+                    new Station(MR_LUCKY, 41, 43, Direction.WEST, "polished_deepslate")));
 
-    record Station(MerchantRole role, int x, int z, Direction facing, Block floor) {
-        BlockPos localPos() {
-            return new BlockPos(x, 1, z);
+    private static final Map<String, List<BlockPos>> LEGACY_RECEPTIONS = Map.of(
+            "grand_royale_palace", List.of(new BlockPos(45, 1, 18), new BlockPos(50, 1, 18)),
+            "salon_royale", List.of(new BlockPos(10, 1, 11)));
+
+    public record Station(MerchantRole role, BlockPos localPos, Direction facing, ResourceLocation floor) {
+        Station(MerchantRole role, int x, int z, Direction facing, String vanillaFloor) {
+            this(role, new BlockPos(x, 1, z), facing, ResourceLocation.withDefaultNamespace(vanillaFloor));
         }
     }
 
@@ -62,8 +66,10 @@ public final class GrandMerchantStations {
     private GrandMerchantStations() {}
 
     static void placeGenerated(ServerLevelAccessor level, GrandStructureCatalog.StructureSpec spec, BlockPos origin,
-                               Rotation rotation, BoundingBox segment, BoundingBox chunk) {
-        for (Station station : STATIONS.getOrDefault(spec.id(), List.of())) {
+                               Rotation rotation, BoundingBox segment, BoundingBox chunk, ResourceLocation template) {
+        boolean legacy = template.getPath().startsWith("grand_v3/" + spec.id() + "/");
+        List<Station> stations = legacy ? LEGACY_STATIONS.get(spec.id()) : spec.merchants();
+        for (Station station : stations) {
             BlockPos pos = origin.offset(spec.rotateOffset(station.localPos(), rotation));
             if (segment.isInside(pos) && chunk.isInside(pos)) {
                 Result result = place(level, station, pos, rotation.rotate(station.facing()), stationId(level, spec, origin, station));
@@ -76,26 +82,45 @@ public final class GrandMerchantStations {
 
     public static Map<MerchantRole, Result> retrofit(ServerLevel level, GrandStructureCatalog.StructureSpec spec,
                                                      BlockPos origin, Rotation rotation) {
-        return install(level, spec, origin, rotation, true);
+        if (hasCurrentReception(level, spec, origin, rotation)) {
+            return install(level, spec, origin, rotation, spec.merchants(), true);
+        }
+        Block reception = BuiltInRegistries.BLOCK.get(CobbleRoyale.id("royale_reception"));
+        for (BlockPos local : LEGACY_RECEPTIONS.getOrDefault(spec.id(), List.of())) {
+            BlockPos pos = origin.offset(spec.rotateOffset(local, rotation));
+            if (matchesReception(level, reception, pos, rotation.rotate(Direction.NORTH))) {
+                return install(level, spec, origin, rotation, LEGACY_STATIONS.get(spec.id()), true);
+            }
+        }
+        return Map.of();
     }
 
     static Map<MerchantRole, Result> placeNew(ServerLevel level, GrandStructureCatalog.StructureSpec spec, BlockPos origin) {
-        return install(level, spec, origin, Rotation.NONE, false);
+        return install(level, spec, origin, Rotation.NONE, spec.merchants(), false);
+    }
+
+    private static boolean hasCurrentReception(ServerLevel level, GrandStructureCatalog.StructureSpec spec,
+                                               BlockPos origin, Rotation rotation) {
+        Block reception = BuiltInRegistries.BLOCK.get(CobbleRoyale.id("royale_reception"));
+        return spec.placements().stream()
+                .filter(anchor -> anchor.assemblyKey().equals("royale_reception") && anchor.label().startsWith("lobby/"))
+                .anyMatch(anchor -> matchesReception(level, reception,
+                        origin.offset(spec.rotateOffset(anchor.rootOffset(), rotation)), rotation.rotate(anchor.facing())));
+    }
+
+    private static boolean matchesReception(ServerLevel level, Block reception, BlockPos pos, Direction facing) {
+        if (!level.hasChunkAt(pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        return state.is(reception) && state.getValue(HorizontalDirectionalBlock.FACING) == facing;
     }
 
     private static Map<MerchantRole, Result> install(ServerLevel level, GrandStructureCatalog.StructureSpec spec,
-                                                     BlockPos origin, Rotation rotation, boolean checkSavedEntities) {
+                                                     BlockPos origin, Rotation rotation, List<Station> stations,
+                                                     boolean checkSavedEntities) {
         Map<MerchantRole, Result> results = new EnumMap<>(MerchantRole.class);
-        // The original reception furniture identifies the chosen building and rotation.
-        boolean recognised = spec.placements().stream().filter(anchor -> anchor.assemblyKey().equals("royale_reception"))
-                .map(anchor -> origin.offset(spec.rotateOffset(anchor.rootOffset(), rotation)))
-                .anyMatch(pos -> level.hasChunkAt(pos)
-                        && level.getBlockState(pos).is(BuiltInRegistries.BLOCK
-                                .get(CobbleRoyale.id("royale_reception"))));
-        if (!recognised) {
-            return results;
-        }
-        for (Station station : STATIONS.getOrDefault(spec.id(), List.of())) {
+        for (Station station : stations) {
             BlockPos pos = origin.offset(spec.rotateOffset(station.localPos(), rotation));
             Direction facing = rotation.rotate(station.facing());
             BlockPos approach = pos.relative(facing);
@@ -113,7 +138,7 @@ public final class GrandMerchantStations {
     }
 
     static void removePlaced(ServerLevel level, GrandStructureCatalog.StructureSpec spec, BlockPos origin) {
-        for (Station station : STATIONS.getOrDefault(spec.id(), List.of())) {
+        for (Station station : spec.merchants()) {
             Entity entity = level.getEntity(stationId(level, spec, origin, station));
             if (entity instanceof Villager villager && villager.getTags().contains(STATION_TAG)) {
                 villager.discard();
@@ -137,7 +162,7 @@ public final class GrandMerchantStations {
                 || !villager.getTags().contains(STATION_TAG) || villager.distanceToSqr(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5) > 0.25)) {
             return Result.OBSTRUCTED;
         }
-        if (!(previous.isAir() || previous.equals(atelier)) || !level.getBlockState(pos.below()).is(station.floor())
+        if (!(previous.isAir() || previous.equals(atelier)) || !BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.below()).getBlock()).equals(station.floor())
                 || !level.getBlockState(pos.above()).isAir() || !level.getBlockState(pos.above(2)).isAir()) {
             return Result.OBSTRUCTED;
         }
