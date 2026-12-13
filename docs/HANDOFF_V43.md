@@ -1,5 +1,7 @@
 # Traspaso V4.3
 
+La [auditoría de dificultad y economía](ECONOMY_DIFFICULTY.md) documenta los pagos vigentes, los controles de financiación y la comparativa posterior a la certificación histórica.
+
 ## Lanzamiento oficial · Casinomon Royale `1.0.0` (`release/v1.0.0`)
 
 - **Base:** Rebranding comercial oficial sobre la punta certificada `f7ba8cf` de `release/v4.3` sin cambios de arquitectura, modelos, mecánicas, probabilidades ni economía.

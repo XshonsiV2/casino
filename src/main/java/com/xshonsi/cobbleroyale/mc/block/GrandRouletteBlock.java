@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +32,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.function.BiConsumer;
 
 /**
  * Multiblock 5x2 grand roulette table with up to 6 integrated stools.
@@ -240,5 +243,13 @@ public final class GrandRouletteBlock extends BaseEntityBlock {
         }
         return createTickerHelper(type, CasinoBlocks.TABLE_ENTITY,
                 level.isClientSide ? CasinoBlockEntity::clientTick : CasinoBlockEntity::serverTick);
+    }
+
+    @Override
+    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion,
+                                  BiConsumer<ItemStack, BlockPos> drops) {
+        if (CasinoTableProtection.canRemove(level, pos, state)) {
+            super.onExplosionHit(state, level, pos, explosion, drops);
+        }
     }
 }

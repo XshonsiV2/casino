@@ -105,7 +105,7 @@ public final class FanTanHandler implements MinigameHandler {
     private void revealFunded(MinigameSessionContext ctx) {
         lastResult = new FanTanRound().resolve(selections, ctx.rng());
         lastResult.outcomes().forEach((pid, out) -> {
-            ctx.award(pid, out.roundPoints(), out.roundPoints() == 0 ? 0 : 4_000);
+            ctx.award(pid, out.roundPoints(), out.matched() ? FanTanRound.WIN_GROSS_PERMILLE : 0);
         });
         selections.clear();
         phase = MinigamePhase.SHOWING;

@@ -12,6 +12,11 @@ public interface MinigameHandler {
 
     String phase();
 
+    /** Modes with synthetic opponents never participate in the CobbleDollars ledger. */
+    default boolean practiceOnly() {
+        return false;
+    }
+
     /**
      * Validates and applies a player action.
      *

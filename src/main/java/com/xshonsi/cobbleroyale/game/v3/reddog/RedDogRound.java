@@ -137,6 +137,21 @@ public final class RedDogRound {
         return outcome;
     }
 
+    public int grossPermille(boolean raised) {
+        int grossUnits = switch (outcome) {
+            case CONSECUTIVE_PUSH, PAIR_PUSH -> 1;
+            case PAIR_TRIPLE -> 12;
+            case IN_SPREAD -> switch (spread) {
+                case 1 -> 6;
+                case 2 -> 5;
+                case 3 -> 3;
+                default -> 2;
+            };
+            case OUT_OF_SPREAD, PASSED -> 0;
+        };
+        return (raised ? grossUnits * 2 : grossUnits + 1) * 1_000;
+    }
+
     public static int pointsForSpread(int spread) {
         return switch (spread) {
             case 1 -> 40;

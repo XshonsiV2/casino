@@ -339,9 +339,11 @@ public final class MultiplayerSecurityGameTest {
             @Override
             void verifyBalances(CasinoServer runtime, List<ServerPlayer> players, ServerPlayer spectator, BigInteger starting) {
                 BigInteger wager = BigInteger.valueOf(100);
-                // Players 1, 2, 3 folded/left -> exact loss of wager; Player 0 played -> in [starting - wager, starting + wager]
+                // A fold costs one ante. Playing commits all three units, with category-based prizes.
                 BigInteger p0 = runtime.economy().balance(players.get(0));
-                test.assertTrue(p0.compareTo(starting.subtract(wager)) >= 0 && p0.compareTo(starting.add(wager)) <= 0,
+                BigInteger lower = starting.subtract(wager.multiply(BigInteger.valueOf(3)));
+                BigInteger upper = starting.add(wager.multiply(BigInteger.valueOf(201)));
+                test.assertTrue(p0.compareTo(lower) >= 0 && p0.compareTo(upper) <= 0,
                         "Stud playing seat balance within valid outcome range");
                 for (int i = 1; i < 4; i++) {
                     test.assertValueEqual(runtime.economy().balance(players.get(i)), starting.subtract(wager),

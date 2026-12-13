@@ -116,7 +116,7 @@ final class BouleTest {
             int number = BouleSector.atWheelIndex(index).number();
             assertEquals(number, ctx.visualResult());
             assertEquals(index, ctx.visualAux());
-            assertEquals(number == 5 ? 9_000 : 0, gross.get(alice));
+            assertEquals(number == 5 ? 8_000 : 0, gross.get(alice));
             assertEquals(Set.of(1, 3, 6, 8).contains(number) ? 2_000 : 0, gross.get(bob));
             assertEquals(number < 5 ? 2_000 : 0, gross.get(carol));
             history.addFirst(number);

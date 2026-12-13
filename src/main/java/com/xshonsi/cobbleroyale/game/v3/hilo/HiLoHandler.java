@@ -186,6 +186,13 @@ public final class HiLoHandler implements MinigameHandler {
             }
             lines.add(v3Text("hilo.status", CardCode.pretty(round.currentCard()),
                     Integer.toString(round.remainingCards()), Integer.toString(round.streak())));
+            if (MinigamePhase.PLAYING.equals(phase)) {
+                var odds = round.nextOdds();
+                lines.add(new TableText("casino.cobbleroyale.rules.hilo_live",
+                        Integer.toString(odds.higher()), Integer.toString(odds.lower()), Integer.toString(odds.tie()),
+                        Integer.toString(round.nextGrossPermille(HiLoRound.DirectionGuess.HIGHER)),
+                        Integer.toString(round.nextGrossPermille(HiLoRound.DirectionGuess.LOWER))));
+            }
             if (MinigamePhase.SHOWING.equals(phase)) {
                 lines.add(v3Text("hilo.result",
                         round.lastOutcome() == null ? "finished" : round.lastOutcome().id(),

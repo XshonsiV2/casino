@@ -1,5 +1,6 @@
 package com.xshonsi.cobbleroyale.game.slots;
 
+import java.math.BigInteger;
 import java.util.Map;
 
 public record SlotRules(
@@ -44,6 +45,27 @@ public record SlotRules(
         if (pairMultiplier < 0 || pairMultiplier > MAX_MULTIPLIER) {
             throw new IllegalArgumentException("Pair payout multiplier must be between 0 and " + MAX_MULTIPLIER);
         }
+    }
+
+    public BigInteger returnNumerator() {
+        BigInteger total = totalWeight();
+        BigInteger sum = BigInteger.ZERO;
+        for (SlotSymbol symbol : SlotSymbol.values()) {
+            BigInteger weight = BigInteger.valueOf(weights.get(symbol));
+            BigInteger triples = weight.pow(3).multiply(BigInteger.valueOf(tripleMultipliers.get(symbol)));
+            BigInteger pairs = weight.pow(2).multiply(total.subtract(weight))
+                    .multiply(BigInteger.valueOf(3L * pairMultiplier));
+            sum = sum.add(triples).add(pairs);
+        }
+        return sum.multiply(BigInteger.valueOf(paylines));
+    }
+
+    public BigInteger returnDenominator() {
+        return totalWeight().pow(3);
+    }
+
+    private BigInteger totalWeight() {
+        return BigInteger.valueOf(weights.values().stream().mapToLong(Integer::longValue).sum());
     }
 
     /**

@@ -12,6 +12,14 @@ public record RouletteRules(boolean doubleZero, int straightMultiplier, int outs
         }
     }
 
+    public int pocketCount() {
+        return doubleZero ? 38 : 37;
+    }
+
+    public boolean hasHouseEdge() {
+        return Math.max(straightMultiplier, Math.max(18 * outsideMultiplier, 12 * groupMultiplier)) < pocketCount();
+    }
+
     public static RouletteRules european() {
         return new RouletteRules(false, 36, 2, 3);
     }

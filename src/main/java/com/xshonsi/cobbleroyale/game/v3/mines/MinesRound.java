@@ -11,7 +11,7 @@ import java.util.Objects;
  * Bounded flat symbolic points per safe tile (no wagers, no monetary payout multipliers).
  */
 public final class MinesRound {
-    static int grossPermille(int hazards, int safeReveals) {
+    public static int grossPermille(int hazards, int safeReveals) {
         long outcomes = combinations(25, safeReveals);
         long survivors = combinations(25 - hazards, safeReveals);
         return (int) Math.min(100_000L, 970L * outcomes / survivors);

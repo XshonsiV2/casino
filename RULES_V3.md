@@ -1,5 +1,7 @@
 # RULES_V3.md — Cobble Royale Grand V3 Design Decisions & Test Matrix
 
+Los importes financiados vigentes y las fórmulas de las 17 mesas están en la [auditoría de dificultad y economía](docs/ECONOMY_DIFFICULTY.md).
+
 > Estas reglas describen las rondas de práctica. Las reglas de financiación y los retornos brutos V4.1 se documentan por separado. [Contrato económico V4.1](ECONOMY_V41_REPORT.md).
 
 These 12 minigames are **entertainment rule variants** designed for Minecraft with **free, bounded, non-transferable, non-redeemable session points**. They are NOT real-money casino rule certifications and do NOT connect to CobbleDollars or `CasinoEconomy`.

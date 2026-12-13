@@ -140,29 +140,45 @@ public final class HiLoRound {
         return lastOutcome;
     }
 
-    private void growReturn(DirectionGuess guess, int reference, int revealed) {
+    public record Odds(int higher, int lower, int tie) {
+        public int grossIfCorrect(int fairGross, DirectionGuess direction) {
+            int correct = direction == DirectionGuess.HIGHER ? higher : lower;
+            return correct == 0 ? 0 : (int) Math.min(100_000L, (long) fairGross * (higher + lower) / correct);
+        }
+    }
+
+    public Odds nextOdds() {
+        return odds(currentCard.rank().highValue(), 0);
+    }
+
+    public int nextGrossPermille(DirectionGuess direction) {
+        return nextOdds().grossIfCorrect(fairGrossPermille, direction) * 97 / 100;
+    }
+
+    private Odds odds(int reference, int restoreRank) {
         int lower = 0;
         int higher = 0;
         for (int rank = 2; rank <= 14; rank++) {
             // Exclude ties and restore the just-revealed card when pricing the decision.
-            int unseen = Math.max(0, 4 - exposedRanks[rank] + (rank == revealed ? 1 : 0));
+            int unseen = Math.max(0, 4 - exposedRanks[rank] + (rank == restoreRank ? 1 : 0));
             if (rank < reference) {
                 lower += unseen;
             } else if (rank > reference) {
                 higher += unseen;
             }
         }
-        int correct = guess == DirectionGuess.HIGHER ? higher : lower;
-        if (correct > 0) {
-            fairGrossPermille = (int) Math.min(100_000L, (long) fairGrossPermille * (higher + lower) / correct);
-        }
+        return new Odds(higher, lower, 4 - exposedRanks[reference] + (reference == restoreRank ? 1 : 0));
+    }
+
+    private void growReturn(DirectionGuess guess, int reference, int revealed) {
+        fairGrossPermille = odds(reference, revealed).grossIfCorrect(fairGrossPermille, guess);
     }
 
     public int grossPermille() {
         if (lastOutcome == StepOutcome.MISS) {
             return 0;
         }
-        return streak == 0 ? 1_000 : fairGrossPermille * 97 / 100;
+        return streak == 0 ? 0 : fairGrossPermille * 97 / 100;
     }
 
     public int finishVoluntarily() {

@@ -10,6 +10,7 @@ import java.util.Objects;
  * Single explicit toss per round, uniform 50/50 via injectable {@link RngService}, no auto-chaining.
  */
 public final class CoinFlipRound {
+    public static final int WIN_GROSS_PERMILLE = 1_960;
     public static final int WIN_POINTS = 10;
 
     public enum Side {

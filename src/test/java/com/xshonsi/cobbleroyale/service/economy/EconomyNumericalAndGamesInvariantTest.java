@@ -284,16 +284,10 @@ final class EconomyNumericalAndGamesInvariantTest {
             }
         }
 
-        // Hi-Lo streak=0 push vs streak>=1 capped <= 97_000
+        // A funded Hi-Lo cash-out requires a successful comparison.
         HiLoRound pushRound = new HiLoRound(bound -> 0);
         pushRound.finishVoluntarily();
-        assertEquals(1_000, pushRound.grossPermille());
-
-        // Red Dog spreads 1..11
-        for (int spread = 1; spread <= 11; spread++) {
-            int permille = 12_125 / spread;
-            assertTrue(permille >= 1_000 && permille <= 100_000);
-        }
+        assertEquals(0, pushRound.grossPermille());
 
         // Verify all 12 minigames award at most once per participant with 30-digit stake floor rounding
         V3MinigameBootstrap.initialize();
@@ -306,7 +300,7 @@ final class EconomyNumericalAndGamesInvariantTest {
                 @Override
                 public void award(UUID playerId, int practicePoints, int grossPermille) {
                     assertFalse(awarded.containsKey(playerId), "Double award in " + id.id());
-                    assertTrue(grossPermille >= 0 && grossPermille <= 100_000, "Out-of-range permille in " + id.id());
+                    assertTrue(grossPermille >= 0 && grossPermille <= 100_000 * id.reservedWagerUnits(), "Out-of-range permille in " + id.id());
                     BigInteger payout = MAX_30_DIGIT_WAGER.multiply(BigInteger.valueOf(grossPermille)).divide(permilleDiv);
                     assertTrue(payout.signum() >= 0 && payout.bitLength() <= PlayerCheckpoint.MAX_BALANCE_BITS);
                     awarded.put(playerId, grossPermille);

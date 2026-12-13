@@ -179,7 +179,7 @@ final class AndarBaharTest {
         assertEquals(MinigamePhase.SHOWING, handler.phase());
         assertEquals("andar", handler.project(ctx, null).publicFields().get("matched_side"));
         assertEquals("andar", ctx.lastVisualState().stringField("matched_side", ""));
-        assertEquals(Map.of(players.get(0), 1_900, players.get(1), 0, players.get(2), 1_900, players.get(3), 0),
+        assertEquals(Map.of(players.get(0), 2_000, players.get(1), 0, players.get(2), 2_000, players.get(3), 0),
                 grossAwards);
         for (int index = 0; index < players.size(); index++) {
             UUID player = players.get(index);

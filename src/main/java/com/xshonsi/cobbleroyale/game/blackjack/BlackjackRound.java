@@ -39,6 +39,12 @@ public final class BlackjackRound {
             }
         }
 
+        /** Funded configurations may keep or tighten the audited default player's rules. */
+        public boolean withinAuditedRules() {
+            return decks >= 6 && 2 * blackjackProfitNumerator <= 3 * blackjackProfitDenominator
+                    && (maxHands == 1 || splitAcesOneCard);
+        }
+
         public static Rules defaults() {
             return new Rules(6, 7, false, 3, 2, true, 4, true, true);
         }

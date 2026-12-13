@@ -112,7 +112,7 @@ public final class BouleHandler implements MinigameHandler {
         }
         history.addFirst(lastResult.landed().number());
         lastResult.outcomes().forEach((pid, out) -> {
-            ctx.award(pid, out.roundPoints(), out.matched() ? (out.zone().straight() ? 9_000 : 2_000) : 0);
+            ctx.award(pid, out.roundPoints(), out.matched() ? out.zone().grossPermille() : 0);
         });
         selections.clear();
         phase = MinigamePhase.SHOWING;

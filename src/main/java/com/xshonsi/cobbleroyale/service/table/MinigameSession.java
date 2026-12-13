@@ -156,6 +156,11 @@ public final class MinigameSession implements SessionHandle {
         }
 
         @Override
+        public boolean isFunded() {
+            return fundedRound != null;
+        }
+
+        @Override
         public void award(UUID playerId, int practicePoints, int grossPermille) {
             FundedRound round = fundedRound;
             if (round == null) {
@@ -163,7 +168,7 @@ public final class MinigameSession implements SessionHandle {
                 return;
             }
             if (round.state != Settlement.PLAYING || !round.players.contains(playerId)
-                    || grossPermille < 0 || grossPermille > 100_000
+                    || grossPermille < 0 || grossPermille > 100_000 * minigameId.reservedWagerUnits()
                     || round.payouts.putIfAbsent(playerId, round.wager.multiply(BigInteger.valueOf(grossPermille))
                             .divide(PERMILLE)) != null) {
                 throw new IllegalStateException("Invalid funded minigame award for round " + round.id);
@@ -505,6 +510,10 @@ public final class MinigameSession implements SessionHandle {
     private CasinoConfig.MinigameFundingResolution fundingResolution() {
         CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
         CasinoConfig.MinigameFundingResolution base = config.resolveMinigameFunding(minigameId);
+        if (base.isFunded() && handler.practiceOnly()) {
+            return new CasinoConfig.MinigameFundingResolution(CasinoConfig.MinigameFundingState.EXPLICIT_PRACTICE,
+                    null, "practice_opponent");
+        }
         BigInteger selected = roundConfig == null ? lobbyWager : roundWager;
         if (base.isFunded() && selected != null && wagerBounds(config).contains(selected)) {
             return new CasinoConfig.MinigameFundingResolution(base.state(), selected, base.diagnosticReason());
@@ -518,7 +527,8 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private WagerBounds wagerBounds(CasinoConfig config) {
-        return new WagerBounds(config.minimumWager(), config.maximumWager().min(config.maximumRoundTotal()),
+        return new WagerBounds(config.minimumWager(), config.maximumWager().min(
+                        config.maximumRoundTotal().divide(BigInteger.valueOf(minigameId.reservedWagerUnits()))),
                 minigameId == MinigameId.OMAHA ? BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS) : BigInteger.ONE);
     }
 
@@ -594,7 +604,8 @@ public final class MinigameSession implements SessionHandle {
             rejectStart("wager.cancelled");
             return;
         }
-        if (stake.multiply(BigInteger.valueOf(participants.size()))
+        BigInteger reserved = stake.multiply(BigInteger.valueOf(minigameId.reservedWagerUnits()));
+        if (reserved.multiply(BigInteger.valueOf(participants.size()))
                 .compareTo(roundConfig.maximumRoundTotal()) > 0) {
             rejectStart("wager.round_limit", roundConfig.maximumRoundTotal().toString());
             return;
@@ -616,7 +627,7 @@ public final class MinigameSession implements SessionHandle {
                 now() + roundConfig.reservationTicks());
         fundedRound = round;
         var requests = players.stream()
-                .map(player -> round.economy.reserve(round.id, UUID.randomUUID(), player, stake))
+                .map(player -> round.economy.reserve(round.id, UUID.randomUUID(), player, reserved))
                 .toList();
         CompletableFuture.allOf(requests.toArray(CompletableFuture[]::new)).whenComplete((unused, error) ->
                 level.getServer().execute(() -> {
@@ -707,6 +718,10 @@ public final class MinigameSession implements SessionHandle {
     private void recordResult(FundedRound round, String resolution) {
         round.state = Settlement.SAVING;
         round.savingStartedAt = now();
+        // A Red Dog timeout/dismount forfeits the ante. The unused raise remains the player's.
+        if ("forfeit".equals(resolution) && minigameId == MinigameId.RED_DOG) {
+            round.players.forEach(id -> round.payouts.putIfAbsent(id, round.wager));
+        }
         Map<UUID, BigInteger> gross = Map.copyOf(round.payouts);
         String result = GSON.toJson(new RecordedResult(minigameId.id(), resolution, round.resultVisual));
         round.economy.commitResult(round.id, result, gross).whenComplete((ignored, failure) ->
@@ -1034,6 +1049,9 @@ public final class MinigameSession implements SessionHandle {
         publicFields.put("economy_status", resolveEconomyStatus(funding, phase));
         if (persistent) {
             publicFields.put("wager", stake.toString());
+            if (minigameId.reservedWagerUnits() > 1) {
+                publicFields.put("reserved_wager", stake.multiply(BigInteger.valueOf(minigameId.reservedWagerUnits())).toString());
+            }
             publicFields.remove("round_points");
             privateFields.remove("own_points");
             privateFields.remove("own_round_points");
@@ -1048,7 +1066,7 @@ public final class MinigameSession implements SessionHandle {
                 String balance = playerBalance.toString();
                 privateFields.put("balance", balance.length() > 30
                         ? balance.substring(0, 16) + "…" + balance.substring(balance.length() - 8) : balance);
-                if (canJoinNow() && playerBalance.compareTo(stake) < 0) {
+                if (canJoinNow() && playerBalance.compareTo(stake.multiply(BigInteger.valueOf(minigameId.reservedWagerUnits()))) < 0) {
                     privateFields.put("affordability", "insufficient");
                 }
             }

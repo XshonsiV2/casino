@@ -174,7 +174,7 @@ public final class CobbleRoyaleQaClient implements ClientModInitializer {
             new MerchantQaClient().initialize();
             return;
         }
-        if ("art_showcase".equalsIgnoreCase(mode)) {
+        if ("art_showcase".equalsIgnoreCase(mode) || "casino_rules".equalsIgnoreCase(mode)) {
             new ArtShowcaseQaClient().initialize();
             return;
         }

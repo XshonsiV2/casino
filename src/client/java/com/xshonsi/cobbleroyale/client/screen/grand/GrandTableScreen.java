@@ -1,5 +1,9 @@
 package com.xshonsi.cobbleroyale.client.screen.grand;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.xshonsi.cobbleroyale.client.screen.CasinoRulesPanel;
+import com.xshonsi.cobbleroyale.mc.net.TableText;
+
 import com.xshonsi.cobbleroyale.client.ui.components.ControlVisualState;
 import com.xshonsi.cobbleroyale.client.ui.components.RoyaleButton;
 import com.xshonsi.cobbleroyale.client.ui.components.RoyaleChrome;
@@ -35,6 +39,8 @@ public final class GrandTableScreen extends Screen {
     private final Runnable onCloseCallback;
     private final List<GrandTile> tileButtons = new ArrayList<>();
     private final List<RoyaleButton> actions = new ArrayList<>();
+    private final CasinoRulesPanel rulesPanel = new CasinoRulesPanel();
+    private List<TableText> rulesSnapshot = List.of();
     private GrandPresentation presentation = GrandPresentation.awaiting();
     private GrandLayout layout;
     private boolean pendingInput;
@@ -93,6 +99,10 @@ public final class GrandTableScreen extends Screen {
         refreshWidgets();
     }
 
+    void presentRules(List<TableText> lines) {
+        rulesSnapshot = lines;
+    }
+
     void presentWager(WagerOffer offer) {
         boolean amountChanged = wagerOffer == null || offer != null && !offer.offered().equals(wagerOffer.offered());
         wagerOffer = offer;
@@ -129,6 +139,10 @@ public final class GrandTableScreen extends Screen {
         previous = pageButton(layout.previous(), "‹", "previous_actions", -1);
         next = pageButton(layout.next(), "›", "next_actions", 1);
         initWagerWidgets();
+        UiRect header = layout.header();
+        Button rules = addRenderableWidget(new RoyaleButton(header.right() - 16, header.y(), 16, header.height(),
+                Component.literal("?"), ignored -> rulesPanel.toggle(), game.tint(), null, null));
+        rules.setTooltip(Tooltip.create(CasinoRulesPanel.TITLE));
         refreshWidgets();
     }
 
@@ -334,6 +348,36 @@ public final class GrandTableScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (rulesPanel.isOpen()) {
+            rulesPanel.render(graphics, font, width, height, getTitle(), game.id(), rulesSnapshot);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return rulesPanel.click(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean charTyped(char letter, int modifiers) {
+        return rulesPanel.isOpen() || super.charTyped(letter, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        return rulesPanel.isOpen() || super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (rulesPanel.key(key)) {
+            return true;
+        }
+        if (key == InputConstants.KEY_F1) {
+            rulesPanel.toggle();
+            return true;
+        }
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     private void drawBaize(GuiGraphics graphics) {
@@ -346,13 +390,13 @@ public final class GrandTableScreen extends Screen {
     private void drawHeader(GuiGraphics graphics) {
         UiRect header = layout.header();
         modeBadgeRect = UiRect.EMPTY;
-        int titleMaxWidth = header.width();
+        int titleMaxWidth = header.width() - 20;
         String badge = presentation.headerBadge().getString();
         if (!badge.isEmpty() && header.width() >= 100) {
             int maxBadgeW = header.width() * 3 / 5;
             int badgeW = Math.min(font.width(badge) + 18, maxBadgeW);
             if (badgeW >= 36) {
-                int bx = header.right() - badgeW;
+                int bx = header.right() - 20 - badgeW;
                 int by = header.y() + 1;
                 int borderColor = switch (presentation.economyTone()) {
                     case ERROR -> RoyalePalette.DANGER;

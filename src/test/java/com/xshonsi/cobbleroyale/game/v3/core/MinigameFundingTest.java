@@ -19,14 +19,14 @@ final class MinigameFundingTest {
 
     @ParameterizedTest(name = "{0} waits for funding and quotes an authoritative gross return")
     @CsvSource({
-            "coin_flip,flip,crown,2000",
-            "hilo,start_round,'',1000",
+            "coin_flip,flip,crown,1960",
+            "hilo,start_round,'',0",
             "chuck_a_luck,select_number,1,4000",
             "red_dog,start_round,'',-1",
-            "fan_tan,select_sector,4,4000",
+            "fan_tan,select_sector,4,3850",
             "andar_bahar,select_side,andar,-1",
-            "boule,select_zone,number:1,9000",
-            "stud,start_round,'',0",
+            "boule,select_zone,number:1,8000",
+            "stud,start_round,'',2000",
             "mines,start_round,5,-1",
             "limbo,launch,200,1940",
             "crash,board,'',970",
@@ -48,7 +48,7 @@ final class MinigameFundingTest {
         assertEquals(MinigamePhase.SHOWING, handler.phase());
         assertEquals(1, ctx.gross.size());
         int gross = ctx.gross.get(PLAYER);
-        assertTrue(gross >= 0 && gross <= 100_000);
+        assertTrue(gross >= 0 && gross <= 100_000 * handler.id().reservedWagerUnits());
         if (expected >= 0) {
             assertEquals(expected, gross);
         }

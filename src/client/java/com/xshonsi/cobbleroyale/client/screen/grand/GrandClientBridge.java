@@ -140,11 +140,13 @@ public final class GrandClientBridge {
                     new BigInteger(offered), new BigInteger(minimum), new BigInteger(maximum), new BigInteger(step),
                     amount -> submitAction(screen, game, snapshot, "set_wager", amount.toString())));
         }
+        screen.presentRules(snapshot.lines());
         screen.present(buildPresentation(screen, game, snapshot, error));
     }
 
     private static void presentTelemetry(GrandTableScreen screen, GrandLayout.Game game,
                                          MinigameSnapshotPayload snapshot) {
+        screen.presentRules(snapshot.lines());
         screen.presentTelemetry(buildPresentation(screen, game, snapshot, null));
     }
 

@@ -128,6 +128,29 @@ public final class StudRound {
         };
     }
 
+    public static int grossPermille(Settlement settlement) {
+        return switch (settlement.outcome()) {
+            case FOLDED -> 2_000; // unused 2× raise reserve
+            case DEALER_NO_QUALIFY -> 4_000; // ante pays even money; raise returned
+            case PUSH -> 3_000;
+            case LOSS -> 0;
+            case WIN -> 4_000 + 2_000 * raiseProfit(settlement.playerRank());
+        };
+    }
+
+    public static int raiseProfit(PokerHandRank rank) {
+        return switch (rank.category()) {
+            case STRAIGHT_FLUSH -> rank.tiebreakers().getFirst() == 14 ? 100 : 50;
+            case FOUR_OF_A_KIND -> 20;
+            case FULL_HOUSE -> 7;
+            case FLUSH -> 5;
+            case STRAIGHT -> 4;
+            case THREE_OF_A_KIND -> 3;
+            case TWO_PAIR -> 2;
+            default -> 1;
+        };
+    }
+
     public void decide(UUID playerId, Decision decision) {
         if (finished) {
             throw new IllegalStateException("Stud round already finished");

@@ -78,6 +78,10 @@ final class ArtShowcaseQaClient {
             "royale_sign_classic", "royale_sign_cards", "royale_sign_mechanisms"
     );
 
+
+    private final boolean captureRules = "casino_rules".equals(System.getProperty("cobbleroyale.qa.mode"));
+    private boolean rulesOpened;
+
     private final Path outDir = Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v43-phase7/before"));
     private final int winWidth = Integer.getInteger("cobbleroyale.qa.width", 1920);
     private final int winHeight = Integer.getInteger("cobbleroyale.qa.height", 1080);
@@ -177,7 +181,12 @@ final class ArtShowcaseQaClient {
                     uiOrder.addAll(ROW_ARCADE_VIP);
                     shotIdx = 0;
                     waitTicks = 55;
-                    phase = 2;
+                    if (captureRules) {
+                        mc.options.hideGui = false;
+                        phase = 4;
+                    } else {
+                        phase = 2;
+                    }
                 }
                 case 2 -> {
                     if (shotIdx >= worldShots.size()) {
@@ -242,7 +251,16 @@ final class ArtShowcaseQaClient {
                 case 5 -> {
                     String key = uiOrder.get(uiIdx);
                     mc.getToasts().clear();
-                    capture(mc, "ui_" + key + ".png");
+                    if (captureRules && !rulesOpened) {
+                        if (mc.screen == null || !mc.screen.keyPressed(com.mojang.blaze3d.platform.InputConstants.KEY_F1, 0, 0)) {
+                            throw new IllegalStateException("Could not open rules for " + key);
+                        }
+                        rulesOpened = true;
+                        waitTicks = 5;
+                        return;
+                    }
+                    capture(mc, (captureRules ? "rules_" : "ui_") + key + ".png");
+                    rulesOpened = false;
                     mc.setScreen(null);
                     uiIdx++;
                     waitTicks = 6;

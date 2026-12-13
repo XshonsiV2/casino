@@ -61,7 +61,7 @@ public final class CoinFlipHandler implements MinigameHandler {
             CoinFlipRound.Result outcome = round.flip(selected, ctx.rng());
             activePlayer = actorId;
             lastResult = outcome;
-            ctx.award(actorId, outcome.roundPoints(), outcome.matched() ? 2_000 : 0);
+            ctx.award(actorId, outcome.roundPoints(), outcome.matched() ? CoinFlipRound.WIN_GROSS_PERMILLE : 0);
             phase = MinigamePhase.SHOWING;
             showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
             ctx.updateVisual(GrandVisualState.builder(MinigameId.COIN_FLIP.id())

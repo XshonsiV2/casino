@@ -80,6 +80,14 @@ public final class LimboRound {
         return whole + "." + (frac < 10 ? "0" + frac : Integer.toString(frac));
     }
 
+    public static int winningDraws(int targetBasis) {
+        return 1_000_000 / targetBasis;
+    }
+
+    public static int grossPermille(int targetBasis) {
+        return targetBasis * 97 / 10;
+    }
+
     public static int pointsForTarget(int targetBasis) {
         return Math.clamp(targetBasis / 20, MIN_WIN_POINTS, MAX_ROUND_POINTS);
     }

@@ -302,6 +302,9 @@ public final class CrashHandler implements MinigameHandler {
             pub.put("elapsed_ticks", Integer.toString(elapsed));
             pub.put("current_altitude_basis", Integer.toString(curAlt));
             pub.put("payout_permille", Integer.toString(CrashRound.grossPermilleAtElapsed(elapsed)));
+            lines.add(new TableText("casino.cobbleroyale.rules.crash_live", Integer.toString(elapsed),
+                    Integer.toString(CrashRound.survivingRolls(elapsed)),
+                    Integer.toString(CrashRound.grossPermilleAtElapsed(elapsed))));
             pub.put("max_ticks", Integer.toString(CrashRound.MAX_CRASH_TICKS));
             pub.put("active_riders", Integer.toString(active));
             pub.put("ejected_riders", Integer.toString(ejected));

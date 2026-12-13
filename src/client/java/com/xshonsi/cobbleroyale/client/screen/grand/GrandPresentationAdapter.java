@@ -85,7 +85,10 @@ public final class GrandPresentationAdapter {
         boolean practice = "practice".equals(economyStatus);
         boolean ecoWaiting = "funding".equals(economyStatus) || "saving".equals(economyStatus)
                 || "starting".equals(economyStatus);
-        Component points = practice || wager == null ? Component.empty() : ui("cd_wager", formatCd(wager));
+        String reserved = snap.publicFields().get("reserved_wager");
+        Component points = practice || wager == null ? Component.empty()
+                : reserved == null ? ui("cd_wager", formatCd(wager))
+                : ui("cd_wager_reserve", formatCd(wager), formatCd(reserved));
         GrandPresentation.EconomyTone tone;
         Component headerBadge;
         Component statusOverride = null;

@@ -21,7 +21,15 @@ import java.util.Objects;
  * - If a custom/short deck empties with no rank match, round concludes cleanly as DECK_EXHAUSTED (0 points).
  */
 public final class AndarBaharRound {
+    // A winner on the first tray is more likely; the reference card is public before bets close.
+    public static final int FIRST_TRAY_GROSS_PERMILLE = 1_850;
+    public static final int SECOND_TRAY_GROSS_PERMILLE = 2_000;
+
     public static final int WIN_POINTS = 15;
+
+    public static int winningGrossPermille(boolean firstTray) {
+        return firstTray ? FIRST_TRAY_GROSS_PERMILLE : SECOND_TRAY_GROSS_PERMILLE;
+    }
 
     public enum Side {
         ANDAR("andar", 0),

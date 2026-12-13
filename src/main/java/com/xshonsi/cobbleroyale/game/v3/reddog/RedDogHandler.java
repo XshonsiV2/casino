@@ -45,7 +45,8 @@ public final class RedDogHandler implements MinigameHandler {
     public boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option) {
         return switch (actionId) {
             case "start_round", "new_round" -> startRound(ctx, actorId);
-            case "draw_third" -> drawThird(ctx, actorId);
+            case "draw_third" -> drawThird(ctx, actorId, false);
+            case "red_dog_raise" -> drawThird(ctx, actorId, true);
             case "pass" -> passRound(ctx, actorId);
             default -> throw new IllegalArgumentException("Unsupported red_dog action: " + actionId);
         };
@@ -61,7 +62,7 @@ public final class RedDogHandler implements MinigameHandler {
             round = new RedDogRound(ctx.rng());
             if (round.finished()) {
                 // Immediate consecutive push
-                conclude(ctx);
+                conclude(ctx, false);
             } else {
                 phase = MinigamePhase.PLAYING;
                 showingUntilTick = 0L;
@@ -80,12 +81,15 @@ public final class RedDogHandler implements MinigameHandler {
         return true;
     }
 
-    private boolean drawThird(MinigameSessionContext ctx, UUID actorId) {
+    private boolean drawThird(MinigameSessionContext ctx, UUID actorId, boolean raise) {
         if (!MinigamePhase.PLAYING.equals(phase) || round == null || !actorId.equals(activePlayer)) {
             throw new IllegalArgumentException("Cannot draw third card now");
         }
+        if (raise && (!ctx.isFunded() || round.isPair())) {
+            throw new IllegalArgumentException("Red Dog raise is unavailable");
+        }
         round.drawThird();
-        conclude(ctx);
+        conclude(ctx, raise);
         return true;
     }
 
@@ -93,19 +97,16 @@ public final class RedDogHandler implements MinigameHandler {
         if (!MinigamePhase.PLAYING.equals(phase) || round == null || !actorId.equals(activePlayer)) {
             throw new IllegalArgumentException("Cannot pass now");
         }
+        if (ctx.isFunded()) {
+            throw new IllegalArgumentException("Keep the stake or raise it");
+        }
         round.pass();
-        conclude(ctx);
+        conclude(ctx, false);
         return true;
     }
 
-    private void conclude(MinigameSessionContext ctx) {
-        int gross = switch (round.outcome()) {
-            case CONSECUTIVE_PUSH, PAIR_PUSH -> 1_000;
-            case PAIR_TRIPLE -> 2_000;
-            case IN_SPREAD -> 12_125 / round.spread();
-            case OUT_OF_SPREAD, PASSED -> 0;
-        };
-        ctx.award(activePlayer, round.roundPoints(), gross);
+    private void conclude(MinigameSessionContext ctx, boolean raised) {
+        ctx.award(activePlayer, round.roundPoints(), round.grossPermille(raised));
         phase = MinigamePhase.SHOWING;
         showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
         int visualCard = round.thirdCard() == null ? -1 : round.thirdCard().rank().highValue();
@@ -187,6 +188,10 @@ public final class RedDogHandler implements MinigameHandler {
             publicCards.add(high);
             lines.add(v3Text("red_dog.bounds", CardCode.pretty(round.lowCard()),
                     CardCode.pretty(round.highCard()), Integer.toString(round.spread())));
+            if (!round.finished()) {
+                int winningCards = round.isPair() ? 2 : 4 * round.spread();
+                lines.add(new TableText("casino.cobbleroyale.rules.red_dog_live", Integer.toString(winningCards)));
+            }
             if (round.finished()) {
                 if (round.thirdCard() != null) {
                     String third = CardCode.encode(round.thirdCard());
@@ -209,7 +214,8 @@ public final class RedDogHandler implements MinigameHandler {
         } else if (MinigamePhase.PLAYING.equals(phase) && viewerId != null && viewerId.equals(activePlayer)) {
             controls.add(MinigameControl.button("draw_third", v3ActionLabel("draw_third")));
             if (!round.isPair()) {
-                controls.add(MinigameControl.button("pass", v3ActionLabel("pass")));
+                String action = ctx.isFunded() ? "red_dog_raise" : "pass";
+                controls.add(MinigameControl.button(action, v3ActionLabel(action)));
             }
             controls.add(MinigameControl.button("cancel", v3ActionLabel("cancel")));
         } else if (MinigamePhase.SHOWING.equals(phase)) {

@@ -96,12 +96,7 @@ public final class StudHandler implements MinigameHandler {
 
     private void conclude(MinigameSessionContext ctx) {
         round.settlements().forEach((pid, settlement) -> {
-            int gross = switch (settlement.outcome()) {
-                case PUSH, DEALER_NO_QUALIFY -> 1_000;
-                case WIN -> 2_000;
-                case FOLDED, LOSS -> 0;
-            };
-            ctx.award(pid, settlement.roundPoints(), gross);
+            ctx.award(pid, settlement.roundPoints(), StudRound.grossPermille(settlement));
         });
         phase = MinigamePhase.SHOWING;
         deadlineTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;

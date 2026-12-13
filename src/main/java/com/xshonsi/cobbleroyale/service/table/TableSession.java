@@ -148,7 +148,9 @@ public final class TableSession implements SessionHandle {
     }
 
     private boolean isPractice() {
-        return roundId == null ? practiceRequested || runtime.config().demoOnlyMode() : roundIsPractice;
+        return roundId == null
+                ? practiceRequested || runtime.config().demoOnlyMode() || kind == GameKind.POKER && pokerMode == PokerMode.VS_AI
+                : roundIsPractice;
     }
 
     public void interact(ServerPlayer player) {
@@ -706,6 +708,10 @@ public final class TableSession implements SessionHandle {
             return;
         }
         if (!practice) {
+            if (!hasFundedHouseEdge(current)) {
+                fail(player, "rules.practice_only");
+                return;
+            }
             if (!runtime.canWager()) {
                 fail(player, runtime.unavailableReasonKey());
                 return;
@@ -904,8 +910,22 @@ public final class TableSession implements SessionHandle {
         changed();
     }
 
+    private boolean hasFundedHouseEdge(CasinoConfig config) {
+        return switch (kind) {
+            case SLOTS -> config.slots().returnNumerator().compareTo(config.slots().returnDenominator()) < 0;
+            case EUROPEAN_ROULETTE -> config.europeanRoulette().hasHouseEdge();
+            case AMERICAN_ROULETTE -> config.americanRoulette().hasHouseEdge();
+            case BLACKJACK -> config.blackjack().withinAuditedRules();
+            case POKER -> true;
+        };
+    }
+
     private BigInteger checkRealWagerEligibility(ServerPlayer player, UUID id) {
         if (isPractice()) {
+            return null;
+        }
+        if (!hasFundedHouseEdge(effectiveRules())) {
+            fail(player, "rules.practice_only");
             return null;
         }
         if (!runtime.canWager()) {
@@ -1104,7 +1124,8 @@ public final class TableSession implements SessionHandle {
                 }
                 aiActAt = 0L;
                 pokerHistoryLog.clear();
-                holdem = new HoldemRound(rules.poker(), players, Math.floorMod(dealerIndex++, players.size()), runtime.rng());
+                holdem = new HoldemRound(rules.poker(), players, Math.floorMod(dealerIndex++, players.size()),
+                        runtime.rng(), !roundIsPractice);
                 startCards();
             }
         }
@@ -1513,9 +1534,14 @@ public final class TableSession implements SessionHandle {
             }
         }
         boolean rouletteBettingOpen = false;
-        boolean canPlayHere = runtime.config().isGameEnabled(kind) && (practice || runtime.canWager());
+        boolean audited = hasFundedHouseEdge(activeCfg);
+        if (!practice && !audited) {
+            lines.add(text("rules.practice_only"));
+        }
+        boolean canPlayHere = runtime.config().isGameEnabled(kind) && (practice || audited && runtime.canWager());
         if (!pending && sitting && (phase == Phase.LOBBY || phase == Phase.BETTING)) {
-            if (phase == Phase.LOBBY && stakes.isEmpty() && !runtime.config().demoOnlyMode()) {
+            if (phase == Phase.LOBBY && stakes.isEmpty() && !runtime.config().demoOnlyMode()
+                    && (kind != GameKind.POKER || pokerMode != PokerMode.VS_AI)) {
                 control(controls, "practice_toggle", ControlInput.NONE);
             }
             if (canPlayHere) {
@@ -1573,6 +1599,7 @@ public final class TableSession implements SessionHandle {
                 ? new RouletteState(rouletteBettingOpen, rouletteLedger.toVisualChips(id, this::seatColorIndex), rouletteLedger.history())
                 : RouletteState.EMPTY;
 
+        lines.addAll(ClassicRuleText.of(kind, activeCfg));
         TableSnapshot snapshot = new TableSnapshot(table.getBlockPos(), revision, kind.id(), open, lines, controls);
         return new TableVisualSnapshot(snapshot, visibleCards, rouletteState);
     }

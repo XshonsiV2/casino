@@ -149,7 +149,7 @@ public final class AndarBaharHandler implements MinigameHandler {
     private void concludeRound(MinigameSessionContext ctx) {
         for (Map.Entry<UUID, AndarBaharRound.Side> entry : selections.entrySet()) {
             int pts = round.pointsFor(entry.getValue());
-            int gross = pts == 0 ? (round.deckExhausted() ? 1_000 : 0) : 1_900;
+            int gross = pts == 0 ? (round.deckExhausted() ? 1_000 : 0) : AndarBaharRound.winningGrossPermille(entry.getValue() == round.startingSide());
             ctx.award(entry.getKey(), pts, gross);
         }
         phase = MinigamePhase.SHOWING;

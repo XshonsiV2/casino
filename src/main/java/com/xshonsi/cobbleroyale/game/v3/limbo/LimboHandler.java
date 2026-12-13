@@ -59,7 +59,7 @@ public final class LimboHandler implements MinigameHandler {
         ctx.afterFunding(List.of(actorId), () -> {
             activePlayer = actorId;
             lastResult = new LimboRound().launch(targetBasis, ctx.rng());
-            ctx.award(actorId, lastResult.roundPoints(), lastResult.hit() ? targetBasis * 97 / 10 : 0);
+            ctx.award(actorId, lastResult.roundPoints(), lastResult.hit() ? LimboRound.grossPermille(targetBasis) : 0);
             phase = MinigamePhase.SHOWING;
             showingUntilTick = ctx.currentTick() + RESULT_DISPLAY_TICKS;
             int clampedResult = Math.clamp(lastResult.resultBasis(), 100, 10_000);

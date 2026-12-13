@@ -3,6 +3,9 @@ package com.xshonsi.cobbleroyale.game.v3.omaha;
 import com.xshonsi.cobbleroyale.game.cards.Card;
 import com.xshonsi.cobbleroyale.game.cards.Deck;
 import com.xshonsi.cobbleroyale.game.common.RngService;
+import com.xshonsi.cobbleroyale.game.poker.PokerRake;
+
+import java.math.BigInteger;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -116,6 +119,7 @@ public final class OmahaRound {
     private final Map<UUID, Integer> finalStacks = new LinkedHashMap<>();
     private final Map<UUID, Integer> roundPoints = new LinkedHashMap<>();
     private final int dealerIndex;
+    private final PokerRake rake;
 
     private Street street = Street.PREFLOP;
     private int currentBet;
@@ -124,6 +128,11 @@ public final class OmahaRound {
     private boolean finished;
 
     public OmahaRound(List<UUID> players, int dealerIndex, RngService rng) {
+        this(players, dealerIndex, rng, false);
+    }
+
+    public OmahaRound(List<UUID> players, int dealerIndex, RngService rng, boolean funded) {
+        this.rake = funded ? new PokerRake(BigInteger.valueOf(BIG_BLIND)) : null;
         Objects.requireNonNull(players, "players");
         Objects.requireNonNull(rng, "rng");
         if (players.size() < 2 || players.size() > 8) {
@@ -156,6 +165,7 @@ public final class OmahaRound {
 
     OmahaRound(List<UUID> players, Map<UUID, List<Card>> holeMap, List<Card> boardCards,
                int dealerIndex, ToIntFunction<UUID> startingStacks) {
+        rake = null;
         if (players.size() < 2 || players.size() > 8) {
             throw new IllegalArgumentException("Omaha supports 2 to 8 seats");
         }
@@ -404,7 +414,14 @@ public final class OmahaRound {
             }
         }
         if (winner != null) {
-            winner.stack += pot();
+            int opposing = 0;
+            for (SeatState seat : seats) {
+                if (seat != winner) {
+                    opposing = Math.max(opposing, seat.totalCommitted);
+                }
+            }
+            int unmatched = Math.max(0, winner.totalCommitted - opposing);
+            winner.stack += pot() - collectRake(pot() - unmatched);
         }
         finalizeRound();
     }
@@ -463,6 +480,9 @@ public final class OmahaRound {
                     }
                 }
             }
+            if (contributors.size() > 1 && !eligible.isEmpty()) {
+                potChunk -= collectRake(potChunk);
+            }
             int share = potChunk / winners.size();
             int remainder = potChunk % winners.size();
             for (SeatState w : winners) {
@@ -480,6 +500,14 @@ public final class OmahaRound {
             }
         }
         finalizeRound();
+    }
+
+    public int rakeCollected() {
+        return rake == null ? 0 : rake.collected().intValueExact();
+    }
+
+    private int collectRake(int matchedPot) {
+        return rake == null || board.isEmpty() ? 0 : rake.collect(BigInteger.valueOf(matchedPot)).intValueExact();
     }
 
     private void finalizeRound() {

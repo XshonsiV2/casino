@@ -13,6 +13,9 @@ import java.util.UUID;
  * Pure domain engine and zone parser for Boule · Nine Crowns.
  */
 public final class BouleRound {
+    public static final int STRAIGHT_GROSS_PERMILLE = 8_000;
+    public static final int OUTSIDE_GROSS_PERMILLE = 2_000;
+
     public static final int STRAIGHT_POINTS = 40;
     public static final int OUTSIDE_POINTS = 15;
 
@@ -51,6 +54,10 @@ public final class BouleRound {
                 case "high" -> landed.isHigh();
                 default -> false;
             };
+        }
+
+        public int grossPermille() {
+            return straight ? STRAIGHT_GROSS_PERMILLE : OUTSIDE_GROSS_PERMILLE;
         }
 
         public int pointsIfMatched(BouleSector landed) {

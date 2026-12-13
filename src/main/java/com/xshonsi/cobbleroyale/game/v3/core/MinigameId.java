@@ -112,6 +112,15 @@ public enum MinigameId {
         return id;
     }
 
+    /** Includes the optional stake held before any cards are revealed. */
+    public int reservedWagerUnits() {
+        return switch (this) {
+            case STUD -> 3;
+            case RED_DOG -> 2;
+            default -> 1;
+        };
+    }
+
     public String rootBlockId() {
         return id + "_grand";
     }

@@ -205,6 +205,12 @@ public final class MinesHandler implements MinigameHandler {
             }
             lines.add(v3Text("mines.status", Integer.toString(round.safeRevealed()),
                     Integer.toString(round.hazardCount())));
+            if (MinigamePhase.PLAYING.equals(phase)) {
+                int remaining = MinesRound.CELL_COUNT - round.safeRevealed();
+                lines.add(new TableText("casino.cobbleroyale.rules.mines_live",
+                        Integer.toString(remaining - round.hazardCount()), Integer.toString(remaining),
+                        Integer.toString(MinesRound.grossPermille(round.hazardCount(), round.safeRevealed() + 1))));
+            }
             if (MinigamePhase.SHOWING.equals(phase)) {
                 lines.add(v3Text("mines.result",
                         round.lastOutcome() == null ? "finished" : round.lastOutcome().id(),

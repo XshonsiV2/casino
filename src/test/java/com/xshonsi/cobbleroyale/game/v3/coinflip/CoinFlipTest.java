@@ -23,10 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class CoinFlipTest {
     @ParameterizedTest
     @CsvSource({
-            "crown, 0, crown, win, 10, 2000",
+            "crown, 0, crown, win, 10, 1960",
             "crown, 1, crest, miss, 0, 0",
             "crest, 0, crown, miss, 0, 0",
-            "crest, 1, crest, win, 10, 2000"
+            "crest, 1, crest, win, 10, 1960"
     })
     void projectsAndAwardsOneFundedToss(String choice, int draw, String landed, String outcome, int points, int gross) {
         UUID player = UUID.randomUUID();

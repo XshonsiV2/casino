@@ -97,7 +97,7 @@ final class FanTanTest {
         }
 
         assertEquals(1, draws.get());
-        assertEquals(Map.of(players.get(0), 4_000, players.get(1), 0, players.get(2), 4_000, players.get(3), 0),
+        assertEquals(Map.of(players.get(0), 3_850, players.get(1), 0, players.get(2), 3_850, players.get(3), 0),
                 grossAwards);
         for (int index = 0; index < players.size(); index++) {
             UUID player = players.get(index);

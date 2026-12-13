@@ -24,6 +24,7 @@ public final class CrashRound {
     public static final int MAX_STOP_POINTS = 150;
 
     private static final int ROLL_COUNT = 1_000;
+    private static final int[] SURVIVORS = survivalSchedule();
     private static final int[] GROSS_PERMILLE = grossSchedule();
 
     public record RiderState(boolean stopped, long stoppedTick, int stoppedAltitudeBasis, int roundPoints) {}
@@ -63,18 +64,30 @@ public final class CrashRound {
         return Math.min(MAX_CRASH_TICKS, 10 + 12_000 / (roll + 25));
     }
 
-    private static int[] grossSchedule() {
+    private static int[] survivalSchedule() {
         int[] crashes = new int[MAX_CRASH_TICKS + 1];
         for (int roll = 1; roll <= ROLL_COUNT; roll++) {
             crashes[crashTickForRoll(roll)]++;
         }
         int survivors = ROLL_COUNT;
-        int[] gross = new int[crashes.length];
-        for (int tick = 0; tick < gross.length; tick++) {
+        for (int tick = 0; tick < crashes.length; tick++) {
             survivors -= crashes[tick];
+            crashes[tick] = survivors;
+        }
+        return crashes;
+    }
+
+    private static int[] grossSchedule() {
+        int[] gross = new int[SURVIVORS.length];
+        for (int tick = 0; tick < gross.length; tick++) {
+            int survivors = SURVIVORS[tick];
             gross[tick] = survivors == 0 ? 0 : Math.min(100_000, 970 * ROLL_COUNT / survivors);
         }
         return gross;
+    }
+
+    public static int survivingRolls(int elapsed) {
+        return SURVIVORS[Math.clamp(elapsed, 0, MAX_CRASH_TICKS)];
     }
 
     /** Priced from the distribution of all possible flights and the elapsed server time. */

@@ -61,6 +61,11 @@ public final class OmahaHandler implements MinigameHandler {
     }
 
     @Override
+    public boolean practiceOnly() {
+        return "vs_ai".equals(mode);
+    }
+
+    @Override
     public boolean onAction(MinigameSessionContext ctx, UUID actorId, String actionId, String option) {
         return switch (actionId) {
             case "omaha_mode_ai" -> switchMode("vs_ai");
@@ -107,7 +112,7 @@ public final class OmahaHandler implements MinigameHandler {
         ctx.afterFunding(humans, () -> {
             history.clear();
             aiActAt = 0L;
-            round = new OmahaRound(participants, Math.floorMod(dealerIndex++, participants.size()), ctx.rng());
+            round = new OmahaRound(participants, Math.floorMod(dealerIndex++, participants.size()), ctx.rng(), ctx.isFunded());
             if (round.finished()) {
                 conclude(ctx);
             } else {

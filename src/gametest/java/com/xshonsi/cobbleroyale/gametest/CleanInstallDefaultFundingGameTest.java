@@ -323,6 +323,13 @@ public final class CleanInstallDefaultFundingGameTest {
                 v3Table.interact(player, 0);
                 MinigameSnapshotPayload lobby = v3Table.snapshotFor(player);
                 test.assertTrue(lobby != null && lobby.seated(), "Seated at clean-install " + id.id());
+                if (id == MinigameId.OMAHA) {
+                    test.assertValueEqual(lobby.publicFields().get("economy_mode"), "practice",
+                            "Omaha versus AI is practice even on a funded clean install");
+                    sendV3(lobby, id, openingChoice(id));
+                    subStage = 4;
+                    return;
+                }
                 test.assertValueEqual(lobby.publicFields().get("economy_mode"), "cobbledollars",
                         "Clean install economy_mode must be cobbledollars for " + id.id());
                 test.assertValueEqual(lobby.publicFields().get("economy_status"), "available",
@@ -368,8 +375,23 @@ public final class CleanInstallDefaultFundingGameTest {
                 }
                 return;
             }
+            if (subStage == 4) {
+                var current = v3Table.snapshotFor(player);
+                if (!MinigamePhase.SHOWING.equals(current.phase())) {
+                    if (level.getGameTime() >= nextActionTick && offers(current, "fold")) {
+                        sendV3(current, id, new Choice("fold"));
+                    }
+                    return;
+                }
+                test.assertValueEqual(runtime.economy().balance(player), startingBalance, "Omaha AI cannot mint or spend CD");
+                test.assertValueEqual(((PlayerWitness) player).cobbleroyale$getWitness(), PlayerWitness.Witness.NONE,
+                        "Omaha practice produces no economy witness");
+                nextV3(runtime);
+                return;
+            }
             if (subStage == 2) {
-                BigInteger expectedFinal = startingBalance.subtract(expectedWager).add(expectedGross);
+                BigInteger escrow = expectedWager.multiply(BigInteger.valueOf(id.reservedWagerUnits()));
+                BigInteger expectedFinal = startingBalance.subtract(escrow).add(expectedGross);
                 if (!runtime.economy().balance(player).equals(expectedFinal)) {
                     return;
                 }
@@ -384,17 +406,21 @@ public final class CleanInstallDefaultFundingGameTest {
                 }
                 PlayerStatistics stats = statsFuture.join();
                 test.assertTrue(stats.rounds() >= 1L, "Clean-install stats rounds for " + id.id());
-                test.assertValueEqual(stats.wagered(), expectedWager, "Clean-install debit verified for " + id.id());
+                test.assertValueEqual(stats.wagered(), escrow, "Clean-install debit verified for " + id.id());
                 test.assertValueEqual(stats.paid(), expectedGross, "Clean-install payout verified for " + id.id());
                 GrandFundedValidationGameTest.verifyDatWitnessAndBalance(test, server, player.getUUID(), expectedFinal);
 
-                cleanupCurrentV3(runtime);
-                gameIdx++;
-                subStage = 0;
-                if (gameIdx >= V3_GAMES.length) {
-                    phase = 2;
-                    gameIdx = 0;
-                }
+                nextV3(runtime);
+            }
+        }
+
+        private void nextV3(CasinoServer runtime) {
+            cleanupCurrentV3(runtime);
+            gameIdx++;
+            subStage = 0;
+            if (gameIdx >= V3_GAMES.length) {
+                phase = 2;
+                gameIdx = 0;
             }
         }
 
@@ -413,8 +439,8 @@ public final class CleanInstallDefaultFundingGameTest {
                 classicTable.interact(player);
                 TableVisualSnapshot snap = classicTable.snapshotFor(player);
                 test.assertTrue(snap != null, "Classic snapshot for " + kind.id());
-                test.assertFalse(hasClassicLine(snap, "practice.active"),
-                        "Clean-install classic " + kind.id() + " must NOT show practice.active");
+                test.assertValueEqual(hasClassicLine(snap, "practice.active"), kind == GameKind.POKER,
+                        "Only the synthetic poker mode shows practice on a clean install");
                 classicTable.onAction(player, new TableAction(snap.table().pos(), snap.table().revision(), "join", "", ""));
                 nextActionTick = level.getGameTime() + ACTION_INTERVAL_TICKS;
                 statsFuture = null;
@@ -464,6 +490,13 @@ public final class CleanInstallDefaultFundingGameTest {
                 if (classicTable.hasPendingEconomicSettlement()) {
                     return;
                 }
+                if (kind == GameKind.POKER) {
+                    test.assertValueEqual(runtime.economy().balance(player), startingBalance, "Hold’em AI cannot mint or spend CD");
+                    test.assertValueEqual(((PlayerWitness) player).cobbleroyale$getWitness(), PlayerWitness.Witness.NONE,
+                            "Hold’em practice produces no economy witness");
+                    nextClassic(runtime);
+                    return;
+                }
                 BigInteger expectedFinal = startingBalance.subtract(expectedWager).add(expectedGross);
                 if (!runtime.economy().balance(player).equals(expectedFinal)) {
                     return;
@@ -483,13 +516,17 @@ public final class CleanInstallDefaultFundingGameTest {
                 test.assertValueEqual(stats.paid(), expectedGross, "Clean-install classic credit for " + kind.id());
                 GrandFundedValidationGameTest.verifyDatWitnessAndBalance(test, server, player.getUUID(), expectedFinal);
 
-                cleanupCurrentClassic(runtime);
-                gameIdx++;
-                subStage = 0;
-                if (gameIdx >= CLASSIC_GAMES.length) {
-                    cleanupAll();
-                    test.succeed();
-                }
+                nextClassic(runtime);
+            }
+        }
+
+        private void nextClassic(CasinoServer runtime) {
+            cleanupCurrentClassic(runtime);
+            gameIdx++;
+            subStage = 0;
+            if (gameIdx >= CLASSIC_GAMES.length) {
+                cleanupAll();
+                test.succeed();
             }
         }
 

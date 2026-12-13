@@ -338,8 +338,7 @@ public final class RouletteTableView {
         }
     }
 
-    public static Component describeBet(Bet bet, boolean american) {
-        RouletteRules rules = american ? RouletteRules.american() : RouletteRules.european();
+    public static Component describeBet(Bet bet, RouletteRules rules) {
         int profitRatio = bet.totalMultiplier(rules) - 1;
         String pocketsJoined = bet.pockets().stream().map(Pocket::uiLabel).collect(Collectors.joining(", "));
         Component name = switch (bet.type()) {

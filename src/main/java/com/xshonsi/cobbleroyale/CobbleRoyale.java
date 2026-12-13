@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.xshonsi.cobbleroyale.config.CasinoConfig;
 import com.xshonsi.cobbleroyale.game.v3.core.V3MinigameBootstrap;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.CasinoTableProtection;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.IronTailDisplay;
 import com.xshonsi.cobbleroyale.mc.block.CasinoEffects;
@@ -27,6 +28,7 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -130,6 +132,13 @@ public final class CobbleRoyale implements ModInitializer {
             }
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> onPlayerLeave(oldPlayer));
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+            if (CasinoTableProtection.canRemove(world, pos, state)) {
+                return true;
+            }
+            player.displayClientMessage(Component.translatable("casino.cobbleroyale.wager.pending"), true);
+            return false;
+        });
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> GrandMultiblockCleanupLedger.onChunkLoad(world, chunk.getPos()));
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, world) -> {
             if (blockEntity instanceof CasinoBlockEntity table) {

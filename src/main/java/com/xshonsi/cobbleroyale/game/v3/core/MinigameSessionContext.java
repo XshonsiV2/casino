@@ -47,7 +47,11 @@ public interface MinigameSessionContext {
         start.run();
     }
 
-    /** Gross return is in thousandths of the server-configured stake. Practice uses its own score. */
+    default boolean isFunded() {
+        return false;
+    }
+
+    /** Gross return is in thousandths of the base stake, including any unused reserve. */
     default void award(UUID playerId, int practicePoints, int grossPermille) {
         if (practicePoints > 0) {
             addSessionPoints(playerId, practicePoints);

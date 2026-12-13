@@ -131,7 +131,7 @@ final class StudTest {
         assertEquals(proj2.privateCards(), handler.project(ctx, p2).privateCards());
         assertEquals("win", handler.project(ctx, p2).privateFields().get("own_outcome"));
         assertEquals("true", handler.project(ctx, spectator).publicFields().get("dealer_qualified"));
-        assertEquals(List.of(new Award(p1, 0, 0), new Award(p2, 50, 2_000)), awards);
+        assertEquals(List.of(new Award(p1, 0, 2_000), new Award(p2, 50, 204_000)), awards);
 
         assertThrows(IllegalArgumentException.class, () -> handler.onAction(ctx, p2, "play", ""));
         assertFalse(handler.onPlayerLeave(ctx, p1));

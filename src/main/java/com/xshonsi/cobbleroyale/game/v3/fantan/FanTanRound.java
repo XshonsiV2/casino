@@ -14,6 +14,7 @@ import java.util.UUID;
  * Raw bead count is kept strictly internal and NEVER exposed in Result or snapshots.
  */
 public final class FanTanRound {
+    public static final int WIN_GROSS_PERMILLE = 3_850;
     public static final int MATCH_POINTS = 25;
     private static final int MIN_BEADS = 20;
     private static final int BEAD_SPAN = 28; // 20..47 inclusive => 7 full multiples of 4 => exact uniform 1..4

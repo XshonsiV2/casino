@@ -75,6 +75,7 @@ public final class HoldemRound {
     }
 
     private final Rules rules;
+    private final PokerRake rake;
     private final List<SeatState> seats = new ArrayList<>();
     private final List<Card> board = new ArrayList<>(5);
     private final List<Pot> pots = new ArrayList<>();
@@ -88,7 +89,12 @@ public final class HoldemRound {
     private Map<UUID, BigInteger> payouts = Map.of();
 
     public HoldemRound(Rules rules, List<Seat> initialSeats, int dealerIndex, RngService rng) {
+        this(rules, initialSeats, dealerIndex, rng, false);
+    }
+
+    public HoldemRound(Rules rules, List<Seat> initialSeats, int dealerIndex, RngService rng, boolean funded) {
         this.rules = Objects.requireNonNull(rules, "rules");
+        rake = funded ? new PokerRake(rules.bigBlind()) : null;
         Objects.requireNonNull(initialSeats, "seats");
         if (initialSeats.size() < 2 || initialSeats.size() > rules.maxSeats()
             || dealerIndex < 0 || dealerIndex >= initialSeats.size()) {
@@ -250,7 +256,11 @@ public final class HoldemRound {
             List<SeatState> live = seats.stream().filter(seat -> !seat.folded).toList();
             if (live.size() == 1) {
                 BigInteger pot = seats.stream().map(seat -> seat.committed).reduce(BigInteger.ZERO, BigInteger::add);
-                awardPot(pot, live);
+                SeatState winner = live.getFirst();
+                BigInteger opposing = seats.stream().filter(seat -> seat != winner)
+                        .map(seat -> seat.committed).max(BigInteger::compareTo).orElseThrow();
+                BigInteger unmatched = winner.committed.subtract(opposing).max(BigInteger.ZERO);
+                awardPot(pot.subtract(collectRake(pot.subtract(unmatched))), live);
                 finish();
                 return;
             }
@@ -320,12 +330,20 @@ public final class HoldemRound {
                     awardPot(amount, contributors);
                 } else {
                     List<SeatState> winners = contributors.stream().filter(seat -> best.equals(rankings.get(seat))).toList();
-                    awardPot(amount, winners);
+                    awardPot(amount.subtract(collectRake(amount)), winners);
                 }
             }
             prior = level;
         }
         finish();
+    }
+
+    public BigInteger rakeCollected() {
+        return rake == null ? BigInteger.ZERO : rake.collected();
+    }
+
+    private BigInteger collectRake(BigInteger matchedPot) {
+        return rake == null || board.isEmpty() ? BigInteger.ZERO : rake.collect(matchedPot);
     }
 
     private void awardPot(BigInteger amount, List<SeatState> winners) {

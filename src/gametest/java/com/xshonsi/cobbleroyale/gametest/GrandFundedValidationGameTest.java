@@ -9,6 +9,7 @@ import com.xshonsi.cobbleroyale.game.common.RngService;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameId;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlockEntity;
+import com.xshonsi.cobbleroyale.mc.block.CasinoTableProtection;
 import com.xshonsi.cobbleroyale.mc.block.CasinoBlocks;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlocks;
@@ -293,6 +294,7 @@ public final class GrandFundedValidationGameTest {
         private BlockState placedRoot;
         private MinigameBlockEntity table;
         private ServerPlayer player;
+        private ServerPlayer opponent;
         private String sessionId;
         private String roundId;
         private long nextActionTick;
@@ -363,6 +365,19 @@ public final class GrandFundedValidationGameTest {
                     table.interact(player, 0);
                     MinigameSnapshotPayload lobby = table.snapshotFor(player);
                     test.assertTrue(lobby != null && lobby.seated() && player.isPassenger(), "Seated at funded " + id.id());
+                    if (id == MinigameId.OMAHA && opponent == null) {
+                        test.assertValueEqual(lobby.publicFields().get("economy_mode"), "practice",
+                                "Omaha versus AI uses points");
+                        send(lobby, new Choice("omaha_mode_open"));
+                        opponent = spawnWithBalance(test, new BlockPos(3, 2, 2), starting);
+                        opponent.teleportTo(root.getX() + 1.5, root.getY(), root.getZ() - 2.0);
+                        advertiseEconomyClient(opponent);
+                        table.interact(opponent, 1);
+                        return;
+                    }
+                    if (test.getLevel().getGameTime() < nextActionTick) {
+                        return;
+                    }
                     test.assertValueEqual(lobby.publicFields().get("economy_mode"), "cobbledollars",
                             "Funded mode active for " + id.id());
                     test.assertValueEqual(lobby.publicFields().get("wager"), wager.toString(),
@@ -399,6 +414,11 @@ public final class GrandFundedValidationGameTest {
                     test.assertValueEqual(lobby.publicFields().get("wager"), selectedWager.toString(),
                             "The server confirms the chosen amount for " + id.id());
                     send(lobby, openingChoice(id));
+                    if (opponent != null) {
+                        var snapshot = table.snapshotFor(opponent);
+                        table.onAction(opponent, new MinigameActionPayload(root, snapshot.sessionId(), snapshot.revision(),
+                                id.id(), "start_round", ""));
+                    }
                     MinigameSnapshotPayload opened = table.snapshotFor(player);
                     test.assertFalse(opened.roundId().isEmpty(), "Funded opening action created roundId for " + id.id());
                     test.assertValueEqual(opened.publicFields().get("wager"), selectedWager.toString(),
@@ -413,10 +433,17 @@ public final class GrandFundedValidationGameTest {
                     MinigameSnapshotPayload current = table.snapshotFor(player);
                     test.assertTrue(current.seated(), "Seat persists through funded " + id.id());
                     test.assertValueEqual(current.sessionId(), sessionId, "Session bound for " + id.id());
+                    if (MinigamePhase.FUNDING.equals(current.phase()) || MinigamePhase.SAVING.equals(current.phase())
+                            || MinigamePhase.PLAYING.equals(current.phase())) {
+                        test.assertFalse(CasinoTableProtection.canRemove(test.getLevel(), root, placedRoot),
+                                "An active funded round protects its table from ordinary removal");
+                    }
                     if (MinigamePhase.FUNDING.equals(current.phase()) || MinigamePhase.SAVING.equals(current.phase())) {
                         return;
                     }
                     if (MinigamePhase.SHOWING.equals(current.phase())) {
+                        test.assertTrue(CasinoTableProtection.canRemove(test.getLevel(), root, placedRoot),
+                                "The table is removable after settlement");
                         expectedGross = parseV3Gross(current);
                         var visual = GrandVisualState.readFromTag(table.getUpdateTag(test.getLevel().registryAccess()), id.id());
                         test.assertValueEqual(visual.state(), GrandVisualState.STATE_SHOWING,
@@ -451,7 +478,8 @@ public final class GrandFundedValidationGameTest {
                     return;
                 }
                 if (stage == 2) {
-                    BigInteger expectedFinal = starting.subtract(selectedWager).add(expectedGross);
+                    BigInteger escrow = selectedWager.multiply(BigInteger.valueOf(id.reservedWagerUnits()));
+                    BigInteger expectedFinal = starting.subtract(escrow).add(expectedGross);
                     if (!runtime.economy().balance(player).equals(expectedFinal)) {
                         return;
                     }
@@ -466,7 +494,7 @@ public final class GrandFundedValidationGameTest {
                     }
                     PlayerStatistics stats = statsFuture.join();
                     test.assertTrue(stats.rounds() >= 1, "Statistics recorded funded round for " + id.id());
-                    test.assertValueEqual(stats.wagered(), selectedWager, "Statistics wagered matches for " + id.id());
+                    test.assertValueEqual(stats.wagered(), escrow, "Statistics wagered matches for " + id.id());
                     test.assertValueEqual(stats.paid(), expectedGross, "Statistics paid matches for " + id.id());
                     verifyDatWitnessAndBalance(test, server, player.getUUID(), expectedFinal);
 
@@ -523,6 +551,10 @@ public final class GrandFundedValidationGameTest {
                 }
                 cleanupPlayer(test, player);
                 player = null;
+            }
+            if (opponent != null) {
+                cleanupPlayer(test, opponent);
+                opponent = null;
             }
             if (placedRoot != null && level.getBlockState(root).equals(placedRoot)) {
                 level.setBlockAndUpdate(root, Blocks.AIR.defaultBlockState());
