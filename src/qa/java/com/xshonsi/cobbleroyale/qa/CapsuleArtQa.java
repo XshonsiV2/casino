@@ -43,7 +43,7 @@ final class CapsuleArtQa {
             new Fixture(CapsulePresentation.ULTRARARE, "galarian_weezing", false),
             new Fixture(CapsulePresentation.LEGENDARY, "lugia", false));
 
-    private final Path output = Path.of(System.getProperty("cobbleroyale.qa.out"));
+    private final Path output;
     private final List<String> results = new ArrayList<>();
     private boolean loaded;
     private int initialTicks;
@@ -51,6 +51,19 @@ final class CapsuleArtQa {
     private int frame;
     private volatile int received;
     private volatile RuntimeException failure;
+
+    CapsuleArtQa() {
+        this(Path.of(System.getProperty("cobbleroyale.qa.out")));
+    }
+
+    CapsuleArtQa(Path output) {
+        this.output = output;
+    }
+
+    void startInQaWorld() {
+        loaded = true;
+        initialize();
+    }
 
     void initialize() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);

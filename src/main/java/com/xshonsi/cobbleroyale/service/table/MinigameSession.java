@@ -10,9 +10,11 @@ import com.xshonsi.cobbleroyale.game.v3.core.MinigamePhase;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameProjection;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameRegistry;
 import com.xshonsi.cobbleroyale.game.v3.core.MinigameSessionContext;
+import com.xshonsi.cobbleroyale.game.v3.omaha.OmahaRound;
 import com.xshonsi.cobbleroyale.mc.block.MinigameBlockEntity;
 import com.xshonsi.cobbleroyale.mc.block.grand.GrandVisualState;
 import com.xshonsi.cobbleroyale.mc.entity.CasinoSeat;
+import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import com.xshonsi.cobbleroyale.mc.net.TableText;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameControl;
@@ -94,6 +96,8 @@ public final class MinigameSession implements SessionHandle {
     private long revision = initialRevision;
     private UUID roundId;
     private CasinoConfig roundConfig;
+    private BigInteger lobbyWager;
+    private BigInteger roundWager;
     private CasinoConfig.MinigameFundingResolution publishedLobbyFunding;
     private FundedRound fundedRound;
     private Map<UUID, BigInteger> receipt = Map.of();
@@ -120,6 +124,7 @@ public final class MinigameSession implements SessionHandle {
         public UUID beginNewRound() {
             roundId = UUID.randomUUID();
             roundConfig = runtime.config();
+            roundWager = lobbyWager;
             groupConsent.clear();
             receipt = Map.of();
             showUntil = 0L;
@@ -130,6 +135,7 @@ public final class MinigameSession implements SessionHandle {
         public void clearRound() {
             roundId = null;
             roundConfig = null;
+            roundWager = null;
             receipt = Map.of();
             showUntil = 0L;
         }
@@ -385,7 +391,8 @@ public final class MinigameSession implements SessionHandle {
             return;
         }
         if (MinigamePhase.SHOWING.equals(phase())
-                && !Objects.equals(currentFunding, runtime.config().resolveMinigameFunding(minigameId))) {
+                && !Objects.equals(roundConfig == null ? currentFunding : roundConfig.resolveMinigameFunding(minigameId),
+                        runtime.config().resolveMinigameFunding(minigameId))) {
             // Require a fresh action after displaying the updated cost/funding mode of the next round.
             handler.cancel(context);
             publishMutation();
@@ -401,6 +408,10 @@ public final class MinigameSession implements SessionHandle {
         }
         if (!seated(player)) {
             sendSnapshot(player, false, true);
+            return;
+        }
+        if ("set_wager".equals(action.actionId())) {
+            setWager(player, action.option(), currentFunding);
             return;
         }
         if (currentFunding.isUnconfiguredWager() && !MinigamePhase.PLAYING.equals(phase())) {
@@ -493,7 +504,49 @@ public final class MinigameSession implements SessionHandle {
 
     private CasinoConfig.MinigameFundingResolution fundingResolution() {
         CasinoConfig config = roundConfig == null ? runtime.config() : roundConfig;
-        return config.resolveMinigameFunding(minigameId);
+        CasinoConfig.MinigameFundingResolution base = config.resolveMinigameFunding(minigameId);
+        BigInteger selected = roundConfig == null ? lobbyWager : roundWager;
+        if (base.isFunded() && selected != null && wagerBounds(config).contains(selected)) {
+            return new CasinoConfig.MinigameFundingResolution(base.state(), selected, base.diagnosticReason());
+        }
+        return base;
+    }
+
+    private boolean canSetWager(CasinoConfig.MinigameFundingResolution funding) {
+        return funding.isFunded() && MinigamePhase.LOBBY.equals(phase())
+                && runtime.canWager() && runtime.config().isMinigameEnabled(minigameId);
+    }
+
+    private WagerBounds wagerBounds(CasinoConfig config) {
+        return new WagerBounds(config.minimumWager(), config.maximumWager().min(config.maximumRoundTotal()),
+                minigameId == MinigameId.OMAHA ? BigInteger.valueOf(OmahaRound.STARTING_ROUND_TOKENS) : BigInteger.ONE);
+    }
+
+    private record WagerBounds(BigInteger min, BigInteger max, BigInteger step) {
+        private boolean contains(BigInteger value) {
+            return value.compareTo(min) >= 0 && value.compareTo(max) <= 0 && value.mod(step).signum() == 0;
+        }
+    }
+
+    private void setWager(ServerPlayer player, String amount, CasinoConfig.MinigameFundingResolution funding) {
+        WagerBounds bounds = wagerBounds(runtime.config());
+        if (!canSetWager(funding) || !TableAction.isPositiveAmount(amount)) {
+            fail(player, "action.invalid");
+        } else {
+            BigInteger proposed = new BigInteger(amount);
+            if (proposed.compareTo(bounds.min()) < 0 || proposed.compareTo(bounds.max()) > 0) {
+                fail(player, "wager.limit", bounds.min().toString(), bounds.max().toString());
+            } else if (!bounds.contains(proposed)) {
+                fail(player, "v3.economy.wager_step", bounds.step().toString());
+            } else if (!proposed.equals(funding.wager())) {
+                lobbyWager = proposed;
+                groupConsent.clear();
+                lastDecisionAt = now();
+                changed();
+                return;
+            }
+        }
+        sendSnapshot(player, false, true);
     }
 
     private BigInteger wager() {
@@ -774,6 +827,9 @@ public final class MinigameSession implements SessionHandle {
         runtime.removeSeat(id, this);
         if (occ != null) {
             groupConsent.clear();
+            if (seats.isEmpty()) {
+                lobbyWager = null;
+            }
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null && player.getVehicle() == occ.mount()) {
                 player.stopRiding();
@@ -982,6 +1038,12 @@ public final class MinigameSession implements SessionHandle {
             privateFields.remove("own_points");
             privateFields.remove("own_round_points");
             if (sitting && runtime.canWager()) {
+                if (canSetWager(funding)) {
+                    WagerBounds bounds = wagerBounds(runtime.config());
+                    privateFields.put("wager_minimum", bounds.min().toString());
+                    privateFields.put("wager_maximum", bounds.max().toString());
+                    privateFields.put("wager_step", bounds.step().toString());
+                }
                 BigInteger playerBalance = runtime.economy().balance(player);
                 String balance = playerBalance.toString();
                 privateFields.put("balance", balance.length() > 30
@@ -1048,7 +1110,13 @@ public final class MinigameSession implements SessionHandle {
     }
 
     private void refreshLobbyWager() {
-        if (roundConfig == null && !Objects.equals(publishedLobbyFunding, runtime.config().resolveMinigameFunding(minigameId))) {
+        if (roundConfig != null) {
+            return;
+        }
+        CasinoConfig config = runtime.config();
+        if (!Objects.equals(publishedLobbyFunding, config.resolveMinigameFunding(minigameId))
+                || lobbyWager != null && !wagerBounds(config).contains(lobbyWager)) {
+            lobbyWager = null;
             groupConsent.clear();
             changed();
         }

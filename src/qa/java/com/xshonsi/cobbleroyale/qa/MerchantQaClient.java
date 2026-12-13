@@ -61,11 +61,13 @@ public final class MerchantQaClient {
 
     private record Shot(String file, double cx, double cy, double cz, double tx, double ty, double tz, long dayTime, MerchantRole uiRole) {}
 
-    private final Path outDir = Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v1.0.0-merchants/screenshots"));
-    private final Path perfDir = Path.of(System.getProperty("cobbleroyale.qa.perf", "docs/evidence/v1.0.0-merchants/performance"));
+    private final Path outDir;
+    private final Path perfDir;
+    private final boolean consolidation;
 
     private final List<Shot> shots = new ArrayList<>();
     private final Map<MerchantRole, Villager> spawnedMerchants = new EnumMap<>(MerchantRole.class);
+    private final Map<String, Object> marketEvidence = new LinkedHashMap<>();
     private final List<String> capturedFiles = new ArrayList<>();
     private final List<Double> frameTimesMs = new ArrayList<>();
     private final boolean marketGallery;
@@ -87,7 +89,22 @@ public final class MerchantQaClient {
     }
 
     MerchantQaClient(boolean marketGallery) {
+        this(marketGallery,
+                Path.of(System.getProperty("cobbleroyale.qa.out", "docs/evidence/v1.0.0-merchants/screenshots")),
+                Path.of(System.getProperty("cobbleroyale.qa.perf", "docs/evidence/v1.0.0-merchants/performance")),
+                false);
+    }
+
+    private MerchantQaClient(boolean marketGallery, Path outDir, Path perfDir, boolean consolidation) {
         this.marketGallery = marketGallery;
+        this.outDir = outDir;
+        this.perfDir = perfDir;
+        this.consolidation = consolidation;
+    }
+
+    public static void startConsolidationQa() {
+        Path output = Path.of("screenshots", "royale-consolidation-merchants-" + System.currentTimeMillis());
+        new MerchantQaClient(true, output, output, true).initialize();
     }
 
     public void initialize() {
@@ -108,10 +125,11 @@ public final class MerchantQaClient {
         if (galleryFailure != null) throw galleryFailure;
         if (!launched && mc.screen instanceof TitleScreen) {
             launched = true;
+            LOGGER.info("Merchant QA output: {}", outDir.toAbsolutePath());
             if (marketGallery) {
                 mc.options.guiScale().set(Integer.getInteger("cobbleroyale.qa.scale", 2));
-                mc.getWindow().setWindowed(Integer.getInteger("cobbleroyale.qa.width", 1280),
-                        Integer.getInteger("cobbleroyale.qa.height", 720));
+                mc.getWindow().setWindowed(Integer.getInteger("cobbleroyale.qa.width", consolidation ? 1600 : 1280),
+                        Integer.getInteger("cobbleroyale.qa.height", consolidation ? 900 : 720));
             }
             launchSuperflatWorld(mc);
             return;
@@ -148,7 +166,8 @@ public final class MerchantQaClient {
             }
             case 2 -> {
                 Shot current = shots.get(shotIndex);
-                if (marketGallery && !(mc.screen instanceof RoyaleMerchantScreen)) {
+                if (marketGallery && (!(mc.screen instanceof RoyaleMerchantScreen screen)
+                        || !screen.matches(spawnedMerchants.get(current.uiRole()).getId()))) {
                     if (++screenWaitTicks >= 200) throw new IllegalStateException("Missing market screen " + current.uiRole());
                     return;
                 }
@@ -187,6 +206,13 @@ public final class MerchantQaClient {
         writeReport(mc, server);
         phase = 4;
         done = true;
+        if (consolidation) {
+            FolioArtQa.openGallery(mc, outDir, () -> {
+                mc.setScreen(null);
+                new CapsuleArtQa(outDir.resolve("capsules")).startInQaWorld();
+            });
+            return;
+        }
         mc.stop();
         Thread halt = new Thread(() -> {
             try { Thread.sleep(2500L); } catch (InterruptedException ignored) {}
@@ -230,6 +256,18 @@ public final class MerchantQaClient {
                 if (!placement.success()) {
                     throw new IllegalStateException("Could not place the Salón Royale for market QA: " + placement);
                 }
+                MerchantService market = MerchantModule.service(server);
+                if (market == null) {
+                    throw new IllegalStateException("Missing merchant market in QA world");
+                }
+                long cycle = market.currentMarketCycleId();
+                if (cycle <= 0L) {
+                    throw new IllegalStateException("Missing active market cycle in QA world");
+                }
+                marketEvidence.put("cycle_id", cycle);
+                marketEvidence.put("rotation_interval_seconds", market.config().rotationIntervalSeconds());
+                marketEvidence.put("rotation_zone", market.config().rotationZone().getId());
+                Map<String, Object> offersByRole = new LinkedHashMap<>();
                 AABB salon = new AABB(origin).expandTowards(48, 24, 56);
                 for (Villager merchant : level.getEntitiesOfClass(Villager.class, salon)) {
                     MerchantRegistry.roleOf(merchant.getVillagerData().getProfession())
@@ -238,6 +276,13 @@ public final class MerchantQaClient {
                 for (MerchantRole role : MerchantRole.values()) {
                     Villager merchant = spawnedMerchants.get(role);
                     if (merchant == null) throw new IllegalStateException("Missing merchant " + role + " in the Salón Royale");
+                    var offers = market.currentOffers(role);
+                    if (offers.isEmpty() || offers.stream().anyMatch(offer -> offer.role() != role)) {
+                        throw new IllegalStateException("Unexpected offer assignment for " + role);
+                    }
+                    offersByRole.put(role.key(), offers.stream()
+                            .map(offer -> Map.of("offer", offer.offerId(), "stock", market.remainingStock(offer)))
+                            .toList());
                     Direction front = level.getBlockState(merchant.blockPosition().below()).getValue(RoyaleTradeAtelierBlock.FACING);
                     double cameraX = merchant.getX() + front.getStepX() * 2.2;
                     double cameraY = merchant.getY() - 0.9;
@@ -245,6 +290,7 @@ public final class MerchantQaClient {
                     shots.add(new Shot("market_" + role.key() + ".png", cameraX, cameraY, cameraZ,
                             merchant.getX(), cameraY - 0.5, merchant.getZ(), 6000, role));
                 }
+                marketEvidence.put("offers_by_role", offersByRole);
                 galleryReady = true;
             } catch (RuntimeException failure) {
                 galleryFailure = failure;
@@ -460,6 +506,9 @@ public final class MerchantQaClient {
             report.put("p99_ms", Math.round(p99 * 100.0) / 100.0);
             report.put("server_mspt", Math.round(server.getCurrentSmoothedTickTime() * 100.0) / 100.0);
             report.put("files", capturedFiles);
+            if (marketGallery) {
+                report.put("market", marketEvidence);
+            }
 
             Files.writeString(perfDir.resolve("merchant_qa_perf.json"),
                     new GsonBuilder().setPrettyPrinting().create().toJson(report) + "\n", StandardCharsets.UTF_8);

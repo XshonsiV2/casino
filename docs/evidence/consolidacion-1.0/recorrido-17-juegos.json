@@ -1,0 +1,1327 @@
+{
+  "selected_games": [
+    "16",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "17"
+  ],
+  "compact": false,
+  "environment": {
+    "timestamp_utc": "2026-12-12T23:01:01.064875751Z",
+    "minecraft_version": "1.21.1",
+    "java_version": "21.0.11",
+    "os": "Linux amd64",
+    "window_size": "1280x720",
+    "gui_scale": 2,
+    "logical_size": "640x360",
+    "language": "en_us",
+    "world_name": "v32_full_playthrough_1797116450748",
+    "mod_versions": {
+      "cobbleroyale": "1.0.0",
+      "fabricloader": "0.20.1",
+      "fabric-api": "0.116.18+1.21.1",
+      "cobblemon": "1.8.4+1.21.1",
+      "cobbledollars": "2.0.0+Beta-6.1+1.21.1"
+    }
+  },
+  "economy_ready": true,
+  "initial_cobbledollars": "10000",
+  "games": {
+    "16_crash": {
+      "id": "16",
+      "game": "Crash",
+      "block_id": "crash_grand",
+      "economy": "CobbleDollars",
+      "folder": "16_crash",
+      "completed_rounds": 4,
+      "defects": [],
+      "cobbledollars_before": "10000",
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "initial_buttons": [
+        "Ready [disabled]",
+        "Leave seat",
+        "Board launch",
+        "Apply amount [disabled]"
+      ],
+      "points_initial": 0,
+      "route_a_board_clicked": true,
+      "route_a_samples": [
+        {
+          "elapsed_ticks": 1,
+          "server_altitude_basis": 105,
+          "client_be_altitude_basis": 100,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 2,
+          "server_altitude_basis": 110,
+          "client_be_altitude_basis": 100,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 3,
+          "server_altitude_basis": 115,
+          "client_be_altitude_basis": 110,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 5,
+          "server_altitude_basis": 125,
+          "client_be_altitude_basis": 110,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 6,
+          "server_altitude_basis": 130,
+          "client_be_altitude_basis": 120,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 7,
+          "server_altitude_basis": 136,
+          "client_be_altitude_basis": 130,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 8,
+          "server_altitude_basis": 141,
+          "client_be_altitude_basis": 130,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 9,
+          "server_altitude_basis": 147,
+          "client_be_altitude_basis": 141,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 10,
+          "server_altitude_basis": 152,
+          "client_be_altitude_basis": 141,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 11,
+          "server_altitude_basis": 158,
+          "client_be_altitude_basis": 152,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 12,
+          "server_altitude_basis": 163,
+          "client_be_altitude_basis": 152,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 13,
+          "server_altitude_basis": 169,
+          "client_be_altitude_basis": 163,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 14,
+          "server_altitude_basis": 174,
+          "client_be_altitude_basis": 163,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 15,
+          "server_altitude_basis": 180,
+          "client_be_altitude_basis": 174,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 16,
+          "server_altitude_basis": 186,
+          "client_be_altitude_basis": 174,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 20,
+          "server_altitude_basis": 210,
+          "client_be_altitude_basis": 186,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 21,
+          "server_altitude_basis": 216,
+          "client_be_altitude_basis": 186,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 22,
+          "server_altitude_basis": 222,
+          "client_be_altitude_basis": 210,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 23,
+          "server_altitude_basis": 228,
+          "client_be_altitude_basis": 222,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 24,
+          "server_altitude_basis": 234,
+          "client_be_altitude_basis": 222,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 25,
+          "server_altitude_basis": 240,
+          "client_be_altitude_basis": 234,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 26,
+          "server_altitude_basis": 246,
+          "client_be_altitude_basis": 234,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 27,
+          "server_altitude_basis": 253,
+          "client_be_altitude_basis": 246,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 28,
+          "server_altitude_basis": 259,
+          "client_be_altitude_basis": 246,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 29,
+          "server_altitude_basis": 266,
+          "client_be_altitude_basis": 259,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 30,
+          "server_altitude_basis": 272,
+          "client_be_altitude_basis": 259,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 31,
+          "server_altitude_basis": 279,
+          "client_be_altitude_basis": 272,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 32,
+          "server_altitude_basis": 285,
+          "client_be_altitude_basis": 272,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 33,
+          "server_altitude_basis": 292,
+          "client_be_altitude_basis": 285,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 34,
+          "server_altitude_basis": 298,
+          "client_be_altitude_basis": 285,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 35,
+          "server_altitude_basis": 305,
+          "client_be_altitude_basis": 298,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 36,
+          "server_altitude_basis": 312,
+          "client_be_altitude_basis": 298,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 37,
+          "server_altitude_basis": 319,
+          "client_be_altitude_basis": 312,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 38,
+          "server_altitude_basis": 326,
+          "client_be_altitude_basis": 312,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 39,
+          "server_altitude_basis": 333,
+          "client_be_altitude_basis": 326,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 40,
+          "server_altitude_basis": 340,
+          "client_be_altitude_basis": 326,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 41,
+          "server_altitude_basis": 347,
+          "client_be_altitude_basis": 340,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 42,
+          "server_altitude_basis": 354,
+          "client_be_altitude_basis": 340,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 43,
+          "server_altitude_basis": 361,
+          "client_be_altitude_basis": 354,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 44,
+          "server_altitude_basis": 368,
+          "client_be_altitude_basis": 354,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        },
+        {
+          "elapsed_ticks": 45,
+          "server_altitude_basis": 375,
+          "client_be_altitude_basis": 368,
+          "revision": 162990520802250090,
+          "revision_stable": true,
+          "privacy_ok": true
+        }
+      ],
+      "route_a_sample_count": 41,
+      "route_a_outcome": "crashed",
+      "route_a_crash_altitude_basis": "382",
+      "route_a_points_after": 0,
+      "route_a_status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/6",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.crash.status -> Flight altitude: 3.82 · Tick: 46",
+        "casino.cobbleroyale.v3.crash.result -> Rocket stopped at 3.82",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 0 CD"
+      ],
+      "route_a_reset_phase": "lobby",
+      "route_b_board_clicked": true,
+      "route_b_eject_attempted_alt": 125,
+      "route_b_eject_attempted_revision": 162990520802250095,
+      "route_b_revision_unchanged_before_eject": true,
+      "route_b_eject_clicked": true,
+      "route_b_phase": "showing",
+      "route_b_outcome": "all_ejected",
+      "route_b_stopped_altitude": "130",
+      "route_b_actual_flight_altitude": "130",
+      "route_b_round_points": "",
+      "route_b_points_after": 0,
+      "route_b_status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/6",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.crash.status -> Flight altitude: 1.30 · Tick: 6",
+        "casino.cobbleroyale.v3.crash.result -> Rocket stopped at 1.30",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 121 CD"
+      ],
+      "route_c_outcome": "crashed",
+      "route_c_3d_frames_captured": 14,
+      "midflight_gui_reopen_ok": true,
+      "route_d_outcome": "all_ejected",
+      "cobbledollars_after": "9742",
+      "balance_before": "10000",
+      "balance_final": "9742",
+      "economy_game_id": "crash",
+      "stake": "125",
+      "points_final": 0,
+      "final_phase": "showing"
+    },
+    "01_slots": {
+      "id": "01",
+      "game": "Slots",
+      "block_id": "slots_grand",
+      "economy": "CobbleDollars",
+      "folder": "01_slots",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9742",
+      "gui_opened": true,
+      "initial_buttons": [
+        "Close",
+        "Leave seat",
+        "CD balance",
+        "Paytable",
+        "−",
+        "+",
+        "Spin"
+      ],
+      "spin_clicked": true,
+      "wager": 25,
+      "balance_final": "9717",
+      "grid_packed_server": 138424577,
+      "grid_packed_client": 138424577,
+      "bit27_valid": true,
+      "grid_3x3_decoded": [
+        [
+          "great_ball",
+          "poke_ball",
+          "poke_ball"
+        ],
+        [
+          "poke_ball",
+          "berry",
+          "ultra_ball"
+        ],
+        [
+          "star",
+          "poke_ball",
+          "poke_ball"
+        ]
+      ],
+      "winning_triple_lines": [],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.phase.showing -> Round complete",
+        "casino.cobbleroyale.balance -> Balance: 9717 CobbleDollars",
+        "casino.cobbleroyale.wager.total -> Wagered: 25 CobbleDollars",
+        "casino.cobbleroyale.slots.rule -> poke_ball: ×2",
+        "casino.cobbleroyale.slots.rule -> great_ball: ×3",
+        "casino.cobbleroyale.slots.rule -> ultra_ball: ×4",
+        "casino.cobbleroyale.slots.rule -> berry: ×6",
+        "casino.cobbleroyale.slots.rule -> star: ×40",
+        "casino.cobbleroyale.result.slots -> Center row: Poké Ball · Berry · Ultra Ball",
+        "casino.cobbleroyale.result.payout -> Recorded gross return: 0 CobbleDollars"
+      ],
+      "reset_spin_ready": true
+    },
+    "02_blackjack": {
+      "id": "02",
+      "game": "Blackjack",
+      "block_id": "blackjack_grand",
+      "economy": "CobbleDollars",
+      "folder": "02_blackjack",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9717",
+      "gui_opened": true,
+      "wager": 50,
+      "play_clicked": true,
+      "active_own_cards": [
+        "Card[rank=JACK, suit=CLUBS]",
+        "Card[rank=SEVEN, suit=CLUBS]"
+      ],
+      "active_dealer_hidden": true,
+      "active_client_be_public_cards": [
+        "10S"
+      ],
+      "active_privacy_ok": true,
+      "action_stand_clicked": true,
+      "balance_final": "9767",
+      "terminal_dealer_hidden": false,
+      "terminal_dealer_cards": [
+        "Card[rank=TEN, suit=SPADES]",
+        "Card[rank=FOUR, suit=CLUBS]",
+        "Card[rank=ACE, suit=SPADES]",
+        "Card[rank=TEN, suit=SPADES]"
+      ],
+      "terminal_own_cards": [
+        "Card[rank=JACK, suit=CLUBS]",
+        "Card[rank=SEVEN, suit=CLUBS]"
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/7",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.phase.showing -> Round complete",
+        "casino.cobbleroyale.balance -> Balance: 9767 CobbleDollars",
+        "casino.cobbleroyale.wager.total -> Wagered: 50 CobbleDollars",
+        "casino.cobbleroyale.blackjack.dealer -> Dealer: 10♠  4♣  A♠  10♠",
+        "casino.cobbleroyale.blackjack.dealer_score -> Dealer: 25",
+        "casino.cobbleroyale.blackjack.own_score -> Hand: 17",
+        "casino.cobbleroyale.blackjack.hand -> XXshonsi · J♣  7♣ · 17 points · 50 wagered",
+        "casino.cobbleroyale.result.cards -> Hand result recorded.",
+        "casino.cobbleroyale.result.payout -> Recorded gross return: 100 CobbleDollars"
+      ],
+      "reset_play_ready": true
+    },
+    "03_poker": {
+      "id": "03",
+      "game": "Texas Hold'em",
+      "block_id": "poker_grand",
+      "economy": "CobbleDollars",
+      "folder": "03_poker",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9767",
+      "gui_opened": true,
+      "buy_in": 100,
+      "play_ai_clicked": true,
+      "active_own_hole_cards": [
+        "Card[rank=KING, suit=CLUBS]",
+        "Card[rank=THREE, suit=CLUBS]"
+      ],
+      "active_visible_hole_sets": 1,
+      "active_be_public_cards": [],
+      "privacy_ok": true,
+      "community_board_seen": [
+        "Card[rank=KING, suit=DIAMONDS]",
+        "Card[rank=FOUR, suit=SPADES]",
+        "Card[rank=TWO, suit=HEARTS]"
+      ],
+      "balance_final": "9852",
+      "player_actions_taken": 4,
+      "terminal_board": [
+        "Card[rank=KING, suit=DIAMONDS]",
+        "Card[rank=FOUR, suit=SPADES]",
+        "Card[rank=TWO, suit=HEARTS]",
+        "Card[rank=KING, suit=SPADES]",
+        "Card[rank=NINE, suit=SPADES]"
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.phase.showing -> Round complete",
+        "casino.cobbleroyale.balance -> Balance: 9852 CobbleDollars",
+        "casino.cobbleroyale.wager.total -> Wagered: 100 CobbleDollars",
+        "casino.cobbleroyale.poker.mode.vs_ai -> Mode: vs AI",
+        "casino.cobbleroyale.poker.ai_profile.balanced -> AI: Balanced",
+        "casino.cobbleroyale.poker.blinds -> Blinds 5/10",
+        "casino.cobbleroyale.poker.street.finished -> Hand finished",
+        "casino.cobbleroyale.poker.board -> Community cards: K♦  4♠  2♥  K♠  9♠",
+        "casino.cobbleroyale.poker.dealer -> Dealer: XXshonsi",
+        "casino.cobbleroyale.poker.ai_raise -> CobbleBot raises to 20",
+        "casino.cobbleroyale.poker.ai_call -> XXshonsi calls",
+        "casino.cobbleroyale.poker.ai_raise -> CobbleBot raises to 55",
+        "casino.cobbleroyale.poker.ai_call -> XXshonsi calls",
+        "casino.cobbleroyale.poker.seat.active -> XXshonsi · stack 185 · pot 85",
+        "casino.cobbleroyale.poker.cards -> XXshonsi: K♣  3♣",
+        "casino.cobbleroyale.poker.seat.active -> CobbleBot · stack 15 · pot 85",
+        "casino.cobbleroyale.poker.cards -> CobbleBot: J♥  4♥",
+        "casino.cobbleroyale.result.cards -> Hand result recorded.",
+        "casino.cobbleroyale.result.payout -> Recorded gross return: 185 CobbleDollars"
+      ],
+      "reset_play_ready": true
+    },
+    "04_european_roulette": {
+      "id": "04",
+      "game": "Ruleta europea",
+      "block_id": "european_roulette_grand_v3",
+      "economy": "CobbleDollars",
+      "folder": "04_european_roulette",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9852",
+      "gui_opened": true,
+      "manual_amount": "35",
+      "bet1_outside:red": true,
+      "bet2_straight:17": true,
+      "undo_active": true,
+      "clear_active": true,
+      "double_active": true,
+      "balance_final": "9852",
+      "winning_pocket_server": 7,
+      "winning_pocket_label": "7",
+      "winning_pocket_color": "red",
+      "winning_pocket_client": 7,
+      "history": [
+        7
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/6",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.phase.showing -> Round complete",
+        "casino.cobbleroyale.balance -> Balance: 9852 CobbleDollars",
+        "casino.cobbleroyale.wager.total -> Wagered: 70 CobbleDollars",
+        "casino.cobbleroyale.result.roulette -> Winning pocket: 7",
+        "casino.cobbleroyale.result.payout -> Recorded gross return: 70 CobbleDollars"
+      ],
+      "repeat_active_after_round": true
+    },
+    "05_american_roulette": {
+      "id": "05",
+      "game": "Ruleta americana",
+      "block_id": "american_roulette_grand_v3",
+      "economy": "CobbleDollars",
+      "folder": "05_american_roulette",
+      "completed_rounds": 1,
+      "defects": [],
+      "balance_initial": "9852",
+      "gui_opened": true,
+      "manual_amount": "42",
+      "bet1_outside:black": true,
+      "bet2_straight:00": true,
+      "undo_active": true,
+      "clear_active": true,
+      "double_active": true,
+      "balance_final": "9852",
+      "winning_pocket_server": 2,
+      "winning_pocket_label": "2",
+      "winning_pocket_color": "black",
+      "winning_pocket_client": 2,
+      "history": [
+        2
+      ],
+      "server_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/6",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.phase.showing -> Round complete",
+        "casino.cobbleroyale.balance -> Balance: 9852 CobbleDollars",
+        "casino.cobbleroyale.wager.total -> Wagered: 84 CobbleDollars",
+        "casino.cobbleroyale.result.roulette -> Winning pocket: 2",
+        "casino.cobbleroyale.result.payout -> Recorded gross return: 84 CobbleDollars"
+      ],
+      "repeat_active_after_round": true
+    },
+    "06_coin_flip": {
+      "id": "06",
+      "game": "Coin Flip",
+      "block_id": "coin_flip_grand",
+      "economy": "CobbleDollars",
+      "folder": "06_coin_flip",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "initial_buttons": [
+        "Crown",
+        "Crest",
+        "Leave seat",
+        "Apply amount [disabled]"
+      ],
+      "select_clicked": true,
+      "balance_before": "9852",
+      "stake": "125",
+      "balance_expected": "9727",
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "selected_side": "crown",
+        "result_side": "crest",
+        "outcome": "miss",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "terminal_private": {
+        "balance": "9727",
+        "economy_confirmed": "true",
+        "own_receipt": "0"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.coin_flip.result -> Coin landed on crest (miss).",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 0 CD"
+      ],
+      "client_be_state": "showing",
+      "client_be_event": "flip_result",
+      "client_be_ints": {
+        "matched": 0,
+        "side_code": 1
+      },
+      "client_be_strings": {
+        "result_side": "crest",
+        "selected_side": "crown",
+        "outcome": "miss"
+      },
+      "reset_phase": "lobby",
+      "balance_final": "9727",
+      "balance_matches": true,
+      "economy_game_id": "coin_flip"
+    },
+    "07_hilo": {
+      "id": "07",
+      "game": "Hi-Lo",
+      "block_id": "hilo_grand",
+      "economy": "CobbleDollars",
+      "folder": "07_hilo",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "active_public_cards": [
+        "QH"
+      ],
+      "privacy_deck_hidden": true,
+      "guess_made": "lower (on rank 12)",
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "current_card": "AS",
+        "previous_card": "QH",
+        "remaining_cards": "50",
+        "streak": "0",
+        "last_outcome": "miss",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.hilo.status -> Current card: A♠ · Deck: 50 · Streak: 0",
+        "casino.cobbleroyale.v3.hilo.result -> Hi-Lo ended (miss) · +0 pts",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 0 CD"
+      ],
+      "reset_start_ready": true,
+      "balance_before": "9727",
+      "balance_final": "9602",
+      "economy_game_id": "hilo",
+      "stake": "125"
+    },
+    "08_chuck_a_luck": {
+      "id": "08",
+      "game": "Chuck-a-Luck",
+      "block_id": "chuck_a_luck_grand",
+      "economy": "CobbleDollars",
+      "folder": "08_chuck_a_luck",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "initial_buttons": [
+        "Covered [disabled]",
+        "Covered [disabled]",
+        "Covered [disabled]",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#6",
+        "Leave seat",
+        "Apply amount [disabled]"
+      ],
+      "select_clicked": true,
+      "balance_before": "9602",
+      "stake": "125",
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "dice": "3,5,4",
+        "outcome": "matches_1",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "terminal_private": {
+        "own_selection": "3",
+        "own_matches": "1",
+        "balance": "9727",
+        "economy_confirmed": "true",
+        "own_receipt": "250"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/4",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.chuck_a_luck.result -> Dice: 3, 5, 4 · Matches: 1",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 250 CD"
+      ],
+      "client_be_state": "showing",
+      "client_be_event": "dice_roll",
+      "client_be_ints": {
+        "die_1": 3,
+        "die_2": 5,
+        "packed_dice": 852,
+        "die_3": 4
+      },
+      "client_be_strings": {
+        "dice": "3,5,4"
+      },
+      "reset_phase": "lobby",
+      "balance_final": "9727",
+      "economy_game_id": "chuck_a_luck"
+    },
+    "09_red_dog": {
+      "id": "09",
+      "game": "Red Dog",
+      "block_id": "red_dog_grand",
+      "economy": "CobbleDollars",
+      "folder": "09_red_dog",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "active_cards": [
+        "4C",
+        "QS"
+      ],
+      "active_spread": "7",
+      "privacy_third_hidden": true,
+      "terminal_phase": "showing",
+      "terminal_cards": [
+        "4C",
+        "QS",
+        "6S"
+      ],
+      "terminal_public": {
+        "low_card": "4C",
+        "high_card": "QS",
+        "spread": "7",
+        "state": "resolved",
+        "third_card": "6S",
+        "outcome": "in_spread",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.red_dog.bounds -> Bounds: 4♣ – Q♠ · Spread: 7",
+        "casino.cobbleroyale.v3.red_dog.result -> Third card: 6♠ · Outcome: in_spread",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 216 CD"
+      ],
+      "reset_start_ready": true,
+      "balance_before": "9727",
+      "balance_final": "9818",
+      "economy_game_id": "red_dog",
+      "stake": "125"
+    },
+    "10_fan_tan": {
+      "id": "10",
+      "game": "Fan-Tan",
+      "block_id": "fan_tan_grand",
+      "economy": "CobbleDollars",
+      "folder": "10_fan_tan",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "initial_buttons": [
+        "Select 1",
+        "Select 2",
+        "Select 3",
+        "Select 4",
+        "Leave seat",
+        "Apply amount [disabled]"
+      ],
+      "select_clicked": true,
+      "balance_before": "9818",
+      "stake": "125",
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "winning_sector": "2",
+        "outcome": "match",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "terminal_private": {
+        "own_sector": "2",
+        "balance": "10193",
+        "economy_confirmed": "true",
+        "own_receipt": "500"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/4",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.fan_tan.result -> Winning sector: 2",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 500 CD"
+      ],
+      "client_be_state": "showing",
+      "client_be_event": "bowl_reveal",
+      "client_be_ints": {
+        "winning_sector": 2
+      },
+      "client_be_strings": {},
+      "reset_phase": "lobby",
+      "balance_final": "10193",
+      "economy_game_id": "fan_tan"
+    },
+    "11_andar_bahar": {
+      "id": "11",
+      "game": "Andar Bahar",
+      "block_id": "andar_bahar_grand",
+      "economy": "CobbleDollars",
+      "folder": "11_andar_bahar",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "terminal_public": {
+        "joker_card": "5D",
+        "starting_side": "bahar",
+        "dealt_count": "18",
+        "andar_count": "9",
+        "bahar_count": "9",
+        "first_visible_side": "bahar",
+        "matched_side": "andar",
+        "outcome": "andar",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "terminal_public_cards": [
+        "5D",
+        "2H",
+        "6H",
+        "QH",
+        "6C",
+        "4H",
+        "10C",
+        "10S",
+        "7S",
+        "3D",
+        "KH",
+        "AS",
+        "9S",
+        "3C",
+        "7C",
+        "KC",
+        "JH",
+        "KS",
+        "5C"
+      ],
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/4",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.andar_bahar.status -> Reference: 5♦ · Starting: bahar · Dealt: 18",
+        "casino.cobbleroyale.v3.andar_bahar.result -> Matched on andar after 18 cards.",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 237 CD"
+      ],
+      "reset_ready": true,
+      "balance_before": "10193",
+      "balance_final": "10305",
+      "economy_game_id": "andar_bahar",
+      "stake": "125"
+    },
+    "12_boule": {
+      "id": "12",
+      "game": "Boule",
+      "block_id": "boule_grand",
+      "economy": "CobbleDollars",
+      "folder": "12_boule",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "initial_buttons": [
+        "Select 1",
+        "Select 2",
+        "Select 3",
+        "Select 4",
+        "Select 5",
+        "Select 6",
+        "Select 7",
+        "Select 8",
+        "Select 9",
+        "Leave seat",
+        "Red",
+        "Black",
+        "Odd",
+        "‹ [disabled]",
+        "›",
+        "Apply amount [disabled]"
+      ],
+      "pagination_next_clicked": true,
+      "page2_buttons": [
+        "Select 1",
+        "Select 2",
+        "Select 3",
+        "Select 4",
+        "Select 5",
+        "Select 6",
+        "Select 7",
+        "Select 8",
+        "Select 9",
+        "Even",
+        "Low",
+        "High",
+        "‹",
+        "› [disabled]",
+        "Apply amount [disabled]"
+      ],
+      "select_clicked": true,
+      "balance_before": "10305",
+      "stake": "125",
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "wheel_order": "1,4,7,2,5,8,3,6,9",
+        "history": "7",
+        "winning_sector": "7",
+        "winning_index": "2",
+        "winning_color": "black",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "terminal_private": {
+        "own_zone": "outside:red",
+        "balance": "10180",
+        "economy_confirmed": "true",
+        "own_receipt": "0"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/6",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.boule.result -> Winning sector: 7 (black)",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 0 CD"
+      ],
+      "client_be_state": "showing",
+      "client_be_event": "wheel_spin",
+      "client_be_ints": {
+        "winning_index": 2,
+        "wheel_size": 9,
+        "winning_sector": 7
+      },
+      "client_be_strings": {
+        "wheel_order": "1,4,7,2,5,8,3,6,9",
+        "winning_color": "black"
+      },
+      "reset_phase": "lobby",
+      "balance_final": "10180",
+      "economy_game_id": "boule"
+    },
+    "13_stud": {
+      "id": "13",
+      "game": "Caribbean Stud",
+      "block_id": "stud_grand",
+      "economy": "CobbleDollars",
+      "folder": "13_stud",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "active_dealer_public_cards": [
+        "3D"
+      ],
+      "active_own_cards": [
+        "8H",
+        "10D",
+        "6C",
+        "JH",
+        "8S"
+      ],
+      "privacy_dealer_4_hidden": true,
+      "terminal_dealer_cards": [
+        "3D",
+        "AD",
+        "QC",
+        "4S",
+        "4C"
+      ],
+      "terminal_public": {
+        "dealer_upcard": "3D",
+        "dealer_hidden_count": "0",
+        "dealer_qualified": "true",
+        "dealer_rank": "pair",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "terminal_private": {
+        "own_decision": "play",
+        "own_rank": "pair",
+        "own_outcome": "win",
+        "balance": "10305",
+        "economy_confirmed": "true",
+        "own_receipt": "250"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/4",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.stud.status -> Court upcard: 3♦",
+        "casino.cobbleroyale.v3.stud.result -> Court hand: pair · Result: win",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 250 CD"
+      ],
+      "reset_start_ready": true,
+      "balance_before": "10180",
+      "balance_final": "10305",
+      "economy_game_id": "stud",
+      "stake": "125"
+    },
+    "14_mines": {
+      "id": "14",
+      "game": "Mines",
+      "block_id": "mines_grand",
+      "economy": "CobbleDollars",
+      "folder": "14_mines",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "privacy_active_no_hazards_leaked": true,
+      "mid_round_mask": "SS.......................",
+      "mid_round_privacy_ok": true,
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "grid_size": "5",
+        "hazard_count": "3",
+        "board_mask": "SS.H....H...H............",
+        "safe_revealed": "2",
+        "outcome": "finished",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.mines.status -> Vault safe tiles: 2 · Hazards: 3",
+        "casino.cobbleroyale.v3.mines.result -> Vault outcome: finished · +20 pts",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 157 CD"
+      ],
+      "reset_start_ready": true,
+      "balance_before": "10305",
+      "balance_final": "10337",
+      "economy_game_id": "mines",
+      "stake": "125"
+    },
+    "15_limbo": {
+      "id": "15",
+      "game": "Limbo",
+      "block_id": "limbo_grand",
+      "economy": "CobbleDollars",
+      "folder": "15_limbo",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "125",
+      "manual_amount_confirmed": "125",
+      "gui_opened": true,
+      "points_initial": 0,
+      "target_up_clicked": true,
+      "launch_clicked": true,
+      "terminal_phase": "showing",
+      "terminal_public": {
+        "target_basis": "300",
+        "result_basis": "179",
+        "outcome": "miss",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "125"
+      },
+      "points_final": 0,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/1",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.limbo.result -> Target: 3.00 · Result: 1.79 (miss)",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 0 CD"
+      ],
+      "new_round_clicked": true,
+      "reset_phase": "lobby",
+      "balance_before": "10337",
+      "balance_final": "10212",
+      "economy_game_id": "limbo",
+      "stake": "125"
+    },
+    "17_omaha": {
+      "id": "17",
+      "game": "Omaha",
+      "block_id": "omaha_grand",
+      "economy": "CobbleDollars",
+      "folder": "17_omaha",
+      "completed_rounds": 1,
+      "defects": [],
+      "manual_amount_sent": "2000",
+      "manual_amount_confirmed": "2000",
+      "gui_opened": true,
+      "points_initial": 0,
+      "active_own_4_cards": [
+        "JH",
+        "5S",
+        "9C",
+        "QS"
+      ],
+      "privacy_no_hole_in_world": true,
+      "pagination_visible": false,
+      "community_board_seen": [
+        "2H",
+        "QH",
+        "2S"
+      ],
+      "terminal_board": [
+        "2H",
+        "QH",
+        "2S",
+        "9D",
+        "4S"
+      ],
+      "terminal_own_cards": [
+        "JH",
+        "5S",
+        "9C",
+        "QS"
+      ],
+      "terminal_public": {
+        "mode": "vs_ai",
+        "street": "finished",
+        "pot": "40",
+        "dealer_seat": "0",
+        "history": "OmahaBot:check,XXshonsi:check,OmahaBot:check,XXshonsi:check,OmahaBot:check,XXshonsi:check",
+        "economy_mode": "cobbledollars",
+        "economy_status": "available",
+        "wager": "2000"
+      },
+      "terminal_private": {
+        "own_stack": "1020",
+        "own_committed": "20",
+        "own_best_rank": "two_pair",
+        "balance": "10252",
+        "economy_confirmed": "true",
+        "own_receipt": "2040"
+      },
+      "points_final": 0,
+      "player_actions_taken": 4,
+      "status_lines": [
+        "casino.cobbleroyale.table.seats -> Seats: 1/8",
+        "casino.cobbleroyale.table.seated -> Seated",
+        "casino.cobbleroyale.v3.phase.showing -> Round complete",
+        "casino.cobbleroyale.v3.omaha.status -> Omaha finished · Pot: 40 · Board: 2♥ Q♥ 2♠ 9♦ 4♠",
+        "casino.cobbleroyale.v3.economy.gross -> Round return: 2040 CD"
+      ],
+      "reset_start_ready": true,
+      "balance_before": "10212",
+      "balance_final": "10252",
+      "economy_game_id": "omaha",
+      "stake": "2000"
+    }
+  },
+  "total_ticks": 4062,
+  "frames": {
+    "one_percent_low_fps": 15.916062380313853,
+    "samples": 16384,
+    "p99_ms": 11.148165,
+    "avg_fps": 111.87953561711147,
+    "p50_ms": 8.413961,
+    "p95_ms": 9.727224
+  },
+  "wallet_restart": {
+    "witness_operation": 33,
+    "matches": true,
+    "balance": "10252"
+  },
+  "finished": true
+}

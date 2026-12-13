@@ -5,7 +5,7 @@
   "name": "Royale Venue Visual QA",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.xshonsi.cobbleroyale.qa.RedesignQaClient::${entrypoint}"]
+    "client": ["com.xshonsi.cobbleroyale.qa.${entrypoint}"]
   },
   "depends": {
     "minecraft": "1.21.1",

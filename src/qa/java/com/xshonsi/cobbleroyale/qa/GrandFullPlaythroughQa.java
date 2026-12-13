@@ -84,13 +84,25 @@ import java.util.stream.Stream;
  * real C2S/S2C network packets, real server RNG/economy/visual sync, and real screenshots.
  * NEVER mutates round results, phases, revisions, balances, or poses to fake a playthrough.
  */
-final class GrandFullPlaythroughQa {
+public final class GrandFullPlaythroughQa {
     private static final Logger LOGGER = LoggerFactory.getLogger("CobbleRoyaleFullQA");
     private static final int FLOOR_Y = -60;
     private static final BigInteger INITIAL_QA_BALANCE = BigInteger.valueOf(10_000);
 
-    private final Path outRoot = Path.of(System.getProperty(
-            "cobbleroyale.qa.playthrough", "build/qa/full_playthrough"));
+    private final Path outRoot;
+
+    GrandFullPlaythroughQa() {
+        this(Path.of(System.getProperty("cobbleroyale.qa.playthrough", "build/qa/full_playthrough")));
+    }
+
+    private GrandFullPlaythroughQa(Path outRoot) {
+        this.outRoot = outRoot;
+    }
+
+    public static void startProfileQa() {
+        var output = Path.of("screenshots", "royale-playthrough-" + System.currentTimeMillis());
+        new GrandFullPlaythroughQa(output).initialize();
+    }
 
     private final Map<String, BlockPos> placedRoots = new LinkedHashMap<>();
     private final Map<String, BlockPos> interactTargets = new LinkedHashMap<>();
@@ -398,7 +410,7 @@ final class GrandFullPlaythroughQa {
                 server.execute(() -> {
                     try {
                         Path worldRoot = server.getWorldPath(LevelResource.ROOT);
-                        Path backupDir = mc.gameDirectory.toPath().resolve("qa_world_initial_backup");
+                        Path backupDir = mc.gameDirectory.toPath().resolve("qa_world_initial_backup_" + worldName);
                         copyDirectoryClean(worldRoot, backupDir);
                         fullReport.put("initial_world_backup", backupDir.toString());
                         LOGGER.info("Saved initial clean QA world backup to {}", backupDir);
@@ -572,6 +584,14 @@ final class GrandFullPlaythroughQa {
                 if (!(mc.screen instanceof GrandTableScreen)) {
                     if (++subGuard > 30) {
                         failGame(rec, "Crash GUI did not open after real right-click");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
                         return cleanupAndFinish(mc, server, key);
                     }
                     subWait = 2;
@@ -1367,6 +1387,9 @@ final class GrandFullPlaythroughQa {
                 }
                 rec.put("gui_opened", true);
                 capture(mc, dir, "01_initial_lobby.png");
+                String amount = american ? "42" : "35";
+                setWagerBox(mc, amount);
+                rec.put("manual_amount", amount);
                 // Click real board anchor for outside bet + straight bet
                 var screen = (CasinoTableScreen) mc.screen;
                 RouletteBoardGeometry geom = RouletteScreenLayout.fit(screen.width, screen.height).boardGeometry(american);
@@ -1523,6 +1546,14 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Hi-Lo GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
@@ -1636,6 +1667,14 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Red Dog GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
@@ -1746,6 +1785,14 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Andar Bahar GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
@@ -1842,6 +1889,14 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Stud GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
@@ -1934,6 +1989,14 @@ final class GrandFullPlaythroughQa {
                 if (!(mc.screen instanceof GrandTableScreen)) {
                     if (++subGuard > 30) { failGame(rec, "Mines GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
+                }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
                 }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
@@ -2069,6 +2132,14 @@ final class GrandFullPlaythroughQa {
                     if (++subGuard > 30) { failGame(rec, "Limbo GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
                 }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
+                }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
                 pointsBefore = snap == null ? 0 : snap.sessionPoints();
@@ -2152,6 +2223,14 @@ final class GrandFullPlaythroughQa {
                 if (!(mc.screen instanceof GrandTableScreen)) {
                     if (++subGuard > 30) { failGame(rec, "Omaha GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
+                }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
                 }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
@@ -2279,6 +2358,14 @@ final class GrandFullPlaythroughQa {
                 if (!(mc.screen instanceof GrandTableScreen)) {
                     if (++subGuard > 30) { failGame(rec, name + " GUI did not open"); return cleanupAndFinish(mc, server, key); }
                     subWait = 2; return false;
+                }
+                if (!applyManualGrandWager(mc, server, root, rec, key.equals("omaha") ? "2000" : "125")) {
+                    if (++subGuard > 80) {
+                        failGame(rec, "Manual amount was not accepted by the Grand table");
+                        return cleanupAndFinish(mc, server, key);
+                    }
+                    subWait = 2;
+                    return false;
                 }
                 rec.put("gui_opened", true);
                 MinigameSnapshotPayload snap = serverMinigameSnap(server, root);
@@ -2705,6 +2792,22 @@ final class GrandFullPlaythroughQa {
         return false;
     }
 
+    private boolean applyManualGrandWager(Minecraft mc, IntegratedServer server, BlockPos root,
+                                          Map<String, Object> record, String amount) {
+        MinigameSnapshotPayload snapshot = serverMinigameSnap(server, root);
+        if (snapshot != null && amount.equals(snapshot.publicFields().get("wager"))) {
+            record.put("manual_amount_confirmed", amount);
+            return true;
+        }
+        if (!record.containsKey("manual_amount_sent")) {
+            setWagerBox(mc, amount);
+            if (clickButton(mc, "apply amount", "aplicar importe")) {
+                record.put("manual_amount_sent", amount);
+            }
+        }
+        return false;
+    }
+
     private void setWagerBox(Minecraft mc, String value) {
         if (mc.screen == null) return;
         for (GuiEventListener child : mc.screen.children()) {
@@ -2780,15 +2883,15 @@ final class GrandFullPlaythroughQa {
     }
 
     private void recordMinigameWallet(Map<String, Object> record, IntegratedServer server, String key, BigInteger after) {
-        BigInteger stake = server.submit(() -> CobbleRoyale.runtime(server).config().minigameWager(MinigameId.byId(key))).join();
+        BigInteger configured = server.submit(() -> CobbleRoyale.runtime(server).config().minigameWager(MinigameId.byId(key))).join();
         record.put("balance_before", balanceBefore.toString());
         record.put("balance_final", after.toString());
-        if (stake == null) {
+        if (configured == null) {
             record.put("cobbledollars_untouched", after.equals(balanceBefore));
         } else {
             record.put("economy", "CobbleDollars");
             record.put("economy_game_id", key);
-            record.put("stake", stake.toString());
+            record.putIfAbsent("stake", record.getOrDefault("manual_amount_confirmed", configured.toString()));
         }
     }
 

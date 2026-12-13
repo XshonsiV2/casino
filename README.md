@@ -64,7 +64,7 @@ Requiere **Minecraft 1.21.1**, **Java 21**, **Fabric Loader `>=0.17.2`**, **Fabr
 ## Configuración (`config/cobbleroyale.json`)
 
 - `economyEnabled`, `settlementMode` (`INSTANT` | `STRICT`), `demoOnlyMode`, `disabledGames`, `maxRoundsPerSession`.
-- `minigameWagers`: controla la entrada fija en CobbleDollars por juego. Campo ausente aplica defaults (`100 CD` / `1.000 CD` Omaha) adaptados a `[minimumWager, maximumWager]`; `{}` explícito respeta modo práctica; `null` o formato inválido falla de forma segura (`fail-closed`).
+- `minigameWagers` define el importe inicial en CobbleDollars por juego. Con el campo ausente se usan 100 CD y 1.000 CD en Omaha, ajustados a los límites configurados. En las mesas financiadas, un jugador sentado puede aplicar otro importe en el vestíbulo. Omaha acepta múltiplos de 1.000 CD. Un objeto vacío indica práctica y un valor inválido desactiva la financiación correspondiente.
 - `adminPermissionLevel` (por defecto `2`, rango `2..4`) y `structureAdminPermissionLevel` (por defecto `3`, rango `2..4`).
 - `maxStructurePlacementVolume` (por defecto `300000`, rango `10000..1000000`).
 - `v3NaturalGenerationEnabled` (por defecto `false`) y objeto `worldgen` para biomas, separación y cotas.
@@ -89,11 +89,12 @@ Requiere **Minecraft 1.21.1**, **Java 21**, **Fabric Loader `>=0.17.2`**, **Fabr
 
 ```sh
 ./gradlew test compileGametestJava verifyReleaseJar -x runGameTest
-./gradlew runGameTest -Pcobbledollars_modrinth_version=cqsHXSXe
-./gradlew runGameTest -Pcobbledollars_modrinth_version=NQdxKsW7
+./gradlew runGameTest -Pcobbledollars_release=cqsHXSXe
+./gradlew runGameTest -Pcobbledollars_release=NQdxKsW7
 ```
 
 - Documentación y evidencia técnica: [Certificación 1.0.0](docs/RELEASE_CERTIFICATION_V1.0.0.md) · [Auditoría histórica V4.3](docs/FINAL_CODE_AUDIT_V43.md) · [Matriz QA](docs/FINAL_QA_MATRIX_V43.csv) · [Dirección de arte](docs/ART_DIRECTION_V43.md) · [Worldgen](docs/WORLDGEN_V43_REPORT.md) · [Migración](docs/MIGRATION_V43.md).
+- [Consolidación de Premium y Palace](docs/CONSOLIDACION_1.0.md)
 - Descripciones de publicación bilingües (ES/EN): [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
 
 ## Licencia

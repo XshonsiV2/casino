@@ -60,7 +60,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Phase 4D end-to-end funded Fabric GameTests running against real CobbleDollars,
  * real CasinoJournal, real PlayerCheckpoint/PlayerWitness, and real PlayerStatistics:
- * - All 12 Grand minigames funded end-to-end (verified on both Beta 5.1 and Beta 6.1).
+ * - All 12 Grand minigames funded end-to-end using a non-default wager.
  * - Blackjack funded end-to-end with additional SPLIT (+100) and DOUBLE (+100) escrow reservations.
  */
 @SuppressWarnings("removal")
@@ -282,6 +282,7 @@ public final class GrandFundedValidationGameTest {
         private final MinigameId id;
         private final BlockPos root;
         private final BigInteger wager;
+        private final BigInteger selectedWager;
         private final BigInteger starting = BigInteger.valueOf(5_000);
 
         private Path configPath;
@@ -295,7 +296,7 @@ public final class GrandFundedValidationGameTest {
         private String sessionId;
         private String roundId;
         private long nextActionTick;
-        private int stage; // 0=wait_config, 1=play, 2=verify_settlement, 3=wait_restore
+        private int stage; // 0=wait_config, 1=play, 2=verify_settlement, 3=wait_restore, 4=verify_selection, 5=submit_selection
         private BigInteger expectedGross;
         private CompletableFuture<PlayerStatistics> statsFuture;
 
@@ -303,6 +304,7 @@ public final class GrandFundedValidationGameTest {
             this.test = test;
             this.id = id;
             this.wager = wagerFor(id);
+            this.selectedWager = id == MinigameId.OMAHA ? BigInteger.valueOf(2_000) : BigInteger.valueOf(125);
             this.root = test.absolutePos(new BlockPos(3, 2, 4));
         }
 
@@ -365,10 +367,44 @@ public final class GrandFundedValidationGameTest {
                             "Funded mode active for " + id.id());
                     test.assertValueEqual(lobby.publicFields().get("wager"), wager.toString(),
                             "Configured wager displayed for " + id.id());
+                    test.assertTrue(lobby.privateFields().containsKey("wager_minimum"),
+                            "A seated funded player can select a different amount");
                     sessionId = lobby.sessionId();
+                    String overLimit = new BigInteger(lobby.privateFields().get("wager_maximum"))
+                            .add(BigInteger.ONE).toString();
+                    table.onAction(player, new MinigameActionPayload(root, lobby.sessionId(), lobby.revision(),
+                            id.id(), "set_wager", overLimit));
+                    test.assertValueEqual(table.snapshotFor(player).publicFields().get("wager"), wager.toString(),
+                            "Out-of-bounds change leaves the existing amount intact");
+                    stage = 5;
+                    nextActionTick = test.getLevel().getGameTime() + ACTION_INTERVAL_TICKS;
+                    return;
+                }
+                if (stage == 5) {
+                    if (test.getLevel().getGameTime() < nextActionTick) {
+                        return;
+                    }
+                    MinigameSnapshotPayload lobby = table.snapshotFor(player);
+                    table.onAction(player, new MinigameActionPayload(root, lobby.sessionId(), lobby.revision(),
+                            id.id(), "set_wager", selectedWager.toString()));
+                    stage = 4;
+                    nextActionTick = test.getLevel().getGameTime() + ACTION_INTERVAL_TICKS;
+                    return;
+                }
+                if (stage == 4) {
+                    if (test.getLevel().getGameTime() < nextActionTick) {
+                        return;
+                    }
+                    MinigameSnapshotPayload lobby = table.snapshotFor(player);
+                    test.assertValueEqual(lobby.publicFields().get("wager"), selectedWager.toString(),
+                            "The server confirms the chosen amount for " + id.id());
                     send(lobby, openingChoice(id));
                     MinigameSnapshotPayload opened = table.snapshotFor(player);
                     test.assertFalse(opened.roundId().isEmpty(), "Funded opening action created roundId for " + id.id());
+                    test.assertValueEqual(opened.publicFields().get("wager"), selectedWager.toString(),
+                            "The round locks the confirmed amount");
+                    test.assertFalse(opened.privateFields().containsKey("wager_minimum"),
+                            "The amount is frozen after the round starts");
                     roundId = opened.roundId();
                     stage = 1;
                     return;
@@ -415,7 +451,7 @@ public final class GrandFundedValidationGameTest {
                     return;
                 }
                 if (stage == 2) {
-                    BigInteger expectedFinal = starting.subtract(wager).add(expectedGross);
+                    BigInteger expectedFinal = starting.subtract(selectedWager).add(expectedGross);
                     if (!runtime.economy().balance(player).equals(expectedFinal)) {
                         return;
                     }
@@ -430,7 +466,7 @@ public final class GrandFundedValidationGameTest {
                     }
                     PlayerStatistics stats = statsFuture.join();
                     test.assertTrue(stats.rounds() >= 1, "Statistics recorded funded round for " + id.id());
-                    test.assertValueEqual(stats.wagered(), wager, "Statistics wagered matches for " + id.id());
+                    test.assertValueEqual(stats.wagered(), selectedWager, "Statistics wagered matches for " + id.id());
                     test.assertValueEqual(stats.paid(), expectedGross, "Statistics paid matches for " + id.id());
                     verifyDatWitnessAndBalance(test, server, player.getUUID(), expectedFinal);
 

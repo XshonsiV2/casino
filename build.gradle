@@ -131,15 +131,25 @@ if (providers.gradleProperty('enableQaClient').isPresent()) {
         }
     }
     def venueQaEntry = providers.gradleProperty('qaMode')
-            .map { it == 'iron_tail' ? 'startIronTailQa' : 'startProfileQa' }
-            .orElse('startProfileQa')
+            .map { mode ->
+                switch (mode) {
+                    case 'iron_tail': return 'RedesignQaClient::startIronTailQa'
+                    case 'consolidation_merchants': return 'MerchantQaClient::startConsolidationQa'
+                    case 'full_playthrough': return 'GrandFullPlaythroughQa::startProfileQa'
+                    default: return 'RedesignQaClient::startProfileQa'
+                }
+            }.orElse('RedesignQaClient::startProfileQa')
     def venueQaInput = tasks.register('venueQaJar', Jar) {
         inputs.property('venueQaEntry', venueQaEntry)
         destinationDirectory = layout.buildDirectory.dir('venue-qa')
         archiveBaseName = 'royale-venue-visual-qa'
         archiveClassifier = 'dev'
         from(sourceSets.qa.output.classesDirs) {
-            include 'com/xshonsi/cobbleroyale/qa/RedesignQaClient*.class'
+            include 'com/xshonsi/cobbleroyale/qa/RedesignQaClient*.class',
+                    'com/xshonsi/cobbleroyale/qa/MerchantQaClient*.class',
+                    'com/xshonsi/cobbleroyale/qa/FolioArtQa*.class',
+                    'com/xshonsi/cobbleroyale/qa/CapsuleArtQa*.class',
+                    'com/xshonsi/cobbleroyale/qa/GrandFullPlaythroughQa*.class'
         }
         from('src/qa/venue-profile') {
             include 'fabric.mod.json'

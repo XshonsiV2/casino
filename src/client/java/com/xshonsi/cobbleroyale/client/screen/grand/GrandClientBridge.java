@@ -3,11 +3,13 @@ package com.xshonsi.cobbleroyale.client.screen.grand;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameActionPayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameNoticePayload;
 import com.xshonsi.cobbleroyale.mc.net.v3.MinigameSnapshotPayload;
+import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
+import java.math.BigInteger;
 import java.util.List;
 
 /**
@@ -125,6 +127,19 @@ public final class GrandClientBridge {
 
     private static void present(GrandTableScreen screen, GrandLayout.Game game,
                                 MinigameSnapshotPayload snapshot, Component error) {
+        var fields = snapshot.privateFields();
+        String offered = snapshot.publicFields().getOrDefault("wager", "");
+        String minimum = fields.getOrDefault("wager_minimum", "");
+        String maximum = fields.getOrDefault("wager_maximum", "");
+        String step = fields.getOrDefault("wager_step", "");
+        if (!TableAction.isPositiveAmount(offered) || !TableAction.isPositiveAmount(minimum)
+                || !TableAction.isPositiveAmount(maximum) || !TableAction.isPositiveAmount(step)) {
+            screen.presentWager(null);
+        } else {
+            screen.presentWager(new GrandTableScreen.WagerOffer(
+                    new BigInteger(offered), new BigInteger(minimum), new BigInteger(maximum), new BigInteger(step),
+                    amount -> submitAction(screen, game, snapshot, "set_wager", amount.toString())));
+        }
         screen.present(buildPresentation(screen, game, snapshot, error));
     }
 

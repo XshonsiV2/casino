@@ -36,8 +36,12 @@ final class FolioArtQa {
             client.getWindow().setWindowed(Integer.getInteger("cobbleroyale.qa.width", 1280),
                     Integer.getInteger("cobbleroyale.qa.height", 720));
             client.options.guiScale().set(Integer.getInteger("cobbleroyale.qa.scale", 2));
-            client.setScreen(new Gallery(output));
+            openGallery(client, output, client::stop);
         }
+    }
+
+    static void openGallery(Minecraft client, Path output, Runnable complete) {
+        client.setScreen(new Gallery(output, complete));
     }
 
     private static final class Gallery extends Screen {
@@ -47,11 +51,13 @@ final class FolioArtQa {
         }).toList();
 
         private final Path output;
+        private final Runnable complete;
         private int renderedFrames;
 
-        private Gallery(Path output) {
+        private Gallery(Path output, Runnable complete) {
             super(Component.literal("Royale Contract Model QA"));
             this.output = output;
+            this.complete = complete;
         }
 
         @Override
@@ -88,7 +94,7 @@ final class FolioArtQa {
                     try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
                         image.writeToFile(output.resolve("folios.png"));
                     }
-                    minecraft.stop();
+                    complete.run();
                 } catch (IOException error) {
                     throw new IllegalStateException("Could not capture the folio model gallery", error);
                 }

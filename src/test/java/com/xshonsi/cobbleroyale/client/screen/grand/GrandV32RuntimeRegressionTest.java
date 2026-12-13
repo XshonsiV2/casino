@@ -102,6 +102,7 @@ final class GrandV32RuntimeRegressionTest {
                     regions.addAll(ui.controls());
                     regions.add(ui.header());
                     regions.add(ui.readout());
+                    regions.add(ui.wagerBar());
                     regions.add(ui.previous());
                     regions.add(ui.next());
                     ui.captions().forEach(c -> regions.add(c.bounds()));

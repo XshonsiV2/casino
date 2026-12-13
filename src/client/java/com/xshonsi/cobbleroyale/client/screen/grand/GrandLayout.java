@@ -5,7 +5,7 @@ import com.xshonsi.cobbleroyale.client.ui.layout.UiRect;
 import java.util.ArrayList;
 import java.util.List;
 
-public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect readout,
+public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect readout, UiRect wagerBar,
                           UiRect meter, List<UiRect> tiles, List<UiRect> controls,
                           List<Caption> captions, UiRect previous, UiRect next) {
     public enum Game {
@@ -49,8 +49,9 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
         int frameHeight = Math.min(260, height - 8);
         UiRect shell = new UiRect((width - frameWidth) / 2, (height - frameHeight) / 2, frameWidth, frameHeight);
         UiRect header = new UiRect(shell.x()+8, shell.y()+4, shell.width()-16, 13);
-        UiRect stage = new UiRect(shell.x()+5, header.bottom()+1, shell.width()-10, shell.height()-53);
+        UiRect stage = new UiRect(shell.x()+5, header.bottom()+1, shell.width()-10, shell.height()-70);
         UiRect readout = new UiRect(stage.x()+3, stage.bottom()+3, stage.width()-6, 11);
+        UiRect wagerBar = new UiRect(readout.x(), readout.bottom()+2, readout.width(), 14);
         UiRect board = stage.inset(4);
         List<UiRect> tiles = new ArrayList<>(game.tiles());
         List<Caption> captions = new ArrayList<>(3);
@@ -114,12 +115,12 @@ public record GrandLayout(UiRect shell, UiRect stage, UiRect header, UiRect read
             }
         }
 
-        int barY = readout.bottom()+2;
+        int barY = wagerBar.bottom()+3;
         UiRect previous = new UiRect(readout.x(), barY, 13, 14);
         UiRect next = new UiRect(readout.right()-13, barY, 13, 14);
         List<UiRect> controls = row(new UiRect(previous.right()+3, barY, next.x()-previous.right()-6, 14),
                 CONTROLS, 100, 14, 3);
-        return new GrandLayout(shell, stage, header, readout, meter, List.copyOf(tiles), controls,
+        return new GrandLayout(shell, stage, header, readout, wagerBar, meter, List.copyOf(tiles), controls,
                 List.copyOf(captions), previous, next);
     }
 

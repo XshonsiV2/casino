@@ -5,15 +5,19 @@ import com.xshonsi.cobbleroyale.client.ui.components.RoyaleButton;
 import com.xshonsi.cobbleroyale.client.ui.components.RoyaleChrome;
 import com.xshonsi.cobbleroyale.client.ui.layout.UiRect;
 import com.xshonsi.cobbleroyale.client.ui.theme.RoyalePalette;
+import com.xshonsi.cobbleroyale.mc.net.TableAction;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static com.xshonsi.cobbleroyale.client.screen.grand.GrandPresentation.*;
 
@@ -38,7 +42,18 @@ public final class GrandTableScreen extends Screen {
     private Action confirmation;
     private RoyaleButton previous;
     private RoyaleButton next;
+    private EditBox wagerAmount;
+    private RoyaleButton applyWager;
+    private WagerOffer wagerOffer;
     private UiRect modeBadgeRect = UiRect.EMPTY;
+
+    record WagerOffer(BigInteger offered, BigInteger minimum, BigInteger maximum, BigInteger step,
+                      Consumer<BigInteger> submit) {
+        boolean accepts(BigInteger value) {
+            return value != null && value.compareTo(minimum) >= 0 && value.compareTo(maximum) <= 0
+                    && value.mod(step).signum() == 0;
+        }
+    }
 
     public GrandTableScreen(GrandLayout.Game game) {
         this(game, null);
@@ -78,6 +93,14 @@ public final class GrandTableScreen extends Screen {
         refreshWidgets();
     }
 
+    void presentWager(WagerOffer offer) {
+        boolean amountChanged = wagerOffer == null || offer != null && !offer.offered().equals(wagerOffer.offered());
+        wagerOffer = offer;
+        if (amountChanged && wagerOffer != null && wagerAmount != null) {
+            wagerAmount.setValue(wagerOffer.offered().toString());
+        }
+    }
+
     /** Updates live telemetry (e.g. Crash flight curve & multiplier) without cancelling confirmation or input lock. */
     public void presentTelemetry(GrandPresentation state) {
         if (state.tiles().size() > game.tiles()) {
@@ -105,7 +128,65 @@ public final class GrandTableScreen extends Screen {
         }
         previous = pageButton(layout.previous(), "‹", "previous_actions", -1);
         next = pageButton(layout.next(), "›", "next_actions", 1);
+        initWagerWidgets();
         refreshWidgets();
+    }
+
+    private void initWagerWidgets() {
+        UiRect row = layout.wagerBar();
+        int buttonWidth = Math.min(110, row.width() / 2);
+        int fieldWidth = Math.min(176, row.width() - buttonWidth - 4);
+        int fieldX = row.centerX() - (fieldWidth + buttonWidth + 4) / 2;
+        String value = wagerAmount == null ? (wagerOffer == null ? "" : wagerOffer.offered().toString())
+                : wagerAmount.getValue();
+        Component label = Component.translatable(TEXT + "wager_amount");
+        wagerAmount = addRenderableWidget(new EditBox(font, fieldX, row.y(), fieldWidth, row.height(), label));
+        wagerAmount.setMaxLength(TableAction.MAX_AMOUNT_LENGTH);
+        wagerAmount.setFilter(input -> input.chars().allMatch(c -> c >= '0' && c <= '9'));
+        wagerAmount.setValue(value);
+        Component apply = Component.translatable(TEXT + "wager_apply");
+        applyWager = addRenderableWidget(new RoyaleButton(fieldX + fieldWidth + 4, row.y(), buttonWidth,
+                row.height(), apply, ignored -> applyWagerAmount(),
+                RoyalePalette.ANTIQUE_GOLD, RoyalePalette.TEXT_DARK, null, null));
+        wagerAmount.setResponder(ignored -> refreshWagerWidgets());
+    }
+
+    private void applyWagerAmount() {
+        BigInteger amount = enteredWager();
+        if (applyWager.active && wagerOffer.accepts(amount)) {
+            wagerOffer.submit().accept(amount);
+        }
+    }
+
+    private BigInteger enteredWager() {
+        String raw = wagerAmount.getValue();
+        return TableAction.isPositiveAmount(raw) ? new BigInteger(raw) : null;
+    }
+
+    private void refreshWagerWidgets() {
+        if (wagerAmount == null || applyWager == null) {
+            return;
+        }
+        boolean visible = wagerOffer != null && confirmation == null
+                && presentation.connection() == Connection.CONNECTED;
+        wagerAmount.visible = applyWager.visible = visible;
+        if (!visible && getFocused() == wagerAmount) {
+            setFocused(null);
+        }
+        boolean editable = visible && !pendingInput && presentation.acceptsInput();
+        wagerAmount.setEditable(editable);
+        BigInteger amount = enteredWager();
+        applyWager.active = editable && wagerOffer.accepts(amount) && !wagerOffer.offered().equals(amount);
+        if (visible) {
+            Component hint = Component.translatable(TEXT + "wager_range", wagerOffer.minimum(), wagerOffer.maximum());
+            if (!wagerOffer.step().equals(BigInteger.ONE)) {
+                hint = hint.copy().append(Component.literal(" ")).append(
+                        Component.translatable("casino.cobbleroyale.v3.economy.wager_step", wagerOffer.step()));
+            }
+            Tooltip tooltip = Tooltip.create(hint);
+            wagerAmount.setTooltip(tooltip);
+            applyWager.setTooltip(tooltip);
+        }
     }
 
     private RoyaleButton pageButton(UiRect area, String glyph, String label, int delta) {
@@ -164,6 +245,7 @@ public final class GrandTableScreen extends Screen {
             previous.active = previous.visible && actionPage > 0;
             next.active = next.visible && actionPage < lastPage();
         }
+        refreshWagerWidgets();
     }
 
     private void applyActionStyle(RoyaleButton button, ActionTone tone, int index, boolean confirming) {

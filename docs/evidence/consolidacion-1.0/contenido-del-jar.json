@@ -1,0 +1,59 @@
+{
+  "name": "Casinomon Royale",
+  "version": "1.0.0",
+  "sha256": "02876ca5a7d00b360ca2c97ba3fee3d0d605a28d7ae4b7df2a8ba395469ff672",
+  "models": [
+    {
+      "path": "assets/cobbleroyale/models/item/royale_species_contract.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_contract_eevee.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_contract_scyther.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_contract_dratini.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_contract_rotom.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_contract_ditto.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_contract_porygon.json",
+      "elements": 14
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_capsule_common.json",
+      "elements": 26
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_capsule_uncommon.json",
+      "elements": 33
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_capsule_rare.json",
+      "elements": 32
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_capsule_bonus.json",
+      "elements": 31
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_capsule_ultrarare.json",
+      "elements": 34
+    },
+    {
+      "path": "assets/cobbleroyale/models/item/royale_capsule_legendary.json",
+      "elements": 34
+    }
+  ]
+}

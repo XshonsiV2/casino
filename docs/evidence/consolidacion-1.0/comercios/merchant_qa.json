@@ -1,0 +1,363 @@
+{
+  "minecraft_version": "1.21.1",
+  "framebuffer": "1600x900",
+  "screenshots_captured": 8,
+  "frames_sampled": 0,
+  "avg_fps": 0.0,
+  "one_percent_low_fps": 0.0,
+  "p50_ms": 0.0,
+  "p95_ms": 0.0,
+  "p99_ms": 0.0,
+  "server_mspt": 8.13,
+  "files": [
+    "market_cashier.webp",
+    "market_chip_dealer.webp",
+    "market_banker.webp",
+    "market_prize_dealer.webp",
+    "market_tm_instructor.webp",
+    "market_battle_gear.webp",
+    "market_snackmaster.webp",
+    "market_mr_lucky.webp",
+    "folios.webp",
+    "capsules/inventory-context.webp",
+    "capsules/bonus-hand.webp",
+    "capsules/bonus-opening.webp",
+    "capsules/bonus-reveal.webp",
+    "capsules/common-hand.webp",
+    "capsules/common-opening.webp",
+    "capsules/common-reveal.webp",
+    "capsules/legendary-hand.webp",
+    "capsules/legendary-opening.webp",
+    "capsules/legendary-reveal.webp",
+    "capsules/rare-hand.webp",
+    "capsules/rare-opening.webp",
+    "capsules/rare-reveal.webp",
+    "capsules/ultrarare-hand.webp",
+    "capsules/ultrarare-opening.webp",
+    "capsules/ultrarare-reveal.webp",
+    "capsules/uncommon-hand.webp",
+    "capsules/uncommon-opening.webp",
+    "capsules/uncommon-reveal.webp"
+  ],
+  "market": {
+    "cycle_id": 1797051600000,
+    "rotation_interval_seconds": 86400,
+    "rotation_zone": "America/Bogota",
+    "offers_by_role": {
+      "cashier": [
+        {
+          "stock": 18,
+          "offer": "cashier_pin_paras"
+        },
+        {
+          "stock": 18,
+          "offer": "cashier_pin_exeggcute"
+        },
+        {
+          "stock": 10,
+          "offer": "cashier_pin_cyndaquil"
+        },
+        {
+          "stock": 10,
+          "offer": "cashier_pin_nidoranm"
+        },
+        {
+          "stock": 6,
+          "offer": "cashier_pin_haunter"
+        },
+        {
+          "stock": 3,
+          "offer": "cashier_pin_sylveon"
+        }
+      ],
+      "chip_dealer": [
+        {
+          "stock": 16,
+          "offer": "chip_dealer_wall_sconce"
+        },
+        {
+          "stock": 20,
+          "offer": "chip_dealer_carpet"
+        },
+        {
+          "stock": 10,
+          "offer": "chip_dealer_lounge_armchair"
+        },
+        {
+          "stock": 5,
+          "offer": "chip_dealer_wall_banner"
+        },
+        {
+          "stock": 7,
+          "offer": "chip_dealer_screen"
+        },
+        {
+          "stock": 2,
+          "offer": "chip_dealer_sculpture_astral"
+        }
+      ],
+      "banker": [
+        {
+          "stock": 4,
+          "offer": "v5_banker_timid_mint"
+        },
+        {
+          "stock": 3,
+          "offer": "ref_048_prize_dealer_claw_fossil"
+        },
+        {
+          "stock": 2,
+          "offer": "v5_banker_root_fossil"
+        },
+        {
+          "stock": 4,
+          "offer": "v5_banker_jolly_mint"
+        },
+        {
+          "stock": 4,
+          "offer": "v5_banker_mild_mint"
+        },
+        {
+          "stock": 2,
+          "offer": "v5_banker_scroll_of_darkness"
+        }
+      ],
+      "prize_dealer": [
+        {
+          "stock": 5,
+          "offer": "v5_prize_dealer_stufful"
+        },
+        {
+          "stock": 5,
+          "offer": "v5_prize_dealer_paras"
+        },
+        {
+          "stock": 3,
+          "offer": "v5_prize_dealer_chimchar"
+        },
+        {
+          "stock": 5,
+          "offer": "v5_prize_dealer_growlithe"
+        },
+        {
+          "stock": 3,
+          "offer": "v5_prize_dealer_hisuian_voltorb"
+        },
+        {
+          "stock": 2,
+          "offer": "v5_prize_dealer_cramorant"
+        }
+      ],
+      "tm_instructor": [
+        {
+          "stock": 8,
+          "offer": "v5_tm_instructor_snowscape"
+        },
+        {
+          "stock": 8,
+          "offer": "v5_tm_instructor_allyswitch"
+        },
+        {
+          "stock": 5,
+          "offer": "v5_tm_instructor_dragontail"
+        },
+        {
+          "stock": 8,
+          "offer": "v5_tm_instructor_grassyterrain"
+        },
+        {
+          "stock": 3,
+          "offer": "native_tm_tailwind"
+        },
+        {
+          "stock": 3,
+          "offer": "v5_tm_instructor_dracometeor"
+        }
+      ],
+      "battle_gear": [
+        {
+          "stock": 8,
+          "offer": "v5_battle_gear_charti_berry"
+        },
+        {
+          "stock": 8,
+          "offer": "v5_battle_gear_yache_berry"
+        },
+        {
+          "stock": 6,
+          "offer": "v5_battle_gear_custap_berry"
+        },
+        {
+          "stock": 4,
+          "offer": "v5_battle_gear_power_weight"
+        },
+        {
+          "stock": 3,
+          "offer": "battle_gear_expert_belt"
+        },
+        {
+          "stock": 2,
+          "offer": "ref_067_battle_gear_metronome"
+        }
+      ],
+      "snackmaster": [
+        {
+          "stock": 4,
+          "offer": "snackmaster_lilligant_floral_tea"
+        },
+        {
+          "stock": 6,
+          "offer": "native_snack_sweet_heart"
+        },
+        {
+          "stock": 4,
+          "offer": "snackmaster_sinister_tea"
+        },
+        {
+          "stock": 9,
+          "offer": "v5_snackmaster_fruit_honey_cake"
+        },
+        {
+          "stock": 6,
+          "offer": "v5_snackmaster_sour_cheese_sandwich"
+        },
+        {
+          "stock": 3,
+          "offer": "v5_snackmaster_protein_smoothie"
+        }
+      ],
+      "mr_lucky": [
+        {
+          "stock": 8,
+          "offer": "ref_126_mr_lucky_pokemon_poke_gachapon"
+        },
+        {
+          "stock": 6,
+          "offer": "ref_127_mr_lucky_pokemon_great_gachapon"
+        },
+        {
+          "stock": 4,
+          "offer": "ref_128_mr_lucky_pokemon_ultra_gachapon"
+        },
+        {
+          "stock": 2,
+          "offer": "ref_129_mr_lucky_pokemon_master_gachapon"
+        }
+      ]
+    }
+  },
+  "image_dimensions": {
+    "market_cashier.png": [
+      1600,
+      900
+    ],
+    "market_chip_dealer.png": [
+      1600,
+      900
+    ],
+    "market_banker.png": [
+      1600,
+      900
+    ],
+    "market_prize_dealer.png": [
+      1600,
+      900
+    ],
+    "market_tm_instructor.png": [
+      1600,
+      900
+    ],
+    "market_battle_gear.png": [
+      1600,
+      900
+    ],
+    "market_snackmaster.png": [
+      1600,
+      900
+    ],
+    "market_mr_lucky.png": [
+      1600,
+      900
+    ],
+    "folios.png": [
+      1600,
+      900
+    ],
+    "capsules/inventory-context.png": [
+      1600,
+      900
+    ],
+    "capsules/bonus-hand.png": [
+      1600,
+      900
+    ],
+    "capsules/bonus-opening.png": [
+      1600,
+      900
+    ],
+    "capsules/bonus-reveal.png": [
+      1600,
+      900
+    ],
+    "capsules/common-hand.png": [
+      1600,
+      900
+    ],
+    "capsules/common-opening.png": [
+      1600,
+      900
+    ],
+    "capsules/common-reveal.png": [
+      1600,
+      900
+    ],
+    "capsules/legendary-hand.png": [
+      1600,
+      900
+    ],
+    "capsules/legendary-opening.png": [
+      1600,
+      900
+    ],
+    "capsules/legendary-reveal.png": [
+      1600,
+      900
+    ],
+    "capsules/rare-hand.png": [
+      1600,
+      900
+    ],
+    "capsules/rare-opening.png": [
+      1600,
+      900
+    ],
+    "capsules/rare-reveal.png": [
+      1600,
+      900
+    ],
+    "capsules/ultrarare-hand.png": [
+      1600,
+      900
+    ],
+    "capsules/ultrarare-opening.png": [
+      1600,
+      900
+    ],
+    "capsules/ultrarare-reveal.png": [
+      1600,
+      900
+    ],
+    "capsules/uncommon-hand.png": [
+      1600,
+      900
+    ],
+    "capsules/uncommon-opening.png": [
+      1600,
+      900
+    ],
+    "capsules/uncommon-reveal.png": [
+      1600,
+      900
+    ]
+  }
+}

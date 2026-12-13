@@ -1,0 +1,29 @@
+{
+  "minecraft_version": "1.21.1",
+  "fabricloader": "0.20.1",
+  "cobbleroyale": "1.0.0",
+  "cobblemon": "1.8.4+1.21.1",
+  "cobbledollars": "2.0.0+Beta-6.1+1.21.1",
+  "renderer": "LWJGL version 3.3.3-snapshot",
+  "framebuffer": "1900x1032",
+  "palace_place_success": true,
+  "palace_anchors_verified": 359,
+  "palace_expected_anchors": 359,
+  "salon_place_success": true,
+  "salon_anchors_verified": 140,
+  "salon_expected_anchors": 140,
+  "palace_villagers": 8,
+  "salon_villagers": 8,
+  "screenshots": [
+    "palace/01-entrada.webp",
+    "palace/02-lateral-oeste.webp",
+    "palace/03-lateral-este.webp",
+    "palace/04-elevada.webp",
+    "palace/05-apoyo.webp",
+    "palace/06-nocturna.webp",
+    "palace/07-desde-abajo.webp",
+    "palace/08-cenital.webp"
+  ],
+  "shaderpack": "Complementary Reimagined r5.10.1",
+  "launcher": "Modrinth App"
+}

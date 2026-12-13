@@ -1,0 +1,19 @@
+{
+  "java": 21,
+  "junit": {
+    "tests": 556,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "gametest": {
+    "beta51": {
+      "tests": 103,
+      "failures": 0
+    },
+    "beta61": {
+      "tests": 103,
+      "failures": 0
+    }
+  }
+}
