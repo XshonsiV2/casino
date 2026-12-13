@@ -1798,6 +1798,330 @@
       }
     },
     {
+      "name": "crown/pilaster shoe",
+      "from": [
+        2.02,
+        11.91,
+        1.72
+      ],
+      "to": [
+        2.86,
+        12.25,
+        2.17
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.84,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.84,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.84,
+            0.34
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.45,
+            0.34
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.45,
+            0.34
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "crown/light pipe",
+      "from": [
+        2.19,
+        12.25,
+        1.82
+      ],
+      "to": [
+        2.69,
+        13.7,
+        2.17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#light"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#light"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#light"
+        }
+      }
+    },
+    {
+      "name": "crown/pilaster cap",
+      "from": [
+        2.02,
+        13.7,
+        1.72
+      ],
+      "to": [
+        2.86,
+        14.11,
+        2.17
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "crown/pilaster shoe",
+      "from": [
+        13.14,
+        11.91,
+        1.72
+      ],
+      "to": [
+        13.98,
+        12.25,
+        2.17
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.84,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.84,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.84,
+            0.34
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.45,
+            0.34
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.45,
+            0.34
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "crown/light pipe",
+      "from": [
+        13.31,
+        12.25,
+        1.82
+      ],
+      "to": [
+        13.81,
+        13.7,
+        2.17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#light"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#light"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#light"
+        }
+      }
+    },
+    {
+      "name": "crown/pilaster cap",
+      "from": [
+        13.14,
+        13.7,
+        1.72
+      ],
+      "to": [
+        13.98,
+        14.11,
+        2.17
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
       "name": "lever_mount/fulcrum",
       "from": [
         1.04,

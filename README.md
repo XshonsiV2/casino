@@ -95,6 +95,7 @@ Requiere **Minecraft 1.21.1**, **Java 21**, **Fabric Loader `>=0.17.2`**, **Fabr
 
 - Documentación y evidencia técnica: [Certificación 1.0.0](docs/RELEASE_CERTIFICATION_V1.0.0.md) · [Auditoría histórica V4.3](docs/FINAL_CODE_AUDIT_V43.md) · [Matriz QA](docs/FINAL_QA_MATRIX_V43.csv) · [Dirección de arte](docs/ART_DIRECTION_V43.md) · [Worldgen](docs/WORLDGEN_V43_REPORT.md) · [Migración](docs/MIGRATION_V43.md).
 - [Consolidación de Premium y Palace](docs/CONSOLIDACION_1.0.md)
+- [Actualización de los modelos 3D y fuentes editables](docs/MODEL_REFRESH.md)
 - Descripciones de publicación bilingües (ES/EN): [`docs/release/MODRINTH.md`](docs/release/MODRINTH.md) y [`docs/release/CURSEFORGE.md`](docs/release/CURSEFORGE.md).
 
 ## Licencia

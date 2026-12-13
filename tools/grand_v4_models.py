@@ -30,6 +30,10 @@ def slots(m):
         ("side lever hub", "gold_filigree", 24, 18, 10, 30.5, 24, 17),
     ))
     for x in (7, 25):
+        m.box("Art deco cheek/lower housing", GRAPHITE, x-2.25, 13.8, 7.65, x+2.25, 16.5, 9.4)
+        m.box("Art deco cheek/light channel", "gold_filigree", x-1.75, 16.5, 7.8, x+1.75, 32.6, 9.05)
+        m.box("Art deco cheek/light pipe", "amber", x-.65, 18.2, 7.45, x+.65, 30.9, 7.8)
+        m.box("Art deco cheek/crown bracket", GRAPHITE, x-2.25, 32.6, 7.3, x+2.25, 35.5, 9.0)
         terraces(m, "Art deco cheek", x, 16, (
             (0, 2, 5, 12, GRAPHITE), (2, 5, 4.5, 10, "gold_filigree"),
             (5, 16, 3.5, 8, "crimson_lacquer"), (16, 33, 2.75, 7, "crimson_lacquer"),

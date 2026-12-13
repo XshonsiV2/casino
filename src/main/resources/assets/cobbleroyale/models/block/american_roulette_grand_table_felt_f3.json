@@ -216,6 +216,186 @@
       }
     },
     {
+      "name": "supports/pedestal_3/cast vertical fluting",
+      "from": [
+        4.88,
+        2.3,
+        9.23
+      ],
+      "to": [
+        5.46,
+        8,
+        9.8
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.58,
+            0.57
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.58,
+            0.57
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.58,
+            5.7
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.57,
+            5.7
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.57,
+            5.7
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "supports/pedestal_3/cast vertical fluting",
+      "from": [
+        11.74,
+        2.3,
+        9.23
+      ],
+      "to": [
+        12.32,
+        8,
+        9.8
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.58,
+            0.57
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.58,
+            0.57
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.58,
+            5.7
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.57,
+            5.7
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.57,
+            5.7
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "supports/pedestal_3/inlaid shoe",
+      "from": [
+        3.85,
+        1.85,
+        9.59
+      ],
+      "to": [
+        13.35,
+        2.3,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            6.41,
+            9.5,
+            12.82
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            9.5,
+            6.41
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            9.5,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            6.41,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            6.41,
+            0.0,
+            12.82,
+            0.45
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
       "name": "supports/recessed_stretcher",
       "from": [
         8,

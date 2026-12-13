@@ -225,6 +225,10 @@ def cabinet(ornamental=False):
     b('marquee', 'crown_molding', (1.46, 14.2, 2.03), (14.54, 14.57, 14.27), 'brass')
     b('marquee', 'crown_setback', (2.32, 14.57, 2.62), (13.68, 15.13, 13.73), 'lacquer')
     b('marquee', 'crest', (5.74, 15.13, 3.56), (10.26, 15.86, 12.55), 'brass')
+    for x in (2.02, 13.14):
+        b('crown', 'pilaster shoe', (x, 11.91, 1.72), (x+.84, 12.25, 2.17), 'steel')
+        b('crown', 'light pipe', (x+.17, 12.25, 1.82), (x+.67, 13.70, 2.17), 'light')
+        b('crown', 'pilaster cap', (x, 13.70, 1.72), (x+.84, 14.11, 2.17), 'brass')
     b('lever_mount', 'fulcrum', (1.04, 5.05, 8.62), (2.06, 6.47, 9.94), 'brass')
     if ornamental:
         for x in (2.23, 12.7):
@@ -240,6 +244,7 @@ def legs(model, locations, wood):
         model.box(group, 'taper', (x-.83, .52, z-.83), (x+.83, 5.9, z+.83), wood)
         model.box(group, 'shoulder', (x-1.13, 5.9, z-1.1), (x+1.13, 9.8, z+1.1), wood)
         model.box(group, 'collar', (x-1.27, 8.65, z-1.24), (x+1.27, 9.16, z+1.24), 'brass')
+        model.box(group, 'ferrule', (x-.96, 1.18, z-.96), (x+.96, 1.52, z+.96), 'steel')
 
 
 def cards_table(poker):
@@ -254,6 +259,10 @@ def cards_table(poker):
     layer(model, 'apron', profile, 11.51, 11.72, 'brass')
     layer(model, 'cloth', profile, 11.72, 12, wood, top=name + '_felt', top_frame=(0, 0, 16, 16))
     rim(model, profile, 12, 12.48, 'cushion' if poker else 'leather', width=.92)
+    front = profile[0][1]
+    model.box('apron', 'cast lip', (5.55, 10.30, front-.35), (10.45, 11.18, front), 'brass')
+    model.box('apron', 'enameled cartouche', (6.02, 10.50, front-.54), (9.98, 10.98, front-.35),
+              'cushion' if poker else 'lacquer')
     if poker:
         model.box('props', 'brass_center_tray', (6.12, 12, 10.22), (9.88, 12.29, 11.45), 'brass', top='chip_tray')
     else:
@@ -288,6 +297,9 @@ def compact_roulette(name):
     model.box('pedestal', 'column', (5.2, 1.4, 5.3), (10.8, 8.1, 10.7), wood, front='marquetry')
     model.box('pedestal', 'capital', (4.48, 8.1, 4.45), (11.52, 9.55, 11.55), wood)
     model.box('pedestal', 'capital_band', (4.12, 8.6, 4.12), (11.88, 9, 11.88), metal)
+    for x in (5.62, 9.9):
+        model.box('pedestal', 'cast vertical fluting', (x, 2.03, 4.88), (x+.48, 7.58, 5.3), metal)
+    model.box('pedestal', 'inlaid shoe', (5.07, 1.68, 5.17), (10.93, 2.03, 10.83), metal)
     layer(model, 'apron', ROULETTE, 9.5, 10.04, 'brass')
     layer(model, 'apron', ROULETTE, 10.04, 11.56, wood)
     layer(model, 'apron', ROULETTE, 11.56, 12, wood, top=name+'_felt', top_frame=(0, 0, 16, 16))
@@ -308,6 +320,9 @@ def grand_roulette(name):
         b(g, 'walnut_foot', (x-5.7, .68, 8.6), (x+5.7, 1.65, 23.4), wood)
         b(g, 'pier', (x-4.55, 1.65, 9.8), (x+4.55, 8.55, 22.2), wood, front='marquetry')
         b(g, 'capital', (x-5.55, 8.55, 9), (x+5.55, 9.65, 23), metal)
+        for rib in (-3.43, 3.43):
+            b(g, 'cast vertical fluting', (x+rib-.29, 2.3, 9.23), (x+rib+.29, 8, 9.8), metal)
+        b(g, 'inlaid shoe', (x-4.75, 1.85, 9.59), (x+4.75, 2.3, 22.41), metal)
     b('supports', 'recessed_stretcher', (-56, 2.6, 14.6), (4, 4.2, 17.4), wood)
     layer(model, 'apron', GRAND, 9.5, 10.04, 'brass')
     for i, (x0, z0, x1, z1) in enumerate(GRAND, 1):
@@ -331,6 +346,7 @@ def stool(name, american=False):
     model.box('column', 'foot', (5.65, .58, 5.65), (10.35, 1.28, 10.35), 'shell')
     model.box('column', 'pedestal', (6.8, 1.28, 6.8), (9.2, 6.5, 9.2), 'lacquer')
     layer(model, 'footrest', circle(8, 8, 3.43, small=True), 2.46, 2.83, metal)
+    model.box('column', 'pedestal collar', (6.52, 4.66, 6.52), (9.48, 5.14, 9.48), metal)
     layer(model, 'cushion', circle(8, 8, 4.64, small=True), 6.25, 6.85, 'shell')
     layer(model, 'cushion', circle(8, 8, 4.78, small=True), 6.85, 7.07, 'brass')
     layer(model, 'cushion', circle(8, 8, 4.81, small=True), 7.07, 8.22, model.particle,
@@ -358,6 +374,9 @@ def chair(name, fabric, tall=False, dealer=False):
             b('arms', f'post_{i}', (x, 8.5, 5.1), (x+1.16, 10.3, 6.1), 'lacquer')
     b('back', 'upholstered_panel', (4.75, 10.92, 11.78), (11.25, height-.45, 13.04), fabric)
     b('back', 'crest', (3.45, height-.45, 11.75), (12.55, height, 13.32), 'brass')
+    for i, x in enumerate((5.43, 7.77, 10.11), 1):
+        b('back', f'tuft_{i}', (x, height-2.4, 11.47), (x+.46, height-1.89, 11.78), 'brass')
+    b('seat', 'front piping', (3.68, 7.72, 3.54), (12.32, 8.03, 3.8), 'brass')
     return model.without_hidden()
 
 
@@ -373,6 +392,9 @@ def automaton():
     b('head', 'porcelain_mask', (5.25, 18, 5.35), (10.75, 23.48, 10.88), 'brass', front='automaton_face')
     b('head', 'cap_brim', (4.65, 23.48, 4.81), (11.35, 23.83, 11.19), 'ebony')
     b('head', 'cap_crown', (5.56, 23.83, 5.61), (10.44, 25.19, 10.39), 'lacquer')
+    b('head', 'cap band', (5.49, 24.01, 5.44), (10.51, 24.37, 10.49), 'brass')
+    b('head', 'cap crest', (7.48, 24.20, 5.24), (8.52, 24.93, 5.44), 'ivory')
+    b('torso', 'left lapel clasp', (5.84, 13.65, 5.74), (6.52, 14.39, 6.03), 'brass')
     for group, x in (('arm_left', 2.9), ('arm_right', 11.15)):
         b(group, 'sleeve', (x, 10.25, 6.49), (x+1.95, 16.55, 9.67), 'ebony')
         b(group, 'brass_cuff', (x, 9.83, 6.49), (x+1.95, 10.25, 9.67), 'brass')
@@ -391,11 +413,18 @@ def lamp_and_counter():
     b('shade', 'tier_1', (3.19, 13.55, 3.19), (12.81, 14, 12.81), 'brass')
     b('shade', 'tier_2', (4.05, 14, 4.05), (11.95, 14.5, 11.95), 'shell')
     b('shade', 'tier_3', (6.25, 14.5, 6.25), (9.75, 15.2, 9.75), 'brass')
+    for x in (4.04, 11.41):
+        for z in (3.2, 12.5):
+            b('shade', 'beaded glazing mullion', (x, 9.75, z), (x+.55, 13.55, z+.3), 'brass')
+    b('stem', 'column collar', (6.76, 7.22, 6.76), (9.24, 7.82, 9.24), 'brass')
     counter = Model('mostrador', 'shell')
     b = counter.box
     b('base', 'toe_kick', (1, 0, 2), (15, .75, 14), 'ebony')
     b('case', 'walnut_panels', (.7, .75, 1.7), (15.3, 11.5, 14.3), 'shell', front='marquetry')
     b('case', 'top_fascia', (.52, 11.5, 1.28), (15.48, 11.87, 14.72), 'brass')
+    for x in (1.65, 13.05):
+        b('case', 'keyed pilaster', (x, 1.16, 1.22), (x+1.3, 11.06, 1.7), 'lacquer')
+        b('case', 'pilaster flute', (x+.43, 1.64, .98), (x+.87, 10.58, 1.22), 'brass')
     b('top', 'polished_slab', (.4, 11.87, 1.16), (15.6, 12.65, 14.84), 'lacquer')
     return lamp.without_hidden(), counter.without_hidden()
 

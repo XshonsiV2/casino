@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from dataclasses import replace
 from itertools import product
-from math import ceil, floor, prod
+from math import ceil, cos, floor, prod, radians, sin
 from uuid import NAMESPACE_URL, uuid5
 import json
 import re
@@ -21,6 +21,7 @@ from grand_v33_regional import aura_texture, regional_assembly, regional_enamel,
 
 from grand_v4_models import overhaul
 from grand_v4_textures import workshop_texture
+from royale_relief import add_assembly_relief
 
 ART = ROOT / "art/grand_v3"
 NS = "cobbleroyale"
@@ -484,8 +485,20 @@ def item_document(m):
     high=[max(c.high[a] for c in show) for a in range(3)]
     step=max(b-a for a,b in zip(low,high))/28
     elements=inventory_elements(item_voxels(show,low,step))
+    _, height, depth = (b-a for a, b in zip(low, high))
+    # Pitch reveals the playing surface on tables and keeps tall cabinets readable.
+    pitch = 49 if height < depth*.2 else 32 if height < depth*.85 else 19
+    x_angle, y_angle = map(radians, (pitch, 211))
+    sx, cx, sy, cy = sin(x_angle), cos(x_angle), sin(y_angle), cos(y_angle)
+    points = set()
+    for element in elements:
+        points.update(product(*zip(element["from"], element["to"])))
+    # Fit the miniature after the same Y then X rotation used by ItemTransform.
+    horizontal = [abs((x-8)*cy + (z-8)*sy) for x, _, z in points]
+    vertical = [abs((y-8)*cx + (x-8)*sy*sx - (z-8)*cy*sx) for x, y, z in points]
+    gui_scale = snap(min(1.02, 7.35 / max(*horizontal, *vertical)))
     transformations={
-        "gui":{"rotation":[23,211,0],"scale":[.91]*3},
+        "gui":{"rotation":[pitch,211,0],"scale":[gui_scale]*3},
         "ground":{"translation":[0,3,0],"scale":[.55]*3},
         "fixed":{"rotation":[0,180,0],"scale":[.78]*3},
         "firstperson_righthand":{"rotation":[0,207,0],"translation":[1,1,0],"scale":[.48]*3},
@@ -628,6 +641,8 @@ def main():
     if missing:
         parser.error("unknown design IDs: "+", ".join(sorted(missing)))
     models=[m for m in models if not args.ids or m.key in args.ids]
+    for model in models:
+        add_assembly_relief(model, visible_faces)
     material_files(models)
     for m in models:
         parts,elements,bones=export_model(m)

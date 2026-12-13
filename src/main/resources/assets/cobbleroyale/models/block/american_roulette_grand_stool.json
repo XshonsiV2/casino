@@ -500,6 +500,75 @@
       }
     },
     {
+      "name": "column/pedestal collar",
+      "from": [
+        6.52,
+        4.66,
+        6.52
+      ],
+      "to": [
+        9.48,
+        5.14,
+        9.48
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.96,
+            2.96
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.96,
+            2.96
+          ],
+          "texture": "#steel"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.96,
+            0.48
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.96,
+            0.48
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2.96,
+            0.48
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2.96,
+            0.48
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
       "name": "cushion/course_01",
       "from": [
         5.216,

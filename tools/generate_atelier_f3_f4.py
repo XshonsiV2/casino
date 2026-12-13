@@ -4,6 +4,7 @@ original 64x64 pixel-art textures, blockstates (4 rotations), item models, loot 
 Zero geometry, UVs, or textures are derived from Casino Rocket or any external mod.
 """
 
+from argparse import ArgumentParser
 import base64
 import io
 import json
@@ -187,6 +188,15 @@ def build_atelier_elements(prop_kind):
     # Front ornamental heraldic velvet panel (north face z=0.8..1.4)
     els.append(cube("front_heraldic_panel", 2.2, 2.2, 0.8, 13.8, 10.2, 1.4, "heraldic",
                     {"up": "brass", "down": "brass", "east": "brass", "west": "brass"}))
+    # Recessed side panels and raised stepped clasps on the cabinet's three service faces.
+    for side, x0, x1, trim0, trim1 in (("west", .72, 1, .48, .72),
+                                      ("east", 15, 15.28, 15.28, 15.52)):
+        els.append(cube(f"{side}_framed_velvet", x0, 3.05, 3.15, x1, 9.55, 12.95, "accent_dark"))
+        for i, z in enumerate((4.45, 7.88, 11.31), 1):
+            els.append(cube(f"{side}_cast_rib_{i}", trim0, 3.67, z, trim1, 8.93, z+.36, "brass"))
+    for i, x in enumerate((2.24, 12.98), 1):
+        els.append(cube(f"heraldic_base_{i}", x, 4, .50, x+.78, 8.40, .80, "brass"))
+        els.append(cube(f"heraldic_inset_{i}", x+.18, 4.65, .34, x+.60, 7.75, .50, "cyan"))
     # Rear brass drawer pulls (south face z=14.8..15.2)
     els.append(cube("drawer_top_trim", 2.5, 6.8, 14.8, 13.5, 7.6, 15.2, "brass"))
     els.append(cube("drawer_bot_trim", 2.5, 3.2, 14.8, 13.5, 4.0, 15.2, "brass"))
@@ -299,8 +309,8 @@ def write_bbmodel(path: Path, name: str, elements, atlas_img: Image.Image):
         "elements": bb_elems,
         "outliner": outliner,
         "textures": [{
-            "path": f"atelier_{name}.png",
-            "name": f"atelier_{name}.png",
+            "path": f"atelier_{name.removeprefix('royale_trade_atelier_')}.png",
+            "name": f"atelier_{name.removeprefix('royale_trade_atelier_')}.png",
             "folder": "block/merchant",
             "namespace": "cobbleroyale",
             "id": "0",
@@ -321,13 +331,17 @@ def write_bbmodel(path: Path, name: str, elements, atlas_img: Image.Image):
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--models-only", action="store_true", help="Export canonical model and texture sources.")
+    args = parser.parse_args()
     (ASSETS / "textures/block/merchant").mkdir(parents=True, exist_ok=True)
     (ASSETS / "models/block/merchant").mkdir(parents=True, exist_ok=True)
     (ASSETS / "models/item").mkdir(parents=True, exist_ok=True)
     (ASSETS / "blockstates").mkdir(parents=True, exist_ok=True)
     (DATA / "cobbleroyale/loot_table/blocks").mkdir(parents=True, exist_ok=True)
     (DATA / "minecraft/tags/point_of_interest_type").mkdir(parents=True, exist_ok=True)
-    EV_SRC.mkdir(parents=True, exist_ok=True)
+    if not args.models_only:
+        EV_SRC.mkdir(parents=True, exist_ok=True)
     BB_ART.mkdir(parents=True, exist_ok=True)
 
     poi_values = []
@@ -337,7 +351,8 @@ def main():
 
         atlas = build_atlas(accent, accent_dark, prop_kind)
         atlas.save(ASSETS / f"textures/block/merchant/atelier_{role}.png")
-        atlas.save(EV_SRC / f"atelier_{role}_64x64.png")
+        if not args.models_only:
+            atlas.save(EV_SRC / f"atelier_{role}_64x64.png")
 
         elements = build_atelier_elements(prop_kind)
         # Validate zero out-of-bounds geometry (1x1 clean bounds [0..16])
@@ -347,7 +362,8 @@ def main():
 
         # Write editable .bbmodel to both art/ and evidence/
         write_bbmodel(BB_ART / f"{block_id}.bbmodel", block_id, elements, atlas)
-        write_bbmodel(EV_SRC / f"{block_id}.bbmodel", block_id, elements, atlas)
+        if not args.models_only:
+            write_bbmodel(EV_SRC / f"{block_id}.bbmodel", block_id, elements, atlas)
 
         # Minecraft 1.21.1 block model JSON
         mc_elements = [{k: v for k, v in e.items() if k != "name"} for e in elements]
@@ -368,6 +384,9 @@ def main():
             },
         }
         (ASSETS / f"models/block/merchant/{block_id}.json").write_text(json.dumps(block_model, indent=2), encoding="utf-8")
+
+        if args.models_only:
+            continue
 
         # Item model JSON
         (ASSETS / f"models/item/{block_id}.json").write_text(
@@ -397,6 +416,9 @@ def main():
         }
         (DATA / f"cobbleroyale/loot_table/blocks/{block_id}.json").write_text(json.dumps(loot, indent=2), encoding="utf-8")
         print(f"Generated {block_id}: {len(elements)} cuboids, 64x64 atlas, .bbmodel, blockstate, item, loot")
+
+    if args.models_only:
+        return
 
     # POI acquirable_job_site tag (replace: false -> appends cleanly without colliding with vanilla/Cobblemon/CobbleDollars)
     poi_tag = {"replace": False, "values": poi_values}

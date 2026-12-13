@@ -93,15 +93,22 @@ def geometry():
            tints={"south":"cover_back"})
     cuboid("Cuadernillos", (3.83,2.52,7.21), (12.20,13.52,8.74), "paper")
     cuboid("Tapa", (3.49,2.17,6.49), (12.56,13.86,7.33), "cover")
+    # Raised binding protects the illustrated inset and catches light in hand.
+    cuboid("Filete superior", (4.06,13.42,6.34), (11.83,13.64,6.49), "metal")
+    cuboid("Filete inferior", (4.06,2.39,6.34), (11.83,2.63,6.49), "metal")
+    cuboid("Guarda lateral", (12.08,2.79,6.36), (12.36,13.22,6.49), "metal")
     cuboid("Retrato y sello del contrato", (4.02,2.66,6.42), (12.03,13.40,6.47), "art", ["north"])
     cuboid("Lomo encuadernado", (3.23,2.24,6.59), (4.17,13.85,9.29), "spine")
     for y in (3.26, 7.95, 12.65):
         cuboid("Nervio del lomo", (3.10,y-.22,6.57), (4.20,y+.22,9.37), "metal")
+    cuboid("Placa inferior del lomo", (3.00,4.05,7.11), (3.23,4.75,8.91), "metal")
+    cuboid("Placa superior del lomo", (3.00,11.14,7.11), (3.23,11.84,8.91), "metal")
     for x in (3.55,11.97):
         for y in (2.23,13.24):
             cuboid("Esquinera", (x,y,6.39), (x+.54,y+.52,7.00), "metal")
     cuboid("Correa lateral", (11.79,6.77,6.32), (12.76,8.67,9.0), "velvet")
-    cuboid("Cierre del folio", (11.78,7.03,6.13), (12.83,8.41,6.55), "metal", tints={"north":"wax"})
+    cuboid("Cierre del folio", (11.78,7.03,6.13), (12.83,8.41,6.55), "metal")
+    cuboid("Sello lacrado", (11.96,7.22,5.99), (12.66,8.23,6.13), "wax")
 
     return elements
 

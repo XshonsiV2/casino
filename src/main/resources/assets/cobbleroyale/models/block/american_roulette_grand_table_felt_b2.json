@@ -178,6 +178,57 @@
       }
     },
     {
+      "name": "supports/pedestal_2/inlaid shoe",
+      "from": [
+        11.25,
+        1.85,
+        0
+      ],
+      "to": [
+        16,
+        2.3,
+        6.41
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.75,
+            6.41
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            6.41,
+            4.75,
+            12.82
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.75,
+            0.45
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            6.41,
+            0.0,
+            12.82,
+            0.45
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
       "name": "supports/recessed_stretcher",
       "from": [
         0,

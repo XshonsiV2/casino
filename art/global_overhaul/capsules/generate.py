@@ -245,25 +245,29 @@ def box(group, name, low, high, material, enabled=DIRECTIONS, rotation=None, acc
     group.append(row)
 
 
-def band(group, name, y0, y1, rx, rz, corner, material, *, upper="dome", lower="lower_end"):
+def band(group, name, y0, y1, rx, rz, corner, material, *, upper="dome", lower="lower_end", omit=None):
     x0, x1, z0, z1 = 8 - rx, 8 + rx, 8 - rz, 8 + rz
     tints = {"up": upper, "down": lower}
-    box(group, name + " · ancho", (x0,y0,z0 + corner), (x1,y1,z1 - corner), material, accents=tints)
+    enabled = [face for face in DIRECTIONS if face != omit]
+    box(group, name + " · ancho", (x0,y0,z0 + corner), (x1,y1,z1 - corner), material, enabled, accents=tints)
     box(group, name + " · frente", (x0 + corner,y0,z0), (x1 - corner,y1,z0 + corner), material,
-        ["north", "east", "west", "up", "down"], accents=tints)
+        [face for face in enabled if face != "south"], accents=tints)
     box(group, name + " · fondo", (x0 + corner,y0,z1 - corner), (x1 - corner,y1,z1), material,
-        ["south", "east", "west", "up", "down"], accents=tints)
+        [face for face in enabled if face != "north"], accents=tints)
 
 
 def capsule(tier):
     p = PROFILES[tier]
     base, lid = [], []
+    # Each lower ring lies fully under the next ring, so only the topmost cap is visible.
     for index, (y0, y1, rx, rz, surface) in enumerate(p["base"]):
+        exposed = index == len(p["base"])-1
         band(base, f"Base {index + 1}", y0, y1, rx, rz, p["corner"], surface,
-             upper="lower_end" if surface == "lower" else "trim_top")
+             upper="lower_end" if surface == "lower" else "trim_top", omit=None if exposed else "up")
     for index, (y0, y1, rx, rz, surface) in enumerate(p["lid"]):
         band(lid, f"Tapa {index + 1}", y0, y1, rx, rz, p["corner"], surface,
-             upper="dome" if surface == "shell" else "trim_top", lower="seam")
+             upper="dome" if surface == "shell" else "trim_top", lower="seam",
+             omit="down" if index else None)
 
     band(base, "Junta de apertura", *p["collar"], p["corner"], "seam", upper="belt", lower="belt")
     button_z, by, br = p["button"]
@@ -273,6 +277,21 @@ def capsule(tier):
     box(base, "Cierre posterior", (6.55,7.19,16-button_z-.16),(9.45,8.5,16-button_z+.56), "hardware")
     box(base, "Núcleo de apertura", (6.75,8.18,6.75),(9.25,9.22,9.25), "crystal",
         accents={"up":"core"})
+
+    # The catches belong entirely to the base so the lid clears them when it opens.
+    _, _, rx, rz = p["collar"]
+    for sign in (-1, 1):
+        x = 8 + sign * (rx - p["corner"] - .5)
+        z = 8 - rz
+        box(base, f"Remache de la junta {sign}", (x-.37, by-.56, z-.29),
+            (x+.37, by+.12, z), "trim", enabled=("north", "east", "west", "up", "down"))
+    if tier in ("common", "rare", "bonus"):
+        y0, _, crown_x, crown_z, _ = p["lid"][-1]
+        for sign in (-1, 1):
+            x = 8 + sign * (crown_x - p["corner"] + .08)
+            z = 8 - crown_z
+            box(lid, f"Pestaña de la corona {sign}", (x-.32, y0+.04, z-.24),
+                (x+.32, y0+.37, z), "trim_top", enabled=("north", "east", "west", "up", "down"))
 
     if tier == "uncommon":
         for sx in (-1, 1):

@@ -246,6 +246,314 @@
     {
       "uuid": "9c503c52-5fc6-575c-b3e5-09dbe30b8656",
       "type": "cube",
+      "name": "keyed pilaster",
+      "from": [
+        1.65,
+        1.16,
+        1.22
+      ],
+      "to": [
+        2.95,
+        11.06,
+        1.7
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.3,
+            0.48
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.3,
+            0.48
+          ],
+          "texture": 2
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.3,
+            9.9
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.48,
+            9.9
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.48,
+            9.9
+          ],
+          "texture": 2
+        }
+      }
+    },
+    {
+      "uuid": "772ebef4-2c9e-523b-8e3f-ce14b2044a6c",
+      "type": "cube",
+      "name": "pilaster flute",
+      "from": [
+        2.08,
+        1.64,
+        0.98
+      ],
+      "to": [
+        2.52,
+        10.58,
+        1.22
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "uuid": "379ec9fa-fc05-55c6-8558-5184d0682852",
+      "type": "cube",
+      "name": "keyed pilaster",
+      "from": [
+        13.05,
+        1.16,
+        1.22
+      ],
+      "to": [
+        14.35,
+        11.06,
+        1.7
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.3,
+            0.48
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.3,
+            0.48
+          ],
+          "texture": 2
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.3,
+            9.9
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.48,
+            9.9
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.48,
+            9.9
+          ],
+          "texture": 2
+        }
+      }
+    },
+    {
+      "uuid": "9658e538-9052-510b-84d5-c62cb08ca550",
+      "type": "cube",
+      "name": "pilaster flute",
+      "from": [
+        13.48,
+        1.64,
+        0.98
+      ],
+      "to": [
+        13.92,
+        10.58,
+        1.22
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": null
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "uuid": "e53df2c3-8f2f-5d38-b952-02bb4f8ebbbc",
+      "type": "cube",
       "name": "polished_slab",
       "from": [
         0.4,
@@ -378,14 +686,18 @@
       "isOpen": false,
       "children": [
         "f1482fe2-60ea-50ff-aed1-1dfff2bc8fc7",
-        "9159c8d7-3ab5-5202-b34e-9a42315fb569"
+        "9159c8d7-3ab5-5202-b34e-9a42315fb569",
+        "9c503c52-5fc6-575c-b3e5-09dbe30b8656",
+        "772ebef4-2c9e-523b-8e3f-ce14b2044a6c",
+        "379ec9fa-fc05-55c6-8558-5184d0682852",
+        "9658e538-9052-510b-84d5-c62cb08ca550"
       ]
     },
     {
       "uuid": "d169fa14-3faf-5ba9-9d20-1363c1e14a12",
       "isOpen": false,
       "children": [
-        "9c503c52-5fc6-575c-b3e5-09dbe30b8656"
+        "e53df2c3-8f2f-5d38-b952-02bb4f8ebbbc"
       ]
     }
   ],
@@ -420,7 +732,7 @@
       "internal": true,
       "visible": true,
       "saved": true,
-      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABqElEQVR42rVWPY+DMAwFYV1Ih2vZGDpUYun//0Ud2bjrAPgkpBvcRo4Tm4/TeSIh2M7zezblveuK/zQITzNi9kTtHF+2jV912g9TJoBwZPviLriJLGvnQPPSD5PmpW28Hlvuw/f4kz/oKnqYcNmYftv41BucTx9h8ei/DMQMI2QefYTPrb1ENaCtEGNGXI3BgFKrVd67bgsxbHwCnimkYGBq1yY1Qvt8imtA6acxDHbtunG5RckzIlUsa1Q2rWAQrjw8x/T1rb30w1Q7Z8BocMG7CiZcjCZhZKd9FZsDfq75jAo04RJc53D3NrVmxBmxPNBNRe48rVT2IGjHha3RXyCWOo0CiNrSclefsC8KAnfN7DSzYvTuVBQFGF8K9AzpGdlYE21GISjZ/t6ZVsa9+cDxIpddLUHpTu9WwX0Z82TX+NzRi/4SDw7zT8wvrS/BsZ+R1FK6E5deSqZhPTzHVYnxUcr5QwrlYehtNPS1PhHfIyOR0Ba5AgiV8na9Gu6yF1rFk/+dgDGqDpeE+8zQ9Ji+tHiw/WgamEOh4QlGJ1kNnKUTlTrs/AKOvtdA6qJWWgAAAABJRU5ErkJggg=="
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABhklEQVR42rVWuU7DQBBlpW3MYQocExEpEkfhwg0tEn/BN/MFKRNRRQqyUsRCbEsxaDOenZk9AlNEsRPP8ea95zVN2539Z1j/zbmR/UdV1fhyvuijSXfbFVOAJNJz4RQ4SJdVVZv++S0rReIQPszy4VX/x/fXkJhrvujHwyctgCf4WL8riCnB7u/+6WWyA7jlazg3RmukYGWatsvClN3N+eVMgtTk6gDnIlFf3zI6gPbDvqSxdttVHotSJnBuhI2xAWuTFnak6X7YsExQBJGCp2naTjEJ+IntTnqKKvni6s5f38weJYnpuLNTQgemwE1J77itUPaW0I6lGumRIKZ7yQSiMp/QB7UE99Mtz4sRPq3yJEFPkZ7SzXHJibRLtA1fyeK+SC9ZliC50+8ESpkCiE5y09x6fyA0nd+27DASRkh34NLkpb8fNlGJ4VcpZhGYcVhGPLbocxCCsmICVHir0D0jiic+nVjlVVW8EpyTYVGZvqR6GTQNC2MoJDzjR8cUQw137u/8AE8xrYNN8C4sAAAAAElFTkSuQmCC"
     },
     {
       "uuid": "b9131bab-2558-5404-aa45-e5175d61f84e",
@@ -436,7 +748,7 @@
       "internal": true,
       "visible": true,
       "saved": true,
-      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABhElEQVR42rVWzUrEMBDOwpQWCVghePG4PSi+gAcfwQf3ETzo0YsEXKHIlr14SMkOmcnXCaw5drfz/c1Munt5fHD/ecg5d393Uzx9+/xuqhJ8X/tpxxWA/6knzotJQdML6pEe6ACXKtoAAEyLP7/vcQbvjkPnnKPge9UZC8FwfVVAboR8EWdeP76aM5BFJdlsQ3LmDHA4nkDpKfhcbrPH1FI0Bc/f5KnGeWlq3HHoZFNQLpHwCxaFXjUArk8SWkM+HE/j0GG78nna39pXC3GmyfFaF9a4c2MVBc/7iWMYRdQ8lIGTfFTo2NxUmBNJCkWh4Hu8ErAy0y6qabJERbJzuQLLHOBVRhKfP5H9Z9zSaBfVmjqFWewy0EgrgCyn3gEgZ9lFHJLkjKieYpqAHBXlOB1jUZwNAaa1+1K1i98QnDS6D1Q1aS3WUOXGJAtlCVyMXtYk4ZU7ufXzC4/k2kV4ejeTD76v0Vq7yL6l1X/WgjkrsNjS+mGZalKcl1oL5yHHs4oJ/QFJB97k5qBXBwAAAABJRU5ErkJggg=="
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABh0lEQVR42rVWvUoDQRDeg6mWCwSxMcWKkCboA9hZ+hx2PotP4CP4CpY+hKQRAldoIyIkXG2xy964M/vdrMQtL3cz39/MpntYXbn/POScu1mF4unL+9BUJfi+9lPHGYD31DOMBxODpg/UIzXQGxyraEMDINru++v58wN8u/EL51z3tL5WlTECLFrOmHwUZR7fXps9kEUl2CxDVGZqsB33oPTt6VkuN5sxtVTpAXf1D6mVoaBcJfYvUBR8VQM4P4kpmbwd9xu/wHLlc7++tK8W4kij4vlcLE+MuczKKAzulue8h5FETUNpOMlHBY9ZzzEmkhCKQsH3eCVgZqZdVONksYpkcjkDyyjgVUayP38i89e6BBWJaqFOk/h7l4EgpQaynHoHAJ9linhLkjOiaophmnaRhGMsir0hgLR2X6pyBXZDcNDTqjAOTlyLNSfkxiQLZFmrGL3MSbZX7uTWv194JFOK8PTOOh98X4OVUmTf0uqbNWMmBhZZWq/oWJOG8VCLcB5yPKsY0A9o9th3p2wyBAAAAABJRU5ErkJggg=="
     },
     {
       "uuid": "d46b7257-64cf-5775-a26c-ac36ead8b4eb",
@@ -452,7 +764,7 @@
       "internal": true,
       "visible": true,
       "saved": true,
-      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABgUlEQVR42u2WsWqDUBSGb4JjFyEv0ICQwamgY6Pg7gM4CYHi4CStz2BKJocgCE4+gHvA4BjBoUgXh7xAwSUP0OG0p6LiNcELHXIHkev1/+5/7zmHM1uvloTl4AghT48PjNSL84WDt230rinWhNKH4/7NfP1xQAjRFMs1hQkBmmLBwXDNWS+qJlFv7nVOGI8egCryrY3Evt5dhpO4DH+kAJg7uAP+NaA3nOi1qDXSslZFPi1rL6pcU/CiyrATkJZ2p/yXYdgJxCikJ/wy1gEwILcxzKXdCZ8j1fsddH3Evg66SMp9/aP4pKoPAZCxeXluqv8xHFnNv2DZ7ZeclnUYZLkjt+ZzRw6DLC3rYXU6AOy3GKiuinxv/RkLwMOVpQUyQF2WFq4pgINhBkdVx1DZEAIMPBn4hOFwhYOueuzrhp2EQQY5AWmBQTzgYz5eHQPGsBNMPSrjXk1vAWA8YJMBF9AaOInLrih2E7eOvf3MxIDDcc+odZytV0vmzW9xvrC7g2+qyuocFYtoIQAAAABJRU5ErkJggg=="
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABgUlEQVR42u2Wv2qDUBTGT4KQpYubY5opg0PpYOlikAwaX6C+hUsqBDoKBc3iW9gXEDMJWYoZQoe7x9HNJQ/Q4aSHoOKf4IUOuUMI1+v3u5/3O5czWsxnwHMIAPD8+MBJ/Xg6C/jv8yvSFXVA6d1hv3kzLw4AQFdUz5YGBOiKih9GuJ51gnwQ9eu9joHzqAFosljaSBQa1WU0ScvoxRYAdwd3wL8G1Map/S4qjYQVmiwmrHCC3LMlJ8hNK0bp6ZZlfwzTijGjWJ74SlcHyMDapphPt4x+O6rXO6j6iEIDdYmUhQb7/mlVbzkDZJTUiSG/Pmmy2Kze5IAY4KbZx0uJka1l302bpTulCDfou2m2lqvq6OB2ANlfLSfEQPXVcuLZUsIKikPvT0TqFJV3AGQkrEgY0COKQw8HVfUoNEwr9t0UawLLgkLc4GPcXf1y5gCmFVPptTLut+ktAMoDNRl4AKVBk7Ssx2U3cOtY288MDNgd9pxax9FiPuPe/B5PZ35n8AsWpOWsOLyRowAAAABJRU5ErkJggg=="
     },
     {
       "uuid": "05c612a0-de8a-5003-87c1-dbf052449c80",
@@ -468,7 +780,7 @@
       "internal": true,
       "visible": true,
       "saved": true,
-      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABoUlEQVR42rVWy2rDQAxcF2EcYhpcmoshUMjR59I/6B/003svFHxJqXHYkMXk0INSWexDKzc0p9jsSprRaOTitdub//xBu635c3+wwunBTeHLbvcgXCk4gk1d/bnS0bo4guwhD2Lqt175x5AMCO97LOGjMk1YWfG8393Sw6Yq5W7B0+P9LRSnaGyNOZ0vxhigm1GFKEsWtAdZsB5qqkMJHTxpClRgBZTg4+uowQryuRCWDDScJKA5fP/8lkdXDp3SMVB0zIStJ64wQbY9/OLv3MGcoD/Ypir7g+UAN3U1WsdDp4wESxmti4IoPDdVipWTxhOHGvFVpBdV9Dw9jtbh/+ugpeDje0Fpg5tSHcLIoKm0qcpoBSne+WxD6qbSiyhQiqu7FDOL/FnYVCDoWpaHhqvT+QKKVQXyopa5gqwQR7tgcYbuDfo7mhlEv2m39awiZQLlhHPHvNp1FjvWQtM0uIkMmFPBbZHHLN5eukXeIDhKVKywXkF0E8h7JloHf0kg5s8WL4RszvpuQZREJVeazue/i7xM2aBewMXfRdkV7RX0A52V7OTCpWacAAAAAElFTkSuQmCC"
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABjUlEQVR42rVWsU4DMQxNkKdT1aHqtQghBoYuFagjQyd2voK/6MfxE4iFkQHRu07VKTNDkIl8zovTQqbeNWf7PT+/xD/dXrv/XHR3NU+fXz8PYHc/hPHLx9UN+MSnCBaT5uRKOy23c46KmwTE3FpOZXGRDL/bbtQ/TkujUPSwmJ3TwzbDKneL1pfzcygG+PbH4Jwj/rKHIXDJQHtUBCtQcx1G6CSkCaiIFXCCt6+DBWuhyW3lZIwniXgOX94/8OjiZDkdE0ePmWLrmauYwIKDPxRz53fbDWsA9yNnJLxNBeGFmxrFmpKWJh5rRKrILip1Pz92Q4i/fxBgH8WKxB0iS6XtpFEr6IaQEw/31T/fr2qdxzgBcV3kdlf5M2CYgK6xPCxc7Y+BLEcVPqgF6QINFemOG6oYSwvy9muLZQbZ2TgH/WF04ZhxPqiIPdbC09QPYVymsMU0ppwD4wSojqKKlZbTRj0JsB+odaQvGcTvidZC17NDFN0ilUQjV5bOl+9FIlMxqAhYfS8qurQo6BvczNPEAxDqPAAAAABJRU5ErkJggg=="
     }
   ]
 }

@@ -6,6 +6,7 @@ Minecraft 1.21.1 JSON block/item models, blockstates, manifests, editable Blockb
 loot tables, unique shaped crafting recipes, and validates geometry/collisions/UVs.
 """
 
+from argparse import ArgumentParser
 from collections import defaultdict
 from dataclasses import replace
 from itertools import product
@@ -41,6 +42,7 @@ from generate_grand_v3 import (
 )
 from grand_v3_geometry import Assembly, DIRECTIONS, FACING, MATERIALS, fan, frame, lantern, panel, pedestal, raster_disc, snap, terraces
 from grand_v4_textures import pokeball_medallion
+from royale_relief import add_assembly_relief
 
 # Register new luxury materials into MATERIALS so Assembly.box() accepts them cleanly
 NEW_STATIC_MATERIALS = {
@@ -742,6 +744,9 @@ def royale_sculpture_flame():
     m.box("Flame/core mid", "crystal_flame_glow", 5.8, 21.0, 5.8, 10.2, 27.5, 10.2, solid=True)
     m.box("Flame/crest tongue", "amber", 6.8, 27.5, 6.8, 9.2, 31.2, 9.2)
     m.box("Flame/ribbon gold", "gold_filigree", 4.2, 22.0, 4.2, 11.8, 23.0, 5.2)
+    for x, y, width in ((4.6, 19.2, 2.6), (5.7, 21.3, 2.2), (6.8, 23.4, 1.8), (7.8, 25.3, 1.2)):
+        m.box("Flame/faceted rising ribbon", "crystal_flame_glow", x, y, 4.7, x+width, y+2.1, 6.0)
+    m.box("Flame/ribbon gleam", "amber", 8.8, 26.9, 5.1, 9.6, 28.5, 6.8)
     m.anchor("light", 8, 24, 8)
     return m
 
@@ -757,6 +762,9 @@ def royale_sculpture_tide():
     m.box("Tide/crest arch", "crystal_tide_glow", 4.6, 25.2, 5.8, 11.6, 29.2, 10.2)
     m.box("Tide/crest tip", "ore_crystal", 3.4, 22.8, 6.4, 6.2, 26.4, 9.6)
     m.box("Tide/gold ring", "gold_filigree", 4.6, 19.0, 4.6, 7.6, 20.2, 7.6)
+    for x, y, width in ((9.8, 27.65, 2.7), (7.5, 28.65, 3.5), (5.45, 27.9, 2.3), (4.1, 26.4, 1.8)):
+        m.box("Tide/crested foam", "ore_crystal", x, y, 4.85, x+width, y+1.05, 6.15)
+    m.box("Tide/foam drop", "opal", 3.85, 25.9, 5.85, 4.75, 27.05, 7.30)
     m.anchor("light", 8, 24, 8)
     return m
 
@@ -774,6 +782,10 @@ def royale_sculpture_astral():
     m.box("Astral/shard w", "psychic_glow", 4.2, 17.5, 6.4, 6.2, 23.8, 9.6)
     m.box("Astral/shard e", "magenta_glow", 9.8, 18.2, 6.4, 11.8, 24.4, 9.6)
     m.box("Astral/apex star", "opal", 7.0, 29.4, 7.0, 9.0, 31.4, 9.0)
+    for x in (4.4, 11.6):
+        m.box("Astral/astrolabe crossbar", "amber_enamel", x-1.2, 23.9, 6.82, x+1.2, 24.7, 9.18)
+    m.box("Astral/prism chamfer", "psychic_glow", 6.85, 26.8, 6.85, 9.15, 28.35, 9.15)
+    m.box("Astral/prism caustic", "opal", 7.65, 18.0, 5.55, 8.35, 26.45, 6.0)
     m.anchor("light", 8, 23, 8)
     return m
 
@@ -789,6 +801,9 @@ def royale_sculpture_nature():
     m.box("Nature/leaf mid e", "crystal_nature_glow", 9.0, 20.0, 5.8, 12.6, 26.2, 10.2)
     m.box("Nature/leaf high", "crystal_nature_glow", 5.6, 24.8, 5.6, 10.4, 30.8, 10.4)
     m.box("Nature/gold bud", "gold_filigree", 6.8, 29.6, 6.8, 9.2, 31.6, 9.2)
+    for x, y, z in ((3.0, 18.6, 6.85), (4.4, 20.15, 5.2), (10.6, 23.25, 5.4), (7.2, 26.4, 5.15)):
+        m.box("Nature/polished leaf", "crystal_nature_glow", x, y, z, x+1.5, y+1.2, z+1.85)
+    m.box("Nature/new growth", "opal", 8.55, 29.7, 5.15, 9.35, 30.45, 6.8)
     m.anchor("light", 8, 24, 8)
     return m
 
@@ -1341,9 +1356,9 @@ def export_all_textures():
     print(f"Exported new interior expansion materials, {len(ANIMATED_MATERIALS)} animated flipbooks, and {len(GRAPHIC_MATERIALS)} plaques.")
 
 
-def export_single_furniture(entry, evidence_bb_dir: Path):
+def export_single_furniture(entry, evidence_bb_dir: Path, *, models_only=False):
     builder, family, sound, light_level, en_name, es_es, es_mx, pattern, rkey = entry
-    m = builder()
+    m = add_assembly_relief(builder(), visible_faces)
     static = list(m.boxes)
     baked = export_expansion_cells(static)
     solid_map = collisions(static)
@@ -1390,8 +1405,9 @@ def export_single_furniture(entry, evidence_bb_dir: Path):
     # Editable Blockbench .bbmodel (both canonical art/grand_v3/blockbench & evidence/sources)
     bb = build_bbmodel(m)
     json_file(ART / "blockbench" / f"{m.key}.bbmodel", bb)
-    evidence_bb_dir.mkdir(parents=True, exist_ok=True)
-    json_file(evidence_bb_dir / f"{m.key}.bbmodel", bb)
+    if not models_only:
+        evidence_bb_dir.mkdir(parents=True, exist_ok=True)
+        json_file(evidence_bb_dir / f"{m.key}.bbmodel", bb)
 
     # Runtime manifest JSON
     is_cutout = any(c.material in ("glass", "smoked_glass") for c in static)
@@ -1433,7 +1449,12 @@ def export_single_furniture(entry, evidence_bb_dir: Path):
             "anchors": {k: to_root(p, m.root, direction) for k, p in m.anchors.items()},
             "pivots": {},
         }
-    json_file(RUNTIME_MANIFESTS / f"{m.key}.json", manifest)
+    manifest_path = RUNTIME_MANIFESTS / f"{m.key}.json"
+    if models_only:
+        before = json.loads(manifest_path.read_text(encoding="utf-8"))
+        assert json.loads(json.dumps(manifest)) == before, (m.key, "changed runtime manifest")
+        return
+    json_file(manifest_path, manifest)
     json_file(ART / "manifests" / f"{m.key}.json", manifest)
 
     # Loot table (single drop on root part ONLY — zero multiblock duplication!)
@@ -1501,13 +1522,21 @@ def update_lang_files(rows):
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--models-only", action="store_true", help="Export current visual assets only.")
+    args = parser.parse_args()
     export_all_textures()
     evidence_bb_dir = ROOT / "docs/evidence/v1.0.0-interior-expansion/sources/blockbench"
     rows = []
     for entry in EXPANSION_CATALOG:
-        row = export_single_furniture(entry, evidence_bb_dir)
+        row = export_single_furniture(entry, evidence_bb_dir, models_only=args.models_only)
+        if args.models_only:
+            continue
         rows.append(row)
         print(f"  {row['key']:28} {row['family']:14} {row['dims']:6} parts={row['parts']:2} cuboids={row['cuboids']:3} baked={row['baked_elements']:3} seats={row['seats']} light={row['light']:2}")
+    if args.models_only:
+        print(f"Exported {len(EXPANSION_CATALOG)} interior model sets.")
+        return
     update_lang_files(rows)
     print(f"Successfully exported {len(rows)} new Casinomon Royale furniture assemblies.")
 
