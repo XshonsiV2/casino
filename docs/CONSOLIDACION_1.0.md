@@ -6,6 +6,10 @@ La integración usa Premium Overhaul como base funcional y conserva los dos hist
 
 Las cinco mesas clásicas mantienen su entrada numérica. Las doce mesas Grand financiadas muestran un campo de importe para los jugadores sentados en el vestíbulo. El servidor valida el nuevo valor y lo publica antes de permitir que la ronda empiece. Su límite es el menor entre el máximo por apuesta y el máximo por ronda. Omaha requiere múltiplos de 1.000 CD. El cambio borra el consentimiento previo del grupo y el inicio de la ronda fija el importe. La mesa recupera su importe predeterminado al quedar vacía.
 
+## Precios del mercado
+
+La revisión 7 del catálogo sube aproximadamente un 10 % los precios base de las 618 ofertas, con redondeo al múltiplo de 50 CD más cercano. El pin de Bellsprout pasa de 2.200 a 2.400 CD, el contrato de Ralts de 21.800 a 24.000 CD y la cápsula Poké de 25.000 a 27.500 CD. Los precios definidos por el administrador en `priceOverridesCd` siguen teniendo prioridad.
+
 ## Validación de los comercios
 
 Las ocho pantallas corresponden a aldeanos del Salon Royale reconstruido en un mundo de prueba nuevo del perfil CASINO PRUEBAS. La sesión registró una ventana de mercado de 86.400 segundos en la zona America/Bogota. Las capturas muestran los siete contratos en 3D y las seis cápsulas en mano, apertura y revelación. Cada cápsula entregó un ejemplar a través de Cobblemon.
