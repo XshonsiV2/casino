@@ -27,7 +27,7 @@ import java.util.Set;
  * <p>Performs full-footprint deterministic terrain suitability analysis before emitting any
  * {@link GrandCasinoStructurePiece} segments:
  * <ul>
- *   <li>Master and per-structure config gates ({@code v3NaturalGenerationEnabled}, disabled by default).</li>
+ *   <li>Master and per-structure config gates ({@code v3NaturalGenerationEnabled}, enabled by default).</li>
  *   <li>Dimension guard (Overworld / configured {@code allowedDimensions}).</li>
  *   <li>Spawn-distance exclusion.</li>
  *   <li>Dense full-footprint sampling (4-block grid + corners + edges + rotated entry approach)

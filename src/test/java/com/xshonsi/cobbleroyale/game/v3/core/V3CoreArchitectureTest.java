@@ -76,9 +76,9 @@ final class V3CoreArchitectureTest {
     }
 
     @Test
-    void configSupportsDisablingV3MinigamesAndKeepsNaturalGenerationDisabledByDefault() {
+    void configSupportsDisablingV3MinigamesAndEnablesNaturalGenerationByDefault() {
         CasinoConfig defaults = CasinoConfig.defaults();
-        assertFalse(defaults.v3NaturalGenerationEnabled(), "Natural structure generation must be disabled by default");
+        assertTrue(defaults.v3NaturalGenerationEnabled());
         for (MinigameId id : MinigameId.values()) {
             assertTrue(defaults.isMinigameEnabled(id));
         }

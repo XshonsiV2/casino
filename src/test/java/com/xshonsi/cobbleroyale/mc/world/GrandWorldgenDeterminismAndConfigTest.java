@@ -31,10 +31,10 @@ import static org.junit.jupiter.api.Assertions.*;
 final class GrandWorldgenDeterminismAndConfigTest {
 
     @Test
-    void worldgenRemainsDisabledByDefaultAndConfigSupportsBackwardCompatibleAndPartialOverrides(@TempDir Path tempDir)
+    void worldgenDefaultsToOverworldAndRespectsSavedOverrides(@TempDir Path tempDir)
             throws IOException {
         CasinoConfig defaults = CasinoConfig.defaults();
-        assertFalse(defaults.v3NaturalGenerationEnabled(), "Natural worldgen MUST remain disabled by default");
+        assertTrue(defaults.v3NaturalGenerationEnabled());
         assertNotNull(defaults.worldgen());
         assertEquals(96, defaults.worldgen().palaceSpacingChunks());
         assertEquals(64, defaults.worldgen().palaceSeparationChunks());
@@ -44,10 +44,21 @@ final class GrandWorldgenDeterminismAndConfigTest {
         assertEquals(5, defaults.worldgen().allowedBiomes().size());
         assertEquals(List.of("minecraft:overworld"), defaults.worldgen().allowedDimensions());
 
-        // Legacy schema-6 config without "worldgen" section loads cleanly with defaults
+        // A fresh config and one missing the switch must agree. Explicit opt-outs survive migration.
         Path legacyPath = tempDir.resolve("legacy-v6.json");
         CasinoConfig created = CasinoConfig.load(legacyPath);
         JsonObject raw = JsonParser.parseString(Files.readString(legacyPath)).getAsJsonObject();
+        assertTrue(created.v3NaturalGenerationEnabled());
+        assertTrue(raw.get("v3NaturalGenerationEnabled").getAsBoolean());
+        raw.remove("v3NaturalGenerationEnabled");
+        Files.writeString(legacyPath, raw.toString());
+        assertTrue(CasinoConfig.load(legacyPath).v3NaturalGenerationEnabled());
+
+        raw.addProperty("v3NaturalGenerationEnabled", false);
+        Files.writeString(legacyPath, raw.toString());
+        assertFalse(CasinoConfig.load(legacyPath).v3NaturalGenerationEnabled());
+
+        raw.addProperty("schemaVersion", 6);
         raw.remove("worldgen");
         Files.writeString(legacyPath, raw.toString());
         CasinoConfig loadedLegacy = CasinoConfig.load(legacyPath);
@@ -189,21 +200,9 @@ final class GrandWorldgenDeterminismAndConfigTest {
     @Test
     void evaluateSiteEnforcesCrossCasinoCollisionAndPerStructureToggles() {
         CasinoConfig base = CasinoConfig.defaults();
-        CasinoConfig enabledBoth = new CasinoConfig(
-                base.schemaVersion(), base.economyEnabled(), base.settlementMode(), base.demoOnlyMode(),
-                base.disabledGames(), base.maxRoundsPerSession(), base.defaultPokerAiProfile(),
-                base.soundEnabled(), base.soundVolume(), base.minimumWager(), base.maximumWager(),
-                base.maximumRoundTotal(), base.reservationTicks(), base.rouletteSeats(),
-                base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(),
-                base.actionTicks(), base.animationTicks(), base.resultTicks(), base.slots(),
-                base.europeanRoulette(), base.americanRoulette(), base.blackjack(), base.poker(),
-                true, base.adminPermissionLevel(), base.structureAdminPermissionLevel(),
-                base.maxStructurePlacementVolume(), base.minigameWagers(),
-                CasinoConfig.WorldgenSettings.defaults()
-        );
 
-        var palace = GrandWorldgenPlanner.WorldgenProfile.fromConfig(enabledBoth, "grand_royale_palace");
-        var salon = GrandWorldgenPlanner.WorldgenProfile.fromConfig(enabledBoth, "salon_royale");
+        var palace = GrandWorldgenPlanner.WorldgenProfile.fromConfig(base, "grand_royale_palace");
+        var salon = GrandWorldgenPlanner.WorldgenProfile.fromConfig(base, "salon_royale");
 
         // Find a real seed/cell where Salon candidate collides with a Palace candidate
         boolean testedConflict = false;
@@ -213,7 +212,7 @@ final class GrandWorldgenDeterminismAndConfigTest {
                 if (GrandWorldgenPlanner.conflictsWithPriorityProfile(seed, sc[0], sc[1], palace, 24)) {
                     var sample = new GrandWorldgenPlanner.SiteSample(
                             "minecraft:overworld", "minecraft:plains", BlockPos.ZERO, 66, 68, 0.98, false);
-                    var decision = GrandWorldgenPlanner.evaluateSite(enabledBoth, seed, sc[0], sc[1], salon, sample);
+                    var decision = GrandWorldgenPlanner.evaluateSite(base, seed, sc[0], sc[1], salon, sample);
                     assertFalse(decision.eligible(), "Salon must be rejected when within 24 chunks of Palace");
                     assertTrue(decision.reason().contains("Palace"));
                     testedConflict = true;
@@ -239,13 +238,13 @@ final class GrandWorldgenDeterminismAndConfigTest {
                         CasinoConfig.WorldgenSettings.DEFAULT_ALLOWED_DIMENSIONS
                 )
         );
+        CasinoConfig previous = GrandWorldgenRuntime.activeConfig();
         GrandWorldgenRuntime.withConfig(salonOnly, () -> {
             assertFalse(GrandWorldgenRuntime.isStructureEnabled("grand_royale_palace"));
             assertTrue(GrandWorldgenRuntime.isStructureEnabled("salon_royale"));
             return null;
         });
-        assertFalse(GrandWorldgenRuntime.isStructureEnabled("salon_royale"),
-                "Runtime config must restore cleanly to disabled default");
+        assertSame(previous, GrandWorldgenRuntime.activeConfig());
     }
 
     @Test

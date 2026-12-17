@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.1 — Generación en el Overworld
+
+- Grand Royale Palace y Salon Royale se generan por defecto en chunks nuevos y aptos del Overworld cuando el mundo admite estructuras.
+- Se conserva el valor guardado de `v3NaturalGenerationEnabled`. Si vienes de 1.0.0 y está en `false`, cámbialo a `true` en `config/cobbleroyale.json` y reinicia. Consulta los [comandos de búsqueda](INSTALACION.md#comprobar-la-generación).
+
 ## 1.0.0 — Casinomon Royale (Lanzamiento oficial)
 
 - **Identidad comercial oficial:** Rebranding definitivo a **Casinomon Royale `1.0.0`** (`casinomon-royale-1.0.0.jar`), con nuevo icono oficial Art Déco Pokémon Luxury (corona real sobre medallón Poké Ball de ficha de casino), metadatos Fabric, traducciones sincronizadas (`en_us`, `es_es`, `es_mx`), mensajes de servidor/bienvenida y fichas bilingües de Modrinth y CurseForge.

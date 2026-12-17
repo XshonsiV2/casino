@@ -1,12 +1,12 @@
 # Casinomon Royale
 
-**Casinomon Royale 1.0.0** es un mod Fabric de casino Pokémon de lujo para **Minecraft 1.21.1** y **Java 21**, diseñado para integrarse de forma nativa con **Cobblemon** y **CobbleDollars**. Incluye **17 juegos autorizados en servidor**, **31 montajes 3D Grand**, **14 familias de mobiliario**, **5 variantes compactas**, **17 interfaces Art Déco Pokémon**, **15 efectos de sonido originales** y **2 edificios monumentales con generación natural opcional**: **Grand Royale Palace** y **Salon Royale**.
+**Casinomon Royale 1.0.1** es un mod Fabric de casino Pokémon de lujo para **Minecraft 1.21.1** y **Java 21**, diseñado para integrarse de forma nativa con **Cobblemon** y **CobbleDollars**. Incluye **17 juegos autorizados en servidor**, **31 montajes 3D Grand**, **14 familias de mobiliario**, **5 variantes compactas**, **17 interfaces Art Déco Pokémon**, **15 efectos de sonido originales** y **2 edificios monumentales con generación natural en el Overworld**: **Grand Royale Palace** y **Salon Royale**.
 
 En instalaciones nuevas, los 5 juegos clásicos y los 12 minijuegos Grand operan con **CobbleDollars virtuales** por defecto (`100 CD` en 11 minijuegos Grand y `1.000 CD` en Omaha), conservando compatibilidad total con servidores que configuren práctica (`"minigameWagers": {}` o `"demoOnlyMode": true`). Las rondas se autorizan en el servidor con durabilidad `fsync` + testigo y la moneda permanece siempre dentro de Minecraft.
 
 > **Compatibilidad garantizada:** Para preservar al 100 % los mundos, saldos, estadísticas, diarios económicos (`cobbleroyale-economy.journal`), configuraciones (`config/cobbleroyale.json`), comandos (`/casino`) y bloques/entidades de versiones anteriores de desarrollo, el identificador técnico interno del mod se mantiene en `cobbleroyale`.
 
-Las interfaces y subtítulos de audio están sincronizados en inglés, español de España y español de México (`435` claves). [Instalación](docs/INSTALLATION_V1.0.0.md) · [Notas de lanzamiento 1.0.0](RELEASE_NOTES_V1.0.0.md) · [Certificación 1.0.0](docs/RELEASE_CERTIFICATION_V1.0.0.md) · [Changelog](CHANGELOG.md) · [Compatibilidad](docs/COMPATIBILITY_V43.md) · [Migración](docs/MIGRATION_V43.md) · [Limitaciones conocidas](docs/KNOWN_ISSUES_V43.md)
+Las interfaces y subtítulos de audio están sincronizados en inglés, español de España y español de México (`435` claves). [Instalación y actualización](INSTALACION.md) · [Verificación 1.0.1](docs/release/1.0.1.md) · [Notas de lanzamiento 1.0.0](RELEASE_NOTES_V1.0.0.md) · [Certificación 1.0.0](docs/RELEASE_CERTIFICATION_V1.0.0.md) · [Changelog](CHANGELOG.md) · [Compatibilidad](docs/COMPATIBILITY_V43.md) · [Migración](docs/MIGRATION_V43.md) · [Limitaciones conocidas](docs/KNOWN_ISSUES_V43.md)
 
 ---
 
@@ -43,10 +43,12 @@ Cada mesa cuenta con identidad Pokémon propia, modelo 3D dedicado e interfaz re
 - **31 montajes multibloque Grand**: 17 mesas/máquinas monumentales y 14 piezas de mobiliario sin coste de `BlockEntity` ni ticker (`royale_automaton_grand`, `royale_carpet`, `royale_chandelier`, `royale_column`, `royale_floor_lamp`, `royale_reception`, `royale_screen`, `royale_settee`, `royale_sign_cards`, `royale_sign_classic`, `royale_sign_mechanisms`, `royale_sign_royale`, `royale_table_perch`, `royale_vitrine`).
 - **Integridad multibloque**: protección contra pistones (`PushReaction.BLOCK`), colisiones rotadas por bloque desde manifiestos, colocación atómica con rollback y reembolso en supervivencia, prevención de asientos duplicados y reconciliación persistente (`GrandMultiblockCleanupLedger`).
 - **2 edificios monumentales (13 plantillas NBT Java 1.21.1, DataVersion 3955, 276 anclajes)**:
-  - **Grand Royale Palace** (`grand_royale_palace`): `96×28×96`, 9 segmentos, `197` anclajes (`28` mesas/máquinas y `169` piezas de mobiliario), plaza central con fuente Poké Ball y zonas temáticas.
-  - **Salon Royale** (`salon_royale`): `48×23×56`, 4 segmentos, `79` anclajes (`15` mesas/máquinas y `64` piezas de mobiliario).
+  - **Grand Royale Palace** (`grand_royale_palace`): `96×28×96`, 9 segmentos, `359` anclajes (`28` mesas/máquinas), plaza central con fuente Poké Ball y zonas temáticas.
+  - **Salon Royale** (`salon_royale`): `48×23×56`, 4 segmentos, `140` anclajes (`15` mesas/máquinas).
 - **Motor transaccional de estructuras (`GrandStructurePlacer`)**: ciclo completo `INSPECT → VALIDATE → PREPARE → SNAPSHOT → PLACE/REMOVE → VERIFY → COMMIT / ROLLBACK` con `CompactVolumeSnapshot`, restauración íntegra de bloques/NBT/inventarios/entidades y confirmaciones vinculadas al actor (`ConfirmationActor`).
-- **Generación natural nativa 1.21.1 (`v3NaturalGenerationEnabled`)**: integrada con registros, sets, biomas, separación inter-casino y validación de huella completa; **desactivada por defecto (`false`)** hasta que el administrador la habilite en `config/cobbleroyale.json` (aplica solo a chunks nuevos tras reiniciar).
+- **Generación natural en el Overworld.** Desde 1.0.1, ambos casinos pueden aparecer en terreno nuevo y apto si el mundo permite estructuras. La distancia depende de la semilla.
+- **Actualización desde 1.0.0.** Si `config/cobbleroyale.json` ya contiene `"v3NaturalGenerationEnabled": false`, cambia solo ese valor a `true` en el servidor o en tu instancia local y reinicia. Los chunks ya generados se conservan.
+- Con permisos de comandos, busca los edificios desde el Overworld con `/locate structure cobbleroyale:grand_royale_palace` y `/locate structure cobbleroyale:salon_royale`.
 
 ---
 
@@ -67,7 +69,7 @@ Requiere **Minecraft 1.21.1**, **Java 21**, **Fabric Loader `>=0.17.2`**, **Fabr
 - `minigameWagers` define el importe inicial en CobbleDollars por juego. Con el campo ausente se usan 100 CD y 1.000 CD en Omaha, ajustados a los límites configurados. En las mesas financiadas, un jugador sentado puede aplicar otro importe en el vestíbulo. Omaha acepta múltiplos de 1.000 CD. Un objeto vacío indica práctica y un valor inválido desactiva la financiación correspondiente.
 - `adminPermissionLevel` (por defecto `2`, rango `2..4`) y `structureAdminPermissionLevel` (por defecto `3`, rango `2..4`).
 - `maxStructurePlacementVolume` (por defecto `300000`, rango `10000..1000000`).
-- `v3NaturalGenerationEnabled` (por defecto `false`) y objeto `worldgen` para biomas, separación y cotas.
+- `v3NaturalGenerationEnabled` (por defecto `true`) y objeto `worldgen` para biomas, separación y cotas.
 
 ---
 

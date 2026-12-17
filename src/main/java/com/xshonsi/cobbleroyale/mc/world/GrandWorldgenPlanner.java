@@ -11,7 +11,7 @@ import java.util.Set;
  * Deterministic 1.21.1-compatible worldgen planning, inter-casino separation, and site-suitability
  * evaluator for Grand Royale Palace and Salon Royale.
  *
- * <p>Natural worldgen remains <b>DISABLED BY DEFAULT</b> ({@code v3NaturalGenerationEnabled = false}).
+ * <p>Natural worldgen is enabled by default in the Overworld.
  * When enabled, {@link GrandCasinoStructurePlacement}, {@link GrandCasinoStructure}, and
  * {@link GrandCasinoStructurePiece} integrate directly into Minecraft 1.21.1's native structure
  * generation lifecycle. The administrative {@link GrandStructurePlacer} is NEVER used as an

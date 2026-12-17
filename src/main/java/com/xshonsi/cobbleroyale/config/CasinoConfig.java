@@ -195,6 +195,7 @@ public record CasinoConfig(
     }
 
     public static final int SCHEMA = 7;
+    private static final boolean DEFAULT_NATURAL_GENERATION = true;
     public static final int DEFAULT_ADMIN_PERMISSION_LEVEL = 2;
     public static final int DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL = 3;
     public static final long DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME = 300_000L;
@@ -482,7 +483,7 @@ public record CasinoConfig(
                 AiProfile.BALANCED, true, 0.55F, BigInteger.ONE, DEFAULT_MAXIMUM_WAGER,
                 DEFAULT_MAXIMUM_WAGER, 6_800, 6, 32, 32, DEFAULT_BETTING_TICKS, 600, 80, 140, SlotRules.defaults(),
                 RouletteRules.european(), RouletteRules.american(), BlackjackRound.Rules.defaults(),
-                HoldemRound.Rules.defaults(), false, DEFAULT_ADMIN_PERMISSION_LEVEL,
+                HoldemRound.Rules.defaults(), DEFAULT_NATURAL_GENERATION, DEFAULT_ADMIN_PERMISSION_LEVEL,
                 DEFAULT_STRUCTURE_ADMIN_PERMISSION_LEVEL, DEFAULT_MAX_STRUCTURE_PLACEMENT_VOLUME,
                 MinigameFundingPolicy.DEFAULT_FUNDED, DEFAULT_MINIGAME_WAGERS, WorldgenSettings.defaults());
     }
@@ -636,6 +637,9 @@ public record CasinoConfig(
             LOGGER.info("Casinomon Royale config (schema {}): DEFAULT_FUNDED with absent minigameWagers populated default CobbleDollars wagers", SCHEMA);
         }
 
+        if (!object.has("v3NaturalGenerationEnabled")) {
+            object.addProperty("v3NaturalGenerationEnabled", DEFAULT_NATURAL_GENERATION);
+        }
         mergeWorldgenObject(object);
         CasinoConfig config = GSON.fromJson(object, CasinoConfig.class);
         if (config.minigameFundingPolicy() == MinigameFundingPolicy.CUSTOM) {

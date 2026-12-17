@@ -80,7 +80,7 @@ import java.util.UUID;
 /**
  * Real Minecraft 1.21.1 Fabric GameTest suite for Phase 6:
  * - 6D: Exact real-ServerLevel rollback (chests/inventories, fluids, blockstates, entities, player safety, adjacent chunks)
- * - 6E/6F/6G/6K: Native 1.21.1 structure registries, datapack loading, disabled-by-default gate, real Overworld NoiseChunkGenerator lab
+ * - 6E/6F/6G/6K: Native 1.21.1 structure registries, datapack loading, worldgen opt-out, real Overworld NoiseChunkGenerator lab
  * - 6H: Out-of-order chunk-clipped rotated postProcess, cross-chunk multiblock assembly, lazy BlockEntity sessions, NBT persistence
  * - 6I: Active/funded table hard-blocking and confirmation actor isolation in real ServerLevel
  * - 6M: Real ServerLevel snapshot/placement/rollback benchmark output
@@ -88,7 +88,7 @@ import java.util.UUID;
 public final class GrandWorldgenAndRollbackGameTest {
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "worldgen_registries")
-    public void worldgenRegistriesAndDatapackStructuresLoadedAndDisabledByDefault(GameTestHelper test) {
+    public void worldgenRegistriesAndDatapackStructuresHonorConfig(GameTestHelper test) {
         ServerLevel level = test.getLevel();
         RegistryAccess registries = level.registryAccess();
 
@@ -114,9 +114,12 @@ public final class GrandWorldgenAndRollbackGameTest {
         test.assertTrue(salonSet != null && salonSet.placement() instanceof GrandCasinoStructurePlacement,
                 "Salon StructureSet uses GrandCasinoStructurePlacement");
 
-        // Disabled by default: placement MUST return false on candidate chunks
-        test.assertFalse(CasinoConfig.defaults().v3NaturalGenerationEnabled(), "Default config disables natural worldgen");
         GrandWorldgenRuntime.withConfig(CasinoConfig.defaults(), () -> {
+            test.assertTrue(GrandWorldgenRuntime.isStructureEnabled("grand_royale_palace"), "Palace enabled by default");
+            test.assertTrue(GrandWorldgenRuntime.isStructureEnabled("salon_royale"), "Salon enabled by default");
+            return null;
+        });
+        GrandWorldgenRuntime.withConfig(CasinoConfig.disabledDefaults(), () -> {
             var palaceProfile = GrandWorldgenPlanner.WorldgenProfile.palaceDefaults();
             int[] cand = GrandWorldgenPlanner.candidateChunkForGridCell(42L, 2, 2, palaceProfile);
             HolderLookup.RegistryLookup<StructureSet> setLookup = registries.lookupOrThrow(Registries.STRUCTURE_SET);
@@ -616,19 +619,7 @@ public final class GrandWorldgenAndRollbackGameTest {
         NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(biomeSource, overworldNoiseHolder);
 
         LevelHeightAccessor overworldHeight = LevelHeightAccessor.create(-64, 384);
-        CasinoConfig base = CasinoConfig.defaults();
-        CasinoConfig enabledCfg = new CasinoConfig(
-                base.schemaVersion(), base.economyEnabled(), base.settlementMode(), base.demoOnlyMode(),
-                base.disabledGames(), base.maxRoundsPerSession(), base.defaultPokerAiProfile(),
-                base.soundEnabled(), base.soundVolume(), base.minimumWager(), base.maximumWager(),
-                base.maximumRoundTotal(), base.reservationTicks(), base.rouletteSeats(),
-                base.rouletteBetsPerPlayer(), base.spectatorLimit(), base.bettingTicks(),
-                base.actionTicks(), base.animationTicks(), base.resultTicks(), base.slots(),
-                base.europeanRoulette(), base.americanRoulette(), base.blackjack(), base.poker(),
-                true, base.adminPermissionLevel(), base.structureAdminPermissionLevel(),
-                base.maxStructurePlacementVolume(), base.minigameWagers(),
-                CasinoConfig.WorldgenSettings.defaults()
-        );
+        CasinoConfig enabledCfg = CasinoConfig.defaults();
 
         long[] seeds = {42L, 1337L, 20260403L, -987654321L, 7777777L};
         int palaceAccepted = 0;

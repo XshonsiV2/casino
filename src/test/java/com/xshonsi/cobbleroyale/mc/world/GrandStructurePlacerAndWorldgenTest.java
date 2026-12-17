@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * - P0 fix: Full 5-phase recoverable rollback (blocks + BlockEntity NBT) on false return, exception, or post-verify failure
  * - Section 12: Non-destructive inspection, container/existing-build/entity protection, and confirmation tokens
  * - Section 13: Full 13-NBT structure template integrity audit (DataVersion 3955, SHA-256, palettes, zero overlaps, 249 roots)
- * - Section 14: Deterministic worldgen site planner (disabled by default, slope/biome/spawn/anti-floating/separation rules)
+ * - Section 14: Deterministic worldgen site planner (opt-out, slope/biome/spawn/anti-floating/separation rules)
  */
 final class GrandStructurePlacerAndWorldgenTest {
 
@@ -319,9 +319,8 @@ final class GrandStructurePlacerAndWorldgenTest {
     }
 
     @Test
-    void worldgenPlannerIsDisabledByDefaultDeterministicAndEnforcesAllSiteConstraints() {
-        CasinoConfig defaults = CasinoConfig.defaults();
-        assertFalse(defaults.v3NaturalGenerationEnabled(), "Natural worldgen MUST be disabled by default");
+    void worldgenPlannerIsDeterministicAndEnforcesAllSiteConstraints() {
+        CasinoConfig enabled = CasinoConfig.defaults();
 
         GrandWorldgenPlanner.WorldgenProfile palace = GrandWorldgenPlanner.WorldgenProfile.palaceDefaults();
         long seed = 987654321L;
@@ -335,17 +334,8 @@ final class GrandStructurePlacerAndWorldgenTest {
 
         GrandWorldgenPlanner.SiteSample goodSample = new GrandWorldgenPlanner.SiteSample(
                 "minecraft:overworld", "minecraft:plains", BlockPos.ZERO, 68, 70, 0.98, false);
-        assertFalse(GrandWorldgenPlanner.evaluateSite(defaults, seed, cand[0], cand[1], palace, goodSample).eligible(),
+        assertFalse(GrandWorldgenPlanner.evaluateSite(CasinoConfig.disabledDefaults(), seed, cand[0], cand[1], palace, goodSample).eligible(),
                 "Must stay ineligible when v3NaturalGenerationEnabled=false");
-
-        CasinoConfig enabled = new CasinoConfig(
-                defaults.schemaVersion(), defaults.economyEnabled(), defaults.settlementMode(), defaults.demoOnlyMode(),
-                defaults.disabledGames(), defaults.maxRoundsPerSession(), defaults.defaultPokerAiProfile(),
-                defaults.soundEnabled(), defaults.soundVolume(), defaults.minimumWager(), defaults.maximumWager(),
-                defaults.maximumRoundTotal(), defaults.reservationTicks(), defaults.rouletteSeats(),
-                defaults.rouletteBetsPerPlayer(), defaults.spectatorLimit(), defaults.bettingTicks(),
-                defaults.actionTicks(), defaults.animationTicks(), defaults.resultTicks(), defaults.slots(),
-                defaults.europeanRoulette(), defaults.americanRoulette(), defaults.blackjack(), defaults.poker(), true);
 
         assertTrue(GrandWorldgenPlanner.evaluateSite(enabled, seed, cand[0], cand[1], palace, goodSample).eligible());
 

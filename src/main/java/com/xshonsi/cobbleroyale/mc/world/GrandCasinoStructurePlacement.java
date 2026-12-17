@@ -22,7 +22,7 @@ import java.util.Set;
  * <p>Because this extends {@link RandomSpreadStructurePlacement}, both chunk generation and
  * vanilla {@code /locate structure} work natively while obeying:
  * <ul>
- *   <li>Master enable/disable switch {@code v3NaturalGenerationEnabled} (default {@code false}).</li>
+ *   <li>Master enable/disable switch {@code v3NaturalGenerationEnabled} (default {@code true}).</li>
  *   <li>Per-building toggles ({@code palaceEnabled} / {@code salonEnabled}).</li>
  *   <li>Configured {@code spacing} and {@code separation} via {@link GrandWorldgenPlanner} math.</li>
  *   <li>Deterministic inter-casino separation preventing Palace/Salon overlap despite distinct grids.</li>

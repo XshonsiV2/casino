@@ -27,17 +27,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Release metadata, official Casinomon Royale 1.0.0 branding, dependency constraint,
+ * Release metadata, official Casinomon Royale 1.0.1 branding, dependency constraint,
  * cleanliness, and dedicated-server client-classload isolation verification.
  */
 final class ReleaseMetadataAndVersionTest {
-    private static final String EXPECTED_VERSION = "1.0.0";
+    private static final String EXPECTED_VERSION = "1.0.1";
     private static final String EXPECTED_ARCHIVES_BASE = "casinomon-royale";
     private static final String EXPECTED_MOD_NAME = "Casinomon Royale";
     private static final String EXPECTED_CD_RANGE = ">=2.0.0 <3.0.0";
 
     @Test
-    void gradlePropertiesFabricMetadataAndLangDeclareCasinomonRoyale100() throws IOException {
+    void gradlePropertiesFabricMetadataAndLangDeclareCasinomonRoyale101() throws IOException {
         Properties props = new Properties();
         try (InputStream in = Files.newInputStream(Path.of("gradle.properties"))) {
             props.load(in);
